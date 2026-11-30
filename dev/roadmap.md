@@ -31,35 +31,19 @@ dans la TUI. Il reste une **duplication** : les tableaux de settings de `docs/mi
 configuration.md` / `.fr.md` répètent ces descriptions. Candidat lot : **générer** ces tableaux depuis
 le schéma (le schéma est la source de vérité) pour supprimer la double maintenance.
 
-## ctld-tools — descriptions manquantes pour ~44 réglages
+## ctld-tools — descriptions manquantes pour une trentaine de réglages
 
-Constaté le 2026-08-10 : les descriptions des ~44 réglages non documentés ne sont pas écrites (les
-inventer serait contraire à la règle zéro-supposition). Pas un candidat de lot en soi, juste une
-dette de documentation qui traînera tant que personne ne les écrit.
-
-## CHANGELOG — réorganiser `[Unreleased]` avant la 2.0.0 stable
-
-Soulevé par Zip le 2026-08-09 en constatant qu'aucune release candidate n'a de section à elle.
-C'est **voulu** et documenté (`docs/developer/workflow.md` : une rc laisse `[Unreleased]` ouverte,
-seule une stable la gèle en `## [x.y.z] — date`), et ça reste le bon modèle : une rc est une étape
-vers la 2.0.0, pas une version livrée, et découper en `[2.0.0-rc1]`…`[2.0.0-rcN]` obligerait un
-lecteur à recoller sept sections pour savoir ce que la 2.0.0 apporte. Les notes de chaque rc, elles,
-vivent déjà sur sa page GitHub.
-
-L'effet de bord, lui, est réel : `[Unreleased]` a dépassé **1450 lignes**, tout ce qui s'est
-accumulé depuis la 2.0.0 du 6 juillet, empilé par lot dans l'ordre d'arrivée. Le jour du tag stable,
-ce bloc se fige tel quel et devient la section de référence de la version — donc le moment de le
-réorganiser est **avant** le tag, pas après.
-
-Pistes à instruire (aucune tranchée) : regrouper par thème plutôt que par ordre d'arrivée
-(Added / Changed / Fixed à la « Keep a Changelog », ou par domaine CTLD : troupes, caisses, JTAC,
-outil…) ; fusionner les entrées qui se corrigent l'une l'autre entre deux rc, un lecteur de la
-2.0.0 n'ayant que faire d'un bug introduit puis corrigé avant publication ; décider si le détail
-d'implémentation (noms de fonctions, numéros de PR) a sa place dans un fichier lu par des mission
-makers, ou s'il redescend d'un cran.
-
-À faire pendant la préparation de la release stable, pas avant : chaque lot mergé d'ici là y ajoute
-des lignes.
+Constaté le 2026-08-10 (~44 réglages), recompté le 2026-11-30 : **31** entrées de `src/CTLD_config_schema.yaml` n'ont
+pas de `description`. Une dizaine sont des listes (`capabilitiesByType`, `extractableGroups`, `groundVehicleWeights`,
+`loadableGroups`, `logisticUnits`, `spawnableCrates`, `spawnableCratesModels`, `transportPilotNames`, `troopZones`,
+`wpZones`) ; `tableFields` décrit les champs de six d'entre elles, mais rien ne décrit `extractableGroups`,
+`logisticUnits`, `spawnableCratesModels` ni `transportPilotNames`. Les autres sont des réglages simples : `JTAC_jtacStatusF10`,
+`JTAC_laseIntervalSeconds`, `JTAC_location`, `JTAC_searchIntervalSeconds`, `JTAC_targetDeconfliction`,
+`beaconAutoRefreshLayer`, `beaconIconRadius`, `beaconLayerEnabled`, `beaconRefreshInterval`, `beaconTextSize`,
+`crateSpacing`, `debugScreenLogDuration`, `dynamicZoneRadius`, `enableAutoOrbitingFlyingJtacOnTarget`,
+`groundAglThreshold`, `hoverTime`, `maxDistanceFromCrate`, `smokeAutoResume`, `smokeAutoResumeInterval`,
+`smokeRefreshInterval`, `spawnDistanceInCircle`. Les inventer serait contraire à la règle zéro-supposition : chacune
+doit être écrite d'après le code qui lit le réglage. Une dette de documentation, pas un lot en soi.
 
 ## Lien générique zone ↔ objet de référence (owner-triggered)
 
@@ -70,32 +54,14 @@ composite comme le FOB) — il ne reste qu'un seul consommateur réel (le FOB), 
 générique prématuré (CLAUDE.md, pas d'abstraction spéculative). À reconsidérer si un vrai deuxième
 propriétaire composite apparaît un jour.
 
-<!-- AIZ_ — pourquoi une config explicite : grillé le 2026-09-23, formalisé en lot
-     `.backlog/FEAT-EXZ-AUTODISCOVERY/` (aiZones injectée pour Test_CTLDNEXT_01.miz via le
-     mécanisme ctld-tools réel + auto-détection EXZ_ + doc mission-maker EXZ_). Conclusion : le
-     modèle config-only d'AIZ_ n'était pas le problème (docs/mission-maker/zones.md + l'éditeur
-     ctld-tools le servent déjà bien) — la mission de dev contournait le pipeline ctld-tools. -->
-
-<!-- Piège du nom court pour une zone auto-détectée par convention de nommage : formalisé en lot
-     `.backlog/FIX-AUTODISCOVERED-ZONE-FULLNAME-KEY/` (grill-with-docs, 2026-09-27, ADR 0020).
-     Vérifié pendant le grill : LGZ_/WPZ_ ont exactement le même piège que TRZ_ (la roadmap en
-     doutait) et `createTroopZoneAtObject` (API scriptée) aussi — 4 sites corrigés, pas 1. Décision :
-     nom complet uniquement, aucune rétrocompatibilité sur le nom court (projet encore en RC, non
-     diffusé) — voir l'ADR pour le raisonnement et sa limite de validité dans le temps. Le code de
-     détection de FIX-AIZONE-NAME-COLLISION (PR #88) reste en place, désormais un filet inatteignable
-     en pratique plutôt que du code prouvé mort. -->
-
-<!-- ctld-tools — lire les zones du .miz pour peupler et synchroniser l'éditeur AIZ_ : formalisé
-     en lot `.backlog/FEAT-CTLD-TOOLS-AIZ-SYNC/`, mergé (PR #169) — datalist dcsZoneName +
-     réconciliation ajout/suppression des zones AIZ_, convention `AIZ_<name>_<coalition>_<P|D>_
-     <cargoType-ou-aiDropMode>` côté outil uniquement (ADR dédié dans dev/adr/). -->
-
 ## Cargo natif — adopter les objets que CTLD ne suit pas
 
 Le lot `FIX-NATIVE-CARRY-DETECTION` ignore (trace debug) tout objet de la liste de cargo à bord qui n'est pas un
 véhicule ou une caisse suivi : cargo créé par la tablette de loadmaster, caisses d'éditeur de type inconnu
 (`ammo_cargo` posé dans l'éditeur). Idée : les adopter comme caisses génériques CTLD, pour qu'elles
 bénéficient du suivi (déballage, menus). À cadrer : quel descripteur, quelle coalition, quel poids.
+Recoupe l'issue ouverte [#332](https://github.com/VEAF/CTLD/issues/332) (des caisses déchargées au sol par la
+tablette de loadmaster d'un C-130J-30 ne reviennent jamais à CTLD) : à traiter ensemble.
 
 ## Cargo natif — étendre `convertNativeLoadToCTLD` aux véhicules
 
@@ -229,44 +195,29 @@ priorité avec l'ordre de groupe déposé (ADR 0029) et les zones de waypoint, l
 
 ## Groupes déposés — le mortier et le JTAC ne suivent pas la route de leur groupe
 
-Signalé par l'utilisateur le 2026-11-30 : dans DCS, un `2B11 mortar` et un `JTAC` ne suivent pas de route. Un groupe
-déposé qui en contient et qui reçoit un ordre de marche (l'ordre de groupe déposé de l'ADR 0029, une zone de
-waypoint, une tâche du modèle) part donc en les laissant sur place, et s'étire. Le défaut touche tout groupe déposé,
-débarqué, en fast-rope, parachuté ou spawné par script, et pas seulement le parachutage.
+**Le défaut.** Constaté pendant les tests du projet ParaSim, puis de nouveau en jeu le 2026-11-30 (FEAT-PARASIM-PARADROP,
+ticket 03) : un `2B11 mortar` et une unité de type DCS `JTAC` ne suivent pas de route. Un groupe déposé qui en
+contient et qui reçoit un ordre de marche (l'ordre de groupe déposé de l'ADR 0029, une zone de waypoint, une tâche du
+modèle) part en les laissant sur place. À Batumi, le servant a suivi son groupe, le mortier est resté seul à son point
+d'atterrissage. Le défaut touche tout groupe déposé (débarqué, fast-rope, parachuté, spawné par script).
 
-**Première étape, avant toute décision :** vérifier dans le jeu de données datamine (Quaggles) que ces deux types
-sont bien immobiles, et repérer s'il y en a d'autres parmi les modèles de troupe de CTLD.
+**Ce que dit le datamine (Quaggles).** `2B11 mortar` : catégorie `Artillery`, `MaxSpeed = 0`, immobile par
+construction. `JTAC` : catégorie `Infantry`, `MaxSpeed = 14.4`, comme un fantassin ; il ne suit pourtant pas de route
+(constat des tests ParaSim), pour une cause non établie. La vitesse maximale ne suffit donc pas à repérer les types
+concernés : la liste des types à traiter est **explicite**, tenue d'après les constats en jeu.
 
-**L'idée à cadrer : un remplaçant pendant la marche.** Quand une route est donnée à un groupe qui contient un mortier
-ou un JTAC, chacun est remplacé par un fantassin standard du groupe, **sous le même nom d'unité**, puis reconstruit
-avec son vrai type :
+**Décidé le 2026-11-30 :**
 
-- à l'**arrivée** du groupe (distance au dernier point de route, ou arrêt durable) ;
-- ou quand un **ordre de tir** lui est donné. CTLD ne donne aujourd'hui aucun ordre de tir aux mortiers, qui tirent
-  seuls sur ce qu'ils voient : il faudrait d'abord définir cet ordre.
+- *Le mortier est désactivé pendant que son servant se déplace*, et **reconstruit à l'arrivée**, à côté de son
+  servant. Dans la réalité, c'est le servant qui porte le mortier : la pièce suit son servant. C'est un comportement
+  de transport, pas un changement d'identité : le glossaire reste tel quel, le `2B11 mortar` est la troupe comptée et
+  l'arme qui tire, le servant (`SVNT-`) reste l'équipage cosmétique.
+- *Même principe pour un JTAC immobile* : remplacé pendant la marche par une unité mobile **du même nom d'unité**, puis
+  reconstruit avec son vrai type à l'arrivée. Le JTAC natif de CTLD est un fantassin mobile (`Soldier M4 GRG` en bleu,
+  `Infantry AK` en rouge), qui suit déjà son groupe : le cas ne se présente que pour un modèle qui le remplace par le
+  type DCS `JTAC` (`componentTypes`).
 
-**Points à trancher :**
-
-- *Le JTAC est peut-être plus simple.* Le laser de CTLD est créé par script depuis l'unité : s'il fonctionne depuis
-  n'importe quel fantassin, le JTAC pourrait marcher sous un type mobile sans être reconstruit, au prix de son
-  apparence. À vérifier.
-- *Recréer un groupe a des effets de bord* : identifiants DCS nouveaux, tâches perdues, scripts tiers qui tiennent
-  l'ancien objet. Le faire une fois à l'arrivée, pas à chaque arrêt.
-- *Le servant cosmétique du mortier* (`SVNT-`) suit-il son mortier, ou le remplaçant ? **Précisé par l'utilisateur le
-  2026-11-30 :** le servant marche avec le groupe ; tant qu'il est en route, **le mortier ne doit plus être visible**
-  (il n'est plus à son point de départ), et il est **reconstruit à l'arrivée**, à côté de son servant. Le servant tient
-  donc lieu de remplaçant du mortier pendant la marche. La raison : dans la réalité, c'est le servant qui porte le
-  mortier ; la pièce suit donc son servant. C'est un **comportement de transport**, pas un changement d'identité :
-  le glossaire reste tel quel (décidé le 2026-11-30), le `2B11 mortar` est la troupe comptée et l'arme qui tire, le
-  servant reste l'équipage cosmétique.
-- *L'ordre de priorité* avec les zones de waypoint et les tâches des modèles.
-
-**Constaté en jeu le 2026-11-30** (FEAT-PARASIM-PARADROP, ticket 03, groupe parachuté sur la piste de Batumi) : le
-groupe est parti vers l'ouest-sud-ouest sur son ordre de groupe déposé. Le servant (`Soldier M4 GRG`) a suivi, le
-mortier est resté seul à son point d'atterrissage. Le JTAC a suivi : le JTAC de CTLD est un `Soldier M4 GRG` (bleu) ou
-un `Infantry AK` (rouge), qui se déplacent ; le défaut du JTAC ne concerne qu'un modèle qui le remplace par le type
-DCS `JTAC` (`componentTypes`).
-
-**Vérifié dans le datamine (Quaggles)** pour le `2B11 mortar` : catégorie `Artillery`, attributs `Artillery`,
-`Indirect fire`, `Vehicles`, et `MaxSpeed = 0`. DCS ne peut donc pas le déplacer : ce n'est pas un défaut de route.
-Pour comparaison, le `Soldier M4 GRG` est de catégorie `Infantry`, `MaxSpeed = 14.4`.
+**Reste à cadrer :** la détection de l'arrivée (distance au dernier point de route, ou arrêt durable) ; les effets de
+bord d'une recréation (identifiants DCS nouveaux, tâches perdues, scripts tiers qui tiennent l'ancien objet : une fois
+à l'arrivée, pas à chaque arrêt) ; l'ordre de priorité avec les zones de waypoint et les tâches des modèles ; un
+éventuel ordre de tir (CTLD n'en donne aucun aux mortiers aujourd'hui).
