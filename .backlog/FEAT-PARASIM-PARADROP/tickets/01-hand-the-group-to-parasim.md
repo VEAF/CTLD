@@ -1,6 +1,6 @@
 # 01 — Hand the parachuted group to ParaSimNative, act on its signal, fall back otherwise
 
-**Status:** ✅ done (PR #NN) · **Type:** AFK
+**Status:** ✅ done (PR #336) · **Type:** AFK
 
 ## Parent
 

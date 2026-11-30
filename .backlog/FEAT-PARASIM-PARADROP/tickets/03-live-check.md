@@ -1,6 +1,6 @@
 # 03 — Live check in DCS with ParaSimNative 0.3.0
 
-**Status:** ✅ done (PR #NN) · **Type:** HITL (the mission must be reloaded on the new build, and the user checks the visual)
+**Status:** ✅ done (PR #336) · **Type:** HITL (the mission must be reloaded on the new build, and the user checks the visual)
 
 ## Parent
 

@@ -1,6 +1,6 @@
 # FEAT-PARASIM-PARADROP — troops parachuted by a pilot really jump and descend, through the ParaSimNative mod
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-11-30, recorded in [ADR 0030](../../dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md) and in the `Virtual troops parachute` and `Animated troop parachute` terms of `CONTEXT.md`.
+**Status:** ✅ done (PR #336) — decisions taken in the grill of 2026-11-30, recorded in [ADR 0030](../../dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md) and in the `Virtual troops parachute` and `Animated troop parachute` terms of `CONTEXT.md`.
 
 No GitHub issue: requested by the user. Provider: the ParaSimNative mod (repository `FullGas1/ParaSim`).
 

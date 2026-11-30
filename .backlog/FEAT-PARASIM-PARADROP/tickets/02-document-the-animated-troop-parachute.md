@@ -1,6 +1,6 @@
 # 02 — Document the animated troop parachute, with the ParaSim download link everywhere
 
-**Status:** ✅ done (PR #NN) · **Type:** AFK
+**Status:** ✅ done (PR #336) · **Type:** AFK
 
 ## Parent
 
