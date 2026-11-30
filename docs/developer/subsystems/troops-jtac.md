@@ -142,7 +142,7 @@ giving roughly 31.5–40.4 MHz across the pool.
 | Flavour | Path | JTAC registered by | Resulting state |
 | --- | --- | --- | --- |
 | Troop — load via TRZ then deploy | `embarkFromTroopZone()` → `disembark()` | `disembark()` loops `_jtacUnits`, calls `startLaseTroopUnit(unitName)` for each | `IDLE` → `LASING` |
-| Troop — parachute drop | `parachuteTroops()` | landing callback maps `_jtacUnits` slot names (`_u<idx>`) to spawned units by position, calls `startLaseTroopUnit()` | `IDLE` → `LASING` |
+| Troop — parachute drop | `parachuteTroops()` | virtual: the landing callback maps `_jtacUnits` slot names (`_u<idx>`) to spawned units by position; animated: the JTAC slots are mapped to unit names at hand-over and the ParaSim signal looks them up by name; both call `startLaseTroopUnit()` | `IDLE` → `LASING` |
 | Vehicle — Request JTAC Equipment | `spawnJTACVehicleForTransport()` | `registerJTACVehicle()` + `startLase()` | `IDLE` → `LASING` |
 | Vehicle — unpack `isJTAC` crate (GROUND) | `_spawnUnpacked()` → `_dispatchPostSpawn()` | `_dispatchPostSpawn()` sees `desc.isJTAC`, calls `startLase()` + `registerJTACVehicle()` | `IDLE` → `LASING` |
 | Drone — unpack crate (`spawnAs = "AIRPLANE"`) | `_spawnUnpacked()` → `_dispatchPostSpawn()` | `_dispatchPostSpawn()` checks `desc.isJTAC` with no air/ground distinction, calls `startLase()` | `ORBITING` |
@@ -159,7 +159,7 @@ is delayed +1 s and simply re-polls.
 | --- | --- | --- |
 | `embarkFromTroopZone()` | → `TRZ_LOADED` | None — no JTAC instances exist yet |
 | `disembark()` (first deploy) | → `DEPLOYED` | `startLaseTroopUnit(unitName)` for every key in `_jtacUnits` |
-| `parachuteTroops()` | → dropped group | On landing, `startLaseTroopUnit()` per JTAC slot mapped to a spawned unit |
+| `parachuteTroops()` | → dropped group | On landing (virtual) or at the ParaSim signal (animated), `startLaseTroopUnit()` per JTAC slot mapped to a unit |
 | `embarkFromField()` | → `FIELD_LOADED` | **`deregisterJTAC(unitName)` for every key in `_jtacUnits` BEFORE `group:destroy()`** |
 | `disembark()` (re-deploy after field) | → `DEPLOYED` | `startLaseTroopUnit(unitName)` for every key in `_jtacUnits` |
 | `returnToTroopZone()` | instance discarded | `deregisterJTAC(unitName)` for every key in `_jtacUnits` |
@@ -169,6 +169,33 @@ is delayed +1 s and simply re-polls.
 The **deregister-before-destroy** ordering in `embarkFromField()` is the key correctness invariant:
 `group:destroy()` fires `S_EVENT_DEAD` for each JTAC unit, and without prior deregistration that
 event would falsely trigger `killJTAC()` on a JTAC that is actually being recovered, not killed.
+
+## Animated troop parachute (ParaSimNative)
+
+`parachuteTroops()` has two ways to land a group ([ADR 0030](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md)).
+The **animated troop parachute** needs the [ParaSim mod](https://github.com/FullGas1/ParaSim/releases)
+(ParaSimNative 0.3 or later) on the server; without it, the **virtual troops parachute** runs as before.
+
+- **Usable?** `_paraSimUsable()` checks, at drop time, that `ParaSimNative` exists, that its version is 0.3 or more,
+  and that `ParaSimNative.ready()` answers `true`. Never at load time: the mod's hook injects it at the end of the
+  mission load, possibly after CTLD started. A positive answer is kept for the mission; a negative one is not.
+  `_noteParaSimUnused()` writes why, once per mission, at INFO.
+- **Hand-over** (`_parachuteAnimated()`): `ParaSimNative.dropGroup(aircraftUnitName, group, opts)` with
+  `group = { name, countryId, units }`. The name is CTLD's unique group name; each unit carries its real type and
+  its final name (`JTAC-` / `SVNT-` prefixes kept); the mortar's servant has `besidePrevious = true` (it does not
+  jump and is recreated 1 m from its mortar). The call is protected: a refusal (`nil, message`) or an error falls
+  back to the virtual troops parachute before the group leaves `_inTransit`.
+- **During the descent** each soldier is already a ground unit under its final name. The announcement uses
+  `ParaSimNative.DESCENT_RATE` (about 4.3 m/s); `parachuteDescentRateTroops` is the virtual parachute's.
+- **The signal** (`opts.onGroupLanded(result)`, handled by `_onAnimatedParachuteLanded()`): ParaSim has recreated
+  the group under its name, each unit at its own landing point; the units are new DCS objects, looked up by name.
+  CTLD registers the dropped group and its template, starts the JTAC laser, gives the dropped-group order from the
+  first landing point, and publishes `OnTroopsParachuteLanded` with the real points. With no group recreated, it
+  logs a WARN, and tells the pilot the troops were lost when jumps were refused.
+- ParaSim also sends a DCS event (`ParaSimNative.EVENT_GROUP_LANDED`, 8800) with the same fields, for other
+  scripts. CTLD does not use it; its event bridge ignores ids it has no handler for.
+
+The contract itself is ParaSim's `docs/INTEGRATION.md` (in the ParaSim repository).
 
 ## Vehicle & drone transitions
 

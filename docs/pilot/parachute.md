@@ -16,7 +16,9 @@ equipment across an area from altitude.
 The delivery is *virtual*: for helicopters CTLD computes where the cargo lands and places it
 there after a short descent, so you will not see a 3D canopy under the aircraft. (Some
 fixed-wing transports use the DCS native parachute instead, with a real animated canopy — see
-[How it works](#how-it-works).)
+[How it works](#how-it-works).) Troops can be seen jumping and descending under canopy when the server has the
+[ParaSim mod](https://github.com/FullGas1/ParaSim/releases) installed — see
+[Animated troop parachute](#animated-troop-parachute).
 
 ## How it works
 
@@ -56,6 +58,22 @@ release, one from about 1500 m landed intact). Which aircraft behave which way i
 > Crates**. This is a DCS limitation — there is no way to free an aircraft cargo slot in
 > flight. If you intend to parachute crates, load them via the CTLD F10 menu. See
 > [Crates](crates.md).
+
+## Animated troop parachute
+
+When the server has the **ParaSim** mod installed ([download it here](https://github.com/FullGas1/ParaSim/releases);
+ParaSimNative 0.3 or later, on the server only), the troops you parachute are no longer virtual:
+
+- the soldiers jump from your aircraft one after the other, and you see each of them descend under canopy;
+- each lands where his exit, your flight path and the wind take him, so the team lands scattered;
+- once all are down, the team stands where they landed, with its real weapons (a mortar's servant beside its
+  mortar), and acts like any team you drop: its JTAC lases, the team moves out;
+- the announced time (`landing in ~N s`) is the real descent, about 4.3 m/s.
+
+A stick leaves the aircraft in a few seconds. A soldier who could not jump because your aircraft was destroyed
+is lost; if no soldier reaches the ground, you read `Parachute drop failed: troops lost.`.
+
+Without the mod, the troop parachute stays virtual, as described above. Crates and vehicles are not concerned.
 
 ## Activation
 

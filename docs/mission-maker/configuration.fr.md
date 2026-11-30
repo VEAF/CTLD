@@ -212,6 +212,29 @@ aléatoire de 90–120 % de `SOLDIER_WEIGHT`, plus l'équipement et le matériel
 | Paramètre | Défaut | Description |
 |---|---|---|
 | `enableParachuteDrop` | `true` | Interrupteur maître pour le parachutage (caisses, troupes, véhicules). À `false`, toutes les entrées F10 « Parachute » sont masquées pour tous les appareils, quelle que soit leur capacité `canParachuteDrop` |
+| `parachuteDescentRateTroops` | `5` | Vitesse de descente (m/s) du **parachutage virtuel des troupes** seulement. Le parachutage animé descend à la vitesse que fixe DCS (environ 4,3 m/s) ; il demande le [mod ParaSim](https://github.com/FullGas1/ParaSim/releases) sur le serveur (voir ci-dessous) |
+
+#### Parachutage animé des troupes (mod ParaSim) { #animated-troop-parachute-parasim-mod }
+
+Pour que les pilotes **voient** leurs troupes sauter et descendre sous voile, installez le mod **ParaSim**
+([le télécharger ici](https://github.com/FullGas1/ParaSim/releases)) sur la machine qui fait tourner la mission :
+le serveur dédié, ou le PC en solo.
+
+- **Version et installation.** ParaSimNative **0.3 ou plus**, sur le serveur seulement : les clients n'installent
+  rien. Il n'y a aucun réglage CTLD : quand le mod est là et fonctionne, CTLD s'en sert pour tout parachutage de
+  troupes.
+- **Ce qui change.** Les soldats sautent l'un après l'autre de l'appareil, sous leurs noms d'unité définitifs, et le
+  groupe est recréé sous son propre nom là où ils se sont posés, avec ses vrais types d'unités (le servant d'un
+  mortier à côté de son mortier). CTLD fait ensuite ce qu'il faisait avant : le groupe est un groupe déposé, son
+  JTAC pointe au laser, il reçoit son ordre (tâche du modèle, zone de waypoint, ou l'ennemi le plus proche).
+- **Le repli.** Sans le mod, avec une version antérieure à 0.3, ou quand le mod signale qu'il n'est pas prêt (par
+  exemple après une mise à jour de DCS), CTLD garde son parachutage virtuel des troupes, inchangé. Le log de CTLD
+  dit pourquoi, une fois par mission : `animated troop parachute not used (…): virtual troops parachute`.
+- **Pendant la descente**, les soldats sont déjà des unités au sol, sous leurs noms définitifs. Vos propres
+  scripts qui comptent les unités au sol (zones, conditions de victoire) les voient avant que le groupe existe.
+- **Limites.** Seul le parachutage des troupes est concerné : caisses et véhicules gardent le leur. Un mortier et un
+  JTAC ne suivent pas de route dans DCS : ils restent là où ils se sont posés quand leur groupe se met en marche
+  (limite connue, notée dans la roadmap du projet).
 
 ### Beacons
 

@@ -1,6 +1,6 @@
 # 02 — Document the animated troop parachute, with the ParaSim download link everywhere
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -24,12 +24,12 @@ Every place where CTLD is consulted tells its reader about the animated troop pa
 
 ## Acceptance criteria
 
-- [ ] The pilot guide (English and French) describes what the pilot sees with and without the animated troop parachute, and links to the ParaSim download page.
-- [ ] The mission maker's guide (English and French) has the "animated troop parachute" section with installation, version, no setting, fallback and log line, the soldiers seen as ground units during the descent, the roadmap pointer, and the download link.
-- [ ] The settings table (English and French) and the schema description (English and French) say that the descent rate applies to the virtual troops parachute only, and mention the mod and its link.
-- [ ] The developer documentation summarizes the contract and links ADR 0030 and the download page.
-- [ ] The README feature list and the `CHANGELOG` entry mention the mod and link its download page.
-- [ ] No `configVersion` change and no catalogue shape; the documentation build has no broken link.
+- [x] The pilot guide (English and French) describes what the pilot sees with and without the animated troop parachute, and links to the ParaSim download page.
+- [x] The mission maker's guide (English and French) has the "animated troop parachute" section with installation, version, no setting, fallback and log line, the soldiers seen as ground units during the descent, the roadmap pointer, and the download link.
+- [x] The settings table (English and French) and the schema description (English and French) say that the descent rate applies to the virtual troops parachute only, and mention the mod and its link.
+- [x] The developer documentation summarizes the contract and links ADR 0030 and the download page.
+- [x] The README feature list and the `CHANGELOG` entry mention the mod and link its download page.
+- [x] No `configVersion` change and no catalogue shape; the documentation build has no broken link (anchors and links checked by hand: `mkdocs` is not installed locally, and the site is built by the CI on `develop`).
 
 ## Blocked by
 
