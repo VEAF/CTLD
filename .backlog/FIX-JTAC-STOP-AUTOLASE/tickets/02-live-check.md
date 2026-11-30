@@ -1,6 +1,6 @@
 # 02 — Live check: stop and start a JTAC three times, as VMCT markers do
 
-**Status:** ⬜ ready · **Type:** HITL (the mission must be reloaded on the new build and the user must be in game; no visual check)
+**Status:** ✅ done (PR #338) · **Type:** HITL (the mission must be reloaded on the new build and the user must be in game; no visual check)
 
 ## Parent
 

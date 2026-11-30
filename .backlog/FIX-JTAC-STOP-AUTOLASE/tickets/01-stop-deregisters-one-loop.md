@@ -1,6 +1,6 @@
 # 01 — A JTAC stopped by script is deregistered, and runs a single loop
 
-**Status:** ✅ done (PR #NN) · **Type:** AFK
+**Status:** ✅ done (PR #338) · **Type:** AFK
 
 ## Parent
 

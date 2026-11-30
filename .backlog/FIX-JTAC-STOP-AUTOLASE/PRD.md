@@ -1,6 +1,6 @@
 # FIX-JTAC-STOP-AUTOLASE — a JTAC stopped then started again by script never lases again
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-11-30 (below).
+**Status:** ✅ done (PR #338) — decisions taken in the grill of 2026-11-30 (below).
 
 GitHub issue [#333](https://github.com/VEAF/CTLD/issues/333), reported by veaf-Sharko for VMCT (VMCT 6.37.0, CTLD 2.0.0-rc17; same code on `develop` 2.1.0).
 
