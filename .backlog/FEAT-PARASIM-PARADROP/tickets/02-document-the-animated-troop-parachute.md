@@ -31,6 +31,15 @@ Every place where CTLD is consulted tells its reader about the animated troop pa
 - [x] The README feature list and the `CHANGELOG` entry mention the mod and link its download page.
 - [x] No `configVersion` change and no catalogue shape; the documentation build has no broken link (anchors and links checked by hand: `mkdocs` is not installed locally, and the site is built by the CI on `develop`).
 
+## Also fixed in this ticket (asked by the user, 2026-11-30)
+
+The developer page on crates (English and French) linked ADR 0024 at `github.com/FullGas1/CTLD`, which does not exist
+(the GitHub API answers 404, with no redirection). The link now points to `github.com/VEAF/CTLD`, where the ADR is.
+The paragraph that cites it was checked against the code and is accurate: the crate spawn plan, the row layout
+(`size + crateSpawnGap`, rows as long as the aircraft), the side picked at random and flipped when it stands in another
+aircraft's volume, the radial rule for a model without a size (the default `sling` model has none), the single crate
+of Request Equipment, and the scene pack's third return value.
+
 ## Blocked by
 
 - [01 — Hand the parachuted group to ParaSimNative, act on its signal, fall back otherwise](01-hand-the-group-to-parasim.md) (it documents its behaviour)
