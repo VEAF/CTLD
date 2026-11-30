@@ -252,5 +252,21 @@ avec son vrai type :
   apparence. À vérifier.
 - *Recréer un groupe a des effets de bord* : identifiants DCS nouveaux, tâches perdues, scripts tiers qui tiennent
   l'ancien objet. Le faire une fois à l'arrivée, pas à chaque arrêt.
-- *Le servant cosmétique du mortier* (`SVNT-`) suit-il son mortier, ou le remplaçant ?
+- *Le servant cosmétique du mortier* (`SVNT-`) suit-il son mortier, ou le remplaçant ? **Précisé par l'utilisateur le
+  2026-11-30 :** le servant marche avec le groupe ; tant qu'il est en route, **le mortier ne doit plus être visible**
+  (il n'est plus à son point de départ), et il est **reconstruit à l'arrivée**, à côté de son servant. Le servant tient
+  donc lieu de remplaçant du mortier pendant la marche. La raison : dans la réalité, c'est le servant qui porte le
+  mortier ; la pièce suit donc son servant. C'est un **comportement de transport**, pas un changement d'identité :
+  le glossaire reste tel quel (décidé le 2026-11-30), le `2B11 mortar` est la troupe comptée et l'arme qui tire, le
+  servant reste l'équipage cosmétique.
 - *L'ordre de priorité* avec les zones de waypoint et les tâches des modèles.
+
+**Constaté en jeu le 2026-11-30** (FEAT-PARASIM-PARADROP, ticket 03, groupe parachuté sur la piste de Batumi) : le
+groupe est parti vers l'ouest-sud-ouest sur son ordre de groupe déposé. Le servant (`Soldier M4 GRG`) a suivi, le
+mortier est resté seul à son point d'atterrissage. Le JTAC a suivi : le JTAC de CTLD est un `Soldier M4 GRG` (bleu) ou
+un `Infantry AK` (rouge), qui se déplacent ; le défaut du JTAC ne concerne qu'un modèle qui le remplace par le type
+DCS `JTAC` (`componentTypes`).
+
+**Vérifié dans le datamine (Quaggles)** pour le `2B11 mortar` : catégorie `Artillery`, attributs `Artillery`,
+`Indirect fire`, `Vehicles`, et `MaxSpeed = 0`. DCS ne peut donc pas le déplacer : ce n'est pas un défaut de route.
+Pour comparaison, le `Soldier M4 GRG` est de catégorie `Infantry`, `MaxSpeed = 14.4`.
