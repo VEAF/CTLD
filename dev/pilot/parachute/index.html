@@ -692,6 +692,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#animated-troop-parachute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Animated troop parachute
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#activation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2009,6 +2020,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#animated-troop-parachute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Animated troop parachute
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#activation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2053,7 +2075,9 @@ equipment across an area from altitude.</p>
 <p>The delivery is <em>virtual</em>: for helicopters CTLD computes where the cargo lands and places it
 there after a short descent, so you will not see a 3D canopy under the aircraft. (Some
 fixed-wing transports use the DCS native parachute instead, with a real animated canopy — see
-<a href="#how-it-works">How it works</a>.)</p>
+<a href="#how-it-works">How it works</a>.) Troops can be seen jumping and descending under canopy when the server has the
+<a href="https://github.com/FullGas1/ParaSim/releases">ParaSim mod</a> installed — see
+<a href="#animated-troop-parachute">Animated troop parachute</a>.</p>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <p>When you trigger a drop, each item is removed from the aircraft immediately and scheduled to
 touch down after a simulated descent. The landing point is not straight below you:</p>
@@ -2091,6 +2115,19 @@ Crates</strong>. This is a DCS limitation — there is no way to free an aircraf
 flight. If you intend to parachute crates, load them via the CTLD F10 menu. See
 <a href="../crates/">Crates</a>.</p>
 </blockquote>
+<h2 id="animated-troop-parachute">Animated troop parachute<a class="headerlink" href="#animated-troop-parachute" title="Permanent link">&para;</a></h2>
+<p>When the server has the <strong>ParaSim</strong> mod installed (<a href="https://github.com/FullGas1/ParaSim/releases">download it here</a>;
+ParaSimNative 0.3 or later, on the server only), the troops you parachute are no longer virtual:</p>
+<ul>
+<li>the soldiers jump from your aircraft one after the other, and you see each of them descend under canopy;</li>
+<li>each lands where his exit, your flight path and the wind take him, so the team lands scattered;</li>
+<li>once all are down, the team stands where they landed, with its real weapons (a mortar's servant beside its
+  mortar), and acts like any team you drop: its JTAC lases, the team moves out;</li>
+<li>the announced time (<code>landing in ~N s</code>) is the real descent, about 4.3 m/s.</li>
+</ul>
+<p>A stick leaves the aircraft in a few seconds. A soldier who could not jump because your aircraft was destroyed
+is lost; if no soldier reaches the ground, you read <code>Parachute drop failed: troops lost.</code>.</p>
+<p>Without the mod, the troop parachute stays virtual, as described above. Crates and vehicles are not concerned.</p>
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <p>Parachute entries live under the <strong>F10 → CTLD</strong> menu and appear only when three conditions are
 met at once:</p>

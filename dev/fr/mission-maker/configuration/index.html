@@ -1089,6 +1089,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parachute">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#animated-troop-parachute-parasim-mod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parachutage animé des troupes (mod ParaSim)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2350,6 +2367,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parachute">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#animated-troop-parachute-parasim-mod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parachutage animé des troupes (mod ParaSim)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2961,8 +2995,34 @@ provient du modèle de scène FOB (<code>cratesRequired</code>, défaut 3), coll
 <td><code>true</code></td>
 <td>Interrupteur maître pour le parachutage (caisses, troupes, véhicules). À <code>false</code>, toutes les entrées F10 « Parachute » sont masquées pour tous les appareils, quelle que soit leur capacité <code>canParachuteDrop</code></td>
 </tr>
+<tr>
+<td><code>parachuteDescentRateTroops</code></td>
+<td><code>5</code></td>
+<td>Vitesse de descente (m/s) du <strong>parachutage virtuel des troupes</strong> seulement. Le parachutage animé descend à la vitesse que fixe DCS (environ 4,3 m/s) ; il demande le <a href="https://github.com/FullGas1/ParaSim/releases">mod ParaSim</a> sur le serveur (voir ci-dessous)</td>
+</tr>
 </tbody>
 </table>
+<h4 id="animated-troop-parachute-parasim-mod">Parachutage animé des troupes (mod ParaSim)<a class="headerlink" href="#animated-troop-parachute-parasim-mod" title="Permanent link">&para;</a></h4>
+<p>Pour que les pilotes <strong>voient</strong> leurs troupes sauter et descendre sous voile, installez le mod <strong>ParaSim</strong>
+(<a href="https://github.com/FullGas1/ParaSim/releases">le télécharger ici</a>) sur la machine qui fait tourner la mission :
+le serveur dédié, ou le PC en solo.</p>
+<ul>
+<li><strong>Version et installation.</strong> ParaSimNative <strong>0.3 ou plus</strong>, sur le serveur seulement : les clients n'installent
+  rien. Il n'y a aucun réglage CTLD : quand le mod est là et fonctionne, CTLD s'en sert pour tout parachutage de
+  troupes.</li>
+<li><strong>Ce qui change.</strong> Les soldats sautent l'un après l'autre de l'appareil, sous leurs noms d'unité définitifs, et le
+  groupe est recréé sous son propre nom là où ils se sont posés, avec ses vrais types d'unités (le servant d'un
+  mortier à côté de son mortier). CTLD fait ensuite ce qu'il faisait avant : le groupe est un groupe déposé, son
+  JTAC pointe au laser, il reçoit son ordre (tâche du modèle, zone de waypoint, ou l'ennemi le plus proche).</li>
+<li><strong>Le repli.</strong> Sans le mod, avec une version antérieure à 0.3, ou quand le mod signale qu'il n'est pas prêt (par
+  exemple après une mise à jour de DCS), CTLD garde son parachutage virtuel des troupes, inchangé. Le log de CTLD
+  dit pourquoi, une fois par mission : <code>animated troop parachute not used (…): virtual troops parachute</code>.</li>
+<li><strong>Pendant la descente</strong>, les soldats sont déjà des unités au sol, sous leurs noms définitifs. Vos propres
+  scripts qui comptent les unités au sol (zones, conditions de victoire) les voient avant que le groupe existe.</li>
+<li><strong>Limites.</strong> Seul le parachutage des troupes est concerné : caisses et véhicules gardent le leur. Un mortier et un
+  JTAC ne suivent pas de route dans DCS : ils restent là où ils se sont posés quand leur groupe se met en marche
+  (limite connue, notée dans la roadmap du projet).</li>
+</ul>
 <h3 id="beacons">Beacons<a class="headerlink" href="#beacons" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

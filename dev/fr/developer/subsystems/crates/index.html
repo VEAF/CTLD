@@ -2335,7 +2335,7 @@ lorsque <code>slingLoad</code> est positionné, <code>"dynamic"</code> pour les 
 sinon <code>"load"</code>.</p>
 <p>Quand le type du transport déclare un plan de spawn des crates (<code>getCrateSpawnPlan</code> :
 <code>crateSpawnSector</code> + <code>crateSpawnDistance</code> dans <code>capabilitiesByType</code>, voir
-<a href="https://github.com/FullGas1/CTLD/blob/develop/dev/adr/0024-native-crates-spawn-at-hull-clearance.md">ADR 0024</a>),
+<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0024-native-crates-spawn-at-hull-clearance.md">ADR 0024</a>),
 <code>spawnCratesAligned</code> appelle <code>_spawnCratesInRow</code> au lieu de la règle radiale. Il construit une rangée
 perpendiculaire à l'axe du secteur avec <code>ctld.utils.getCrateRowPositions</code> : crates espacées de
 <code>size + crateSpawnGap</code> (<code>getCrateSize</code> lit le <code>size</code> du modèle), centrées sur l'axe,

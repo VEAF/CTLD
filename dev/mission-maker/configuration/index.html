@@ -1089,6 +1089,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parachute">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#animated-troop-parachute-parasim-mod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Animated troop parachute (ParaSim mod)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2350,6 +2367,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parachute">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#animated-troop-parachute-parasim-mod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Animated troop parachute (ParaSim mod)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2955,8 +2989,33 @@ the FOB scene model (<code>cratesRequired</code>, default 3), collected within 7
 <td><code>true</code></td>
 <td>Master switch for parachute dropping (crates, troops, vehicles). When <code>false</code>, every "Parachute" F10 entry is hidden for every aircraft, regardless of that aircraft's own <code>canParachuteDrop</code> capability</td>
 </tr>
+<tr>
+<td><code>parachuteDescentRateTroops</code></td>
+<td><code>5</code></td>
+<td>Descent rate (m/s) of the <strong>virtual troops parachute</strong> only. The animated troop parachute descends at the rate DCS fixes (about 4.3 m/s); it needs the <a href="https://github.com/FullGas1/ParaSim/releases">ParaSim mod</a> on the server (see below)</td>
+</tr>
 </tbody>
 </table>
+<h4 id="animated-troop-parachute-parasim-mod">Animated troop parachute (ParaSim mod)<a class="headerlink" href="#animated-troop-parachute-parasim-mod" title="Permanent link">&para;</a></h4>
+<p>To let pilots <strong>see</strong> their troops jump and descend under canopy, install the <strong>ParaSim</strong> mod
+(<a href="https://github.com/FullGas1/ParaSim/releases">download it here</a>) on the machine that runs the mission: the
+dedicated server, or the single-player PC.</p>
+<ul>
+<li><strong>Version and installation.</strong> ParaSimNative <strong>0.3 or later</strong>, on the server only: clients install nothing. There
+  is no CTLD setting: when the mod is there and working, CTLD uses it for every troop parachute.</li>
+<li><strong>What changes.</strong> The soldiers jump one after the other from the aircraft, under their final unit names, and the
+  group is recreated under its own name where they landed, with its real unit types (a mortar's servant beside its
+  mortar). CTLD then does what it did before: the group is a dropped group, its JTAC lases, it gets its order
+  (template task, waypoint zone, or the nearest enemy).</li>
+<li><strong>The fallback.</strong> Without the mod, with a version older than 0.3, or when the mod reports that it is not ready
+  (for example after a DCS update), CTLD keeps its virtual troops parachute, unchanged. The CTLD log says why, once
+  per mission: <code>animated troop parachute not used (…): virtual troops parachute</code>.</li>
+<li><strong>During the descent</strong> the soldiers are already ground units, under their final names. Your own scripts that
+  count ground units (zones, victory conditions) see them before the group exists.</li>
+<li><strong>Limits.</strong> Only the troop parachute is concerned: crates and vehicles keep their own. A mortar and a JTAC do not
+  follow a route in DCS, so they stay where they landed when their group moves out (a known limit, recorded in the
+  project roadmap).</li>
+</ul>
 <h3 id="beacons">Beacons<a class="headerlink" href="#beacons" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

@@ -692,6 +692,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#animated-troop-parachute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parachutage animé des troupes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#activation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2009,6 +2020,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#animated-troop-parachute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parachutage animé des troupes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#activation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2055,7 +2077,9 @@ l'altitude.</p>
 <p>La livraison est <em>virtuelle</em> : pour les hélicoptères, CTLD calcule où le cargo se pose et l'y
 place après une courte descente, si bien que vous ne verrez pas de voilure 3D sous l'aéronef.
 (Certains transports à voilure fixe utilisent le parachute natif de DCS à la place, avec une vraie
-voilure animée — voir <a href="#how-it-works">Comment ça marche</a>.)</p>
+voilure animée — voir <a href="#how-it-works">Comment ça marche</a>.) Les troupes se voient sauter et descendre sous voile
+quand le serveur a le <a href="https://github.com/FullGas1/ParaSim/releases">mod ParaSim</a> installé — voir
+<a href="#animated-troop-parachute">Parachutage animé des troupes</a>.</p>
 <h2 id="how-it-works">Comment ça marche<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <p>Lorsque vous déclenchez un largage, chaque élément est retiré de l'aéronef immédiatement et
 programmé pour toucher le sol après une descente simulée. Le point d'atterrissage n'est pas
@@ -2097,6 +2121,21 @@ l'interface cargo standard de DCS (plutôt que via le menu CTLD <strong>Load Cra
 emplacement de cargo d'un aéronef en vol. Si vous comptez parachuter des crates, chargez-les via
 le menu F10 de CTLD. Voir <a href="../crates/">Crates</a>.</p>
 </blockquote>
+<h2 id="animated-troop-parachute">Parachutage animé des troupes<a class="headerlink" href="#animated-troop-parachute" title="Permanent link">&para;</a></h2>
+<p>Quand le serveur a le mod <strong>ParaSim</strong> installé (<a href="https://github.com/FullGas1/ParaSim/releases">le télécharger ici</a> ;
+ParaSimNative 0.3 ou plus, sur le serveur seulement), les troupes que vous parachutez ne sont plus virtuelles :</p>
+<ul>
+<li>les soldats sautent de votre aéronef l'un après l'autre, et vous voyez chacun descendre sous voile ;</li>
+<li>chacun se pose où sa sortie, votre trajectoire et le vent l'emmènent : l'équipe se pose dispersée ;</li>
+<li>une fois tous au sol, l'équipe se tient là où elle s'est posée, avec ses vraies armes (le servant d'un mortier
+  à côté de son mortier), et agit comme toute équipe que vous déposez : son JTAC pointe au laser, l'équipe se met
+  en marche ;</li>
+<li>la durée annoncée (<code>landing in ~N s</code>) est la vraie descente, environ 4,3 m/s.</li>
+</ul>
+<p>Un stick quitte l'aéronef en quelques secondes. Un soldat qui n'a pas pu sauter parce que votre aéronef a été
+détruit est perdu ; si aucun soldat n'atteint le sol, vous lisez <code>Parachute drop failed: troops lost.</code>.</p>
+<p>Sans le mod, le parachutage des troupes reste virtuel, comme décrit plus haut. Les caisses et les véhicules ne
+sont pas concernés.</p>
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <p>Les entrées de parachute vivent sous le menu <strong>F10 → CTLD</strong> et n'apparaissent que lorsque trois
 conditions sont réunies simultanément :</p>
