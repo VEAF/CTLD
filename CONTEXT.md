@@ -85,6 +85,12 @@ redefined terms are added here in the same move as the decision that introduces 
   within `maximumSearchDistance`, and with none in range wanders within `maximumMoveDistance` of where
   it was dropped (CTLD v1 behaviour, restored in CTLD 2). A waypoint zone, or a task the troop template
   declares, orders it otherwise. Setting both distances to 0 leaves it where it was dropped.
+- **Virtual troops parachute** — CTLD's own troop parachute: the group leaves the hold, nothing is
+  visible during the descent, and the group appears on the ground at computed landing points once the
+  descent time has run out. It is the fallback whenever the **animated troop parachute** cannot be used.
+- **Animated troop parachute** — the troop parachute handed over to the ParaSimNative mod: each soldier
+  really jumps and descends under his final unit name, and the group is recreated under its original
+  identity where its soldiers landed. _Avoid_: "real parachute", "visual parachute".
 - **Logical troop count** — the number of DCS units in a troop group that count toward transport
   capacity, zone stock and player-facing counts. Excludes cosmetic crew (`SVNT_*` mortar servants,
   spawned alongside a mortar unit but never counted as a troop). Distinct from the raw DCS unit
