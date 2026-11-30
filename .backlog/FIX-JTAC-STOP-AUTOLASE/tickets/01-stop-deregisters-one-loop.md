@@ -1,6 +1,6 @@
 # 01 — A JTAC stopped by script is deregistered, and runs a single loop
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -18,13 +18,13 @@ A mission script that stops a JTAC's auto-lase and then starts it again under th
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green: the stop deregisters (laser off, claims released, non-imposed code freed, imposed code not, menus rebuilt, no "JTAC dead" event).
-- [ ] Stop then start under the same name: the JTAC is out of standby, has the new code and radio, lases on the loop's next pass, and no "already active" warning is logged.
-- [ ] Several stops and starts in the same millisecond: loop passes counted over simulated time show a single loop.
-- [ ] The v1 stop function gives the same result as the v2 one.
-- [ ] The existing JTAC specs (standby toggle, vehicle unload resume, imposed code, supplied radio) pass unchanged; full busted suite and luacheck green.
-- [ ] API reference rows (EN + FR) of the stop and the resume match the code; the legacy API page stays true.
-- [ ] `CHANGELOG.md` `[Unreleased]` has the *Fixed* entry; `CTLD.lua` rebuilt.
+- [x] Tests written first, failing for the right reason, then green: the stop deregisters (laser off, claims released, non-imposed code freed, imposed code not, menus rebuilt, no "JTAC dead" event).
+- [x] Stop then start under the same name: the JTAC is out of standby, has the new code and radio, lases on the loop's next pass, and no "already active" warning is logged.
+- [x] Several stops and starts in the same millisecond: loop passes counted over simulated time show a single loop.
+- [x] The v1 stop function gives the same result as the v2 one.
+- [x] The existing JTAC specs (standby toggle, vehicle unload resume, imposed code, supplied radio) pass unchanged; full busted suite and luacheck green.
+- [x] API reference rows (EN + FR) of the stop and the resume match the code; the legacy API page stays true.
+- [x] `CHANGELOG.md` `[Unreleased]` has the *Fixed* entry; `CTLD.lua` rebuilt.
 
 ## Blocked by
 

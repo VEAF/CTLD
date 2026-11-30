@@ -8,6 +8,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — a JTAC stopped by script then started again lases again (FIX-JTAC-STOP-AUTOLASE, #333)
+
+- VMCT spawns a JTAC from a map marker by stopping, then starting, a JTAC named after its laser code (`JTAC 1 6 8 8`). The stop only put the JTAC in standby and kept it registered, so the start returned it unchanged and it never lased again: about two hours without that JTAC on the VMCT server (2026-11-23), while the player read "JTAC spawned, lasing on 1688".
+  `CTLDJTACManager:stopAutoLase` (and the v1 `ctld.JTACAutoLaseStop`) now deregisters the JTAC, as documented and as in v1: laser off, target claims released, a non-imposed code back in the pool, the JTAC gone from the menus, no JTAC death event. A following `autoLase` registers it afresh with its code and radio.
+- A JTAC now runs a single auto-lase loop whatever the stops and starts: a loop stops as soon as its JTAC is no longer the one registered under its name.
+- The developer API reference said `resumeJTAC` leaves standby; it resumes a JTAC after its vehicle was unloaded, and only the F10 "Standby Mode" toggle leaves standby.
+
 ### Added — the animated troop parachute, through the ParaSimNative mod (FEAT-PARASIM-PARADROP, ADR 0030)
 
 - When a pilot parachutes troops and the [ParaSimNative mod](https://github.com/FullGas1/ParaSim/releases) (0.3.0 or later) is installed on the server, the soldiers really jump from the aircraft and descend under canopy, already under their final unit names, and the group is recreated under its own name where they landed, with its real unit types and the mortar's servant beside its mortar. CTLD then does on the ground what it did before: the dropped group is registered, the JTAC lases, the group gets its order (ADR 0029) and `OnTroopsParachuteLanded` is published, with the real landing points. The announced descent time uses the mod's descent rate.

@@ -231,7 +231,7 @@ inaudible to the pilot who tuned the briefed one. Four refusals:
 | `stopAutoLase` | `(groupName)` | Stop auto-lase and deregister the JTAC. |
 | `getJTACByName` | `(groupName)` | Return the `CTLDJTAC` instance for a group name, or `nil`. |
 | `killJTAC` | `(groupName, killer)` | Force-destroy a JTAC unit and clean up all state. |
-| `resumeJTAC` | `(groupName)` | Resume a JTAC that was paused (standby mode). |
+| `resumeJTAC` | `(groupName)` | Resume a JTAC after its vehicle was unloaded (in transit → idle) and restart its lasing. It does not leave standby: only the F10 "Standby Mode" toggle does. |
 | `requestSmoke` | `(groupName)` | Fire smoke on the JTAC's current target (if lasing). |
 | `registerMMJTAC` | `(group)` | Manually register an ME group as a JTAC (called automatically at init). |
 

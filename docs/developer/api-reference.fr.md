@@ -233,7 +233,7 @@ mission maker et inaudible pour le pilote qui a affiché la fréquence annoncée
 | `stopAutoLase` | `(groupName)` | Arrête l'auto-lase et désenregistre le JTAC. |
 | `getJTACByName` | `(groupName)` | Retourne l'instance `CTLDJTAC` pour un nom de groupe, ou `nil`. |
 | `killJTAC` | `(groupName, killer)` | Force la destruction d'une unité JTAC et nettoie tout son état. |
-| `resumeJTAC` | `(groupName)` | Reprend un JTAC qui était en pause (mode standby). |
+| `resumeJTAC` | `(groupName)` | Reprend un JTAC après le déchargement de son véhicule (en transport → inactif) et relance son laser. Il ne sort pas de la veille : seul le bouton F10 « Standby Mode » le fait. |
 | `requestSmoke` | `(groupName)` | Tire du smoke sur la cible actuelle du JTAC (s'il est en train de laser). |
 | `registerMMJTAC` | `(group)` | Enregistre manuellement un groupe ME comme JTAC (appelé automatiquement à l'init). |
 
