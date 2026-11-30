@@ -579,4 +579,192 @@ describe("CTLDJTACManager", function()
 
     end)
 
+    -- ── FIX-JTAC-STOP-AUTOLASE (#333) ────────────────────────────
+    -- VMCT spawns a JTAC from a map marker with stopAutoLase(name) then autoLase(name, ...), the group named after
+    -- its code ('JTAC 1 6 8 8'). The stop left the JTAC registered in standby, so the start returned it unchanged
+    -- and it never lased again (about two hours on the VMCT server, 2026-11-23).
+    describe("a JTAC stopped by script then started again (FIX-JTAC-STOP-AUTOLASE, #333)", function()
+
+        local NAME = "JTAC 1 6 8 8"
+        local _origSchedule, _origFind, _origLaser, _origLog, _origNotify, _origPosStr, _origRefresh, _origStopMoving
+        local queue, warned, refreshes, targets
+
+        local function inPool(code)
+            for _, c in ipairs(mgr._laserPool) do
+                if c == code then return true end
+            end
+            return false
+        end
+
+        -- A ground JTAC: one infantry unit at the origin.
+        local function stubJTACGroup(name)
+            local unit = {
+                _desc        = { attributes = { Infantry = true } },
+                getName      = function() return name .. "_Unit" end,
+                getID        = function() return 9901 end,
+                getTypeName  = function() return "Soldier M4 GRG" end,
+                getPoint     = function() return { x = 0, y = 0, z = 0 } end,
+                getDesc      = function(self) return self._desc end,
+                isExist      = function() return true end,
+                getCoalition = function() return coalition.side.BLUE end,
+            }
+            local group = makeMockGroup(name, name .. "_Unit")
+            group.getUnits = function() return { unit } end
+            unit.getGroup  = function() return group end
+            Group.getByName = function(n) return n == name and group or _origGetByName(n) end
+        end
+
+        local function target()
+            local u = {
+                getPoint     = function() return { x = 2000, y = 0, z = 0 } end,
+                getCoalition = function() return coalition.side.RED end,
+                getName      = function() return "BMP-2 #1" end,
+                getTypeName  = function() return "BMP-2" end,
+            }
+            return { dcsUnit = u, unitName = "BMP-2 #1", unitType = "BMP-2", unitId = 77,
+                     position = { x = 2000, y = 0, z = 0 }, priority = 4, distance = 2000 }
+        end
+
+        -- Runs every scheduled function once, as DCS would at time t, and keeps those that ask to run again.
+        local function runPass(t)
+            local current = queue
+            queue = {}
+            for _, q in ipairs(current) do
+                local nextTime = q.fn(q.arg, t)
+                if type(nextTime) == "number" then queue[#queue + 1] = q end
+            end
+        end
+
+        local function loopsAfter(passes)
+            for i = 1, passes do runPass(10 * i) end
+            return #queue
+        end
+
+        before_each(function()
+            _origSchedule = timer.scheduleFunction
+            _origFind, _origLaser = CTLDJTACDetector.findAllVisibleEnemies, Spot.createLaser
+            _origLog, _origNotify = ctld.utils.log, ctld.utils.notifyCoalition
+            _origPosStr = ctld.utils.getPositionString
+            _origRefresh = CTLDPlayerManager.getInstance().refreshAll
+            queue, warned, refreshes, targets = {}, {}, 0, {}
+            timer.scheduleFunction = function(fn, arg)
+                queue[#queue + 1] = { fn = fn, arg = arg }
+                return #queue
+            end
+            CTLDJTACDetector.findAllVisibleEnemies = function() return targets end
+            ctld.utils.getPositionString = function() return "" end
+            ctld.utils.notifyCoalition = function() end
+            ctld.utils.log = function(level, fmt, ...)
+                if level == "WARN" then warned[#warned + 1] = fmt end
+            end
+            CTLDPlayerManager.getInstance().refreshAll = function() refreshes = refreshes + 1 end
+            _origStopMoving = trigger.action.groupStopMoving
+            trigger.action.groupStopMoving = function() end
+            stubJTACGroup(NAME)
+        end)
+
+        after_each(function()
+            trigger.action.groupStopMoving = _origStopMoving
+            timer.scheduleFunction = _origSchedule
+            CTLDJTACDetector.findAllVisibleEnemies, Spot.createLaser = _origFind, _origLaser
+            ctld.utils.log, ctld.utils.notifyCoalition = _origLog, _origNotify
+            ctld.utils.getPositionString = _origPosStr
+            CTLDPlayerManager.getInstance().refreshAll = _origRefresh
+        end)
+
+        it("the stop deregisters the JTAC: laser off, claim released, code back in the pool, menus rebuilt", function()
+            local j = mgr:autoLase(NAME, nil, false, "all", 0)
+            local code = j.laserCode
+            local spot = { setPoint = function() end, destroy = function(s) s.destroyed = true end }
+            j:startLase({ unitName = "BMP-2 #1", unitType = "BMP-2", unitId = 77, position = { x = 0, y = 0, z = 0 } },
+                spot, spot)
+            mgr._claimedTargets["BMP-2 #1"] = NAME
+            refreshes = 0
+            mgr:stopAutoLase(NAME)
+            assert.is_nil(mgr:getJTACByName(NAME))
+            assert.is_true(spot.destroyed)
+            assert.is_nil(mgr._claimedTargets["BMP-2 #1"])
+            assert.is_true(inPool(code))
+            assert.is_true(refreshes >= 1)
+        end)
+
+        it("the stop sends no JTAC death event", function()
+            mgr:autoLase(NAME, nil, false, "all", 0)
+            local died = false
+            EventDispatcher.getInstance():subscribe("OnJTACDead", function() died = true end)
+            mgr:stopAutoLase(NAME)
+            assert.is_false(died)
+        end)
+
+        it("the stop does not put an imposed code in the pool", function()
+            mgr:autoLase(NAME, 1688, false, "all", 0)
+            mgr:stopAutoLase(NAME)
+            assert.is_nil(mgr:getJTACByName(NAME))
+            assert.is_false(inPool(1688))
+        end)
+
+        it("stop then start under the same name: a new JTAC, out of standby, with the new code and radio", function()
+            local first = mgr:autoLase(NAME, 1688, false, "all", 0)
+            mgr:stopAutoLase(NAME)
+            local second = mgr:autoLase(NAME, 1687, false, "all", 0, { freq = "36.0", mod = "FM" })
+            assert.is_not_nil(second)
+            assert.not_equal(first, second)
+            assert.is_falsy(second.standbyMode)
+            assert.equals(1687, second.laserCode)
+            assert.equals("36.0", second.radio.freq)
+            assert.equals(0, #warned)
+        end)
+
+        it("stop then start: the new JTAC lases on the loop's next pass", function()
+            local lased
+            Spot.createLaser = function(_, _, _, code)
+                lased = code
+                return { setPoint = function() end, destroy = function() end }
+            end
+            mgr:autoLase(NAME, 1688, false, "all", 0)
+            mgr:stopAutoLase(NAME)
+            mgr:autoLase(NAME, 1688, false, "all", 0)
+            targets = { target() }
+            runPass(10)
+            assert.equals(1688, lased)
+            assert.is_not_nil(mgr:getJTACByName(NAME).currentTarget)
+        end)
+
+        it("stops and starts in the same millisecond leave a single loop", function()
+            mgr:autoLase(NAME, 1688, false, "all", 0)
+            runPass(1)
+            for _ = 1, 3 do
+                mgr:stopAutoLase(NAME)
+                mgr:autoLase(NAME, 1688, false, "all", 0)
+            end
+            assert.equals(1, loopsAfter(3))
+        end)
+
+        it("a troop JTAC deregistered then lasing again under the same unit name runs a single loop", function()
+            local unit = Group.getByName(NAME):getUnits()[1]
+            local _origUnitGet = Unit.getByName
+            Unit.getByName = function(n) if n == "JTAC-Troop-1" then return unit end return _origUnitGet(n) end
+            mgr:startLaseTroopUnit("JTAC-Troop-1")
+            runPass(1)
+            mgr:deregisterJTAC("JTAC-Troop-1")
+            mgr:startLaseTroopUnit("JTAC-Troop-1")
+            local loops = loopsAfter(3)
+            Unit.getByName = _origUnitGet
+            assert.equals(1, loops)
+        end)
+
+        it("the v1 stop gives the same result", function()
+            mgr:autoLase(NAME, 1688, false, "all", 0)
+            ctld.JTACAutoLaseStop(NAME)
+            assert.is_nil(mgr:getJTACByName(NAME))
+        end)
+
+        it("stopping a JTAC that is not registered warns and does nothing else", function()
+            mgr:stopAutoLase("No such JTAC")
+            assert.equals(1, #warned)
+            assert.equals(0, refreshes)
+        end)
+
+    end)
+
 end)

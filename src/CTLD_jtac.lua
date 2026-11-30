@@ -572,7 +572,7 @@ function CTLDJTACManager:spawnJTAC(groupName, cfg, spawner)
 
     -- DCS spawn bug: delay first auto-lase loop by 1s so group:getUnits()[1] is populated
     ctld.scheduler.schedule(
-        function(gn, t) return CTLDJTACManager.getInstance():_autoLaseLoop(gn, t) end,
+        function(gn, t) return CTLDJTACManager.getInstance():_autoLaseLoopFor(jtac, gn, t) end,
         groupName,
         timer.getTime() + 1
     )
@@ -864,7 +864,7 @@ function CTLDJTACManager:startLaseTroopUnit(unitName, cfg)
     self.jtacs[unitName] = jtac
 
     ctld.scheduler.schedule(
-        function(un, t) return CTLDJTACManager.getInstance():_autoLaseLoop(un, t) end,
+        function(un, t) return CTLDJTACManager.getInstance():_autoLaseLoopFor(jtac, un, t) end,
         unitName,
         timer.getTime() + 1
     )
@@ -885,17 +885,16 @@ function CTLDJTACManager:startLaseTroopUnit(unitName, cfg)
     return jtac
 end
 
---- Stop auto-lase for a JTAC group without firing the Dead event.
--- Sets the JTAC to standby mode; the auto-lase loop will stop lasing and idle.
+--- Stop auto-lase for a JTAC group and deregister it, without firing the Dead event (v1 JTACAutoLaseStop, which
+-- cleaned the JTAC up). A following autoLase under the same name registers it afresh (#333).
 -- @param groupName string
 function CTLDJTACManager:stopAutoLase(groupName)
-    local jtac = self.jtacs[groupName]
-    if not jtac then
+    if not self.jtacs[groupName] then
         ctld.utils.log("WARN", "CTLDJTACManager:stopAutoLase — JTAC not found: %s", tostring(groupName))
         return
     end
-    jtac.standbyMode = true
-    ctld.utils.log("INFO", "CTLDJTACManager:stopAutoLase — '%s' set to standby", groupName)
+    ctld.utils.log("INFO", "CTLDJTACManager:stopAutoLase — '%s' stopped", groupName)
+    self:deregisterJTAC(groupName)
 end
 
 --- Destroy all active JTACs and reset state.
@@ -914,6 +913,17 @@ end
 -- ──────────────────────────────────────────────────
 -- Private
 -- ──────────────────────────────────────────────────
+
+--- The auto-lase loop of one registry entry: it stops as soon as the entry under its name is absent or another one,
+-- so a JTAC deregistered then registered again under the same name runs a single loop, its new one (#333).
+-- @param jtac      CTLDJTAC  the entry the loop was started for
+-- @param groupName string    its registry key
+-- @param t         number
+-- @return number or nil
+function CTLDJTACManager:_autoLaseLoopFor(jtac, groupName, t)
+    if self.jtacs[groupName] ~= jtac then return nil end
+    return self:_autoLaseLoop(groupName, t)
+end
 
 --- Main auto-lase loop for one JTAC. Self-rescheduling via timer.scheduleFunction.
 -- Interval: JTAC_laseIntervalSeconds when lasing, JTAC_searchIntervalSeconds when searching.
