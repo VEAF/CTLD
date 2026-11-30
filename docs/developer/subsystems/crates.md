@@ -105,7 +105,7 @@ non-overlapping positions avoiding other dynamic-cargo aircraft bounding boxes, 
 
 When the transport's type declares a crate spawn plan (`getCrateSpawnPlan`: `crateSpawnSector` +
 `crateSpawnDistance` in `capabilitiesByType`, see
-[ADR 0024](https://github.com/FullGas1/CTLD/blob/develop/dev/adr/0024-native-crates-spawn-at-hull-clearance.md)),
+[ADR 0024](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0024-native-crates-spawn-at-hull-clearance.md)),
 `spawnCratesAligned` calls `_spawnCratesInRow` instead of the radial rule. It builds a row perpendicular to
 the sector axis with `ctld.utils.getCrateRowPositions`: crates `size + crateSpawnGap` apart (`getCrateSize`
 reads the model's `size`), centred on the axis, as many per row as fit along the

@@ -206,6 +206,28 @@ randomised 90–120 % of `SOLDIER_WEIGHT`, plus kit and role-specific gear.
 | Parameter | Default | Description |
 |---|---|---|
 | `enableParachuteDrop` | `true` | Master switch for parachute dropping (crates, troops, vehicles). When `false`, every "Parachute" F10 entry is hidden for every aircraft, regardless of that aircraft's own `canParachuteDrop` capability |
+| `parachuteDescentRateTroops` | `5` | Descent rate (m/s) of the **virtual troops parachute** only. The animated troop parachute descends at the rate DCS fixes (about 4.3 m/s); it needs the [ParaSim mod](https://github.com/FullGas1/ParaSim/releases) on the server (see below) |
+
+#### Animated troop parachute (ParaSim mod)
+
+To let pilots **see** their troops jump and descend under canopy, install the **ParaSim** mod
+([download it here](https://github.com/FullGas1/ParaSim/releases)) on the machine that runs the mission: the
+dedicated server, or the single-player PC.
+
+- **Version and installation.** ParaSimNative **0.3 or later**, on the server only: clients install nothing. There
+  is no CTLD setting: when the mod is there and working, CTLD uses it for every troop parachute.
+- **What changes.** The soldiers jump one after the other from the aircraft, under their final unit names, and the
+  group is recreated under its own name where they landed, with its real unit types (a mortar's servant beside its
+  mortar). CTLD then does what it did before: the group is a dropped group, its JTAC lases, it gets its order
+  (template task, waypoint zone, or the nearest enemy).
+- **The fallback.** Without the mod, with a version older than 0.3, or when the mod reports that it is not ready
+  (for example after a DCS update), CTLD keeps its virtual troops parachute, unchanged. The CTLD log says why, once
+  per mission: `animated troop parachute not used (…): virtual troops parachute`.
+- **During the descent** the soldiers are already ground units, under their final names. Your own scripts that
+  count ground units (zones, victory conditions) see them before the group exists.
+- **Limits.** Only the troop parachute is concerned: crates and vehicles keep their own. A mortar and a JTAC do not
+  follow a route in DCS, so they stay where they landed when their group moves out (a known limit, recorded in the
+  project roadmap).
 
 ### Beacons
 

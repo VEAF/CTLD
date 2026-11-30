@@ -18,7 +18,9 @@ l'altitude.
 La livraison est *virtuelle* : pour les hélicoptères, CTLD calcule où le cargo se pose et l'y
 place après une courte descente, si bien que vous ne verrez pas de voilure 3D sous l'aéronef.
 (Certains transports à voilure fixe utilisent le parachute natif de DCS à la place, avec une vraie
-voilure animée — voir [Comment ça marche](#how-it-works).)
+voilure animée — voir [Comment ça marche](#how-it-works).) Les troupes se voient sauter et descendre sous voile
+quand le serveur a le [mod ParaSim](https://github.com/FullGas1/ParaSim/releases) installé — voir
+[Parachutage animé des troupes](#animated-troop-parachute).
 
 ## Comment ça marche { #how-it-works }
 
@@ -62,6 +64,24 @@ s'est posé intact). Quels aéronefs se comportent de quelle manière est un ré
 > **Parachute Crates**. Il s'agit d'une limitation de DCS — il n'existe aucun moyen de libérer un
 > emplacement de cargo d'un aéronef en vol. Si vous comptez parachuter des crates, chargez-les via
 > le menu F10 de CTLD. Voir [Crates](crates.md).
+
+## Parachutage animé des troupes { #animated-troop-parachute }
+
+Quand le serveur a le mod **ParaSim** installé ([le télécharger ici](https://github.com/FullGas1/ParaSim/releases) ;
+ParaSimNative 0.3 ou plus, sur le serveur seulement), les troupes que vous parachutez ne sont plus virtuelles :
+
+- les soldats sautent de votre aéronef l'un après l'autre, et vous voyez chacun descendre sous voile ;
+- chacun se pose où sa sortie, votre trajectoire et le vent l'emmènent : l'équipe se pose dispersée ;
+- une fois tous au sol, l'équipe se tient là où elle s'est posée, avec ses vraies armes (le servant d'un mortier
+  à côté de son mortier), et agit comme toute équipe que vous déposez : son JTAC pointe au laser, l'équipe se met
+  en marche ;
+- la durée annoncée (`landing in ~N s`) est la vraie descente, environ 4,3 m/s.
+
+Un stick quitte l'aéronef en quelques secondes. Un soldat qui n'a pas pu sauter parce que votre aéronef a été
+détruit est perdu ; si aucun soldat n'atteint le sol, vous lisez `Parachute drop failed: troops lost.`.
+
+Sans le mod, le parachutage des troupes reste virtuel, comme décrit plus haut. Les caisses et les véhicules ne
+sont pas concernés.
 
 ## Activation
 

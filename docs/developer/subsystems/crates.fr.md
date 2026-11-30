@@ -117,7 +117,7 @@ sinon `"load"`.
 
 Quand le type du transport déclare un plan de spawn des crates (`getCrateSpawnPlan` :
 `crateSpawnSector` + `crateSpawnDistance` dans `capabilitiesByType`, voir
-[ADR 0024](https://github.com/FullGas1/CTLD/blob/develop/dev/adr/0024-native-crates-spawn-at-hull-clearance.md)),
+[ADR 0024](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0024-native-crates-spawn-at-hull-clearance.md)),
 `spawnCratesAligned` appelle `_spawnCratesInRow` au lieu de la règle radiale. Il construit une rangée
 perpendiculaire à l'axe du secteur avec `ctld.utils.getCrateRowPositions` : crates espacées de
 `size + crateSpawnGap` (`getCrateSize` lit le `size` du modèle), centrées sur l'axe,

@@ -211,3 +211,62 @@ prochain lot sur les FARP.
 **Où regarder.** `CTLDSceneManager:findNearbyRepackableScenes` (la liste), `CTLDCrateManager:refreshPackEquiptSection`
 (l'entrée et son rappel), `_completed` et `onComplete` de `CtldScene`, l'étape 11 de la FARP Countryside (la
 restauration de l'entrepôt). Seule la FARP Countryside déclare `onRepack` aujourd'hui.
+
+## Parachutage — transports IA : embarquer des groupes, les larguer sur un point, puis les envoyer sur un objectif
+
+Aujourd'hui, seul un pilote parachute des troupes (menu **Parachute Troops**). Un transport IA ne parachute jamais :
+le mode `aiDropMode` d'une zone IA ne sert qu'au dépôt après atterrissage.
+
+L'idée, demandée le 2026-11-30 pendant le grill de l'intégration de ParaSimNative :
+
+- faire **embarquer un ou plusieurs groupes** sur un transport IA ;
+- lui **assigner un point de parachutage**, où il larguera ces groupes en vol ;
+- assigner à chaque groupe un **point de ciblage**, qu'il rejoindra une fois reconstruit au sol.
+
+À cadrer : la forme de l'appel (fonction de script de mission, réglage d'une zone IA, ou les deux), l'ordre de
+priorité avec l'ordre de groupe déposé (ADR 0029) et les zones de waypoint, le comportement sans ParaSimNative
+(parachutage virtuel de CTLD), et ce que devient un groupe dont le transport est abattu avant le largage.
+
+## Groupes déposés — le mortier et le JTAC ne suivent pas la route de leur groupe
+
+Signalé par l'utilisateur le 2026-11-30 : dans DCS, un `2B11 mortar` et un `JTAC` ne suivent pas de route. Un groupe
+déposé qui en contient et qui reçoit un ordre de marche (l'ordre de groupe déposé de l'ADR 0029, une zone de
+waypoint, une tâche du modèle) part donc en les laissant sur place, et s'étire. Le défaut touche tout groupe déposé,
+débarqué, en fast-rope, parachuté ou spawné par script, et pas seulement le parachutage.
+
+**Première étape, avant toute décision :** vérifier dans le jeu de données datamine (Quaggles) que ces deux types
+sont bien immobiles, et repérer s'il y en a d'autres parmi les modèles de troupe de CTLD.
+
+**L'idée à cadrer : un remplaçant pendant la marche.** Quand une route est donnée à un groupe qui contient un mortier
+ou un JTAC, chacun est remplacé par un fantassin standard du groupe, **sous le même nom d'unité**, puis reconstruit
+avec son vrai type :
+
+- à l'**arrivée** du groupe (distance au dernier point de route, ou arrêt durable) ;
+- ou quand un **ordre de tir** lui est donné. CTLD ne donne aujourd'hui aucun ordre de tir aux mortiers, qui tirent
+  seuls sur ce qu'ils voient : il faudrait d'abord définir cet ordre.
+
+**Points à trancher :**
+
+- *Le JTAC est peut-être plus simple.* Le laser de CTLD est créé par script depuis l'unité : s'il fonctionne depuis
+  n'importe quel fantassin, le JTAC pourrait marcher sous un type mobile sans être reconstruit, au prix de son
+  apparence. À vérifier.
+- *Recréer un groupe a des effets de bord* : identifiants DCS nouveaux, tâches perdues, scripts tiers qui tiennent
+  l'ancien objet. Le faire une fois à l'arrivée, pas à chaque arrêt.
+- *Le servant cosmétique du mortier* (`SVNT-`) suit-il son mortier, ou le remplaçant ? **Précisé par l'utilisateur le
+  2026-11-30 :** le servant marche avec le groupe ; tant qu'il est en route, **le mortier ne doit plus être visible**
+  (il n'est plus à son point de départ), et il est **reconstruit à l'arrivée**, à côté de son servant. Le servant tient
+  donc lieu de remplaçant du mortier pendant la marche. La raison : dans la réalité, c'est le servant qui porte le
+  mortier ; la pièce suit donc son servant. C'est un **comportement de transport**, pas un changement d'identité :
+  le glossaire reste tel quel (décidé le 2026-11-30), le `2B11 mortar` est la troupe comptée et l'arme qui tire, le
+  servant reste l'équipage cosmétique.
+- *L'ordre de priorité* avec les zones de waypoint et les tâches des modèles.
+
+**Constaté en jeu le 2026-11-30** (FEAT-PARASIM-PARADROP, ticket 03, groupe parachuté sur la piste de Batumi) : le
+groupe est parti vers l'ouest-sud-ouest sur son ordre de groupe déposé. Le servant (`Soldier M4 GRG`) a suivi, le
+mortier est resté seul à son point d'atterrissage. Le JTAC a suivi : le JTAC de CTLD est un `Soldier M4 GRG` (bleu) ou
+un `Infantry AK` (rouge), qui se déplacent ; le défaut du JTAC ne concerne qu'un modèle qui le remplace par le type
+DCS `JTAC` (`componentTypes`).
+
+**Vérifié dans le datamine (Quaggles)** pour le `2B11 mortar` : catégorie `Artillery`, attributs `Artillery`,
+`Indirect fire`, `Vehicles`, et `MaxSpeed = 0`. DCS ne peut donc pas le déplacer : ce n'est pas un défaut de route.
+Pour comparaison, le `Soldier M4 GRG` est de catégorie `Infantry`, `MaxSpeed = 14.4`.
