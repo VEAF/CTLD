@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — the animated troop parachute, through the ParaSimNative mod (FEAT-PARASIM-PARADROP, ADR 0030)
+
+- When a pilot parachutes troops and the [ParaSimNative mod](https://github.com/FullGas1/ParaSim/releases) (0.3.0 or later) is installed on the server, the soldiers really jump from the aircraft and descend under canopy, already under their final unit names, and the group is recreated under its own name where they landed, with its real unit types and the mortar's servant beside its mortar. CTLD then does on the ground what it did before: the dropped group is registered, the JTAC lases, the group gets its order (ADR 0029) and `OnTroopsParachuteLanded` is published, with the real landing points. The announced descent time uses the mod's descent rate.
+- Without the mod, with an older version, or when it is not ready, the virtual troops parachute runs exactly as before, and one log line per mission says why. A soldier who could not jump (the aircraft was destroyed) is lost; when no soldier reaches the ground, the pilot reads "Parachute drop failed: troops lost.".
+
 ---
 
 ## [2.1.1] — 2026-11-24

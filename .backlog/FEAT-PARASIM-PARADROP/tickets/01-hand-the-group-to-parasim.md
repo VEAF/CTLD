@@ -1,6 +1,6 @@
 # 01 — Hand the parachuted group to ParaSimNative, act on its signal, fall back otherwise
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -25,15 +25,15 @@ When a pilot parachutes a troop group, CTLD uses the **animated troop parachute*
 
 ## Acceptance criteria
 
-- [ ] With a usable ParaSim (a double of the contract), the group handed over has the right name, country, ordered units, real types, final names (prefixes included) and skills, and the servant is marked as placed beside its mortar.
-- [ ] The group leaves the hold when ParaSim accepts it; CTLD spawns nothing itself; the announcement uses ParaSim's descent rate.
-- [ ] On the signal, CTLD registers the dropped group and its template, starts the JTAC laser on the JTAC unit found by name, gives the dropped-group order from the landing points, and publishes the parachute-landed event once with the real points.
-- [ ] When nothing reached the ground and jumps were refused, the pilot reads "Parachute drop failed: troops lost." and a warning is logged.
-- [ ] With ParaSim absent, at version 0.2, not ready, or refusing the call, the virtual troops parachute runs exactly as today and the group is not lost.
-- [ ] The information line saying why ParaSim is not used is written once per mission, not once per drop.
-- [ ] A positive check is kept for the rest of the mission; after a negative one, the next drop checks again (a mod that appears later is used).
-- [ ] The new cases fail before the change and pass after it; the existing virtual-parachute specs pass unchanged.
-- [ ] `busted tests/ci/` green; luacheck clean; the `CHANGELOG` entry is there.
+- [x] With a usable ParaSim (a double of the contract), the group handed over has the right name, country, ordered units, real types, final names (prefixes included) and skills, and the servant is marked as placed beside its mortar.
+- [x] The group leaves the hold when ParaSim accepts it; CTLD spawns nothing itself; the announcement uses ParaSim's descent rate.
+- [x] On the signal, CTLD registers the dropped group and its template, starts the JTAC laser on the JTAC unit found by name, gives the dropped-group order from the landing points, and publishes the parachute-landed event once with the real points.
+- [x] When nothing reached the ground and jumps were refused, the pilot reads "Parachute drop failed: troops lost." and a warning is logged.
+- [x] With ParaSim absent, at version 0.2, not ready, or refusing the call, the virtual troops parachute runs exactly as today and the group is not lost.
+- [x] The information line saying why ParaSim is not used is written once per mission, not once per drop.
+- [x] A positive check is kept for the rest of the mission; after a negative one, the next drop checks again (a mod that appears later is used).
+- [x] The new cases fail before the change and pass after it; the existing virtual-parachute specs pass unchanged.
+- [x] `busted tests/ci/` green; luacheck clean; the `CHANGELOG` entry is there.
 
 ## Blocked by
 

@@ -1782,6 +1782,149 @@ end
 -- Feature A — Virtual parachute
 -- ============================================================
 
+-- ============================================================
+-- Animated troop parachute — the ParaSimNative mod (ADR 0030)
+-- ============================================================
+
+--- True when the ParaSimNative mod can take a drop: present, version 0.3 or more, and ready; else false and why.
+-- Checked at drop time, never at load time: the mod's hook injects it at the end of the mission load, possibly after
+-- CTLD started. A positive answer is kept for the mission; a negative one is not, so the next drop checks again.
+function CTLDTroopManager:_paraSimUsable()
+    if self._paraSimUsable_ then return true end
+    local P = rawget(_G, "ParaSimNative")
+    if not (P and P.dropGroup and P.ready) then return false, "ParaSimNative is not installed" end
+    local major, minor = tostring(P.version):match("^(%d+)%.(%d+)")
+    if not major or tonumber(major) * 1000 + tonumber(minor) < 3 then
+        return false, string.format("ParaSimNative %s found, 0.3 or later needed", tostring(P.version))
+    end
+    local ok, ready, why = pcall(P.ready)
+    if not ok then return false, "ParaSimNative.ready() failed: " .. tostring(ready) end
+    if not ready then return false, "ParaSimNative is not ready: " .. tostring(why) end
+    self._paraSimUsable_ = true
+    return true
+end
+
+--- Says once per mission why the virtual troops parachute is used instead of the animated one.
+function CTLDTroopManager:_noteParaSimUnused(reason)
+    if self._paraSimNoted then return end
+    self._paraSimNoted = true
+    ctld.utils.log("INFO", "CTLDTroopManager: animated troop parachute not used (%s): virtual troops parachute",
+        tostring(reason))
+end
+
+--- ParaSimNative's signal for a group CTLD handed over: the group stands where its soldiers landed, under its own
+-- name (new DCS objects: its units are looked up by name). CTLD does what the virtual troops parachute does at
+-- the landing: register the dropped group, lase with the JTAC, order the group, publish OnTroopsParachuteLanded.
+function CTLDTroopManager:_onAnimatedParachuteLanded(drop, result)
+    if not (result and result.group) then
+        ctld.utils.log("WARN", "parachuteTroops: no unit of '%s' reached the ground (lost %s, refused %s)",
+            tostring(drop.groupName), tostring(result and result.lost), tostring(result and result.refused))
+        if result and (result.refused or 0) > 0 then
+            trigger.action.outTextForGroup(drop.groupId, ctld.tr("Parachute drop failed: troops lost."), 10)
+        end
+        return
+    end
+    local troopGroup = drop.troopGroup
+    table.insert(self._droppedGroups[drop.coalition] or {}, drop.groupName)
+    self._droppedTemplates[drop.groupName] = {
+        key            = troopGroup.templateKey,
+        name           = troopGroup.templateName,
+        weight         = troopGroup.weight,
+        total          = troopGroup.unitTotal,
+        specificParams = troopGroup.specificParams,
+    }
+    local positions = {}
+    for _, name in ipairs(result.units or {}) do
+        local p = result.points and result.points[name]
+        if p then positions[#positions + 1] = p end
+        if drop.jtacNames[name] then
+            local u = Unit.getByName(name)
+            if u and u:isExist() then
+                CTLDJTACManager.getInstance():startLaseTroopUnit(name)
+                ctld.utils.log("INFO", "parachuteTroops: startLaseTroopUnit('%s')", name)
+            end
+        end
+    end
+    -- A template task (Feature I), a waypoint zone, or the default behaviour of a dropped group (ADR 0029)
+    if positions[1] then
+        self:_orderDropped(drop.groupName, positions[1], drop.coalition, troopGroup.specificParams)
+    end
+    EventDispatcher.getInstance():publish("OnTroopsParachuteLanded", {
+        troops        = troopGroup,
+        spawnedGroup  = result.group,
+        positions     = positions,
+        transport     = drop.transportName,
+        player        = drop.player,
+        startAltitude = drop.altitude,
+        timestamp     = timer.getAbsTime(),
+    })
+end
+
+--- Hands the first troop group of the hold to ParaSimNative (the animated troop parachute), as it was boarded.
+-- @return true when ParaSim took it (the group has left the hold); false when CTLD must drop it virtually.
+function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, groupName, unitSpecs, altAGL)
+    local usable, why = self:_paraSimUsable()
+    if not usable then
+        self:_noteParaSimUnused(why)
+        return false
+    end
+    local P = rawget(_G, "ParaSimNative")
+    -- The JTACs that lase are those the boarded group still has, by logical slot (servants not counted), as in the
+    -- virtual troops parachute.
+    local jtacSlots = {}
+    if troopGroup:hasAliveJtac() then
+        for slotName in pairs(troopGroup._jtacUnits) do
+            local idx = tonumber(slotName:match("_u(%d+)$"))
+            if idx then jtacSlots[idx] = true end
+        end
+    end
+    local units, jtacNames, slot = {}, {}, 0
+    for i, spec in ipairs(unitSpecs) do
+        local prefix = spec.svnt and "SVNT-" or (spec.jtac and "JTAC-" or "")
+        local name   = prefix .. groupName .. "-" .. i
+        units[i] = { type = spec.type, name = name, besidePrevious = spec.svnt or nil }
+        if not spec.svnt then
+            slot = slot + 1
+            if jtacSlots[slot] then jtacNames[name] = true end
+        end
+    end
+    local drop = {
+        troopGroup = troopGroup, groupName = groupName, groupId = playerObj.groupId, jtacNames = jtacNames,
+        coalition = playerObj.coalition or 2, transportName = transport:getName(), player = playerObj.unitName,
+        altitude = altAGL,
+    }
+    local mgr = self
+    -- Protected: a mod that raises instead of answering nil, message must not stop the drop.
+    local okCall, handle, err = pcall(P.dropGroup, transport:getName(),
+        { name = groupName, countryId = troopGroup.countryId, units = units },
+        { onGroupLanded = function(result) mgr:_onAnimatedParachuteLanded(drop, result) end })
+    if not okCall then handle, err = nil, handle end
+    if not handle then
+        self:_noteParaSimUnused(err)
+        return false
+    end
+
+    local descentTime = altAGL / (tonumber(P.DESCENT_RATE) or 4.3)
+    trigger.action.outTextForGroup(playerObj.groupId,
+        ctld.tr("Parachuting %1 (%2 troops) — landing in ~%3s",
+            troopGroup.templateName, troopGroup.unitTotal, math.floor(descentTime)), 10)
+    local _list = self._inTransit[playerObj.unitName]
+    table.remove(_list, 1)
+    if #_list == 0 then self._inTransit[playerObj.unitName] = nil end
+    local _pObj = CTLDPlayerManager.getInstance():getPlayer(playerObj.unitName)
+    if _pObj then self:refreshMenuSection(_pObj) end
+    EventDispatcher.getInstance():publish("OnTroopsDeployed", {
+        troops          = troopGroup,
+        carrierUnitName = transport:getName(),
+        player          = playerObj.unitName,
+        trigger         = "parachute",
+        destination     = { type = "combat", troopZone = nil },
+        timestamp       = timer.getAbsTime(),
+    })
+    ctld.utils.log("INFO", "parachuteTroops: '%s' handed to ParaSimNative (%d units)", groupName, #units)
+    return true
+end
+
 --- Parachute troops currently loaded on a transport.
 -- Altitude AGL is checked at call time. If below parachuteMinAltitudeTroops,
 -- a message is sent to the group and nothing happens.
@@ -1858,6 +2001,9 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
     -- group name, matching standard DCS Mission Editor naming (GroupName-N). A servant and a JTAC keep
     -- the "SVNT" / "JTAC" prefix a field pickup recognises them by (_isServantUnitName, BUG-03/05).
     local groupName = troopGroup.templateName .. "-" .. ctld.utils.getNextUniqId()
+
+    -- The animated troop parachute when the ParaSimNative mod can take it (ADR 0030); else the virtual one below.
+    if self:_parachuteAnimated(transport, playerObj, troopGroup, groupName, unitSpecs, altAGL) then return end
 
     -- Compute one landing position per unit; a servant lands 1 m beside its mortar, as on the ground.
     -- slotToPos maps the logical slot (servants not counted, as in the _jtacUnits "_u<idx>" names)
