@@ -265,6 +265,160 @@ describe("CTLDCrateManager native cargo detection (on-board cargo list)", functi
 
     end)
 
+    -- FIX-NATIVE-GROUND-UNLOAD-LOST (#332): on the VMCT server, crates unloaded through the C-130J-30 tablet stayed loaded in
+    -- CTLD with no log line; the release only looked at a crate whose DCS object it held still existed. A native crate is now
+    -- always resolved with a line: its carrier gone, or its name gone from the list, it is put back on the ground, rebound to
+    -- an object of its name when DCS re-created it, removed from tracking when nothing of that name exists (carrier gone), or
+    -- reported once after 10 s (carrier present).
+    describe("a native crate is never lost in silence (#332)", function()
+
+        local origStaticGet, origGetTime, now, byName
+
+        before_each(function()
+            byName = {}
+            origStaticGet = StaticObject.getByName
+            StaticObject.getByName = function(n) return byName[n] end
+            origGetTime = timer.getTime
+            now = 100
+            timer.getTime = function() return now end
+        end)
+
+        after_each(function()
+            StaticObject.getByName = origStaticGet
+            timer.getTime = origGetTime
+        end)
+
+        local function loadNative(name)
+            local crate = makeCrate(name)
+            cargoList = { cargoObj(name) }
+            cm:_checkNativeDCSCargo()
+            assert.is_true(crate:isLoaded())
+            return crate
+        end
+
+        local function objectGone(crate) crate.dcsStatic.isExist = function() return false end end
+
+        local function recreate(name, pos)
+            local obj = {
+                getName  = function() return name end,
+                isExist  = function() return true end,
+                getPoint = function() return pos end,
+            }
+            byName[name] = obj
+            return obj
+        end
+
+        local function logged(level, crateName, word)
+            for _, l in ipairs(logs) do
+                if l.level == level and string.find(l.text, crateName, 1, true)
+                    and (not word or string.find(l.text, word, 1, true)) then
+                    return true
+                end
+            end
+            return false
+        end
+
+        it("carrier gone, the crate's object re-created under its name: rebound and back on the ground there", function()
+            local crate = loadNative("ul_a")
+            objectGone(crate)
+            local obj = recreate("ul_a", { x = 77, y = 0, z = 88 })
+            aircraft.isExist = function() return false end
+            cm:_checkNativeDCSCargo()
+            assert.equals(CTLDCrate.STATE.LANDED, crate.state)
+            assert.is_nil(crate.loadedBy)
+            assert.equals(obj, crate.dcsStatic)
+            assert.same({ x = 77, y = 0, z = 88 }, crate.position)
+            assert.is_true(logged("INFO", "ul_a", "rebound"))
+        end)
+
+        it("carrier gone and no object of the crate's name: removed from tracking, with a line", function()
+            local crate = loadNative("ul_b")
+            objectGone(crate)
+            aircraft.isExist = function() return false end
+            cm:_checkNativeDCSCargo()
+            assert.is_nil(cm.crates["ul_b"])
+            assert.is_true(logged("INFO", "ul_b"))
+            assert.equals(0, #unloaded)
+        end)
+
+        it("carrier gone with the crate's object still there: back on the ground, as before", function()
+            local crate = loadNative("ul_c")
+            aircraft.isExist = function() return false end
+            cm:_checkNativeDCSCargo()
+            assert.equals(CTLDCrate.STATE.LANDED, crate.state)
+            assert.is_true(logged("INFO", "ul_c", "transport lost"))
+        end)
+
+        it("name gone from the list, object re-created: rebound and released as a ground unload, offered in Unpack", function()
+            local crate = loadNative("ul_d")
+            objectGone(crate)
+            local obj = recreate("ul_d", { x = 12, y = 0, z = 34 })
+            cargoList = {}
+            cm:_checkNativeDCSCargo()
+            assert.equals(CTLDCrate.STATE.LANDED, crate.state)
+            assert.equals(obj, crate.dcsStatic)
+            assert.same({ x = 12, y = 0, z = 34 }, crate.position)
+            assert.is_true(crate:isOnGround())
+            assert.equals(1, #unloaded)
+            assert.equals("dcs_native", unloaded[1].method)
+            assert.equals("[CTLD] Crate unloaded (DCS native): Ammo", messages[#messages])
+            assert.is_true(logged("INFO", "ul_d", "rebound"))
+        end)
+
+        it("name gone from the list and no object of its name: still loaded, one warning after 10 s, never twice", function()
+            local crate = loadNative("ul_e")
+            objectGone(crate)
+            cargoList = {}
+            cm:_checkNativeDCSCargo()                 -- t = 100: first seen missing
+            now = 109
+            cm:_checkNativeDCSCargo()
+            assert.equals(0, count("WARN"), "no warning before 10 s: an ordinary unload takes a few seconds")
+            now = 111
+            cm:_checkNativeDCSCargo()
+            now = 140
+            cm:_checkNativeDCSCargo()
+            assert.equals(1, count("WARN"))
+            assert.is_true(logged("WARN", "ul_e", "nc6_player"))
+            assert.is_true(crate:isLoaded())
+            assert.equals(0, #unloaded)
+        end)
+
+        it("an object of the crate's name appearing later is still caught", function()
+            local crate = loadNative("ul_f")
+            objectGone(crate)
+            cargoList = {}
+            cm:_checkNativeDCSCargo()
+            now = 130
+            cm:_checkNativeDCSCargo()
+            recreate("ul_f", { x = 1, y = 0, z = 2 })
+            cm:_checkNativeDCSCargo()
+            assert.equals(CTLDCrate.STATE.LANDED, crate.state)
+            assert.equals(1, #unloaded)
+        end)
+
+        it("a crate missing from the list whose carrier then disappears is removed from tracking", function()
+            local crate = loadNative("ul_g")
+            objectGone(crate)
+            cargoList = {}
+            cm:_checkNativeDCSCargo()
+            aircraft.isExist = function() return false end
+            cm:_checkNativeDCSCargo()
+            assert.is_nil(cm.crates["ul_g"])
+            assert.is_true(crate:isLoaded(), "the crate object itself is left as it was: only tracking ends")
+        end)
+
+        it("a crate still on the list is left alone, even when its object is gone", function()
+            local crate = loadNative("ul_h")
+            objectGone(crate)
+            now = 200
+            cm:_checkNativeDCSCargo()
+            assert.is_true(crate:isLoaded())
+            assert.equals(0, count("WARN"))
+            assert.equals(0, #unloaded)
+        end)
+
+    end)
+
     describe("conversion kept for convertNativeLoadToCTLD types", function()
 
         it("converts once even though the crate stays listed during the delay", function()

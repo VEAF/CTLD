@@ -1392,32 +1392,80 @@ function CTLDCrateManager:_checkNativeDCSCargo()
     end
 
     -- ── Release: a native-carry crate that has left its transport's list ───────────
-    for _, crate in pairs(self.crates) do
-        local dcsStatic = crate.dcsStatic
-        if crate:isLoaded() and crate.loadedByDCSNative and dcsStatic and dcsStatic:isExist() then
-            local cratePos  = dcsStatic:getPoint()
+    -- Every case ends with a log line naming the crate (#332): a crate is never left loaded in silence.
+    for name, crate in pairs(self.crates) do
+        if crate:isLoaded() and crate.loadedByDCSNative then
             local transport = crate.loadedBy
             if not transport or not transport:isExist() then
-                -- Transport gone while the crate was natively loaded: reset to the ground.
-                crate.position      = cratePos
-                crate.state         = CTLDCrate.STATE.LANDED
-                crate.loadedBy      = nil
-                crate.loadTime      = nil
-                crate.fromParachute = false
-                crate._awaitingHandOver = nil
-                ctld.utils.log("INFO",
-                    "CTLDCrateManager: DCS native UNLOAD (transport lost) — crate=%s",
-                    crate.crateName)
+                self:_onNativeCarrierLost(name, crate)
             else
                 -- A transport whose list was not read this tick (unreadable) releases nothing.
                 local names = namesOnBoard[transport:getName()]
-                if names and not names[crate.crateName] and not self._convertingCrates[crate.crateName] then
-                    self:_onNativeCrateReleased(crate, transport, cratePos)
+                if names and names[crate.crateName] then
+                    crate._missingSince, crate._missingWarned = nil, nil
+                elseif names and not self._convertingCrates[crate.crateName] then
+                    local object = self:_nativeCrateObject(crate)
+                    if object then
+                        crate._missingSince, crate._missingWarned = nil, nil
+                        self:_onNativeCrateReleased(crate, transport, object:getPoint())
+                    else
+                        self:_noteNativeCrateMissing(crate, transport)
+                    end
                 end
             end
         end
     end
 
+end
+
+--- The DCS object of a native-carry crate: the one CTLD holds while it exists, otherwise an object of the crate's name,
+-- which DCS may have re-created under a new identity; the crate is then rebound to it (#332).
+-- @return StaticObject|nil
+function CTLDCrateManager:_nativeCrateObject(crate)
+    local held = crate.dcsStatic
+    local okHeld, exists = pcall(function() return held ~= nil and held:isExist() end)
+    if okHeld and exists then return held end
+    local okName, object = pcall(StaticObject.getByName, crate.crateName)
+    local okAlive, alive = pcall(function() return object ~= nil and object:isExist() end)
+    if okName and okAlive and alive then
+        crate.dcsStatic = object
+        ctld.utils.log("INFO", "CTLDCrateManager: crate=%s rebound by name to a new DCS object", crate.crateName)
+        return object
+    end
+    return nil
+end
+
+--- The carrier of a native-carry crate no longer exists (crash, destruction, the pilot leaving the slot): the crate goes
+-- back to the ground where its object lies, or leaves tracking when no object of its name exists (#332).
+function CTLDCrateManager:_onNativeCarrierLost(name, crate)
+    local object = self:_nativeCrateObject(crate)
+    if not object then
+        self:_unregister(name)
+        ctld.utils.log("INFO",
+            "CTLDCrateManager: DCS native carrier lost and no DCS object of that name — crate=%s unregistered", name)
+        return
+    end
+    crate.position      = object:getPoint()
+    crate.state         = CTLDCrate.STATE.LANDED
+    crate.loadedBy      = nil
+    crate.loadTime      = nil
+    crate.fromParachute = false
+    crate._awaitingHandOver = nil
+    crate._missingSince, crate._missingWarned = nil, nil
+    ctld.utils.log("INFO", "CTLDCrateManager: DCS native UNLOAD (transport lost) — crate=%s", crate.crateName)
+end
+
+--- A native-carry crate has left its carrier's list but no DCS object of its name exists: it stays loaded and is looked
+-- for on every pass; after 10 s it is reported once (an ordinary unload takes a few seconds) (#332).
+function CTLDCrateManager:_noteNativeCrateMissing(crate, transport)
+    local now = timer.getTime()
+    crate._missingSince = crate._missingSince or now
+    if not crate._missingWarned and now - crate._missingSince >= 10 then
+        crate._missingWarned = true
+        ctld.utils.log("WARN",
+            "CTLDCrateManager: crate=%s left the on-board list of %s, but no DCS object of that name exists",
+            crate.crateName, transport:getName())
+    end
 end
 
 

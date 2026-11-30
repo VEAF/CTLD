@@ -1,6 +1,6 @@
 # 02 — Never lose a native crate in silence: carrier gone, and name gone from the list
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -19,10 +19,10 @@ A crate in DCS-native carry can no longer stay loaded in CTLD with nothing in th
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green, for each case of the two rules (incl. no WARN before 10 s, one after, never twice, still loaded).
-- [ ] Every case logs a line naming the crate.
-- [ ] Existing native carry specs (in-flight release, conversion, unreadable list) pass unchanged; full busted suite and luacheck green.
-- [ ] Crates catalogue table (EN + FR), roadmap entries, CHANGELOG updated; `CTLD.lua` rebuilt.
+- [x] Tests written first, failing for the right reason, then green, for each case of the two rules (incl. no WARN before 10 s, one after, never twice, still loaded).
+- [x] Every case logs a line naming the crate.
+- [x] Existing native carry specs (in-flight release, conversion, unreadable list) pass unchanged; full busted suite and luacheck green.
+- [x] Crates catalogue table (EN + FR), roadmap entries, CHANGELOG updated; `CTLD.lua` rebuilt.
 
 ## Blocked by
 
