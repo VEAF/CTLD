@@ -1171,6 +1171,9 @@ configVersion:
 debugScreenLogDuration:
   label: {en: On-screen log duration, fr: Durée d'affichage du log à l'écran}
   unit: s
+  description:
+    en: 'How long (seconds) a log line stays on screen when debugScreenLog is on'
+    fr: 'Durée (secondes) d''affichage d''une ligne de journal à l''écran quand debugScreenLog est activé'
 capabilitiesByType:
   label: {en: Aircraft capabilities, fr: Capacités des appareils}
 transportPilotNames:
@@ -1184,6 +1187,9 @@ crateDropExtraDistance:
 crateSpacing:
   label: {en: Spacing between spawned crates, fr: Espacement entre les caisses créées}
   unit: m
+  description:
+    en: 'Distance (m) between the crates of one request when they are placed around the aircraft (types with no crate spawn plan), and between the objects a scene lays in a row'
+    fr: 'Distance (m) entre les caisses d''une même demande quand elles sont placées autour de l''appareil (types sans plan de placement), et entre les objets qu''une scène pose en ligne'
 crateSpawnGap:
   label: {en: Gap between neighbouring crates beside an aircraft, fr: Jeu entre caisses voisines près d'un appareil}
   unit: m
@@ -1193,6 +1199,9 @@ crateSpawnGap:
 maxDistanceFromCrate:
   label: {en: Max distance to a crate, fr: Distance max à une caisse}
   unit: m
+  description:
+    en: 'Horizontal distance (m) under which a hovering aircraft counts as above a crate for the hover pickup. Hover pickup only (enableHoverSlingload)'
+    fr: 'Distance horizontale (m) sous laquelle un appareil en stationnaire compte comme au-dessus d''une caisse pour le chargement en stationnaire. Chargement en stationnaire seulement (enableHoverSlingload)'
 maxSlingloadSpeed:
   label: {en: Max sling-load speed, fr: Vitesse max en sling-load}
   unit: m/s
@@ -1209,9 +1218,15 @@ maxTransportWeight:
 spawnDistanceInCircle:
   label: {en: Spawn circle radius, fr: Rayon du cercle d'apparition}
   unit: m
+  description:
+    en: 'Radius (m) of the circle in which unloaded troops are set down, its centre that far beyond the aircraft''s clearance distance. Also widens the circle of a scene''s group laid out in a circle'
+    fr: 'Rayon (m) du cercle où les troupes débarquées sont posées, son centre à cette distance au-delà de la distance de dégagement de l''appareil. Élargit aussi le cercle d''un groupe de scène disposé en cercle'
 hoverTime:
   label: {en: Hover time required, fr: Durée de stationnaire requise}
   unit: s
+  description:
+    en: 'How long (seconds) a pilot must hold a hover above a crate, within maxDistanceFromCrate and between minimumHoverHeight and maximumHoverHeight, to hook it. Hover pickup only (enableHoverSlingload)'
+    fr: 'Durée (secondes) pendant laquelle un pilote doit tenir le stationnaire au-dessus d''une caisse, à moins de maxDistanceFromCrate et entre minimumHoverHeight et maximumHoverHeight, pour l''accrocher. Chargement en stationnaire seulement (enableHoverSlingload)'
 # Two reference frames, deliberately: picking up measures against the object, which is the
 # clearance the pilot cares about; releasing a slingload has no object to measure from, so it
 # uses the terrain. The two never apply at the same moment (pickup vs release).
@@ -1230,6 +1245,9 @@ maximumHoverHeight:
 groundAglThreshold:
   label: {en: Ground contact AGL threshold, fr: Seuil AGL de contact au sol}
   unit: m
+  description:
+    en: 'Height (m) above the ground under which an aircraft DCS reports airborne, but nearly stopped (under 0.5 m/s), is treated as on the ground. Covers high-chassis aircraft at rest such as the CH-47'
+    fr: 'Hauteur (m) au-dessus du sol sous laquelle un appareil que DCS dit en vol, mais quasi immobile (moins de 0,5 m/s), est considéré au sol. Couvre les appareils à châssis haut au repos comme le CH-47'
 spawnableCrates:
   label: {en: Spawnable crates, fr: Caisses disponibles}
 spawnableCratesModels:
@@ -1256,6 +1274,9 @@ nbLimitSpawnedTroops:
 dynamicZoneRadius:
   label: {en: Dynamic zone radius, fr: Rayon des zones dynamiques}
   unit: m
+  description:
+    en: 'Radius (m) of every logistic zone declared by an LGZ_ trigger zone; the trigger zone''s own radius is not used'
+    fr: 'Rayon (m) de chaque zone logistique déclarée par une zone de déclenchement LGZ_ ; le rayon de la zone de déclenchement elle-même n''est pas utilisé'
 troopZones:
   label: {en: Troop pickup zones, fr: Zones d'embarquement de troupes}
 troopZoneShipTypes:
@@ -1275,30 +1296,63 @@ aiZones:
 JTAC_laseIntervalSeconds:
   label: {en: Lasing interval, fr: Intervalle de lasing}
   unit: s
+  description:
+    en: 'While a JTAC lases, how often (seconds) it checks its target again (destroyed, out of sight) and moves its laser onto it'
+    fr: 'Pendant qu''un JTAC lase, fréquence (secondes) à laquelle il revérifie sa cible (détruite, hors de vue) et y replace son laser'
 JTAC_searchIntervalSeconds:
   label: {en: Target search interval, fr: Intervalle de recherche de cibles}
   unit: s
+  description:
+    en: 'How often (seconds) a JTAC without a target searches again; also its pace while in standby or carried in an aircraft'
+    fr: 'Fréquence (secondes) à laquelle un JTAC sans cible recherche de nouveau ; c''est aussi son rythme en veille ou transporté dans un appareil'
 JTAC_targetDeconfliction:
   label: {en: Avoid two JTACs lasing the same target, fr: Éviter que deux JTAC lasent la même cible}
+  description:
+    en: 'When true, a JTAC skips a target another JTAC is already lasing, so two JTACs do not mark the same target. When false, each takes the nearest target'
+    fr: 'Si true, un JTAC ignore une cible qu''un autre JTAC lase déjà, pour que deux JTAC ne marquent pas la même cible. Si false, chacun prend la cible la plus proche'
 JTAC_location:
   label: {en: Report target coordinates, fr: Indiquer les coordonnées de la cible}
+  description:
+    en: 'When true, a JTAC''s new-target message gives the target''s position: latitude/longitude (format set by location_DMS), MGRS and altitude'
+    fr: 'Si true, le message de nouvelle cible d''un JTAC donne la position de la cible : latitude/longitude (format selon location_DMS), MGRS et altitude'
 JTAC_jtacStatusF10:
   label: {en: JTAC status in the F10 menu, fr: État des JTAC dans le menu F10}
+  description:
+    en: 'Shows the JTAC Status section in the F10 menu: a status command and one submenu per active JTAC of the player''s coalition'
+    fr: 'Affiche la section JTAC Status du menu F10 : une commande d''état et un sous-menu par JTAC actif de la coalition du joueur'
 enableAutoOrbitingFlyingJtacOnTarget:
   label: {en: Flying JTACs orbit their target, fr: Les JTAC volants orbitent autour de leur cible}
+  description:
+    en: 'When true, a flying JTAC (drone) circles its target once it lases it, at JTAC_droneRadiusOnLase. When false, it keeps its initial route'
+    fr: 'Si true, un JTAC volant (drone) tourne autour de sa cible dès qu''il la lase, à JTAC_droneRadiusOnLase. Si false, il garde sa route initiale'
 beaconLayerEnabled:
   label: {en: Show beacons on the F10 map, fr: Afficher les beacons sur la carte F10}
+  description:
+    en: 'Allows the per-player beacon map layer, which draws every beacon (circle, name, MGRS) on the F10 map. No F10 entry turns it on today: only a script call to CTLDBeaconManager:toggleLayer(player, unit) does'
+    fr: 'Autorise le calque des balises par joueur, qui dessine chaque balise (cercle, nom, MGRS) sur la carte F10. Aucune entrée F10 ne l''active aujourd''hui : seul un appel de script à CTLDBeaconManager:toggleLayer(player, unit) le fait'
 beaconAutoRefreshLayer:
   label: {en: Auto-refresh the beacon layer, fr: Rafraîchir automatiquement la couche beacons}
+  description:
+    en: 'When true, a beacon dropped while the beacon map layer is shown is drawn on it at once. Only matters with beaconLayerEnabled (see that setting)'
+    fr: 'Si true, une balise déposée pendant que le calque des balises est affiché y est dessinée aussitôt. Ne compte qu''avec beaconLayerEnabled (voir ce réglage)'
 beaconRefreshInterval:
   label: {en: Beacon layer refresh interval, fr: Intervalle de rafraîchissement des beacons}
   unit: s
+  description:
+    en: 'How often (seconds) CTLD restarts the radio transmissions of every deployed beacon and checks it: a beacon whose battery is empty or one of whose units is destroyed is removed'
+    fr: 'Fréquence (secondes) à laquelle CTLD relance les émissions radio de chaque balise déployée et la contrôle : une balise à batterie vide ou dont une unité est détruite est retirée'
 beaconIconRadius:
   label: {en: Beacon icon radius, fr: Rayon des icônes de beacon}
   unit: m
+  description:
+    en: 'Radius (m) of the circle that draws each beacon on the beacon map layer (inner circle at half). Only matters with beaconLayerEnabled'
+    fr: 'Rayon (m) du cercle qui dessine chaque balise sur le calque des balises (cercle intérieur à moitié). Ne compte qu''avec beaconLayerEnabled'
 beaconTextSize:
   type: integer
   label: {en: Beacon label text size, fr: Taille du texte des étiquettes de beacon}
+  description:
+    en: 'Font size of the label (name and MGRS) of each beacon on the beacon map layer. Only matters with beaconLayerEnabled'
+    fr: 'Taille de police de l''étiquette (nom et MGRS) de chaque balise sur le calque des balises. Ne compte qu''avec beaconLayerEnabled'
 beaconIconColor:
   label: {en: Beacon icon colour, fr: Couleur des icônes de beacon}
   description:
@@ -1307,11 +1361,20 @@ beaconIconColor:
 smokeRefreshInterval:
   label: {en: Smoke refresh interval, fr: Intervalle de rafraîchissement des fumigènes}
   unit: s
+  description:
+    en: 'How often (seconds) CTLD lights again the smoke of the troop zones that have one, and of the logistic zones when logisticZoneSmokeColor gives their coalition a colour (nothing with disableAllSmoke)'
+    fr: 'Fréquence (secondes) à laquelle CTLD rallume le fumigène des zones de troupes qui en ont un, et des zones logistiques quand logisticZoneSmokeColor donne une couleur à leur coalition (rien avec disableAllSmoke)'
 smokeAutoResume:
   label: {en: Resume smoke automatically, fr: Reprendre les fumigènes automatiquement}
+  description:
+    en: 'Initial state of each player''s smoke auto-resume, which the player can toggle in the F10 menu: when on, the smokes the player drops through CTLD are lit again every smokeAutoResumeInterval seconds'
+    fr: 'État initial de la relance automatique des fumigènes de chaque joueur, qu''il peut basculer dans le menu F10 : activée, les fumigènes que le joueur lâche par CTLD sont rallumés toutes les smokeAutoResumeInterval secondes'
 smokeAutoResumeInterval:
   label: {en: Smoke auto-resume interval, fr: Intervalle de reprise auto des fumigènes}
   unit: s
+  description:
+    en: 'With smoke auto-resume on, how long (seconds) after it was lit a smoke is lit again (a DCS smoke lasts about 5 minutes)'
+    fr: 'Avec la relance automatique des fumigènes, délai (secondes) après lequel un fumigène est rallumé (un fumigène DCS dure environ 5 minutes)'
 modTypes:
   label: {en: Mod unit types, fr: Types d'unités de mods}
   group: general

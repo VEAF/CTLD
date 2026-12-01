@@ -118,8 +118,11 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 | `i18n_lang` | `"en"` | Langue de l'interface CTLD : `en`, `fr`, `es` ou `ko` |
 | `ctldLogPath` | `""` | Surcharge le chemin du fichier de log ; vide = dossier Saved Games DCS par défaut |
 | `debugScreenLog` | `false` | Répète aussi les messages de log à l'écran DCS via `outText` |
+| `debugScreenLogDuration` | `10` | Durée (secondes) d'affichage d'une ligne de journal à l'écran quand `debugScreenLog` est activé |
 | `location_DMS` | `false` | Affiche les coordonnées en Degrés-Minutes-Secondes au lieu de Degrés-Minutes-Décimales |
 | `disableAllSmoke` | `false` | Désactive globalement toute la smoke aux zones de pickup et de drop-off |
+| `smokeRefreshInterval` | `300` | Fréquence (secondes) à laquelle CTLD rallume le fumigène des zones de troupes qui en ont un, et des zones logistiques quand `logisticZoneSmokeColor` donne une couleur à leur coalition (rien avec `disableAllSmoke`) |
+| `groundAglThreshold` | `5.0` | Hauteur (m) au-dessus du sol sous laquelle un appareil que DCS dit en vol, mais quasi immobile (moins de 0,5 m/s), est considéré au sol. Couvre les appareils à châssis haut au repos comme le CH-47 |
 | `modTypes` | `{}` | Noms de types DCS hors-stock (mod) utilisés par votre config custom (crates, parts AA, rôles de troupes). Consulté uniquement par le [compagnon asset-check](asset-validation.md) dev-time pour ne pas les signaler — voir cette page |
 
 ### Crates & slingload
@@ -130,8 +133,13 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 | `enableAllCrates` | `true` | Affiche les entrées raccourci « All crates » dans les menus Request Equipment. Mettre à `false` pour ne conserver que les entrées de crate individuelles |
 | `slingLoad` | `false` | Utilise la physique sling-load de DCS au lieu du système virtuel de hover |
 | `enableHoverSlingload` | `true` | Autorise le chargement de crate en hover au-dessus. Si `false`, les crate ne se chargent que via le menu F10 (`loadCrateFromMenu`) |
+| `hoverTime` | `10` | Durée (secondes) pendant laquelle un pilote doit tenir le stationnaire au-dessus d'une caisse, à moins de `maxDistanceFromCrate` et entre `minimumHoverHeight` et `maximumHoverHeight`, pour l'accrocher. Chargement en stationnaire seulement (`enableHoverSlingload`) |
+| `maxDistanceFromCrate` | `5.5` | Distance horizontale (m) sous laquelle un appareil en stationnaire compte comme au-dessus d'une caisse pour le chargement en stationnaire. Chargement en stationnaire seulement (`enableHoverSlingload`) |
 | `loadCrateFromMenu` | `true` | Autorise le chargement de crate via le menu F10 (utile pour les fixed-wing incapables de hover) |
 | `enableSmokeDrop` | `true` | Active l'entrée F10 « Drop Smoke » |
+| `smokeAutoResume` | `false` | État initial de la relance automatique des fumigènes de chaque joueur, qu'il peut basculer dans le menu F10 : activée, les fumigènes que le joueur lâche par CTLD sont rallumés toutes les `smokeAutoResumeInterval` secondes |
+| `smokeAutoResumeInterval` | `270` | Avec la relance automatique des fumigènes, délai (secondes) après lequel un fumigène est rallumé (un fumigène DCS dure environ 5 minutes) |
+| `crateSpacing` | `5` | Distance (m) entre les caisses d'une même demande quand elles sont placées autour de l'appareil (types sans plan de placement), et entre les objets qu'une scène pose en ligne |
 | `forbidUnpackInLogisticZone` | `false` | Si `true`, une caisse ordinaire (véhicule, système AA) ne peut pas être déballée dans une zone logistique amie (le pilote lit « You can't unpack that here! »), et une caisse d'équipement larguée qui y atterrit ne se déballe pas toute seule. Les caisses FOB et FARP gardent leurs propres règles. Remplace le `minimumDeployDistance` de la v1 |
 
 ### Distances (mètres)
@@ -143,6 +151,8 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 | `maximumSearchDistance` | `4000` | Distance max dans laquelle un groupe déposé (troupes, ou véhicule déchargé d'un transport) cherche l'ennemi le plus proche pour s'y rendre. `0` n'en cherche aucun |
 | `maximumMoveDistance` | `2000` | Sans ennemi à portée, un groupe déposé marche vers un point tiré au hasard dans cette distance de l'endroit où il a été déposé. Avec celle-ci et `maximumSearchDistance` à `0`, un groupe déposé reste où il a été déposé |
 | `maximumDistancePackableUnitsSearch` | `200` | Distance max pour chercher des véhicules pack-ables |
+| `spawnDistanceInCircle` | `10` | Rayon (m) du cercle où les troupes débarquées sont posées, son centre à cette distance au-delà de la distance de dégagement de l'appareil. Élargit aussi le cercle d'un groupe de scène disposé en cercle |
+| `dynamicZoneRadius` | `200` | Rayon (m) de chaque zone logistique déclarée par une zone de déclenchement `LGZ_` ; le rayon de la zone de déclenchement elle-même n'est pas utilisé |
 
 #### Un groupe déposé en marche { #a-dropped-group-on-the-march }
 
@@ -265,6 +275,11 @@ le serveur dédié, ou le PC en solo.
 |---|---|---|
 | `enabledRadioBeaconDrop` | `true` | Autorise le déploiement de beacon |
 | `deployedBeaconBattery` | `30` | Durée de vie de la batterie du beacon (minutes) |
+| `beaconRefreshInterval` | `60` | Fréquence (secondes) à laquelle CTLD relance les émissions radio de chaque balise déployée et la contrôle : une balise à batterie vide ou dont une unité est détruite est retirée |
+| `beaconLayerEnabled` | `false` | Autorise le calque des balises par joueur, qui dessine chaque balise (cercle, nom, MGRS) sur la carte F10. Aucune entrée F10 ne l'active aujourd'hui : seul un appel de script à `CTLDBeaconManager:toggleLayer(player, unit)` le fait |
+| `beaconIconRadius` | `25` | Rayon (m) du cercle qui dessine chaque balise sur le calque des balises (cercle intérieur à moitié). Ne compte qu'avec `beaconLayerEnabled` |
+| `beaconTextSize` | `12` | Taille de police de l'étiquette (nom et MGRS) de chaque balise sur le calque des balises. Ne compte qu'avec `beaconLayerEnabled` |
+| `beaconAutoRefreshLayer` | `false` | Si `true`, une balise déposée pendant que le calque des balises est affiché y est dessinée aussitôt. Ne compte qu'avec `beaconLayerEnabled` (voir ce réglage) |
 | `radioSound` | `"beacon.ogg"` | Fichier son du beacon — l'outil le place dans le `.miz` ; si vous installez à la main, ajoutez-le vous-même, sinon les balises resteront muettes. `CTLD_beacon_custom.ogg` désigne [un son que vous avez choisi](ctld-tools.fr.md#beacon-sounds) |
 | `radioSoundFC3` | `"beaconsilent.ogg"` | Fichier de beacon silencieux pour les appareils FC3, même règle (personnalisé : `CTLD_beaconsilent_custom.ogg`) |
 
@@ -286,6 +301,11 @@ le serveur dédié, ou le PC en solo.
 | `JTAC_dropEnabled` | `true` | Autorise le spawn de crate JTAC depuis F10 |
 | `JTAC_maxDistance` | `10000` | Portée en ligne de vue du JTAC (mètres) |
 | `JTAC_lock` | `"all"` | Filtre de cible : `"vehicle"` \| `"troop"` \| `"all"` |
+| `JTAC_targetDeconfliction` | `true` | Si `true`, un JTAC ignore une cible qu'un autre JTAC lase déjà, pour que deux JTAC ne marquent pas la même cible. Si `false`, chacun prend la cible la plus proche |
+| `JTAC_location` | `true` | Si `true`, le message de nouvelle cible d'un JTAC donne la position de la cible : latitude/longitude (format selon `location_DMS`), MGRS et altitude |
+| `JTAC_laseIntervalSeconds` | `15` | Pendant qu'un JTAC lase, fréquence (secondes) à laquelle il revérifie sa cible (détruite, hors de vue) et y replace son laser |
+| `JTAC_searchIntervalSeconds` | `10` | Fréquence (secondes) à laquelle un JTAC sans cible recherche de nouveau ; c'est aussi son rythme en veille ou transporté dans un appareil |
+| `JTAC_jtacStatusF10` | `true` | Affiche la section JTAC Status du menu F10 : une commande d'état et un sous-menu par JTAC actif de la coalition du joueur |
 | `JTAC_allowStandbyMode` | `true` | Autorise l'activation/désactivation du lasing |
 | `JTAC_laseSpotCorrections` | `true` | Anticipe les cibles mobiles, en tenant compte du vent et de la vitesse de la cible |
 | `JTAC_allow9Line` | `true` | Autorise les requêtes 9-line |
@@ -302,6 +322,7 @@ le serveur dédié, ou le PC en solo.
 | `JTAC_droneRadiusOnLase` | `1000` | Rayon d'orbite (m) une fois qu'un JTAC drone illumine une cible — plus serré, pour rester près de ce qu'il désigne |
 | `JTAC_droneAltitude` | `3000` | Altitude d'orbite AGL (m) des JTAC drones, utilisée aussi pour l'altitude d'apparition |
 | `JTAC_droneSpeed` | `150` | Vitesse d'orbite (km/h) des JTAC drones, utilisée aussi pour la vitesse d'apparition |
+| `enableAutoOrbitingFlyingJtacOnTarget` | `true` | Si `true`, un JTAC volant (drone) tourne autour de sa cible dès qu'il la lase, à `JTAC_droneRadiusOnLase`. Si `false`, il garde sa route initiale |
 | `jtacLaserCodeMin` | `1111` | Plus petit code laser que CTLD attribue automatiquement |
 | `jtacLaserCodeMax` | `1688` | Plus grand code laser que CTLD attribue automatiquement (attribué en premier) |
 

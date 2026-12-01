@@ -45,6 +45,15 @@ pas de `description`. Une dizaine sont des listes (`capabilitiesByType`, `extrac
 `smokeRefreshInterval`, `spawnDistanceInCircle`. Les inventer serait contraire à la règle zéro-supposition : chacune
 doit être écrite d'après le code qui lit le réglage. Une dette de documentation, pas un lot en soi.
 
+## Balises — le calque de la carte n'est proposé par aucun menu
+
+Constaté le 2026-12-01 en écrivant les descriptions des réglages (lot `DOC-SETTING-DESCRIPTIONS`) :
+`CTLDBeaconManager:toggleLayer(player, transport)` dessine chaque balise (cercle, nom, MGRS) sur la carte F10 pour un
+joueur, mais aucune entrée du menu F10 ne l'appelle, et elle n'est pas dans la référence API. Les quatre réglages qui
+la gouvernent (`beaconLayerEnabled`, `beaconIconRadius`, `beaconTextSize`, `beaconAutoRefreshLayer`) n'ont donc
+d'effet que si un script de mission l'appelle. À décider : ajouter une entrée F10 (comme les calques RECON), la
+documenter comme fonction de script, ou retirer le calque et ses réglages.
+
 ## Lien générique zone ↔ objet de référence (owner-triggered)
 
 Idée écartée comme prématurée, à reconsidérer : le registre générique `linkZonesToOwner` /
