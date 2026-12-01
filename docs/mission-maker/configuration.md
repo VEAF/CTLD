@@ -163,6 +163,7 @@ fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it 
 | Parameter | Default | Description |
 |---|---|---|
 | `numberOfTroops` | `10` | Default / max troop group size per transport (overridden per aircraft by `maxTroopsOnboard`) |
+| `troopSkill` | `Excellent` | AI skill of every troop unit CTLD spawns — unloaded, fast-roped, parachuted (virtual or animated), redeployed after an extraction, or spawned by a script: `Average`, `Good`, `High`, `Excellent`, or `Random` (DCS draws a level for each soldier). An unknown value gives `Excellent`. Vehicles, AA systems, JTAC drones and the Fat Cow keep their own levels. **Changed in this version:** troops used to get `High` (parachuted troops a random level per soldier); the default `Excellent` is CTLD v1's level |
 | `enableFastRopeInsertion` | `true` | Allow fast-rope deployment |
 | `fastRopeMaximumHeight` | `18.28` | Max height (m) for fast-rope insertion (≈ 60 ft) |
 | `allowRandomAiTeamPickups` | `false` | Allow AI transports to randomly pick a troop template at pickup zones. When `false`, the AI always picks the first available template for its coalition |

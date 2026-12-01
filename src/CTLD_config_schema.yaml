@@ -188,6 +188,14 @@ numberOfTroops:
   description:
     en: Default / max troop group size per transport (overridden per aircraft by maxTroopsOnboard)
     fr: Taille de groupe de troops par défaut / max par transport (surchargée par appareil via maxTroopsOnboard)
+troopSkill:
+  group: troops
+  standard: true
+  choices: [Average, Good, High, Excellent, Random]
+  label: {en: Troop skill, fr: Compétence des troupes}
+  description:
+    en: AI skill of every troop unit CTLD spawns (unloaded, fast-roped, parachuted, redeployed, spawned by a script). Random lets DCS draw a level for each soldier. Vehicles, AA systems, JTAC drones and the Fat Cow keep their own levels. A mission script can change it for the groups to come with setTroopSkill
+    fr: Compétence IA de chaque unité de troupes créée par CTLD (déposée, en fast-rope, parachutée, redéployée, créée par un script). Random laisse DCS tirer un niveau pour chaque soldat. Les véhicules, systèmes AA, drones JTAC et le Fat Cow gardent leurs propres niveaux. Un script de mission peut le changer pour les groupes à venir avec setTroopSkill
 allowRandomAiTeamPickups:
   group: troops
   standard: true

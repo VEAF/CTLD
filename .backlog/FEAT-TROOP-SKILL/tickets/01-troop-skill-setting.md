@@ -1,6 +1,6 @@
 # 01 — The `troopSkill` setting, applied to every troop CTLD spawns
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done · **Type:** AFK
 
 ## Parent
 
@@ -15,10 +15,14 @@
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green: the registry's troops, the virtual parachute's units and the units handed to ParaSimNative carry the current `troopSkill`; a configuration without the key gives `Excellent`.
-- [ ] Catalogue version raised, shape file added, schema entry with values and EN + FR description; the ctld-tools tests (incl. `ruff check` and `ruff format --check`) and the catalogue-shape test pass.
-- [ ] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
-- [ ] Settings table (EN + FR) and CHANGELOG updated.
+- [x] Tests written first, failing for the right reason, then green: the registry's troops, the virtual parachute's units and the units handed to ParaSimNative carry the current `troopSkill`; a configuration without the key gives `Excellent`.
+- [x] Catalogue version raised, shape file added, schema entry with values and EN + FR description; the ctld-tools tests (incl. `ruff check` and `ruff format --check`) and the catalogue-shape test pass.
+- [x] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
+- [x] Settings table (EN + FR) and CHANGELOG updated.
+
+## Result
+
+Tests written first, 9 red for the missing skill, then green: the registry's troops (ground drop, fast-rope, scripted spawn), the virtual parachute's units and the units handed to ParaSimNative carry `troopSkill`; an unknown value gives `Excellent`; the catalogue default and a 2.5.0 snapshot without the key give `Excellent`; registry scenes keep `High`. Catalogue 2.6.0 (shape file, oracle, ctld-tools version tests). Busted 2150/0, luacheck 0/0, `ruff check` and `ruff format --check` clean; pytest green except `test_every_payload_gets_a_resource_key`, which reads the locally modified, uncommitted test mission (unrelated to this lot).
 
 ## Blocked by
 

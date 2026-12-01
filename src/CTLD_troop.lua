@@ -668,6 +668,17 @@ end
 -- Behaviour of a dropped group (issue #309, ADR 0029)
 -- ============================================================
 
+--- The DCS skill levels a troop unit can be given (FEAT-TROOP-SKILL). Random lets DCS draw a level per unit.
+local _TROOP_SKILLS = { Average = true, Good = true, High = true, Excellent = true, Random = true }
+
+--- The skill CTLD gives the troop units it spawns: troopSkill, or Excellent when it is not a DCS level.
+-- @return string
+function CTLDTroopManager:_troopSkill()
+    local skill = ctld.gs("troopSkill")
+    if _TROOP_SKILLS[skill] then return skill end
+    return "Excellent"
+end
+
 --- The nearest enemy ground group's leader within `searchDistance` of `point`, as CTLD v1 found it
 -- (ctld.findNearestEnemy): the first alive unit of each enemy ground group, no line of sight required.
 -- @param point          vec3
@@ -1117,7 +1128,7 @@ function CTLDTroopManager:disembark(unit)
             group.coalitionId,
             group.countryId,
             spawnX, spawnZ, hdg,
-            { circleRadius = spreadR }
+            { circleRadius = spreadR, skill = self:_troopSkill() }
         )
 
         if not dcsGroup then
@@ -2025,10 +2036,11 @@ function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, g
         end
     end
     local units, jtacNames, slot = {}, {}, 0
+    local skill = self:_troopSkill()   -- handed per unit to ParaSimNative; Random passed as is
     for i, spec in ipairs(unitSpecs) do
         local prefix = spec.svnt and "SVNT-" or (spec.jtac and "JTAC-" or "")
         local name   = prefix .. groupName .. "-" .. i
-        units[i] = { type = spec.type, name = name, besidePrevious = spec.svnt or nil }
+        units[i] = { type = spec.type, name = name, skill = skill, besidePrevious = spec.svnt or nil }
         if not spec.svnt then
             slot = slot + 1
             if jtacSlots[slot] then jtacNames[name] = true end
@@ -2101,6 +2113,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
     local descentRate = ctld.gs("parachuteDescentRateTroops")
     local unitDefs    = {}
     local landPositions = {}
+    local skill       = self:_troopSkill()
 
     -- Unit list from the template registry, resolved for the group's coalition as the landed
     -- unload does (CTLDObjectRegistry.spawnObject) — issue #322. Mortar servants (svntOf) are
@@ -2172,6 +2185,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
             x       = landPos.x,
             y       = landPos.z,   -- DCS ground group: position.y = world Z axis
             heading = math.random(0, 360) * math.pi / 180,
+            skill   = skill,
             playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive(),
         }
         if not firstDescentTime then firstDescentTime = descentTime end
@@ -2703,7 +2717,7 @@ function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchD
     local dcsGroup = CTLDObjectRegistry.spawnObject(
         tmpl._dbKey, coalitionId, countryId,
         point.x, point.z, 0,
-        { circleRadius = radius }
+        { circleRadius = radius, skill = self:_troopSkill() }
     )
     if not dcsGroup then
         ctld.utils.log("ERROR", "CTLDTroopManager:spawnGroupAtPoint — spawnObject failed for key '%s'", tostring(tmpl._dbKey))

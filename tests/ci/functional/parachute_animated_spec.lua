@@ -340,4 +340,54 @@ describe("animated troop parachute (ParaSimNative)", function()
             assert.equals(1, #paraSim.calls)
         end)
     end)
+
+    -- FEAT-TROOP-SKILL: parachuted troops get the troopSkill level, instead of a level DCS draws for each soldier.
+    describe("the skill of the parachuted troops", function()
+
+        local function withTroopSkill(skill)
+            local gs = ctld.gs
+            ctld.gs = function(k)
+                if k == "troopSkill" then return skill end
+                return gs(k)
+            end
+        end
+
+        it("is handed to ParaSimNative for every unit, servant included", function()
+            withTroopSkill("Good")
+            load(template({ name = "PSN Skill", inf = 2, mortar = 1 }))
+            drop()
+            for _, unit in ipairs(paraSim.calls[1].group.units) do assert.equals("Good", unit.skill, unit.name) end
+        end)
+
+        it("Random is handed to ParaSimNative as is", function()
+            withTroopSkill("Random")
+            load(template({ name = "PSN Skill Random", inf = 2 }))
+            drop()
+            for _, unit in ipairs(paraSim.calls[1].group.units) do assert.equals("Random", unit.skill, unit.name) end
+        end)
+
+        it("is given to every unit the virtual troops parachute spawns", function()
+            withTroopSkill("Average")
+            _G.ParaSimNative = nil
+            load(template({ name = "PSN Skill Virtual", inf = 2, mortar = 1 }))
+            drop()
+            local n = 0
+            for _, g in pairs(spawned) do
+                for _, unit in ipairs(g.units) do
+                    n = n + 1
+                    assert.equals("Average", unit.skill, unit.name)
+                end
+            end
+            assert.equals(4, n)
+        end)
+
+        it("is Excellent with the catalogue's default", function()
+            _G.ParaSimNative = nil
+            load(template({ name = "PSN Skill Default", inf = 2 }))
+            drop()
+            for _, g in pairs(spawned) do
+                for _, unit in ipairs(g.units) do assert.equals("Excellent", unit.skill, unit.name) end
+            end
+        end)
+    end)
 end)

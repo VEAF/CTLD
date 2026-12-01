@@ -454,4 +454,48 @@ describe("A dropped group acts on its own (issue #309)", function()
 
     end)
 
+    -- FEAT-TROOP-SKILL: the registry is asked for the troopSkill level, however the troops appear.
+    describe("the skill of the troops it spawns", function()
+
+        local spawnOpts, skillValue
+
+        before_each(function()
+            spawnOpts, skillValue = nil, "Good"
+            local base = CTLDObjectRegistry.spawnObject
+            CTLDObjectRegistry.spawnObject = function(key, coa, country, x, z, hdg, opts)
+                spawnOpts = opts
+                return base(key, coa, country, x, z, hdg, opts)
+            end
+            local gs = ctld.gs
+            ctld.gs = function(k)
+                if k == "troopSkill" then return skillValue end
+                return gs(k)
+            end
+        end)
+
+        it("is troopSkill for a ground drop", function()
+            drop()
+            assert.equals("Good", spawnOpts.skill)
+        end)
+
+        it("is troopSkill for a fast-rope drop", function()
+            tm._isInAir        = function() return true end
+            tm._safeToFastRope = function() return true end
+            drop()
+            assert.equals("Good", spawnOpts.skill)
+        end)
+
+        it("is troopSkill for a scripted spawn", function()
+            assert.is_true(tm:spawnGroupAtPoint("blue", 4, { x = 1000, y = 5, z = 2000 }, 0))
+            assert.equals("Good", spawnOpts.skill)
+        end)
+
+        it("is Excellent when the configured value is not a DCS level", function()
+            skillValue = "Expert"
+            assert.is_true(tm:spawnGroupAtPoint("blue", 4, { x = 1000, y = 5, z = 2000 }, 0))
+            assert.equals("Excellent", spawnOpts.skill)
+        end)
+
+    end)
+
 end)

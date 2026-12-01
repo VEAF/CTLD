@@ -276,4 +276,14 @@ describe("CTLDObjectRegistry spawnObject() GROUND", function()
         assert.is_true(approxEq(u2.y,  3))
     end)
 
+    it("without a skill override, every unit keeps the registry's own skill (High), as scenes rely on", function()
+        CTLDObjectRegistry.spawnObject("FARP_Security_Guard", coalition.side.BLUE, 2, 0, 0, 0)
+        for _, u in ipairs(groupCalls[1].groupData.units) do assert.equals("High", u.skill) end
+    end)
+
+    it("a skill override is given to every unit of the group (FEAT-TROOP-SKILL)", function()
+        CTLDObjectRegistry.spawnObject("FARP_Security_Guard", coalition.side.BLUE, 2, 0, 0, 0, { skill = "Good" })
+        for _, u in ipairs(groupCalls[1].groupData.units) do assert.equals("Good", u.skill) end
+    end)
+
 end)

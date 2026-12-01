@@ -8,6 +8,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — the skill of CTLD's troops is a setting (FEAT-TROOP-SKILL)
+
+- `troopSkill` (catalogue 2.6.0) sets the AI skill of every troop unit CTLD spawns — unloaded from a helicopter or a vehicle, fast-roped, parachuted (virtual or animated, handed per soldier to ParaSimNative), redeployed after an extraction, or spawned by a script: `Average`, `Good`, `High`, `Excellent`, or `Random` (DCS draws a level for each soldier). ctld-tools offers it among the troop settings; a configuration written before it gets the default. Vehicles, AA systems, JTAC drones and the Fat Cow keep their own levels.
+
+### Changed — CTLD's troops are Excellent by default, as in CTLD v1 (FEAT-TROOP-SKILL)
+
+- Troops spawned through the object registry were `High`; parachuted troops got no skill at all, so DCS drew a random level for each soldier. With the default `troopSkill`, all of them are now `Excellent`, the level CTLD v1 gave its troops.
+
 ### Added — a dropped group marches with its mortar and its JTAC (FEAT-IMMOBILE-TYPES-MARCH, ADR 0031)
 
 - A `2B11 mortar` cannot move in DCS, and a unit of the DCS `JTAC` type does not follow a route either: a dropped group sent on a march left them behind (seen in game on 2026-11-30, a mortar left alone on Batumi's runway).

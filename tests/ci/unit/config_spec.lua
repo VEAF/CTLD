@@ -121,6 +121,11 @@ describe("CTLDConfig", function()
             assert.is_true(cfg:getSetting("spawnedUnitsPlayerCanDrive"))
         end)
 
+        -- FEAT-TROOP-SKILL: CTLD v1 gave its troop units Excellent.
+        it("troopSkill defaults to Excellent (the v1 level)", function()
+            assert.equals("Excellent", cfg:getSetting("troopSkill"))
+        end)
+
         it("JTAC_maxDistance defaults to 10000", function()
             assert.equals(10000, cfg:getSetting("JTAC_maxDistance"))
         end)
