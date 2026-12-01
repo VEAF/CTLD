@@ -2702,6 +2702,11 @@ snapshot produced by the tool is always complete.</p>
 <td>Also echo log messages to the DCS screen via <code>outText</code></td>
 </tr>
 <tr>
+<td><code>debugScreenLogDuration</code></td>
+<td><code>10</code></td>
+<td>How long (seconds) a log line stays on screen when <code>debugScreenLog</code> is on</td>
+</tr>
+<tr>
 <td><code>location_DMS</code></td>
 <td><code>false</code></td>
 <td>Show coordinates as Degrees-Minutes-Seconds instead of Degrees-Decimal-Minutes</td>
@@ -2710,6 +2715,16 @@ snapshot produced by the tool is always complete.</p>
 <td><code>disableAllSmoke</code></td>
 <td><code>false</code></td>
 <td>Globally disable all smoke at pickup and drop-off zones</td>
+</tr>
+<tr>
+<td><code>smokeRefreshInterval</code></td>
+<td><code>300</code></td>
+<td>How often (seconds) CTLD lights again the smoke of the troop zones that have one, and of the logistic zones when <code>logisticZoneSmokeColor</code> gives their coalition a colour (nothing with <code>disableAllSmoke</code>)</td>
+</tr>
+<tr>
+<td><code>groundAglThreshold</code></td>
+<td><code>5.0</code></td>
+<td>Height (m) above the ground under which an aircraft DCS reports airborne, but nearly stopped (under 0.5 m/s), is treated as on the ground. Covers high-chassis aircraft at rest such as the CH-47</td>
 </tr>
 <tr>
 <td><code>modTypes</code></td>
@@ -2749,6 +2764,16 @@ snapshot produced by the tool is always complete.</p>
 <td>Allow crate loading by hovering above it. If <code>false</code>, crates load only via the F10 menu (<code>loadCrateFromMenu</code>)</td>
 </tr>
 <tr>
+<td><code>hoverTime</code></td>
+<td><code>10</code></td>
+<td>How long (seconds) a pilot must hold a hover above a crate, within <code>maxDistanceFromCrate</code> and between <code>minimumHoverHeight</code> and <code>maximumHoverHeight</code>, to hook it. Hover pickup only (<code>enableHoverSlingload</code>)</td>
+</tr>
+<tr>
+<td><code>maxDistanceFromCrate</code></td>
+<td><code>5.5</code></td>
+<td>Horizontal distance (m) under which a hovering aircraft counts as above a crate for the hover pickup. Hover pickup only (<code>enableHoverSlingload</code>)</td>
+</tr>
+<tr>
 <td><code>loadCrateFromMenu</code></td>
 <td><code>true</code></td>
 <td>Allow crate loading via the F10 menu (useful for fixed-wing that cannot hover)</td>
@@ -2757,6 +2782,26 @@ snapshot produced by the tool is always complete.</p>
 <td><code>enableSmokeDrop</code></td>
 <td><code>true</code></td>
 <td>Enable the "Drop Smoke" F10 entry</td>
+</tr>
+<tr>
+<td><code>smokeAutoResume</code></td>
+<td><code>false</code></td>
+<td>Initial state of each player's smoke auto-resume, which the player can toggle in the F10 menu: when on, the smokes the player drops through CTLD are lit again every <code>smokeAutoResumeInterval</code> seconds</td>
+</tr>
+<tr>
+<td><code>smokeAutoResumeInterval</code></td>
+<td><code>270</code></td>
+<td>With smoke auto-resume on, how long (seconds) after it was lit a smoke is lit again (a DCS smoke lasts about 5 minutes)</td>
+</tr>
+<tr>
+<td><code>crateSpacing</code></td>
+<td><code>5</code></td>
+<td>Distance (m) between the crates of one request when they are placed around the aircraft (types with no crate spawn plan), and between the objects a scene lays in a row</td>
+</tr>
+<tr>
+<td><code>spawnableCratesModels</code></td>
+<td><code>{...}</code></td>
+<td>The DCS static object used for crates, per way of carrying them: dynamic (aircraft using the DCS native cargo system, <code>slingLoad</code> off), sling (<code>slingLoad</code> on), load (otherwise); each gives its DCS type, shape and size (m, used to space crates set in a row)</td>
 </tr>
 <tr>
 <td><code>forbidUnpackInLogisticZone</code></td>
@@ -2799,6 +2844,16 @@ snapshot produced by the tool is always complete.</p>
 <td><code>maximumDistancePackableUnitsSearch</code></td>
 <td><code>200</code></td>
 <td>Max distance to search for packable vehicles</td>
+</tr>
+<tr>
+<td><code>spawnDistanceInCircle</code></td>
+<td><code>10</code></td>
+<td>Radius (m) of the circle in which unloaded troops are set down, its centre that far beyond the aircraft's clearance distance. Also widens the circle of a scene's group laid out in a circle</td>
+</tr>
+<tr>
+<td><code>dynamicZoneRadius</code></td>
+<td><code>200</code></td>
+<td>Radius (m) of every logistic zone declared by an <code>LGZ_</code> trigger zone; the trigger zone's own radius is not used</td>
 </tr>
 </tbody>
 </table>
@@ -2865,6 +2920,11 @@ fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it 
 <td><code>extractableGroups</code></td>
 <td><code>[]</code></td>
 <td>Names of pre-placed Mission Editor groups that can be extracted at the F10 menu (list of strings)</td>
+</tr>
+<tr>
+<td><code>loadableGroups</code></td>
+<td><code>{...}</code></td>
+<td>The troop templates pilots can load at a pickup zone, one entry per template: its name and its composition (riflemen, machine guns, anti-tank, AA, mortars, JTAC…)</td>
 </tr>
 </tbody>
 </table>
@@ -3095,6 +3155,31 @@ dedicated server, or the single-player PC.</p>
 <td>Beacon battery life (minutes)</td>
 </tr>
 <tr>
+<td><code>beaconRefreshInterval</code></td>
+<td><code>60</code></td>
+<td>How often (seconds) CTLD restarts the radio transmissions of every deployed beacon and checks it: a beacon whose battery is empty or one of whose units is destroyed is removed</td>
+</tr>
+<tr>
+<td><code>beaconLayerEnabled</code></td>
+<td><code>false</code></td>
+<td>Allows the per-player beacon map layer, which draws every beacon (circle, name, MGRS) on the F10 map. No F10 entry turns it on today: only a script call to <code>CTLDBeaconManager:toggleLayer(player, unit)</code> does</td>
+</tr>
+<tr>
+<td><code>beaconIconRadius</code></td>
+<td><code>25</code></td>
+<td>Radius (m) of the circle that draws each beacon on the beacon map layer (inner circle at half). Only matters with <code>beaconLayerEnabled</code></td>
+</tr>
+<tr>
+<td><code>beaconTextSize</code></td>
+<td><code>12</code></td>
+<td>Font size of the label (name and MGRS) of each beacon on the beacon map layer. Only matters with <code>beaconLayerEnabled</code></td>
+</tr>
+<tr>
+<td><code>beaconAutoRefreshLayer</code></td>
+<td><code>false</code></td>
+<td>When <code>true</code>, a beacon dropped while the beacon map layer is shown is drawn on it at once. Only matters with <code>beaconLayerEnabled</code> (see that setting)</td>
+</tr>
+<tr>
 <td><code>radioSound</code></td>
 <td><code>"beacon.ogg"</code></td>
 <td>Beacon sound file — the tool puts it in the <code>.miz</code>; if you install by hand, add it yourself or beacons stay silent. <code>CTLD_beacon_custom.ogg</code> means <a href="../ctld-tools/#beacon-sounds">a sound you chose</a></td>
@@ -3172,6 +3257,31 @@ dedicated server, or the single-player PC.</p>
 <td><code>JTAC_lock</code></td>
 <td><code>"all"</code></td>
 <td>Target filter: <code>"vehicle"</code> | <code>"troop"</code> | <code>"all"</code></td>
+</tr>
+<tr>
+<td><code>JTAC_targetDeconfliction</code></td>
+<td><code>true</code></td>
+<td>When <code>true</code>, a JTAC skips a target another JTAC is already lasing, so two JTACs do not mark the same target. When <code>false</code>, each takes the nearest target</td>
+</tr>
+<tr>
+<td><code>JTAC_location</code></td>
+<td><code>true</code></td>
+<td>When <code>true</code>, a JTAC's new-target message gives the target's position: latitude/longitude (format set by <code>location_DMS</code>), MGRS and altitude</td>
+</tr>
+<tr>
+<td><code>JTAC_laseIntervalSeconds</code></td>
+<td><code>15</code></td>
+<td>While a JTAC lases, how often (seconds) it checks its target again (destroyed, out of sight) and moves its laser onto it</td>
+</tr>
+<tr>
+<td><code>JTAC_searchIntervalSeconds</code></td>
+<td><code>10</code></td>
+<td>How often (seconds) a JTAC without a target searches again; also its pace while in standby or carried in an aircraft</td>
+</tr>
+<tr>
+<td><code>JTAC_jtacStatusF10</code></td>
+<td><code>true</code></td>
+<td>Shows the JTAC Status section in the F10 menu: a status command and one submenu per active JTAC of the player's coalition</td>
 </tr>
 <tr>
 <td><code>JTAC_allowStandbyMode</code></td>
@@ -3252,6 +3362,11 @@ dedicated server, or the single-player PC.</p>
 <td><code>JTAC_droneSpeed</code></td>
 <td><code>150</code></td>
 <td>Orbit airspeed (km/h) for drone JTACs, used for the spawn speed too</td>
+</tr>
+<tr>
+<td><code>enableAutoOrbitingFlyingJtacOnTarget</code></td>
+<td><code>true</code></td>
+<td>When <code>true</code>, a flying JTAC (drone) circles its target once it lases it, at <code>JTAC_droneRadiusOnLase</code>. When <code>false</code>, it keeps its initial route</td>
 </tr>
 <tr>
 <td><code>jtacLaserCodeMin</code></td>
@@ -3572,7 +3687,7 @@ Add AI unit names there to enable auto-pickup / drop-off behaviour.</p>
 </thead>
 <tbody>
 <tr>
-<td>Troop / logistics / extract / waypoint zones (<code>troopZones</code>, <code>aiZones</code>, <code>wpZones</code>…)</td>
+<td>Troop / logistics / extract / waypoint zones (<code>troopZones</code>, <code>aiZones</code>, <code>wpZones</code>, <code>logisticUnits</code>…)</td>
 <td><a href="../zones/">Zone setup</a></td>
 </tr>
 <tr>

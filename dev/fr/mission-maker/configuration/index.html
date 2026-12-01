@@ -2708,6 +2708,11 @@ un instantané produit par l'outil est donc toujours complet.</p>
 <td>Répète aussi les messages de log à l'écran DCS via <code>outText</code></td>
 </tr>
 <tr>
+<td><code>debugScreenLogDuration</code></td>
+<td><code>10</code></td>
+<td>Durée (secondes) d'affichage d'une ligne de journal à l'écran quand <code>debugScreenLog</code> est activé</td>
+</tr>
+<tr>
 <td><code>location_DMS</code></td>
 <td><code>false</code></td>
 <td>Affiche les coordonnées en Degrés-Minutes-Secondes au lieu de Degrés-Minutes-Décimales</td>
@@ -2716,6 +2721,16 @@ un instantané produit par l'outil est donc toujours complet.</p>
 <td><code>disableAllSmoke</code></td>
 <td><code>false</code></td>
 <td>Désactive globalement toute la smoke aux zones de pickup et de drop-off</td>
+</tr>
+<tr>
+<td><code>smokeRefreshInterval</code></td>
+<td><code>300</code></td>
+<td>Fréquence (secondes) à laquelle CTLD rallume le fumigène des zones de troupes qui en ont un, et des zones logistiques quand <code>logisticZoneSmokeColor</code> donne une couleur à leur coalition (rien avec <code>disableAllSmoke</code>)</td>
+</tr>
+<tr>
+<td><code>groundAglThreshold</code></td>
+<td><code>5.0</code></td>
+<td>Hauteur (m) au-dessus du sol sous laquelle un appareil que DCS dit en vol, mais quasi immobile (moins de 0,5 m/s), est considéré au sol. Couvre les appareils à châssis haut au repos comme le CH-47</td>
 </tr>
 <tr>
 <td><code>modTypes</code></td>
@@ -2755,6 +2770,16 @@ un instantané produit par l'outil est donc toujours complet.</p>
 <td>Autorise le chargement de crate en hover au-dessus. Si <code>false</code>, les crate ne se chargent que via le menu F10 (<code>loadCrateFromMenu</code>)</td>
 </tr>
 <tr>
+<td><code>hoverTime</code></td>
+<td><code>10</code></td>
+<td>Durée (secondes) pendant laquelle un pilote doit tenir le stationnaire au-dessus d'une caisse, à moins de <code>maxDistanceFromCrate</code> et entre <code>minimumHoverHeight</code> et <code>maximumHoverHeight</code>, pour l'accrocher. Chargement en stationnaire seulement (<code>enableHoverSlingload</code>)</td>
+</tr>
+<tr>
+<td><code>maxDistanceFromCrate</code></td>
+<td><code>5.5</code></td>
+<td>Distance horizontale (m) sous laquelle un appareil en stationnaire compte comme au-dessus d'une caisse pour le chargement en stationnaire. Chargement en stationnaire seulement (<code>enableHoverSlingload</code>)</td>
+</tr>
+<tr>
 <td><code>loadCrateFromMenu</code></td>
 <td><code>true</code></td>
 <td>Autorise le chargement de crate via le menu F10 (utile pour les fixed-wing incapables de hover)</td>
@@ -2763,6 +2788,26 @@ un instantané produit par l'outil est donc toujours complet.</p>
 <td><code>enableSmokeDrop</code></td>
 <td><code>true</code></td>
 <td>Active l'entrée F10 « Drop Smoke »</td>
+</tr>
+<tr>
+<td><code>smokeAutoResume</code></td>
+<td><code>false</code></td>
+<td>État initial de la relance automatique des fumigènes de chaque joueur, qu'il peut basculer dans le menu F10 : activée, les fumigènes que le joueur lâche par CTLD sont rallumés toutes les <code>smokeAutoResumeInterval</code> secondes</td>
+</tr>
+<tr>
+<td><code>smokeAutoResumeInterval</code></td>
+<td><code>270</code></td>
+<td>Avec la relance automatique des fumigènes, délai (secondes) après lequel un fumigène est rallumé (un fumigène DCS dure environ 5 minutes)</td>
+</tr>
+<tr>
+<td><code>crateSpacing</code></td>
+<td><code>5</code></td>
+<td>Distance (m) entre les caisses d'une même demande quand elles sont placées autour de l'appareil (types sans plan de placement), et entre les objets qu'une scène pose en ligne</td>
+</tr>
+<tr>
+<td><code>spawnableCratesModels</code></td>
+<td><code>{...}</code></td>
+<td>L'objet statique DCS utilisé pour les caisses, selon la façon de les transporter : dynamic (appareils utilisant le cargo natif DCS, <code>slingLoad</code> désactivé), sling (<code>slingLoad</code> activé), load (sinon) ; chacun donne son type DCS, sa forme et sa taille (m, utilisée pour espacer les caisses posées en ligne)</td>
 </tr>
 <tr>
 <td><code>forbidUnpackInLogisticZone</code></td>
@@ -2805,6 +2850,16 @@ un instantané produit par l'outil est donc toujours complet.</p>
 <td><code>maximumDistancePackableUnitsSearch</code></td>
 <td><code>200</code></td>
 <td>Distance max pour chercher des véhicules pack-ables</td>
+</tr>
+<tr>
+<td><code>spawnDistanceInCircle</code></td>
+<td><code>10</code></td>
+<td>Rayon (m) du cercle où les troupes débarquées sont posées, son centre à cette distance au-delà de la distance de dégagement de l'appareil. Élargit aussi le cercle d'un groupe de scène disposé en cercle</td>
+</tr>
+<tr>
+<td><code>dynamicZoneRadius</code></td>
+<td><code>200</code></td>
+<td>Rayon (m) de chaque zone logistique déclarée par une zone de déclenchement <code>LGZ_</code> ; le rayon de la zone de déclenchement elle-même n'est pas utilisé</td>
 </tr>
 </tbody>
 </table>
@@ -2873,6 +2928,11 @@ trouve. Limites :</p>
 <td><code>extractableGroups</code></td>
 <td><code>[]</code></td>
 <td>Noms des groupes pré-placés dans le Mission Editor extractibles au menu F10 (liste de chaînes)</td>
+</tr>
+<tr>
+<td><code>loadableGroups</code></td>
+<td><code>{...}</code></td>
+<td>Les modèles de troupes que les pilotes peuvent embarquer dans une zone de ramassage, une entrée par modèle : son nom et sa composition (fusiliers, mitrailleuses, antichars, AA, mortiers, JTAC…)</td>
 </tr>
 </tbody>
 </table>
@@ -3104,6 +3164,31 @@ le serveur dédié, ou le PC en solo.</p>
 <td>Durée de vie de la batterie du beacon (minutes)</td>
 </tr>
 <tr>
+<td><code>beaconRefreshInterval</code></td>
+<td><code>60</code></td>
+<td>Fréquence (secondes) à laquelle CTLD relance les émissions radio de chaque balise déployée et la contrôle : une balise à batterie vide ou dont une unité est détruite est retirée</td>
+</tr>
+<tr>
+<td><code>beaconLayerEnabled</code></td>
+<td><code>false</code></td>
+<td>Autorise le calque des balises par joueur, qui dessine chaque balise (cercle, nom, MGRS) sur la carte F10. Aucune entrée F10 ne l'active aujourd'hui : seul un appel de script à <code>CTLDBeaconManager:toggleLayer(player, unit)</code> le fait</td>
+</tr>
+<tr>
+<td><code>beaconIconRadius</code></td>
+<td><code>25</code></td>
+<td>Rayon (m) du cercle qui dessine chaque balise sur le calque des balises (cercle intérieur à moitié). Ne compte qu'avec <code>beaconLayerEnabled</code></td>
+</tr>
+<tr>
+<td><code>beaconTextSize</code></td>
+<td><code>12</code></td>
+<td>Taille de police de l'étiquette (nom et MGRS) de chaque balise sur le calque des balises. Ne compte qu'avec <code>beaconLayerEnabled</code></td>
+</tr>
+<tr>
+<td><code>beaconAutoRefreshLayer</code></td>
+<td><code>false</code></td>
+<td>Si <code>true</code>, une balise déposée pendant que le calque des balises est affiché y est dessinée aussitôt. Ne compte qu'avec <code>beaconLayerEnabled</code> (voir ce réglage)</td>
+</tr>
+<tr>
 <td><code>radioSound</code></td>
 <td><code>"beacon.ogg"</code></td>
 <td>Fichier son du beacon — l'outil le place dans le <code>.miz</code> ; si vous installez à la main, ajoutez-le vous-même, sinon les balises resteront muettes. <code>CTLD_beacon_custom.ogg</code> désigne <a href="../ctld-tools/#beacon-sounds">un son que vous avez choisi</a></td>
@@ -3181,6 +3266,31 @@ le serveur dédié, ou le PC en solo.</p>
 <td><code>JTAC_lock</code></td>
 <td><code>"all"</code></td>
 <td>Filtre de cible : <code>"vehicle"</code> | <code>"troop"</code> | <code>"all"</code></td>
+</tr>
+<tr>
+<td><code>JTAC_targetDeconfliction</code></td>
+<td><code>true</code></td>
+<td>Si <code>true</code>, un JTAC ignore une cible qu'un autre JTAC lase déjà, pour que deux JTAC ne marquent pas la même cible. Si <code>false</code>, chacun prend la cible la plus proche</td>
+</tr>
+<tr>
+<td><code>JTAC_location</code></td>
+<td><code>true</code></td>
+<td>Si <code>true</code>, le message de nouvelle cible d'un JTAC donne la position de la cible : latitude/longitude (format selon <code>location_DMS</code>), MGRS et altitude</td>
+</tr>
+<tr>
+<td><code>JTAC_laseIntervalSeconds</code></td>
+<td><code>15</code></td>
+<td>Pendant qu'un JTAC lase, fréquence (secondes) à laquelle il revérifie sa cible (détruite, hors de vue) et y replace son laser</td>
+</tr>
+<tr>
+<td><code>JTAC_searchIntervalSeconds</code></td>
+<td><code>10</code></td>
+<td>Fréquence (secondes) à laquelle un JTAC sans cible recherche de nouveau ; c'est aussi son rythme en veille ou transporté dans un appareil</td>
+</tr>
+<tr>
+<td><code>JTAC_jtacStatusF10</code></td>
+<td><code>true</code></td>
+<td>Affiche la section JTAC Status du menu F10 : une commande d'état et un sous-menu par JTAC actif de la coalition du joueur</td>
 </tr>
 <tr>
 <td><code>JTAC_allowStandbyMode</code></td>
@@ -3261,6 +3371,11 @@ le serveur dédié, ou le PC en solo.</p>
 <td><code>JTAC_droneSpeed</code></td>
 <td><code>150</code></td>
 <td>Vitesse d'orbite (km/h) des JTAC drones, utilisée aussi pour la vitesse d'apparition</td>
+</tr>
+<tr>
+<td><code>enableAutoOrbitingFlyingJtacOnTarget</code></td>
+<td><code>true</code></td>
+<td>Si <code>true</code>, un JTAC volant (drone) tourne autour de sa cible dès qu'il la lase, à <code>JTAC_droneRadiusOnLase</code>. Si <code>false</code>, il garde sa route initiale</td>
 </tr>
 <tr>
 <td><code>jtacLaserCodeMin</code></td>
@@ -3587,7 +3702,7 @@ d'auto-pickup / drop-off.</p>
 </thead>
 <tbody>
 <tr>
-<td>Zones de troop / logistique / extract / waypoint (<code>troopZones</code>, <code>aiZones</code>, <code>wpZones</code>…)</td>
+<td>Zones de troop / logistique / extract / waypoint (<code>troopZones</code>, <code>aiZones</code>, <code>wpZones</code>, <code>logisticUnits</code>…)</td>
 <td><a href="../zones/">Zone setup</a></td>
 </tr>
 <tr>
