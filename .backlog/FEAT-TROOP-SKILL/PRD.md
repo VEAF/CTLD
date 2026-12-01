@@ -1,6 +1,6 @@
 # FEAT-TROOP-SKILL — the AI skill of CTLD's troops, set by the mission maker and changeable during the mission
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ merged (PR #348) — decisions taken in the grill of 2026-12-01 (below); live smoke PASS 6/6.
 
 No GitHub issue: follows the skill limit found in FEAT-IMMOBILE-TYPES-MARCH (PR #347) and the user's engine investigation of 2026-12-01. Formalizes the skill part of the `dev/roadmap.md` entry "Besoins non couverts par l'API de mission".
 
