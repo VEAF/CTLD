@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — every setting is described in ctld-tools and in the mission maker's guide (DOC-SETTING-DESCRIPTIONS)
+
+- 31 settings showed only their label in ctld-tools: 21 simple ones (JTAC timings and menus, beacon refresh and map layer, hover pickup, smoke auto-resume and refresh, crate spacing, logistic zone radius, unload circle, ground test, on-screen log) and 10 lists (aircraft capabilities, crate catalogue and crate models, troop templates, extractable groups, logistic units, vehicle weights, transport pilot names, legacy troop and waypoint zones). Each now has a description in English and French, written from the code that reads it, and the settings table of the mission maker's guide lists them.
+- The beacon map layer settings (`beaconLayerEnabled`, `beaconIconRadius`, `beaconTextSize`, `beaconAutoRefreshLayer`) are described as they are: no F10 entry turns the layer on today, only a script call to `CTLDBeaconManager:toggleLayer`.
+
 ### Fixed — a FARP still being laid out is no longer packed (FIX-FARP-PACK-DURING-LAYOUT)
 
 - A Countryside FARP takes about thirty seconds to lay itself out, and was offered in **Pack Equipt** from its first second. A redeployed FARP gets its warehouse stock back only at the last step of its layout, so a pack a few seconds after the deployment gave crates carrying an empty warehouse, with "FARP packed successfully!": its fuel and weapons were lost at the next deployment.
