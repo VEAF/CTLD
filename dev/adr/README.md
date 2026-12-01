@@ -36,3 +36,4 @@ Retroactive ADRs document decisions already made during the v2.0.0 rewrite.
 | [0028](0028-create-the-replacement-before-destroying-the-original.md) | An action that replaces one thing by another creates the new one first, and destroys the old one only if that worked | Accepted |
 | [0029](0029-dropped-groups-act-alone-and-the-unpack-guard-is-optional.md) | Dropped groups act on their own by default (v1 parity restored); the unpack guard stays optional | Accepted |
 | [0030](0030-animated-troop-parachute-is-delegated-to-parasimnative.md) | The animated troop parachute is delegated to ParaSimNative, which keeps the group's identity; CTLD falls back to its virtual troops parachute | Accepted |
+| [0031](0031-immobile-units-are-carried-or-stand-in-during-a-march.md) | During a march CTLD orders, an immobile unit is carried by its servant or walks under a stand-in, and the group is rebuilt where it arrives or stops | Accepted |
