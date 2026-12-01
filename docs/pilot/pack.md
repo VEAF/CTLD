@@ -54,6 +54,12 @@ travels.
     first. Only FARP types the mission set up as repackable can be packed — see the Mission
     Maker guide below.
 
+!!! note "Wait until the FARP is laid out"
+    A FARP takes about thirty seconds to lay itself out, and a redeployed one gets its fuel back only at
+    the very end. While it is still being laid out, CTLD refuses to pack it and tells you how long to
+    wait: *"The FARP is still being laid out: try again in N s."* The FARP goes on laying out; select
+    Pack again once the time is up.
+
 ## Turning it off
 
 Both halves of Pack Equipt are on by default and controlled independently by the mission:

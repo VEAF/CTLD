@@ -112,7 +112,8 @@ describe("Pack <scene> places its crates by the common rule", function()
         -- One object in the scene, to see whether the pack destroyed it.
         sceneObj = { destroyed = false, isExist = function() return true end }
         sceneObj.destroy = function() sceneObj.destroyed = true end
-        sm._active = { [SCENE] = { _name = SCENE, _modelName = MODEL, _refX = CX + 50, _refZ = CZ, _spawnedObjs = { sceneObj } } }
+        sm._active = { [SCENE] = { _name = SCENE, _modelName = MODEL, _refX = CX + 50, _refZ = CZ, _spawnedObjs = { sceneObj },
+                                   _completed = true } }   -- a FARP that has finished laying out
 
         cm._getDynamicBBoxes = function() return avoid end
         cm.findDescriptorByUnitType = function() return { desc = "FARP crate", unit = MODEL, weight = 1000 } end
@@ -219,6 +220,78 @@ describe("Pack <scene> places its crates by the common rule", function()
             assert.is_true(logged("ERROR", "kept"))
             assert.is_false(sceneObj.destroyed)
             assert.is_not_nil(sm._active[SCENE])
+        end)
+
+    end)
+
+    -- FIX-FARP-PACK-DURING-LAYOUT: a FARP redeployed from crates gets its stock back only at the last step of its
+    -- layout; packed before, its crates would carry an empty warehouse. The pack is refused with the time left.
+    describe("a FARP still being laid out", function()
+
+        local NOW = 100
+        local origGetTime
+
+        local function said(text)
+            for _, m in ipairs(messages) do if m == text then return true end end
+            return false
+        end
+
+        local function logged(level, pattern)
+            for _, l in ipairs(logs) do
+                if l.level == level and l.text:find(pattern, 1, true) then return true end
+            end
+            return false
+        end
+
+        --- The scene as it lays out: `ran` steps done, the next one due at `nextAt`, each step with its delay.
+        local function layingOut(ran, nextAt, delays)
+            local steps = {}
+            for i, d in ipairs(delays) do steps[i] = { delayAfterPreviousStep = d } end
+            local sc = sm._active[SCENE]
+            sc._completed, sc._aborted = false, false
+            sc._stepIndex, sc._timeMarker, sc._steps = ran, nextAt, steps
+        end
+
+        before_each(function()
+            origGetTime = timer.getTime
+            timer.getTime = function() return NOW end
+        end)
+
+        after_each(function() timer.getTime = origGetTime end)
+
+        it("is refused with the time left, and nothing is packed", function()
+            -- 2 steps done; step 3 due in 3.2 s, then steps 4 and 5 after 10 s and 8 s: 21.2 s left, said 22 s
+            layingOut(2, NOW + 3.2, { 0, 5, 10, 8, 4 })
+            pack()
+            assert.is_true(said(ctld.tr("The FARP is still being laid out: try again in %1 s.", 22)))
+            assert.equals(0, #created)
+            assert.is_false(sceneObj.destroyed)
+            assert.is_not_nil(sm._active[SCENE])
+            assert.is_false(said("FARP packed successfully!"))
+            assert.is_true(logged("INFO", SCENE))
+        end)
+
+        it("never says less than 1 s", function()
+            layingOut(4, NOW - 0.5, { 0, 5, 10, 8, 4 })   -- the last step is due and has not run yet
+            pack()
+            assert.is_true(said(ctld.tr("The FARP is still being laid out: try again in %1 s.", 1)))
+            assert.equals(0, #created)
+        end)
+
+        it("is packed once its layout is complete", function()
+            layingOut(5, NOW - 1, { 0, 5, 10, 8, 4 })
+            sm._active[SCENE]._completed = true
+            pack()
+            assert.equals(3, #created)
+            assert.is_true(said("FARP packed successfully!"))
+        end)
+
+        it("a scene that stopped by itself stays packable", function()
+            layingOut(2, NOW + 3.2, { 0, 5, 10, 8, 4 })
+            sm._active[SCENE]._aborted = true
+            pack()
+            assert.equals(3, #created)
+            assert.is_true(said("FARP packed successfully!"))
         end)
 
     end)
