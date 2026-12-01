@@ -142,14 +142,19 @@ Ce que fait chaque appareil par le **système cargo de DCS**, vérifié dans une
 CTLD lit `unit:getCargosOnBoard()` de l'appareil : un objet est transporté exactement tant que DCS le liste à
 bord.
 
-| Appareil | Liste lisible | Caisses | Véhicule entier via DCS | Libéré en vol (parachute DCS) | Converti en caisse CTLD |
-|---|---|---|---|---|---|
-| C-130J-30 | oui | oui (tablette de loadmaster) | oui (une entrée `CRG:<unité>`) | oui : caisses et véhicules tombent vivants et sont suivis jusqu'au sol | non |
-| Mi-8MT | oui | oui, à environ 5 m | **non** (DCS ne liste que des caisses ; utiliser le menu F10) | non testé | non (par défaut) |
-| UH-1H | oui | oui | sans objet (pas de transport de véhicule entier par défaut) | non testé | oui (par défaut) |
-| CH-47F | non vérifié en jeu | non vérifié | non vérifié | non vérifié | oui (par défaut) |
-| Mi-24P | non vérifié en jeu | non vérifié | non vérifié | non vérifié | non (par défaut) |
-| Il-76 | piloté par l'IA seulement, pas de cargo natif | | | | |
+| Appareil | Liste lisible | Caisses | Caisses déchargées au sol | Véhicule entier via DCS | Libéré en vol (parachute DCS) | Converti en caisse CTLD |
+|---|---|---|---|---|---|---|
+| C-130J-30 | oui | oui (tablette de loadmaster) | oui, par la tablette, y compris après un vol (vérifié avec 15 caisses, 2026-11-30) | oui (une entrée `CRG:<unité>`) | oui : caisses et véhicules tombent vivants et sont suivis jusqu'au sol | non |
+| Mi-8MT | oui | oui, à environ 5 m | oui | **non** (DCS ne liste que des caisses ; utiliser le menu F10) | non testé | non (par défaut) |
+| UH-1H | oui | oui | sans objet (converties en caisses CTLD au chargement) | sans objet (pas de transport de véhicule entier par défaut) | non testé | oui (par défaut) |
+| CH-47F | non vérifié en jeu | non vérifié | non vérifié | non vérifié | non vérifié | oui (par défaut) |
+| Mi-24P | non vérifié en jeu | non vérifié | non vérifié | non vérifié | non vérifié | non (par défaut) |
+| Il-76 | piloté par l'IA seulement, pas de cargo natif | | | | | |
+
+Si l'appareil disparaît avec des caisses à bord (détruit, crashé, ou son pilote quitte le slot), chaque caisse revient
+au sol là où DCS l'a laissée, ou cesse d'être suivie par CTLD si DCS l'a supprimée, toujours avec une ligne dans le
+journal. Si DCS recrée l'objet d'une caisse, CTLD le retrouve par son nom. Une caisse que DCS retire de la liste de
+bord sans laisser d'objet de ce nom reste chargée pour CTLD, et une ligne d'avertissement le signale au bout de 10 s.
 
 Un objet que CTLD ne suit pas (cargo créé par la tablette de loadmaster, caisses d'éditeur d'un type inconnu)
 est ignoré. Si DCS ne peut pas fournir la liste d'un type, CTLD avertit une fois pour ce type et cesse de le

@@ -60,8 +60,9 @@ Le lot `FIX-NATIVE-CARRY-DETECTION` ignore (trace debug) tout objet de la liste 
 véhicule ou une caisse suivi : cargo créé par la tablette de loadmaster, caisses d'éditeur de type inconnu
 (`ammo_cargo` posé dans l'éditeur). Idée : les adopter comme caisses génériques CTLD, pour qu'elles
 bénéficient du suivi (déballage, menus). À cadrer : quel descripteur, quelle coalition, quel poids.
-Recoupe l'issue ouverte [#332](https://github.com/VEAF/CTLD/issues/332) (des caisses déchargées au sol par la
-tablette de loadmaster d'un C-130J-30 ne reviennent jamais à CTLD) : à traiter ensemble.
+Voisine de l'issue [#332](https://github.com/VEAF/CTLD/issues/332) (lot `FIX-NATIVE-GROUND-UNLOAD-LOST`), qui
+concerne des caisses que CTLD suit et perdait au déchargement, pas du cargo étranger. Le rattachement d'une caisse à
+un objet DCS retrouvé par son nom, ajouté par ce lot, pourrait servir ici aussi.
 
 ## Cargo natif — étendre `convertNativeLoadToCTLD` aux véhicules
 
@@ -85,10 +86,24 @@ Constaté en jeu le 2026-10-01 : `veh_15`, demandé par Request Equipment, est r
 
 Le CH-47F et le Mi-24P n'ont pas été vérifiés en jeu (modules non possédés) : lecture de la liste de cargo
 à bord, chargement et libération. Le défaut `canTransportWholeVehicle: true` du CH-47F n'est couvert que par
-busted. Une libération de caisse native est détectée environ 5 s après la vidange de la liste, car la passe
-de libération attend que le statique DCS de la caisse existe de nouveau : à surveiller sur un type où DCS
-recréerait l'objet avec une nouvelle identité. Le lot `FEAT-NATIVE-CRATE-SPAWN-NEAR` y ajoute les valeurs
-`crateSpawnDistance` du CH-47F (3,7 m) et du Mi-24P (5,1 m), déduites de leur coque de collision seule.
+busted. Le lot `FEAT-NATIVE-CRATE-SPAWN-NEAR` y ajoute les valeurs `crateSpawnDistance` du CH-47F (3,7 m) et du
+Mi-24P (5,1 m), déduites de leur coque de collision seule.
+
+Le risque d'un objet de caisse recréé par DCS sous une nouvelle identité est traité par le lot
+`FIX-NATIVE-GROUND-UNLOAD-LOST` (#332) : une caisse dont l'objet a disparu est retrouvée par son nom, ou signalée
+dans le journal après 10 s. Mesuré en solo sur le C-130J-30 le 2026-11-30 : jamais observé (15 caisses chargées,
+un vol, déchargement au sol, sortie du slot), mais les CH-47F et Mi-24P restent à vérifier.
+
+## Cargo natif — contrôle de position au sol d'une caisse encore listée
+
+Idée de l'utilisateur (grill de #332, 2026-11-30), non retenue faute de cas observé : si DCS gardait dans la liste
+de bord une caisse déjà sortie, comparer sa place dans le repère de l'avion à celle de son chargement, **avion au sol
+seulement** (en vol, une extraction par gravité fait rouler les caisses vers l'arrière alors qu'elles sont encore à
+bord). Chiffres mesurés : DCS range les caisses du C-130J-30 par paires, à 1,5 m d'écart, à partir de 9 m vers
+l'avant de l'origine de l'avion, au plancher (y = -3) ; la place ne varie pas d'un demi-mètre pendant un vol. Aucune
+caisse n'est restée listée après sa sortie. Demanderait un additif à l'ADR 0022 (contrôle par-dessus la liste, pas de
+boîte par type) et une décision sur une caisse que DCS tient encore (le déballage laisserait une entrée fantôme dans
+la tablette). À reprendre si le cas est observé.
 
 ## Cargo natif — portée de chargement et point de mesure de DCS
 

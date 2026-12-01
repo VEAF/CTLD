@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — a crate in DCS-native carry is never lost in silence (FIX-NATIVE-GROUND-UNLOAD-LOST, #332)
+
+- On the VMCT server, crates loaded into a C-130J-30 through the loadmaster tablet and unloaded on the ground stayed loaded in CTLD and could not be unpacked: 28 of 32 crates over two days never produced another log line, and on a crash only some got the "transport lost" line. CTLD only looked at a native crate whose DCS object it held still existed.
+  Now, when its aircraft is gone (destroyed, crashed, or its pilot left the slot), every crate it held goes back to the ground where its object lies, or leaves CTLD's tracking when no object of its name exists, always with a log line. When a crate has left the aircraft's on-board list but the object CTLD held is gone, CTLD looks for an object of the crate's name (DCS may re-create it): found, the crate is unloaded as usual and offered in Unpack; not found, it stays loaded and one warning names it after 10 s.
+- Measured in single player on a C-130J-30 (15 crates, a flight, a ground unload through the tablet, a slot exit): everything was followed, so the server case is not reproduced; these lines will show its cause there. The crates catalogue's native cargo table now says what is verified for a ground unload.
+
 ### Fixed — a JTAC stopped by script then started again lases again (FIX-JTAC-STOP-AUTOLASE, #333)
 
 - VMCT spawns a JTAC from a map marker by stopping, then starting, a JTAC named after its laser code (`JTAC 1 6 8 8`). The stop only put the JTAC in standby and kept it registered, so the start returned it unchanged and it never lased again: about two hours without that JTAC on the VMCT server (2026-11-23), while the player read "JTAC spawned, lasing on 1688".

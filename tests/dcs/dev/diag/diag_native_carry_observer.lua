@@ -10,6 +10,10 @@
 --   * CTLD side: OnVehicleLoaded / OnVehicleUnloaded / OnVehicleDead / OnCrateLoaded /
 --                OnCrateUnloaded events (method, aircraft), and the state of every tracked vehicle and
 --                native-carry crate, logged whenever it changes.
+--   * FIX-NATIVE-GROUND-UNLOAD-LOST ticket 01: each list entry with its offset in the aircraft's frame (forward,
+--                up, right, metres, read from the entry's own position), and, for every native-carry crate and every
+--                crate named in _DIAG_TC_CRATES, whether the DCS object CTLD holds exists, whether an object of the
+--                same name exists (and whether it is the same one, by id), and where it is.
 --
 -- Inject with the runner's HTTP path (never the MCP tool), after CTLD.lua. Re-injecting restarts it;
 -- `_NCOBS.stop()` stops it. Lua 5.1.
@@ -23,7 +27,7 @@ end
 if _NCOBS and _NCOBS.stop then _NCOBS.stop() end
 
 local TAG       = "[NCOBS]"
-local POLL_S    = 2
+local POLL_S    = 1
 local obs       = { running = true, lastList = {}, lastCtld = "", subs = {} }
 _NCOBS = obs
 
@@ -33,17 +37,28 @@ local function out(msg, screen)
 end
 
 -- ── DCS side: the on-board cargo list of each player aircraft ───────────────────────────────────
+-- Offset of a point in the aircraft's frame (forward, up, right), rounded to 0.5 m so a still crate does not log.
+local function offsetText(unit, p)
+    local ok, pos = pcall(unit.getPosition, unit)
+    if not ok or not pos or not p then return "@?" end
+    local d = { x = p.x - pos.p.x, y = p.y - pos.p.y, z = p.z - pos.p.z }
+    local function dot(a) return math.floor((d.x * a.x + d.y * a.y + d.z * a.z) * 2 + 0.5) / 2 end
+    return string.format("@(%.1f,%.1f,%.1f)", dot(pos.x), dot(pos.y), dot(pos.z))
+end
+
 local function describeList(unit)
     if not unit.getCargosOnBoard then return nil, "no getCargosOnBoard" end
     local ok, list = pcall(unit.getCargosOnBoard, unit)
     if not ok then return nil, "error: " .. tostring(list) end
     local items = {}
     for _, cargo in ipairs(list or {}) do
-        local name, typeName, weight = "?", "?", "?"
+        local name, typeName, weight, point = "?", "?", "?", nil
         pcall(function() name = cargo:getName() end)
         pcall(function() typeName = cargo:getTypeName() end)
         pcall(function() weight = cargo:getCargoWeight() end)
-        items[#items + 1] = string.format("%s[%s,%skg]", tostring(name), tostring(typeName), tostring(weight))
+        pcall(function() point = cargo:getPoint() end)
+        items[#items + 1] = string.format("%s[%s,%skg]%s", tostring(name), tostring(typeName), tostring(weight),
+            offsetText(unit, point))
     end
     table.sort(items)
     return #items == 0 and "(empty)" or table.concat(items, " ")
@@ -61,12 +76,31 @@ local function describeCtld()
         end
     end
     local okC, cm = pcall(CTLDCrateManager.getInstance)
+    local watched = {}
+    for _, n in ipairs(_DIAG_TC_CRATES or {}) do watched[n] = true end
     if okC and cm then
         for name, crate in pairs(cm.crates) do
-            if crate.state ~= "spawned" or crate.loadedByDCSNative then
-                parts[#parts + 1] = string.format("crate %s=%s%s", tostring(name), tostring(crate.state),
-                    crate.loadedByDCSNative and "/dcs-native" or "")
+            if crate.state ~= "spawned" or crate.loadedByDCSNative or watched[name] then
+                -- the object CTLD holds, and an object of the same name (same one or another, by id)
+                local held = crate.dcsStatic
+                local heldOk = held and held.isExist and held:isExist()
+                local byName = StaticObject.getByName(name)
+                local named = "none"
+                if byName and byName:isExist() then
+                    -- the position only for another object: a carried crate moves with the aircraft every second
+                    if heldOk and held:getID() == byName:getID() then
+                        named = "same"
+                    else
+                        local p = byName:getPoint()
+                        named = string.format("OTHER(%d,%d)", math.floor(p.x), math.floor(p.z))
+                    end
+                end
+                parts[#parts + 1] = string.format("crate %s=%s%s held=%s byName=%s", tostring(name), tostring(crate.state),
+                    crate.loadedByDCSNative and "/dcs-native" or "", heldOk and "yes" or "NO", named)
             end
+        end
+        for n in pairs(watched) do
+            if not cm.crates[n] then parts[#parts + 1] = "crate " .. n .. "=UNREGISTERED" end
         end
     end
     table.sort(parts)

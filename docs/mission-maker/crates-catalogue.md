@@ -137,14 +137,19 @@ is packable.
 What each aircraft does through the **DCS cargo system**, as checked in a live mission (2026-10-01). CTLD reads
 `unit:getCargosOnBoard()` of the aircraft: an item is carried exactly while DCS lists it on board.
 
-| Aircraft | List readable | Crates | Whole vehicle through DCS | Released in flight (DCS parachute) | Converted to a CTLD crate |
-|---|---|---|---|---|---|
-| C-130J-30 | yes | yes (loadmaster tablet) | yes (a `CRG:<unit>` entry) | yes: crates and vehicles fall alive and are followed to the ground | no |
-| Mi-8MT | yes | yes, from about 5 m away | **no** (DCS lists crates only; use the F10 menu) | not tested | no (default) |
-| UH-1H | yes | yes | not applicable (no whole-vehicle carry by default) | not tested | yes (default) |
-| CH-47F | not verified in game | not verified | not verified | not verified | yes (default) |
-| Mi-24P | not verified in game | not verified | not verified | not verified | no (default) |
-| Il-76 | AI-flown only, no native cargo | | | | |
+| Aircraft | List readable | Crates | Crates unloaded on the ground | Whole vehicle through DCS | Released in flight (DCS parachute) | Converted to a CTLD crate |
+|---|---|---|---|---|---|---|
+| C-130J-30 | yes | yes (loadmaster tablet) | yes, through the tablet, also after a flight (checked with 15 crates, 2026-11-30) | yes (a `CRG:<unit>` entry) | yes: crates and vehicles fall alive and are followed to the ground | no |
+| Mi-8MT | yes | yes, from about 5 m away | yes | **no** (DCS lists crates only; use the F10 menu) | not tested | no (default) |
+| UH-1H | yes | yes | not applicable (converted to CTLD crates at load) | not applicable (no whole-vehicle carry by default) | not tested | yes (default) |
+| CH-47F | not verified in game | not verified | not verified | not verified | not verified | yes (default) |
+| Mi-24P | not verified in game | not verified | not verified | not verified | not verified | no (default) |
+| Il-76 | AI-flown only, no native cargo | | | | | |
+
+If the aircraft disappears with crates aboard (destroyed, crashed, or its pilot leaves the slot), each crate goes back to
+the ground where DCS left it, or leaves CTLD's tracking when DCS removed it, always with a line in the log. If DCS
+re-creates a crate's object, CTLD finds it again by its name. A crate that DCS takes off the on-board list without
+leaving an object of that name stays loaded for CTLD, and a warning line says so after 10 s.
 
 An item that CTLD does not track (cargo created by the loadmaster tablet, editor crates of an unknown type) is
 ignored. If DCS cannot give the list for a type, CTLD warns once for that type and stops watching it; it never
