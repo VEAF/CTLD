@@ -170,6 +170,27 @@ The **deregister-before-destroy** ordering in `embarkFromField()` is the key cor
 `group:destroy()` fires `S_EVENT_DEAD` for each JTAC unit, and without prior deregistration that
 event would falsely trigger `killJTAC()` on a JTAC that is actually being recovered, not killed.
 
+## A dropped group on the march (immobile types)
+
+Every route CTLD gives a dropped group — the default order of ADR 0029, a waypoint zone (shared routing or the
+helicopter unload), a template task — goes through `_giveRoute()`
+([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)).
+Before the route, `_startMarch()` looks for units of an **immobile type** (the constant list: `2B11 mortar`, `JTAC`):
+
+- one followed by its servant (`SVNT-`) is a **carried mortar**: recorded in `_marches[groupName].carried` and destroyed;
+  `_carriedCount()` adds it to `_countLogicalUnits()` (extraction, nearest dropped group) and to the orphaned-servant
+  check of `onUnitDead()`; an extraction clears the march;
+- one with no servant walks under a **stand-in**: `_rebuildMarchGroup(…, false)` recreates the group (same group and
+  unit names, units where they stand) with the coalition's rifleman type in its place.
+
+`_watchMarch()` runs every 5 s: a unit within 50 m of the destination (arrived), or no unit moved more than 5 m in
+60 s (stopped), ends the march; `_rebuildMarchGroup(…, true)` recreates the group with each unit's own type and each
+carried mortar 1 m from its servant (or from the first survivor); no new route is given. Each recreated unit keeps
+its heading (a mortar takes its servant's); its skill is `High`, the one the object registry gives troops, since the
+mission API cannot read a unit's skill. A group with no unit left
+clears its march. Every unit CTLD destroys or replaces is put in `_marchIgnoreDeath` for 5 s, so the deaths DCS reports
+are not taken for casualties (a troop JTAC stays registered for the laser, which looks its unit up by name).
+
 ## Animated troop parachute (ParaSimNative)
 
 `parachuteTroops()` has two ways to land a group ([ADR 0030](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md)).

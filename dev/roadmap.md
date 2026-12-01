@@ -208,31 +208,51 @@ L'idée, demandée le 2026-11-30 pendant le grill de l'intégration de ParaSimNa
 priorité avec l'ordre de groupe déposé (ADR 0029) et les zones de waypoint, le comportement sans ParaSimNative
 (parachutage virtuel de CTLD), et ce que devient un groupe dont le transport est abattu avant le largage.
 
-## Groupes déposés — le mortier et le JTAC ne suivent pas la route de leur groupe
+<!-- Groupes déposés — le mortier et le JTAC ne suivent pas la route de leur groupe : formalisé en lot
+     `.backlog/FEAT-IMMOBILE-TYPES-MARCH/` (ADR 0031) — mortier porté par son servant, JTAC immobile sous un remplaçant
+     du même nom, groupe reconstruit là où il arrive ou s'arrête. -->
 
-**Le défaut.** Constaté pendant les tests du projet ParaSim, puis de nouveau en jeu le 2026-11-30 (FEAT-PARASIM-PARADROP,
-ticket 03) : un `2B11 mortar` et une unité de type DCS `JTAC` ne suivent pas de route. Un groupe déposé qui en
-contient et qui reçoit un ordre de marche (l'ordre de groupe déposé de l'ADR 0029, une zone de waypoint, une tâche du
-modèle) part en les laissant sur place. À Batumi, le servant a suivi son groupe, le mortier est resté seul à son point
-d'atterrissage. Le défaut touche tout groupe déposé (débarqué, fast-rope, parachuté, spawné par script).
+## Groupes déposés — liste des types immobiles configurable
 
-**Ce que dit le datamine (Quaggles).** `2B11 mortar` : catégorie `Artillery`, `MaxSpeed = 0`, immobile par
-construction. `JTAC` : catégorie `Infantry`, `MaxSpeed = 14.4`, comme un fantassin ; il ne suit pourtant pas de route
-(constat des tests ParaSim), pour une cause non établie. La vitesse maximale ne suffit donc pas à repérer les types
-concernés : la liste des types à traiter est **explicite**, tenue d'après les constats en jeu.
+Le lot `FEAT-IMMOBILE-TYPES-MARCH` (ADR 0031) tient la liste des types qui ne suivent pas une route (`2B11 mortar`,
+`JTAC`) dans le code. Si un créateur de mission utilise un type de mod qui a le même défaut, la liste pourrait devenir
+un réglage du catalogue (incrément de `configVersion` et forme de catalogue, selon `CLAUDE.md`). À faire le jour où le
+besoin se présente.
 
-**Décidé le 2026-11-30 :**
+## Besoins non couverts par l'API de mission
 
-- *Le mortier est désactivé pendant que son servant se déplace*, et **reconstruit à l'arrivée**, à côté de son
-  servant. Dans la réalité, c'est le servant qui porte le mortier : la pièce suit son servant. C'est un comportement
-  de transport, pas un changement d'identité : le glossaire reste tel quel, le `2B11 mortar` est la troupe comptée et
-  l'arme qui tire, le servant (`SVNT-`) reste l'équipage cosmétique.
-- *Même principe pour un JTAC immobile* : remplacé pendant la marche par une unité mobile **du même nom d'unité**, puis
-  reconstruit avec son vrai type à l'arrivée. Le JTAC natif de CTLD est un fantassin mobile (`Soldier M4 GRG` en bleu,
-  `Infantry AK` en rouge), qui suit déjà son groupe : le cas ne se présente que pour un modèle qui le remplace par le
-  type DCS `JTAC` (`componentTypes`).
+Registre des besoins de CTLD que l'API de script de mission de DCS ne permet pas de satisfaire, chacun avec son cas
+concret et son contournement éventuel. Il sert à décider, le jour venu, s'il faut un mod d'accès au moteur (un hook qui
+charge un module natif et expose des fonctions à la mission, sur le modèle de ParaSimNative), et quoi y mettre. Idée
+discutée le 2026-12-01 : **pas de mod tant qu'il n'y a pas deux ou trois besoins sans contournement acceptable.**
+S'il voit le jour : un projet à part, un contrat versionné, un adaptateur côté CTLD (comme `CTLDParaSim`), activation
+automatique et repli, CTLD restant complet sans lui. Risques à peser : la fragilité aux mises à jour de DCS (fonctions
+internes), la licence d'ED et la règle « rien de décompilé dans un dépôt », la confiance demandée aux administrateurs
+de serveurs.
 
-**Reste à cadrer :** la détection de l'arrivée (distance au dernier point de route, ou arrêt durable) ; les effets de
-bord d'une recréation (identifiants DCS nouveaux, tâches perdues, scripts tiers qui tiennent l'ancien objet : une fois
-à l'arrivée, pas à chaque arrêt) ; l'ordre de priorité avec les zones de waypoint et les tâches des modèles ; un
-éventuel ordre de tir (CTLD n'en donne aucun aux mortiers aujourd'hui).
+- **Lire la compétence (skill) d'une unité vivante.** Cas : la reconstruction d'un groupe en marche (ADR 0031,
+  `FEAT-IMMOBILE-TYPES-MARCH`) ne peut pas recopier la compétence ; elle donne `High` à toutes les unités recréées.
+  L'API n'offre aucun getter (`Unit`, `Group`, `Controller`) ; `env.mission` ne connaît que les unités de l'éditeur.
+  - **Enquête côté moteur (réponse du 2026-12-01, `C:\tmp\note-unit-skill-runtime-answer.md`, hors dépôt) :** le
+    moteur garde une compétence par unité et l'expose par une méthode virtuelle `getSkill()`, présente pour les
+    véhicules, l'infanterie, les avions et les hélicoptères ; un module natif peut l'appeler en lecture seule (noms
+    exportés, emplacement retrouvé au démarrage, auto-contrôle contre `env.mission`). Elle renvoie le **niveau
+    résolu** (Excellent, High, Good, Average, Cadet, Player). Une fonction d'accès dédiée est proposée dans le projet
+    du mod d'accès au moteur, **pas commencée**. Vérifié en solo ; **serveur dédié non vérifié**.
+  - **Correction :** une unité créée **sans** compétence (parachutage virtuel, ParaSimNative) n'a pas un niveau « par
+    défaut » : DCS **tire un niveau au hasard par unité**, une fois, à l'apparition. La reconstruction actuelle
+    (`High` pour tous) rend donc un groupe parachuté un peu plus fort après sa marche ; un groupe créé par le registre
+    d'objets (déjà `High`) ne change pas.
+  - **Contournement sans DLL, à faire en priorité :** CTLD retient ce qu'il a donné à chaque apparition, **y compris
+    « rien »**, et le réutilise à la reconstruction : `High` reste `High`, « rien » refait un tirage au hasard (même
+    distribution, pas le même tirage). Il peut aussi transmettre une compétence à ParaSimNative, dont le contrat
+    accepte un `skill` par unité. Ne couvre pas un groupe créé par un autre script ; le niveau exact demande la
+    fonction moteur.
+
+## Groupes déposés — reprendre la marche après un arrêt
+
+Avec l'ADR 0031, un groupe qui s'arrête en route (un combat, un JTAC qui lase, un obstacle) est reconstruit sur place,
+avec son mortier, et sa marche s'arrête là : il ne repart pas vers son objectif après le combat. Le reprendre
+demanderait de retirer à nouveau le mortier puis de le remettre au prochain arrêt, à chaque arrêt. Écarté pour
+l'instant (plus fragile, gain discutable) ; à reprendre si des équipages le demandent. Un ordre de tir donné aux
+mortiers (CTLD n'en donne aucun aujourd'hui) reste aussi à définir.

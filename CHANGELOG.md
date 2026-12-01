@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — a dropped group marches with its mortar and its JTAC (FEAT-IMMOBILE-TYPES-MARCH, ADR 0031)
+
+- A `2B11 mortar` cannot move in DCS, and a unit of the DCS `JTAC` type does not follow a route either: a dropped group sent on a march left them behind (seen in game on 2026-11-30, a mortar left alone on Batumi's runway).
+  During a march CTLD orders (the dropped-group order, a waypoint zone, a template task), the mortar is now carried by its servant: it leaves the field when the group sets off, still counts as a troop (an extraction on the way takes it aboard), and comes back beside its servant — or another soldier if the servant fell — where the group arrives (within 50 m of its destination) or stops (60 s without moving: a fight, a JTAC lasing, an obstacle). A JTAC of the DCS `JTAC` type walks as a rifleman under the same unit name and gets its type back at the end of the march; its laser keeps working.
+- A route given by another script still leaves the mortar behind, and a group stopped by a fight does not resume its march (both in the mission maker's guide).
+
 ### Fixed — a crate in DCS-native carry is never lost in silence (FIX-NATIVE-GROUND-UNLOAD-LOST, #332)
 
 - On the VMCT server, crates loaded into a C-130J-30 through the loadmaster tablet and unloaded on the ground stayed loaded in CTLD and could not be unpacked: 28 of 32 crates over two days never produced another log line, and on a crash only some got the "transport lost" line. CTLD only looked at a native crate whose DCS object it held still existed.

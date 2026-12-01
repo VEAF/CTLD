@@ -138,6 +138,26 @@ used, defaults that moved — without ever merging anything behind your back.
 | `maximumMoveDistance` | `2000` | With no enemy in range, a dropped group walks to a random point within this distance of where it was dropped. With both this and `maximumSearchDistance` at `0`, a dropped group stays where it was dropped |
 | `maximumDistancePackableUnitsSearch` | `200` | Max distance to search for packable vehicles |
 
+#### A dropped group on the march
+
+Some unit types never follow a route in DCS: the `2B11 mortar` cannot move, and a unit of the DCS `JTAC` type does not
+follow one either. When CTLD sends a dropped group on a march — the order above, a waypoint zone, or a task of its
+template — it takes them along ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)):
+
+- **the mortar is carried by its servant**: it leaves the field when the group sets off, still counts as a troop (a
+  pilot who extracts the group on its way takes it aboard), and comes back beside its servant where the group arrives
+  or stops (beside another soldier if the servant was killed);
+- **a JTAC of the DCS `JTAC` type** (only in a template that sets it through `componentTypes`; CTLD's own JTAC is a
+  rifleman and walks) walks as a rifleman under the same unit name, and gets its type back at the end of the march.
+
+The march ends when a unit of the group is within 50 m of its destination, or when the group has not moved for 60 s (a
+fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it stands. Limits:
+
+- a route given by another script (not by CTLD) still leaves the mortar behind;
+- a group stopped by a fight does not resume its march afterwards;
+- a group with a DCS `JTAC` unit is recreated at departure and at arrival: a script holding one of its DCS objects
+  must look it up again by name.
+
 ### Troops
 
 | Parameter | Default | Description |

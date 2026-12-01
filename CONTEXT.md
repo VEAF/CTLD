@@ -95,6 +95,14 @@ redefined terms are added here in the same move as the decision that introduces 
   capacity, zone stock and player-facing counts. Excludes cosmetic crew (`SVNT_*` mortar servants,
   spawned alongside a mortar unit but never counted as a troop). Distinct from the raw DCS unit
   count (`#group:getUnits()`), which includes those servants.
+- **Immobile type** — a unit type that does not follow a route in DCS (today the `2B11 mortar` and the DCS
+  `JTAC` type). When CTLD sends a dropped group on a march, such a unit is carried by its servant if it
+  has one (**carried mortar**), or walks under a mobile stand-in that keeps its unit name, and gets its
+  own type back when the group arrives or stops.
+- **Carried mortar** — a mortar taken off the field while its group marches, as if its servant carried
+  it: still counted in the **logical troop count** (and on an extraction), never taken for a death, and
+  put back beside its servant (or, if the servant fell, beside a surviving unit) when the group arrives or
+  stops. _Avoid_: "hidden mortar", "despawned mortar".
 - **Crate** — a supply crate that can be spawned, slung, dropped by parachute, and **packed** /
   **unpacked** into a static or vehicle.
 - **Pack / unpack** — the sanctioned verbs for crate assembly/disassembly. The old term
