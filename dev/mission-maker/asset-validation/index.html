@@ -1149,27 +1149,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-asset-check-companion" class="md-nav__link">
+  <a href="#what-ctld-tools-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The asset-check companion
+        What ctld-tools checks
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The asset-check companion">
+    <nav class="md-nav" aria-label="What ctld-tools checks">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#how-to-use-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to use it
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#declaring-mod-types" class="md-nav__link">
@@ -1993,27 +1982,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-asset-check-companion" class="md-nav__link">
+  <a href="#what-ctld-tools-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The asset-check companion
+        What ctld-tools checks
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The asset-check companion">
+    <nav class="md-nav" aria-label="What ctld-tools checks">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#how-to-use-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to use it
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#declaring-mod-types" class="md-nav__link">
@@ -2052,30 +2030,52 @@
 
 
 <h1 id="validating-your-config-during-development">Validating your config during development<a class="headerlink" href="#validating-your-config-during-development" title="Permanent link">&para;</a></h1>
-<p>CTLD does <strong>not</strong> check DCS type names at mission start any more — it no longer spawns hidden probe
-objects (that wasted resources and fired spurious birth/death events your mission logic could see).
-Instead, a typo or a missing mod surfaces at <strong>development time</strong> via an optional companion script.</p>
-<h2 id="the-asset-check-companion">The asset-check companion<a class="headerlink" href="#the-asset-check-companion" title="Permanent link">&para;</a></h2>
-<p><code>CTLD_asset_check.lua</code> is an optional dev-time tool (download it from the release assets). Loaded
-after CTLD, it looks at everything your mission configures — <code>spawnableCrates</code>, AA system parts,
-<code>loadableGroups</code>, and scene objects — and prints a message:</p>
-<ul>
-<li><strong>OK</strong> — every configured DCS type is a known stock type or a declared mod type; or</li>
-<li><strong>WARN</strong> — a list of unknown types (a likely typo, or a mod you have not declared).</li>
-</ul>
-<p>It is a pure lookup: <strong>no objects are spawned, no events are fired.</strong></p>
-<h3 id="how-to-use-it">How to use it<a class="headerlink" href="#how-to-use-it" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Download <code>CTLD_asset_check.lua</code> from the <a href="https://github.com/VEAF/CTLD/releases">CTLD release</a>.</li>
-<li>In the Mission Editor, add a <code>DO SCRIPT FILE</code> trigger at <strong>MISSION START</strong>, <strong>after</strong> the trigger
-   that loads <code>CTLD.lua</code>.</li>
-<li>Run the mission once and read the on-screen message (and <code>CTLD.log</code>). Fix any reported typo.</li>
-<li><strong>Remove the companion trigger for production</strong> — it is a development aid only.</li>
-</ol>
+<p>CTLD does <strong>not</strong> check DCS type names at mission start — it spawns no hidden probe objects (that
+wasted resources and fired spurious birth/death events your mission logic could see). A typo or a
+missing mod surfaces at <strong>development time</strong>, in <code>ctld-tools</code>, before the mission is even started.</p>
+<h2 id="what-ctld-tools-checks">What ctld-tools checks<a class="headerlink" href="#what-ctld-tools-checks" title="Permanent link">&para;</a></h2>
+<p>The validation panel of <a href="../ctld-tools/">ctld-tools</a> checks every DCS type your configuration names
+against the stock DCS types and the mod types you declared:</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>When the type is unknown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a crate's <code>unit</code> (<code>spawnableCrates</code>)</td>
+<td><strong>error</strong> — blocks the install</td>
+</tr>
+<tr>
+<td><code>logisticUnitTypes</code>, <code>troopZoneShipTypes</code></td>
+<td><strong>error</strong></td>
+</tr>
+<tr>
+<td>a troop template's custom unit types (<code>loadableGroups[].componentTypes</code>)</td>
+<td><strong>error</strong></td>
+</tr>
+<tr>
+<td>an AI zone's <code>vehicleTypes</code></td>
+<td><strong>error</strong></td>
+</tr>
+<tr>
+<td>an aircraft's <code>loadableVehiclesRED</code> / <code>loadableVehiclesBLUE</code></td>
+<td><strong>error</strong></td>
+</tr>
+<tr>
+<td>a key of an AI zone's <code>vehicleStock</code></td>
+<td><strong>warning</strong> — it may be the name of a scene, which the tool cannot know</td>
+</tr>
+</tbody>
+</table>
+<p>It is a pure lookup: <strong>no objects are spawned, no events are fired</strong>. Fix any reported typo before
+installing. The AA systems and the objects of CTLD's own scenes are fixed in CTLD itself, not in
+your configuration.</p>
 <h3 id="declaring-mod-types">Declaring mod types<a class="headerlink" href="#declaring-mod-types" title="Permanent link">&para;</a></h3>
-<p>If your config legitimately uses a mod's DCS type, tell CTLD so the companion does not flag it —
-list the exact type name(s) in the <code>modTypes</code> setting (in <code>ctld-tools</code>, it is an editable list of DCS
-type names):</p>
+<p>If your config legitimately uses a mod's DCS type, list the exact type name(s) in the <code>modTypes</code>
+setting (in <code>ctld-tools</code>, an editable list of DCS type names), so the validation does not flag them:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">advanced</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">modTypes</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Your_Mod_Type</span>
@@ -2085,8 +2085,15 @@ type names):</p>
 types in <code>modTypes</code> on the scene model — see <a href="../scenes-fob/">Scenes &amp; FOB</a>.)</p>
 <div class="admonition note">
 <p class="admonition-title">Your responsibility</p>
-<p>The companion confirms a type <em>name</em> is known; it cannot confirm that every client actually has
-the mod installed. Ensuring required mods are present on all clients remains up to you.</p>
+<p>The validation confirms a type <em>name</em> is known; it cannot confirm that every client actually has
+the mod installed. Ensuring required mods are present on all clients remains up to you — test the
+mission in DCS.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The asset-check companion is gone</p>
+<p>Earlier releases shipped <code>CTLD_asset_check.lua</code>, a script loaded in the mission to run the same
+check inside DCS. ctld-tools now covers it before DCS starts, so the companion was removed. If
+your mission still loads it, remove that trigger.</p>
 </div>
 
 

@@ -2363,9 +2363,9 @@ dev/CI time against a vendored datamine stock-type set (<code>tests/data/dcs_typ
   <em>which are declared non-stock (mod) types</em>: scene <code>model.modTypes</code> ∪ the <code>modTypes</code> config setting.</li>
 <li>The <strong>busted gates</strong> (<code>scene_asset_gate_spec</code> — hard fail; <code>config_types_lint_spec</code> — lenient
   report) consume it to catch types that are neither stock nor declared.</li>
-<li>The optional <strong>asset-check companion</strong> (<code>tools/companion/</code>, built to <code>dist/CTLD_asset_check.lua</code>)
-  is the dev-time runtime equivalent: a mission maker loads it after CTLD during development and it
-  WARNs on unknown configured types — a pure table lookup, <strong>no spawning, no events</strong>.</li>
+<li>A <strong>mission's own configuration</strong> is checked by ctld-tools' validation before DCS starts, against the
+  same <code>datamine ∪ modTypes</code> set (the dev-time asset-check companion that did it inside DCS was
+  removed — ADR 0007 addendum 1).</li>
 </ul>
 <p>A scene or mission declares its mod types so validation stays strict on everything else:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">someScene</span><span class="p">.</span><span class="py">modTypes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"Some_Mod_Type"</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">-- on a scene model</span>
