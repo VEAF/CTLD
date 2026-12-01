@@ -2211,6 +2211,11 @@ les conventions Python de VMCT. Le job CI <code>python-quality</code> applique u
 la référence de round-trip committée <code>tests/ci/data/config_defaults.json</code> (émise par <code>ctld-tools gen</code>)
 doit égaler une génération fraîche depuis le YAML. La suite busted vérifie ensuite que le
 <code>CTLDConfig.parseYAML</code> Lua reproduit cet oracle — deux parsers indépendants qui concordent.</p>
+<p><strong>Les tests de ctld-tools utilisent leur propre copie de la mission.</strong> <code>tools/ctld-tools/tests/data/mission_fixture.miz</code>
+est une copie figée de <code>missions/Test_CTLDNEXT_01.miz</code> telle que commitée ; tous les tests d'installation, d'injection
+et de complétion partent d'elle. La mission de développement reste la mission des tests en jeu et peut être
+réexportée à volonté (moteur, sons) sans changer le résultat d'un test. La copie ne change que par un commit
+délibéré ; <code>test_no_shared_mission.py</code> échoue quand un test mentionne le dossier <code>missions/</code>.</p>
 <p><strong>Règle de version du catalogue.</strong> Le catalogue porte une balise de version (<code>configVersion</code> dans
 <code>src/CTLD_config.yaml</code>, indépendante du numéro de release de CTLD). ctld-tools lit la balise d'une configuration
 qu'il ouvre pour distinguer un champ que le Mission Maker a retiré d'un champ que la configuration antécède, et ne
@@ -2241,6 +2246,18 @@ busted<span class="w"> </span>tests/ci/functional/
 
 <span class="c1"># Exécuter une seule spec</span>
 busted<span class="w"> </span>tests/ci/functional/troop_manager_spec.lua
+
+<span class="c1"># Exécuter toute la suite dans l'ordre inverse des fichiers (comme la CI après l'exécution avec couverture)</span>
+busted<span class="w"> </span><span class="k">$(</span>find<span class="w"> </span>tests/ci<span class="w"> </span>-name<span class="w"> </span><span class="s1">'*_spec.lua'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-r<span class="k">)</span>
+</code></pre></div>
+<p>Toutes les specs tournent dans un seul processus et partagent son état : la table de réglages, les dictionnaires de
+traduction, les singletons. Une spec qui change un réglage partagé l'emprunte avec <code>ctldTestSettings.borrow(...)</code> et
+le rend avec <code>restore()</code> ; une spec qui charge un fichier de scène (qui écrit ses libellés dans toutes les langues)
+fait de même avec <code>ctldTestSettings.borrowDictionaries()</code> (les deux dans <code>tests/ci/helpers/settings.lua</code>). Une spec
+qui laisse quelque chose de modifié casse les specs suivantes dans un seul ordre : la CI lance donc la suite deux
+fois, dans l'ordre des fichiers avec la couverture, puis dans l'ordre inverse. Sous Windows, construire la liste
+inversée en PowerShell :</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$files</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="n">-Recurse</span> <span class="n">-Filter</span> <span class="p">*</span><span class="n">_spec</span><span class="p">.</span><span class="n">lua</span> <span class="n">tests</span><span class="p">\</span><span class="n">ci</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FullName</span><span class="p">.</span><span class="n">Substring</span><span class="p">((</span><span class="nb">Get-Location</span><span class="p">).</span><span class="n">Path</span><span class="p">.</span><span class="n">Length</span> <span class="p">+</span> <span class="n">1</span><span class="p">)</span> <span class="o">-replace</span> <span class="s1">'\\'</span><span class="p">,</span><span class="s1">'/'</span> <span class="p">};</span> <span class="no">[array]</span><span class="p">::</span><span class="n">Reverse</span><span class="p">(</span><span class="nv">$files</span><span class="p">);</span> <span class="n">busted</span> <span class="nv">@files</span>
 </code></pre></div>
 <h3 id="when-busted-will-not-install">Quand busted refuse de s'installer<a class="headerlink" href="#when-busted-will-not-install" title="Permanent link">&para;</a></h3>
 <p><code>luarocks</code> exige Lua ≤ 5.4, ce qu'un poste Windows ne fournit pas toujours. <code>tools/lua-test/</code>
@@ -2325,7 +2342,7 @@ et peut être déclenchée manuellement. Quatre jobs indépendants :</p>
 <tr>
 <td><code>busted</code></td>
 <td><code>ubuntu-latest</code></td>
-<td>Exécute la suite avec la couverture et applique le ratchet de couverture</td>
+<td>Exécute la suite avec la couverture et applique le ratchet de couverture, puis la relance dans l'ordre inverse des fichiers</td>
 </tr>
 </tbody>
 </table>

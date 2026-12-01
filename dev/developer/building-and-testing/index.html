@@ -2207,6 +2207,11 @@ following the VMCT Python conventions. The <code>python-quality</code> CI job en
 guard</strong>: the committed round-trip reference <code>tests/ci/data/config_defaults.json</code> (emitted by
 <code>ctld-tools gen</code>) must equal a fresh emit from the YAML. The busted suite then checks the Lua
 <code>CTLDConfig.parseYAML</code> reproduces that oracle — two independent parsers agreeing.</p>
+<p><strong>The ctld-tools tests use their own copy of the mission.</strong> <code>tools/ctld-tools/tests/data/mission_fixture.miz</code> is a
+frozen copy of <code>missions/Test_CTLDNEXT_01.miz</code> as committed; every installation, injection and completion test starts
+from it. The dev mission stays the live-test mission and can be re-exported at will (engine, sounds) without changing
+a test result. Change the copy only through a deliberate commit; <code>test_no_shared_mission.py</code> fails when a test refers
+to the <code>missions/</code> folder.</p>
 <p><strong>Catalogue version rule.</strong> The catalogue carries a version tag (<code>configVersion</code> in <code>src/CTLD_config.yaml</code>,
 independent of the CTLD release number). ctld-tools reads the tag of a configuration it opens to tell a field the
 Mission Maker removed from one the configuration simply predates, and completes only the latter. So <strong>adding or
@@ -2236,6 +2241,17 @@ busted<span class="w"> </span>tests/ci/functional/
 
 <span class="c1"># Run a single spec</span>
 busted<span class="w"> </span>tests/ci/functional/troop_manager_spec.lua
+
+<span class="c1"># Run the whole suite in reverse file order (as CI does after the coverage run)</span>
+busted<span class="w"> </span><span class="k">$(</span>find<span class="w"> </span>tests/ci<span class="w"> </span>-name<span class="w"> </span><span class="s1">'*_spec.lua'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-r<span class="k">)</span>
+</code></pre></div>
+<p>Every spec runs in one process and shares its state: the live settings table, the translation dictionaries, the
+singletons. A spec that changes a shared setting borrows it with <code>ctldTestSettings.borrow(...)</code> and gives it back
+with <code>restore()</code>; a spec that loads a scene file (which writes its labels into every language) does the same with
+<code>ctldTestSettings.borrowDictionaries()</code> (both in <code>tests/ci/helpers/settings.lua</code>). A spec that leaves something
+changed breaks the specs after it in one order only, so CI runs the suite twice: in file order with coverage, then in
+reverse file order. On Windows, build the reversed file list in PowerShell:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$files</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="n">-Recurse</span> <span class="n">-Filter</span> <span class="p">*</span><span class="n">_spec</span><span class="p">.</span><span class="n">lua</span> <span class="n">tests</span><span class="p">\</span><span class="n">ci</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FullName</span><span class="p">.</span><span class="n">Substring</span><span class="p">((</span><span class="nb">Get-Location</span><span class="p">).</span><span class="n">Path</span><span class="p">.</span><span class="n">Length</span> <span class="p">+</span> <span class="n">1</span><span class="p">)</span> <span class="o">-replace</span> <span class="s1">'\\'</span><span class="p">,</span><span class="s1">'/'</span> <span class="p">};</span> <span class="no">[array]</span><span class="p">::</span><span class="n">Reverse</span><span class="p">(</span><span class="nv">$files</span><span class="p">);</span> <span class="n">busted</span> <span class="nv">@files</span>
 </code></pre></div>
 <h3 id="when-busted-will-not-install">When busted will not install<a class="headerlink" href="#when-busted-will-not-install" title="Permanent link">&para;</a></h3>
 <p><code>luarocks</code> needs Lua ≤ 5.4, which a Windows box often cannot provide. <code>tools/lua-test/</code> replays
@@ -2317,7 +2333,7 @@ can be triggered manually. Four independent jobs:</p>
 <tr>
 <td><code>busted</code></td>
 <td><code>ubuntu-latest</code></td>
-<td>Runs the suite with coverage and enforces the coverage ratchet</td>
+<td>Runs the suite with coverage and enforces the coverage ratchet, then runs it again in reverse file order</td>
 </tr>
 </tbody>
 </table>
