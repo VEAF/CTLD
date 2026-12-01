@@ -43,6 +43,8 @@ const SNAP = {
 const DEFAULTS = { values: { numberOfTroops: 10, aaRearmDistance: 300 } }
 
 let findings: unknown[] = []
+// The engine loaders the picked mission carries (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK); none by default.
+let engineLoaders: unknown[] = []
 // The tracked mission's simulated mtime — 200 stands in for "the .miz changed on disk since the
 // last scan" and also carries a new AIZ_ zone, so the ticket 04 auto-rescan test can observe both
 // the mtime-triggered re-fetch and its downstream silent-add reconciliation in one assertion.
@@ -55,6 +57,7 @@ function jsonResponse(body: unknown, status = 200) {
 
 beforeEach(() => {
   findings = []
+  engineLoaders = []
   missionMtime = 100
   vi.stubGlobal('confirm', vi.fn(() => true))
   global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
@@ -81,6 +84,7 @@ beforeEach(() => {
     if (url.endsWith('/api/mission/select')) return Promise.resolve(jsonResponse({ path: '/m.miz' }))
     if (url.endsWith('/api/mission/zones')) return Promise.resolve(jsonResponse({ zones: zonesForMtime(missionMtime), mtime: missionMtime }))
     if (url.endsWith('/api/mission/mtime')) return Promise.resolve(jsonResponse({ mtime: missionMtime }))
+    if (url.endsWith('/api/mission/engine-loaders')) return Promise.resolve(jsonResponse({ loaders: engineLoaders }))
     if (url.endsWith('/api/version')) return Promise.resolve(jsonResponse({ ctld: '2.0.0-rc3', docs: 'dev', catalogue: '2.1.0' }))
     if (url.endsWith('/api/inject')) {
       const configOnly = init?.body ? JSON.parse(String(init.body)).configOnly : false
@@ -255,6 +259,7 @@ test('the configuration-only checkbox is unchecked by default and does not chang
 })
 
 test('checking configuration-only sends configOnly and reports the config-only outcome', async () => {
+  engineLoaders = [{ trigger: 3, name: 'Load the dev engine', kind: 'script' }] // the mission loads its engine itself
   render(App)
   const checkbox = await screen.findByRole('checkbox', { name: /Configuration only/ })
   await fireEvent.click(checkbox)
@@ -267,6 +272,119 @@ test('checking configuration-only sends configOnly and reports the config-only o
     '/api/inject',
     expect.objectContaining({ body: JSON.stringify({ miz: '/m.miz', configOnly: true }) }),
   )
+})
+
+// ── FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK: the mission is looked at before anything is written ──
+const DEV_LOADER = { trigger: 3, name: 'Load the dev engine', kind: 'script' }
+const injectCalls = () => vi.mocked(global.fetch).mock.calls.filter(([url]) => String(url).endsWith('/api/inject'))
+
+test('a mission that loads its own engine: asks before a full install, configuration only by default', async () => {
+  engineLoaders = [DEV_LOADER]
+  render(App)
+  const checkbox = await screen.findByRole('checkbox', { name: /Configuration only/ })
+  await fireEvent.click(screen.getByRole('button', { name: /Install into mission/ }))
+
+  const dialog = await screen.findByRole('dialog', { name: /already loads CTLD/ })
+  expect(dialog).toHaveTextContent(/Trigger 3/)
+  expect(dialog).toHaveTextContent(/Load the dev engine/)
+  expect(injectCalls()).toHaveLength(0) // nothing written before the answer
+  const safe = screen.getByRole('button', { name: 'Configuration only' })
+  expect(safe).toHaveFocus() // the default answer
+
+  await fireEvent.click(safe)
+  expect(await screen.findByText(/Installed your configuration into m\.miz/)).toBeInTheDocument()
+  expect(global.fetch).toHaveBeenCalledWith(
+    '/api/inject',
+    expect.objectContaining({ body: JSON.stringify({ miz: '/m.miz', configOnly: true }) }),
+  )
+  expect(checkbox).toBeChecked() // the box follows the answer
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('a mission that loads its own engine: "Install anyway" writes the full install', async () => {
+  engineLoaders = [{ trigger: 7, name: 'Old engine', kind: 'file' }]
+  render(App)
+  const checkbox = await screen.findByRole('checkbox', { name: /Configuration only/ })
+  await fireEvent.click(screen.getByRole('button', { name: /Install into mission/ }))
+  const dialog = await screen.findByRole('dialog', { name: /already loads CTLD/ })
+  expect(dialog).toHaveTextContent(/Trigger 7/)
+
+  await fireEvent.click(screen.getByRole('button', { name: /Install anyway/ }))
+  expect(await screen.findByText(/Installed into m\.miz/)).toBeInTheDocument()
+  expect(global.fetch).toHaveBeenCalledWith(
+    '/api/inject',
+    expect.objectContaining({ body: JSON.stringify({ miz: '/m.miz', configOnly: false }) }),
+  )
+  expect(checkbox).not.toBeChecked()
+})
+
+test('a mission that loads its own engine: "Cancel" writes nothing', async () => {
+  engineLoaders = [DEV_LOADER]
+  render(App)
+  await screen.findByRole('checkbox', { name: /Configuration only/ })
+  await fireEvent.click(screen.getByRole('button', { name: /Install into mission/ }))
+  await screen.findByRole('dialog', { name: /already loads CTLD/ })
+
+  await fireEvent.click(screen.getByRole('button', { name: /Cancel/ }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(injectCalls()).toHaveLength(0)
+  expect(screen.queryByText(/Installed/)).not.toBeInTheDocument()
+})
+
+test('box ticked and a mission that loads its own engine: no question, configuration only', async () => {
+  engineLoaders = [DEV_LOADER]
+  render(App)
+  await fireEvent.click(await screen.findByRole('checkbox', { name: /Configuration only/ }))
+  await fireEvent.click(screen.getByRole('button', { name: /Install into mission/ }))
+  expect(await screen.findByText(/Installed your configuration into m\.miz/)).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('box ticked and a mission that loads no engine: asks before a configuration-only install, full install by default', async () => {
+  render(App)
+  const checkbox = await screen.findByRole('checkbox', { name: /Configuration only/ })
+  await fireEvent.click(checkbox)
+  await fireEvent.click(screen.getByRole('button', { name: /Install into mission/ }))
+
+  await screen.findByRole('dialog', { name: /No CTLD engine will be loaded/ })
+  expect(injectCalls()).toHaveLength(0) // nothing written before the answer
+  const safe = screen.getByRole('button', { name: 'Full install' })
+  expect(safe).toHaveFocus() // the default answer
+
+  await fireEvent.click(safe)
+  expect(await screen.findByText(/Installed into m\.miz/)).toBeInTheDocument()
+  expect(global.fetch).toHaveBeenCalledWith(
+    '/api/inject',
+    expect.objectContaining({ body: JSON.stringify({ miz: '/m.miz', configOnly: false }) }),
+  )
+  expect(checkbox).not.toBeChecked() // the box follows the answer
+})
+
+test('box ticked and a mission that loads no engine: "Configuration only anyway" keeps the mode', async () => {
+  render(App)
+  const checkbox = await screen.findByRole('checkbox', { name: /Configuration only/ })
+  await fireEvent.click(checkbox)
+  await fireEvent.click(screen.getByRole('button', { name: /Install into mission/ }))
+  await screen.findByRole('dialog', { name: /No CTLD engine will be loaded/ })
+
+  await fireEvent.click(screen.getByRole('button', { name: /Configuration only anyway/ }))
+  expect(await screen.findByText(/Installed your configuration into m\.miz/)).toBeInTheDocument()
+  expect(global.fetch).toHaveBeenCalledWith(
+    '/api/inject',
+    expect.objectContaining({ body: JSON.stringify({ miz: '/m.miz', configOnly: true }) }),
+  )
+  expect(checkbox).toBeChecked()
+})
+
+test('box ticked and a mission that loads no engine: "Cancel" writes nothing', async () => {
+  render(App)
+  await fireEvent.click(await screen.findByRole('checkbox', { name: /Configuration only/ }))
+  await fireEvent.click(screen.getByRole('button', { name: /Install into mission/ }))
+  await screen.findByRole('dialog', { name: /No CTLD engine will be loaded/ })
+
+  await fireEvent.click(screen.getByRole('button', { name: /Cancel/ }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(injectCalls()).toHaveLength(0)
 })
 
 test('switching language translates the chrome and re-fetches the schema', async () => {

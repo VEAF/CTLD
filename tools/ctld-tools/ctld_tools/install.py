@@ -119,6 +119,50 @@ def read_config(miz_path: str | Path) -> FoundConfig | None:
     return None
 
 
+@dataclass
+class EngineLoader:
+    """A trigger of the mission, not written by ctld-tools, that loads a CTLD engine itself."""
+
+    trigger: int  #: the trigger's number in the Mission Editor's list
+    name: str  #: the trigger's name (its comment)
+    kind: str  #: "script" (a DO SCRIPT mentioning CTLD.lua) or "file" (a DO SCRIPT FILE including CTLD.lua)
+
+
+def engine_loaders(miz_path: str | Path) -> list[EngineLoader]:
+    """The triggers that already load a CTLD engine, ctld-tools' own triggers excepted (read only).
+
+    FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK: a full install into a mission that loads the engine itself would load it
+    twice; a configuration-only install into a mission that loads none leaves CTLD off. The rule is narrow on purpose,
+    on the name `CTLD.lua` (case ignored): a DO SCRIPT whose text mentions it, or a DO SCRIPT FILE including a file of
+    that name. An engine renamed by hand escapes it; a wider rule would flag the v1 translation file or the
+    configuration file.
+    """
+    miz_path = Path(miz_path)
+    mission = read_mission(miz_path)
+    resources_by_key = _read_map_resource(miz_path)
+    ours = {CONFIG_MARKER, ENGINE_MARKER, SOUNDS_MARKER}
+    engine = ENGINE_FILE.lower()
+
+    found: list[EngineLoader] = []
+    for number, rule in sorted((mission.get("trigrules") or {}).items(), key=lambda kv: int(kv[0])):
+        if not isinstance(rule, dict) or rule.get("comment") in ours:
+            continue
+        for action in (rule.get("actions") or {}).values():
+            if not isinstance(action, dict):
+                continue
+            kind = None
+            if action.get("predicate") == "a_do_script" and engine in str(action.get("text") or "").lower():
+                kind = "script"
+            elif action.get("predicate") == "a_do_script_file":
+                included = resources_by_key.get(action.get("file"), "")
+                if str(included).lower() == engine:
+                    kind = "file"
+            if kind:
+                found.append(EngineLoader(trigger=int(number), name=str(rule.get("comment") or ""), kind=kind))
+                break
+    return found
+
+
 def custom_sound_name(catalog: object, setting: str) -> str | None:
     """The reserved file name `setting` points at, when it names a customised sound.
 

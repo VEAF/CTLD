@@ -192,6 +192,13 @@ export const resetSound = (setting: string) =>
  *  some other way (see the backend's own `install(configuration_only=...)`). */
 export const injectMiz = (miz: string, configOnly = false) =>
   post('/api/inject', { miz, configOnly }).then((r) => json<InstallResult>(r))
+
+/** A trigger of the mission, not written by ctld-tools, that loads a CTLD engine itself. */
+export type EngineLoader = { trigger: number; name: string; kind: 'script' | 'file' }
+
+/** Read before an install writes anything (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK). */
+export const getEngineLoaders = (miz: string) =>
+  post('/api/mission/engine-loaders', { miz }).then((r) => json<{ loaders: EngineLoader[] }>(r))
 /** The CTLD version this build belongs to, and the docs version to link to (`dev` for an rc). */
 export type ToolVersion = { ctld: string; docs: string; catalogue?: string }
 

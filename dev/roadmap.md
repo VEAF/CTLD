@@ -123,12 +123,9 @@ n'ont pas de clé stable, ne sont pas complétées : un champ ajouté à ces enr
 configurations existantes. À cadrer le jour où le catalogue gagne un tel champ : quelle identité d'entrée (nom,
 `unit`…).
 
-## ctld-tools — « Configuration seule » oubliée sur une mission à moteur de dev
-
-Constaté le 2026-10-01 : injecter dans `Test_CTLDNEXT_01.miz` sans cocher « Configuration seule » a embarqué le
-moteur (1,2 Mo), les sons et deux déclencheurs en plus de la configuration, alors que cette mission charge déjà
-le moteur du dépôt par son déclencheur `CTLD_DEV_ROOT`. Idée : détecter ce chargeur dans la mission et avertir
-(ou proposer le mode configuration seule par défaut) avant d'écrire. À cadrer.
+<!-- ctld-tools — « Configuration seule » oubliée sur une mission à moteur de dev : formalisé en lot
+     `.backlog/FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK/` — détection des chargeurs `CTLD.lua` de la mission, avertissement
+     avant d'écrire dans les deux sens. -->
 
 <!-- ctld-tools — les tests lisent la copie de travail de la mission partagée : formalisé en lot
      `.backlog/FIX-TEST-SHARED-STATE/` — copie figée de la mission pour les tests de ctld-tools, test garde-fou. -->

@@ -552,6 +552,25 @@ def mission_mtime() -> dict[str, float | None]:
     return {"mtime": path.stat().st_mtime}
 
 
+class MissionPathRequest(BaseModel):
+    miz: str
+
+
+@app.post("/api/mission/engine-loaders")
+def mission_engine_loaders(req: MissionPathRequest) -> dict[str, Any]:
+    """The triggers of a mission that already load a CTLD engine, read before an install writes anything.
+
+    The web app compares them with the "Configuration only" box and asks the Mission Maker when they disagree
+    (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK). Reads only.
+    """
+    from ctld_tools.install import engine_loaders
+
+    path = Path(req.miz)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail=f"file not found: {req.miz}")
+    return {"loaders": [{"trigger": lo.trigger, "name": lo.name, "kind": lo.kind} for lo in engine_loaders(path)]}
+
+
 @app.post("/api/inject")
 def inject(req: InjectRequest) -> dict[str, Any]:
     """Install CTLD into a `.miz`: the engine, the beacon sounds, the configuration, the triggers.
