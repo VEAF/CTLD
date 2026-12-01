@@ -17,7 +17,6 @@ describe("CTLDBeaconManager scripted beacon API", function()
         local m = setmetatable({}, CTLDBeaconManager)
         m._beacons     = {}
         m._beaconCount = 0
-        m._layerState  = {}
         m._freeVHF, m._usedVHF = {}, {}
         m._freeUHF, m._usedUHF = {}, {}
         m._freeFM,  m._usedFM  = {}, {}
@@ -27,8 +26,6 @@ describe("CTLDBeaconManager scripted beacon API", function()
             local gname = "CTLDBeacon-test-" .. spawnCount
             return { getName = function() return gname end }
         end
-        function m:_addBeaconToLayers() end
-        function m:_removeBeaconFromLayers() end
         function m:_destroyBeaconUnits() end
         return m
     end

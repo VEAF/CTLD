@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed — the beacon map layer, its five settings and its event (REFACTOR-REMOVE-BEACON-LAYER)
+
+- The beacon manager carried a map layer drawing every beacon on the F10 map, reachable from no menu (CTLD v1 had none), duplicating "List Beacons", and drawing for every coalition — the enemy would have seen a coalition's beacons. It is removed, with its event `OnBeaconLayerToggled` and its two messages. Drop, remove and list beacons are unchanged.
+
 ### Added — every setting is described in ctld-tools and in the mission maker's guide (DOC-SETTING-DESCRIPTIONS)
 
 - 31 settings showed only their label in ctld-tools: 21 simple ones (JTAC timings and menus, beacon refresh and map layer, hover pickup, smoke auto-resume and refresh, crate spacing, logistic zone radius, unload circle, ground test, on-screen log) and 10 lists (aircraft capabilities, crate catalogue and crate models, troop templates, extractable groups, logistic units, vehicle weights, transport pilot names, legacy troop and waypoint zones). Each now has a description in English and French, written from the code that reads it, and the settings table of the mission maker's guide lists them.

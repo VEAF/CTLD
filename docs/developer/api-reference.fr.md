@@ -157,7 +157,7 @@ scripting des troops IA.*
 
 ## CTLDBeaconManager
 
-*Gère les beacons radio : diffusion VHF/UHF/FM, minuterie de batterie, couche de carte F10.*
+*Gère les beacons radio : diffusion VHF/UHF/FM, minuterie de batterie.*
 
 | Method | Signature | Description |
 | --- | --- | --- |

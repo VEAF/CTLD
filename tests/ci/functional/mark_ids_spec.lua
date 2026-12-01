@@ -30,27 +30,8 @@ describe("Mark IDs — F-115", function()
         assert.equals(reconId + 1, nextGlobal)
     end)
 
-    it("[4] CTLDBeaconManager._nextMark() delegates to global counter", function()
-        local bmgr = CTLDBeaconManager.getInstance()
-        local beaconId   = bmgr:_nextMark()
-        local nextGlobal = ctld.utils.getNextMarkId()
-        assert.equals(beaconId + 1, nextGlobal)
-    end)
-
-    it("[5] 20 alternating recon/beacon calls produce no collisions", function()
-        local rmgr = CTLDReconManager.getInstance()
-        local bmgr = CTLDBeaconManager.getInstance()
-        local ids      = {}
-        local collision = false
-        for _ = 1, 20 do
-            local a = rmgr:_nextMark()
-            local b = bmgr:_nextMark()
-            if ids[a] or ids[b] or a == b then collision = true end
-            ids[a] = true
-            ids[b] = true
-        end
-        assert.is_false(collision)
-    end)
+    -- [4] and [5] covered the beacon map layer's mark allocation: the layer is gone
+    -- (REFACTOR-REMOVE-BEACON-LAYER), and the beacon manager allocates no mark any more.
 
     it("[6b] drawQuad increments MarkIdCounter by 1", function()
         local before = ctld._markIdCounter

@@ -114,7 +114,7 @@ Presque tous les noms d'événements suivent la convention `On<Something>`. Les 
 les événements RECON FARP (`ReconFarpDetected`, `ReconFarpLost`), qui n'ont pas de préfixe `On` —
 abonnez-vous à eux par leurs noms exacts.
 
-### Événements beacon (5) { #beacon-events-5 }
+### Événements beacon (4) { #beacon-events-4 }
 
 #### `OnBeaconDropped`
 Un radio beacon est déployé (par un joueur ou depuis une zone).
@@ -165,22 +165,6 @@ La batterie d'un beacon s'épuise, ou ses units DCS sont détruites.
 | `totalBeaconsDestroyed` | number | Beacons détruits durant ce tick |
 
 **Published by** : `CTLDBeaconManager:_refreshAll()`
-
-#### `OnBeaconLayerToggled`
-Un joueur bascule la couche beacon de la carte F10.
-
-| Champ | Type | Description |
-| --- | --- | --- |
-| `player` | string | |
-| `playerUnit` | Unit | |
-| `coalition` | number | |
-| `previousState` | bool | |
-| `newState` | bool | |
-| `action` | string | `"enabled"` ou `"disabled"` |
-| `beaconsDisplayed` | table | Tableau des beacons désormais affichés |
-| `totalBeaconsDisplayed` | number | |
-
-**Published by** : `CTLDBeaconManager:toggleLayer()`
 
 ### Événements crate (10) { #crate-events-10 }
 
@@ -897,7 +881,7 @@ Une troop zone est créée ou retirée à l'exécution (jamais pour une zone dé
 
 | Domaine | Nombre |
 | --- | --- |
-| Beacon | 5 |
+| Beacon | 4 |
 | Crate | 10 |
 | Vehicle | 9 |
 | Troop | 2 |
@@ -906,7 +890,7 @@ Une troop zone est créée ou retirée à l'exécution (jamais pour une zone dé
 | FOB | 2 |
 | AA System | 3 |
 | Zone | 3 |
-| **Total** | **50** |
+| **Total** | **49** |
 
 Une dizaine d'événements environ ont des abonnés internes (rafraîchissement de menu et
 coordination entre managers) ; les autres sont publiés purement pour la consommation par le

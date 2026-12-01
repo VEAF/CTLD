@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.43"
+ctld.i18n["ko"].translation_version = "1.44"
 
 --- groups names
 ctld.i18n["ko"]["Standard Group"] = "표준 그룹"
@@ -79,8 +79,8 @@ ctld.i18n["ko"]["Navigation beacon deployed - %1"] = "항법 비콘 배치됨 - 
 ctld.i18n["ko"]["Radio beacon removed - %1"] = "라디오 비콘 제거됨 - %1"
 ctld.i18n["ko"]["Radio Beacons:"] = "라디오 비콘:"
 ctld.i18n["ko"]["No Active Radio Beacons"] = "활성화된 라디오 비콘 없음."
-ctld.i18n["ko"]["Beacon layer enabled. %1 beacon(s)."] = "비콘 레이어 활성화. %1 개."
-ctld.i18n["ko"]["Beacon layer disabled."] = "비콘 레이어 비활성화."
+-- STALE: ctld.i18n["ko"]["Beacon layer enabled. %1 beacon(s)."] = "비콘 레이어 활성화. %1 개."
+-- STALE: ctld.i18n["ko"]["Beacon layer disabled."] = "비콘 레이어 비활성화."
 ctld.i18n["ko"]["CTLD"] = "CTLD"
 ctld.i18n["ko"]["Radio Beacons"] = "라디오 비콘"
 ctld.i18n["ko"]["Drop Beacon"] = "비콘 투하"

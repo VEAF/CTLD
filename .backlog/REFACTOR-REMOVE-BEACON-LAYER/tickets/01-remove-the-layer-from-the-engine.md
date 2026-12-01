@@ -1,6 +1,6 @@
 # 01 — Remove the beacon map layer from the engine
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done · **Type:** AFK
 
 ## Parent
 
@@ -14,9 +14,13 @@
 
 ## Acceptance criteria
 
-- [ ] Tests written first, red while the layer exists, then green: no layer function on the beacon manager; a dropped and a destroyed beacon draw and remove nothing on the F10 map; specs that exercised the layer removed with it.
-- [ ] Full busted suite green in both file orders, luacheck green, `CTLD.lua` rebuilt.
-- [ ] Developer docs (EN + FR) and CHANGELOG updated.
+- [x] Tests written first, red while the layer exists, then green: no layer function on the beacon manager; a dropped and a destroyed beacon draw and remove nothing on the F10 map; specs that exercised the layer removed with it.
+- [x] Full busted suite green in both file orders, luacheck green, `CTLD.lua` rebuilt.
+- [x] Developer docs (EN + FR) and CHANGELOG updated.
+
+## Result
+
+`beacon_no_map_layer_spec` red first (layer functions present; the manager failed without its layer state), then green. Removed from `CTLD_beacon.lua`: `toggleLayer`, `_nextMark`, `_drawBeaconIcon`, `_removeMarkId`, `_addBeaconToLayers`, `_removeBeaconFromLayers`, `_layerState` and their four call sites; the two messages marked stale (dictionaries 1.44). Specs: the layer stubs left `beacon_scripted_api_spec`; `mark_ids_spec` cases [4] and [5] (the layer's mark allocation) removed. busted 2166/0 in both orders, luacheck 0/0. Docs: event reference (beacon events 5 → 4), beacon subsystem page, API reference summary line (EN + FR); CHANGELOG *Removed*.
 
 ## Blocked by
 

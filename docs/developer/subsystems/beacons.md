@@ -5,8 +5,9 @@
 The beacon system lets a transport crew drop a navigation beacon at its current position (or a
 mission maker place one at a trigger zone). Every beacon is a **triple radio transmitter** — one
 DCS group per band (VHF, UHF, FM) — that broadcasts an audible homing tone for ADF/radio-compass
-navigation. Beacons run on a battery, are refreshed on a fixed schedule, and can be drawn on the
-F10 map as a per-player toggleable layer.
+navigation. Beacons run on a battery and are refreshed on a fixed schedule. They are not drawn on the F10
+map: "List Beacons" gives them in text (a map layer that no menu reached was removed,
+REFACTOR-REMOVE-BEACON-LAYER).
 
 There are **no separate "beacon types"** (no distinct TACAN or IR beacon path in the current
 code): every beacon is the same three-`TACAN_beacon`-group construct described below.
@@ -110,7 +111,7 @@ removed   → manual removal by a player within 500m
 ```
 
 **Creation paths.** All three go through **`createAtPoint(point, coalitionId, countryId, opts)`**,
-which owns the spawn, the frequency assignment, the battery and the map layers — and nothing that
+which owns the spawn, the frequency assignment and the battery — and nothing that
 addresses a pilot. `opts` carries `name`, `batteryMinutes` (`-1` = never expires), `isFOB` and
 `frequencies` (see [Frequency pools](#frequency-pools)). It returns the `CTLDBeacon`, whose
 `vhf` / `uhf` / `fm` fields are what a script reads back — or `nil` and a reason string when the
@@ -153,7 +154,7 @@ The refresh loop, scheduled by `_scheduleRefresh()`, runs `_refreshAll()` every
 
 - Both true → re-run `_startTransmissions()` (keeps the tone alive across DCS's transmission
   timeouts).
-- Otherwise → destroy the beacon's groups, free its frequencies, remove it from map layers, drop
+- Otherwise → destroy the beacon's groups, free its frequencies, drop
   it from `_beacons`, and publish `OnBeaconDestroyed` with `reason` = `"battery_depleted"` or
   `"unit_destroyed"`.
 
@@ -161,37 +162,6 @@ The refresh loop uses a singleton guard: if `CTLDBeaconManager._instance` is no 
 instance that scheduled it, the scheduled function returns `nil` and stops, preventing a zombie
 loop after a re-init. The scheduler id is registered under `"beacon_refresh"` via
 `ctld.scheduler.register`.
-
-## Map draw layer
-
-The draw layer is a **per-player toggle** gated by `ctld.gs("beaconLayerEnabled")`.
-`toggleLayer(player, transport)` flips `_layerState[player].enabled`; when enabled it draws every
-same-coalition beacon, when disabled it removes the player's marks.
-
-Each beacon icon is three primitives drawn by `_drawBeaconIcon(beacon, markId)`:
-
-- an outer circle (`beaconIconRadius`, default `25`; `beaconIconColor`, default orange
-  `{1.0, 0.5, 0.0, 1.0}`),
-- an inner solid circle at half radius,
-- a text label (`beaconName` + MGRS coords, size `beaconTextSize`, default `12`).
-
-### Mark ID allocation
-
-Mark IDs come from the **application-wide monotonic counter**, not a beacon-local scheme:
-
-```lua
-ctld.utils.getNextMarkId()   -- ctld._markIdCounter starts at 10000, increments and returns
-```
-
-Each beacon icon consumes **one** id from `getNextMarkId()` (wrapped locally as `_nextMark()`),
-then derives its three DCS mark ids from it: `markId*10 + 1` (outer circle), `markId*10 + 2`
-(inner circle), `markId*10 + 3` (text). `_removeMarkId(markId)` calls `trigger.action.removeMark`
-on all three. The same `getNextMarkId()` counter is shared with the recon layer and
-`ctld.utils.drawQuad()` (see [Recon system](recon.md)); ids are never reused.
-
-When `ctld.gs("beaconAutoRefreshLayer")` is true, `_addBeaconToLayers()` pushes a newly-dropped
-beacon into every currently-enabled layer, and `_removeBeaconFromLayers()` strips its marks when
-it is removed or destroyed.
 
 ## Events
 
@@ -203,7 +173,6 @@ The beacon manager publishes on the internal event bus (see [Events](../events.m
 | `OnBeaconRemoved` | A player manually removes the closest beacon (`reason = "manual"`) |
 | `OnBeaconDestroyed` | Refresh finds the battery depleted or fewer than 3 units alive |
 | `OnBeaconRefreshed` | A refresh tick touched at least one beacon (no-op ticks are silent) |
-| `OnBeaconLayerToggled` | A player toggles the map layer |
 
 ## F10 menu
 

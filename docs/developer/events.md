@@ -111,7 +111,7 @@ Almost all event names use the `On<Something>` convention. The two exceptions ar
 FARP events (`ReconFarpDetected`, `ReconFarpLost`), which have no `On` prefix — subscribe to
 them by their exact names.
 
-### Beacon events (5)
+### Beacon events (4)
 
 #### `OnBeaconDropped`
 A radio beacon is deployed (by a player or from a zone).
@@ -162,22 +162,6 @@ Emitted on each beacon-manager tick with a summary of all active beacons.
 | `totalBeaconsDestroyed` | number | Beacons destroyed this tick |
 
 **Published by**: `CTLDBeaconManager:_refreshAll()`
-
-#### `OnBeaconLayerToggled`
-A player toggles the beacon F10 map layer.
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `player` | string | |
-| `playerUnit` | Unit | |
-| `coalition` | number | |
-| `previousState` | bool | |
-| `newState` | bool | |
-| `action` | string | `"enabled"` or `"disabled"` |
-| `beaconsDisplayed` | table | Array of beacons now displayed |
-| `totalBeaconsDisplayed` | number | |
-
-**Published by**: `CTLDBeaconManager:toggleLayer()`
 
 ### Crate events (10)
 
@@ -894,7 +878,7 @@ A troop zone is created or removed at run time (never for a zone discovered at m
 
 | Domain | Count |
 | --- | --- |
-| Beacon | 5 |
+| Beacon | 4 |
 | Crate | 10 |
 | Vehicle | 9 |
 | Troop | 2 |
@@ -903,7 +887,7 @@ A troop zone is created or removed at run time (never for a zone discovered at m
 | FOB | 2 |
 | AA System | 3 |
 | Zone | 3 |
-| **Total** | **50** |
+| **Total** | **49** |
 
 Roughly ten events have internal subscribers (menu refresh and cross-manager coordination);
 the rest are published purely for mission-maker consumption and have no internal listeners
