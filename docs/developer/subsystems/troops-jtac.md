@@ -186,10 +186,20 @@ Before the route, `_startMarch()` looks for units of an **immobile type** (the c
 `_watchMarch()` runs every 5 s: a unit within 50 m of the destination (arrived), or no unit moved more than 5 m in
 60 s (stopped), ends the march; `_rebuildMarchGroup(…, true)` recreates the group with each unit's own type and each
 carried mortar 1 m from its servant (or from the first survivor); no new route is given. Each recreated unit keeps
-its heading (a mortar takes its servant's); its skill is `High`, the one the object registry gives troops, since the
-mission API cannot read a unit's skill. A group with no unit left
+its heading (a mortar takes its servant's); since the mission API cannot read a unit's skill, it gets the skill CTLD
+recorded for the group when it appeared (`_groupSkills`, see below). A group with no unit left
 clears its march. Every unit CTLD destroys or replaces is put in `_marchIgnoreDeath` for 5 s, so the deaths DCS reports
 are not taken for casualties (a troop JTAC stays registered for the laser, which looks its unit up by name).
+
+## The skill of a troop group
+
+Every troop unit CTLD spawns gets one skill (FEAT-TROOP-SKILL): `_troopSkill()` returns the level set by
+`setTroopSkill()` during the mission, else the `troopSkill` setting (`Excellent` when it is not a DCS level). It is
+passed to the object registry (`overrides.skill`; scenes keep the registry's `High`), written in each unit of the virtual
+troops parachute, and handed per unit to ParaSimNative (`Random` as is). The level a group got when it appeared is
+recorded in `_groupSkills[groupName]` and reused for its whole life: the march rebuild recreates its units with it, and
+an extraction carries it aboard (`CTLDTroopGroup.skill`), so the group is dropped again with it. `setTroopSkill()`
+therefore concerns new groups only; it is not kept across a mission restart.
 
 ## Animated troop parachute (ParaSimNative)
 

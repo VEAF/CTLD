@@ -11,6 +11,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Added — the skill of CTLD's troops is a setting (FEAT-TROOP-SKILL)
 
 - `troopSkill` (catalogue 2.6.0) sets the AI skill of every troop unit CTLD spawns — unloaded from a helicopter or a vehicle, fast-roped, parachuted (virtual or animated, handed per soldier to ParaSimNative), redeployed after an extraction, or spawned by a script: `Average`, `Good`, `High`, `Excellent`, or `Random` (DCS draws a level for each soldier). ctld-tools offers it among the troop settings; a configuration written before it gets the default. Vehicles, AA systems, JTAC drones and the Fat Cow keep their own levels.
+- `CTLDTroopManager.getInstance():setTroopSkill(skill)` changes it during the mission for the troop groups that appear after the call; it returns `true` with an INFO line, or `false` with a WARN line for an unknown value (nothing changed). It lasts until the mission restarts.
+- A troop group keeps the skill it was given for its whole life: the march rebuild (ADR 0031) recreates its units with it instead of a fixed `High`, and a group extracted and dropped again keeps it.
 
 ### Changed — CTLD's troops are Excellent by default, as in CTLD v1 (FEAT-TROOP-SKILL)
 

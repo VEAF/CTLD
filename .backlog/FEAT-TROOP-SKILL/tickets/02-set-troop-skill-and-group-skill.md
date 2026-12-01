@@ -1,6 +1,6 @@
 # 02 — `setTroopSkill`, and the skill that travels with the group
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done · **Type:** AFK
 
 ## Parent
 
@@ -15,9 +15,13 @@
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green: `setTroopSkill` changes the next groups, refuses an unknown value, leaves groups in the field alone; a march rebuild uses the group's level; an extracted and redeployed group keeps its level.
-- [ ] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
-- [ ] API reference, troops page, mission maker's guide (EN + FR) and roadmap updated.
+- [x] Tests written first, failing for the right reason, then green: `setTroopSkill` changes the next groups, refuses an unknown value, leaves groups in the field alone; a march rebuild uses the group's level; an extracted and redeployed group keeps its level.
+- [x] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
+- [x] API reference, troops page, mission maker's guide (EN + FR) and roadmap updated.
+
+## Result
+
+Tests first (new `troop_skill_spec`, march spec, parachute spec): red on the missing `setTroopSkill`, the missing record and the extracted group's level, then green. CTLD records each troop group's level when it appears (`_groupSkills`: ground drop, fast-rope, scripted spawn, both parachutes — the animated one with the level given at the drop); the march rebuild and an extraction reuse it (`CTLDTroopGroup.skill`). Busted 2162/0, luacheck 0/0. One spec now registers its own template through `createLoadableGroup`: an earlier spec in the suite leaves the configured templates empty (pre-existing, outside this lot).
 
 ## Blocked by
 
