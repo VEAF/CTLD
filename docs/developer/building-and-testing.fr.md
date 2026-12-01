@@ -66,6 +66,12 @@ la référence de round-trip committée `tests/ci/data/config_defaults.json` (é
 doit égaler une génération fraîche depuis le YAML. La suite busted vérifie ensuite que le
 `CTLDConfig.parseYAML` Lua reproduit cet oracle — deux parsers indépendants qui concordent.
 
+**Les tests de ctld-tools utilisent leur propre copie de la mission.** `tools/ctld-tools/tests/data/mission_fixture.miz`
+est une copie figée de `missions/Test_CTLDNEXT_01.miz` telle que commitée ; tous les tests d'installation, d'injection
+et de complétion partent d'elle. La mission de développement reste la mission des tests en jeu et peut être
+réexportée à volonté (moteur, sons) sans changer le résultat d'un test. La copie ne change que par un commit
+délibéré ; `test_no_shared_mission.py` échoue quand un test mentionne le dossier `missions/`.
+
 **Règle de version du catalogue.** Le catalogue porte une balise de version (`configVersion` dans
 `src/CTLD_config.yaml`, indépendante du numéro de release de CTLD). ctld-tools lit la balise d'une configuration
 qu'il ouvre pour distinguer un champ que le Mission Maker a retiré d'un champ que la configuration antécède, et ne

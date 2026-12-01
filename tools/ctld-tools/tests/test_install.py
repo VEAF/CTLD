@@ -37,7 +37,7 @@ from ctld_tools.miz import inject_userconfig, read_mission
 from ctld_tools.vendor import luadata
 
 REPO = Path(__file__).resolve().parents[3]
-MIZ = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"  # frozen copy: see conftest.py
 
 pytestmark = pytest.mark.skipif(not (REPO / "CTLD.lua").is_file(), reason="CTLD.lua not built in this checkout")
 
@@ -297,7 +297,7 @@ def test_the_report_says_what_was_written(tmp_path):
 
 def _strip_l10n(src: Path, dest: Path) -> None:
     """Copy `src` to `dest` with every `l10n/DEFAULT/*` member dropped — a genuinely bare mission,
-    unlike `MIZ` itself, which already carries an engine/sounds from earlier, unrelated work."""
+    unlike `MIZ` itself, which already carries sounds and a configuration from earlier, unrelated work."""
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dest, "w") as zout:
         for item in zin.infolist():
             if not item.filename.startswith(f"{L10N}/"):

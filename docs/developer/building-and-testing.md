@@ -62,6 +62,12 @@ guard**: the committed round-trip reference `tests/ci/data/config_defaults.json`
 `ctld-tools gen`) must equal a fresh emit from the YAML. The busted suite then checks the Lua
 `CTLDConfig.parseYAML` reproduces that oracle — two independent parsers agreeing.
 
+**The ctld-tools tests use their own copy of the mission.** `tools/ctld-tools/tests/data/mission_fixture.miz` is a
+frozen copy of `missions/Test_CTLDNEXT_01.miz` as committed; every installation, injection and completion test starts
+from it. The dev mission stays the live-test mission and can be re-exported at will (engine, sounds) without changing
+a test result. Change the copy only through a deliberate commit; `test_no_shared_mission.py` fails when a test refers
+to the `missions/` folder.
+
 **Catalogue version rule.** The catalogue carries a version tag (`configVersion` in `src/CTLD_config.yaml`,
 independent of the CTLD release number). ctld-tools reads the tag of a configuration it opens to tell a field the
 Mission Maker removed from one the configuration simply predates, and completes only the latter. So **adding or

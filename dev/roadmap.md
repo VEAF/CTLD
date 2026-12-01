@@ -130,12 +130,8 @@ moteur (1,2 Mo), les sons et deux déclencheurs en plus de la configuration, alo
 le moteur du dépôt par son déclencheur `CTLD_DEV_ROOT`. Idée : détecter ce chargeur dans la mission et avertir
 (ou proposer le mode configuration seule par défaut) avant d'écrire. À cadrer.
 
-## ctld-tools — les tests lisent la copie de travail de la mission partagée
-
-Quatre tests (`test_install`, `test_inject_into_miz`) échouent en local quand `missions/Test_CTLDNEXT_01.miz` a
-été réexportée par ctld-tools (elle porte alors déjà un moteur et des sons, `replacedPrevious` vaut vrai), alors
-qu'ils passent contre la version commitée utilisée par le CI. Idée : les faire partir d'une copie « pristine »
-comme le fait déjà la fixture `pristine_miz`, ou d'une fixture minimale indépendante de la mission de dev.
+<!-- ctld-tools — les tests lisent la copie de travail de la mission partagée : formalisé en lot
+     `.backlog/FIX-TEST-SHARED-STATE/` — copie figée de la mission pour les tests de ctld-tools, test garde-fou. -->
 
 ## Fat Cow — Mi-8 piloté en « petite cow » (lot 3, optionnel)
 

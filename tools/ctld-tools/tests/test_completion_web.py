@@ -16,7 +16,7 @@ from ctld_tools.web.state import session
 client = TestClient(app)
 
 REPO = Path(__file__).resolve().parents[3]
-MIZ = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"  # frozen copy: see conftest.py
 
 #: Two settings the catalogue gained after a config was exported: the case that started this lot.
 MISSING = ("crateSpawnGap", "enableParachuteDrop")

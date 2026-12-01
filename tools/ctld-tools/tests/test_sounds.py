@@ -21,7 +21,7 @@ from ctld_tools.web.app import app
 from ctld_tools.web.state import session
 
 REPO = Path(__file__).resolve().parents[3]
-MIZ = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"  # frozen copy: see conftest.py
 
 pytestmark = pytest.mark.skipif(not (REPO / "CTLD.lua").is_file(), reason="CTLD.lua not built in this checkout")
 

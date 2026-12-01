@@ -1,6 +1,6 @@
 # 01 — The ctld-tools tests start from a frozen copy of the mission
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done · **Type:** AFK
 
 ## Parent
 
@@ -15,10 +15,14 @@
 
 ## Acceptance criteria
 
-- [ ] The full ctld-tools suite green, also while the local developer mission is a re-exported one (engine and sounds installed); `ruff check` and `ruff format --check` clean.
-- [ ] The guard test seen red once with a test pointing at the developer's mission folder, then green.
-- [ ] The developer's mission unchanged and not committed.
-- [ ] Building-and-testing page (EN + FR) and roadmap updated.
+- [x] The full ctld-tools suite green, also while the local developer mission is a re-exported one (engine and sounds installed); `ruff check` and `ruff format --check` clean.
+- [x] The guard test seen red once with a test pointing at the developer's mission folder, then green.
+- [x] The developer's mission unchanged and not committed.
+- [x] Building-and-testing page (EN + FR) and roadmap updated.
+
+## Result
+
+Guard test written first: red on 9 references (conftest and five test files), then green. The copy `tests/data/mission_fixture.miz` is the committed mission's blob (same git hash, 42,959 bytes). pytest 423 passed with the local dev mission at 710,269 bytes (re-exported) — `test_every_payload_gets_a_resource_key`, red on that mission this morning, is green; `ruff check` and `ruff format --check` clean.
 
 ## Blocked by
 

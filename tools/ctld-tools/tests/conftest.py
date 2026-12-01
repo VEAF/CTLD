@@ -12,14 +12,18 @@ from ctld_tools.miz import read_mission, rebuild_triggers, write_miz
 from ctld_tools.vendor import luadata
 
 REPO = Path(__file__).resolve().parents[3]
-MIZ = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+# The ctld-tools tests' own frozen copy of the shared dev mission as committed on 2026-12-01 (FIX-TEST-SHARED-STATE).
+# The dev mission is the developer's live-test mission, re-exported at will (engine, sounds): a test that read it
+# failed on his machine and passed in CI. Change this copy only through a deliberate commit, never by a re-export;
+# test_no_shared_mission.py keeps the tests away from the dev mission's folder.
+MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"
 
 
 @pytest.fixture
 def pristine_miz(tmp_path: Path) -> Path:
     """A copy of the shared dev mission with any ctld-tools install already stripped.
 
-    `missions/Test_CTLDNEXT_01.miz` permanently carries a persisted `aiZones` configuration
+    The shared dev mission (and so this frozen copy of it) permanently carries a persisted `aiZones` configuration
     (FEAT-EXZ-AUTODISCOVERY ticket 01, 2026-09-24) -- a genuine, intentional change, not a
     test-fixture accident. A test asserting "before any ctld-tools install" behaviour needs an
     explicitly pristine starting point instead of relying on the shared mission being pristine,
