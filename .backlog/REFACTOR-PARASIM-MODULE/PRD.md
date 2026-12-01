@@ -1,6 +1,6 @@
 # REFACTOR-PARASIM-MODULE — the ParaSimNative integration in a module of its own
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ done (PR #346) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: asked by the user after FEAT-PARASIM-PARADROP (PR #336, ADR 0030). Pure refactor: no behaviour change.
 

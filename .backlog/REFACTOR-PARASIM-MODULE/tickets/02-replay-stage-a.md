@@ -1,6 +1,6 @@
 # 02 — Replay stage A in game
 
-**Status:** ✅ done (PR #NN) · **Type:** HITL (the mission reloaded on the new build, the user in game)
+**Status:** ✅ done (PR #346) · **Type:** HITL (the mission reloaded on the new build, the user in game)
 
 ## Parent
 
