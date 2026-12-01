@@ -1,6 +1,6 @@
 # REFACTOR-REMOVE-BEACON-LAYER — remove the beacon map layer that no menu offered
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ merged (PR #353) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: formalizes the `dev/roadmap.md` entry "Balises — le calque de la carte n'est proposé par aucun menu", found while describing the settings (DOC-SETTING-DESCRIPTIONS, PR #352).
 
