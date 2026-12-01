@@ -64,6 +64,7 @@ Full event catalogue: [Events](events.md).
 | `getInstance` | `() → CTLDTroopManager` | Returns the singleton. |
 | `spawnGroupAtTrigger` | `(side, number, triggerName, radius)` | Spawn an extractable infantry group at a trigger zone. `side`: `"blue"` / `"red"`. Returns the group name. |
 | `spawnGroupAtPoint` | `(side, number, point, radius)` | Spawn an extractable group at an arbitrary DCS point `{x,y,z}`. |
+| `setTroopSkill` | `(skill) → boolean` | Change the AI skill of the troop groups that appear after the call: `"Average"`, `"Good"`, `"High"`, `"Excellent"` or `"Random"` (DCS draws a level for each soldier). Groups already in the field keep theirs, also when extracted and dropped again. Returns `true` (INFO log line); an unknown value returns `false` with a WARN line and changes nothing. One level for both coalitions; lasts until the mission restarts, which starts again from the `troopSkill` setting. |
 | `preLoadTransport` | `(unitName, number, troops)` | Pre-fill an AI transport with troops (call before mission start or at runtime). `troops` (optional): explicit template list; omit to pick from the nearest pickup zone. |
 | `loadTransport` | `(unitName)` | Force-load an AI transport with troops from its nearest pickup zone. |
 | `unloadTransport` | `(unitName)` | Force-unload troops from an AI transport at its current position. |

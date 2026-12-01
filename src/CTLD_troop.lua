@@ -49,6 +49,7 @@ end
 --   state          (string|nil)  CTLDTroopGroup.STATE.* — defaults to TRZ_LOADED
 --   _aliveUnits    (table|nil)   map[unitName] = dcsUnit (references, not indices)
 --   _jtacUnits     (table|nil)   map[unitName] = true (subset of _aliveUnits flagged JTAC)
+--   skill          (string|nil)  the skill an extracted group had in the field; nil = the current troop skill
 function CTLDTroopGroup:init(data)
     self.templateKey  = data.templateKey
     self.templateName = data.templateName
@@ -62,6 +63,7 @@ function CTLDTroopGroup:init(data)
     self._aliveUnits    = data._aliveUnits    or {}  -- map[unitName] = dcsUnit (DCS Unit reference)
     self._jtacUnits     = data._jtacUnits     or {}  -- map[unitName] = true
     self.specificParams = data.specificParams or {}   -- { task = "gotoNearestWPZ" | "AttackNearestEnemyOnLos" }
+    self.skill          = data.skill                  -- FEAT-TROOP-SKILL: kept by an extracted group
 end
 
 --- Transition to DEPLOYED: record the spawned DCS group.
@@ -231,6 +233,8 @@ function CTLDTroopManager:init()
     self._parachuteEffect  = CTLDNullParachuteEffect:new()
     self._marches          = {}              -- [groupName] = a march with immobile units (ADR 0031)
     self._marchIgnoreDeath = {}              -- [unitName] = time until which a reported death is CTLD's own
+    self._troopSkillNow    = nil             -- the level set by setTroopSkill; nil = troopSkill
+    self._groupSkills      = {}              -- [groupName] = the skill the troop group was given when it appeared
     self._templates        = {}              -- mutable runtime list (standard + custom)
     self:_registerTemplates()
     self:_loadUserConfig()
@@ -668,6 +672,35 @@ end
 -- Behaviour of a dropped group (issue #309, ADR 0029)
 -- ============================================================
 
+--- The DCS skill levels a troop unit can be given (FEAT-TROOP-SKILL). Random lets DCS draw a level per unit.
+local _TROOP_SKILLS = { Average = true, Good = true, High = true, Excellent = true, Random = true }
+
+--- The skill CTLD gives the troop groups that appear now: the level set by setTroopSkill, else troopSkill, or
+-- Excellent when troopSkill is not a DCS level.
+-- @return string
+function CTLDTroopManager:_troopSkill()
+    if self._troopSkillNow then return self._troopSkillNow end
+    local skill = ctld.gs("troopSkill")
+    if _TROOP_SKILLS[skill] then return skill end
+    return "Excellent"
+end
+
+--- Changes the skill of the troop groups that appear after the call (FEAT-TROOP-SKILL). The groups already in the field
+-- keep theirs, also when they are extracted and dropped again. Lasts until the mission restarts; one level for both
+-- coalitions.
+-- @param skill string  "Average", "Good", "High", "Excellent" or "Random" (DCS draws a level for each soldier)
+-- @return boolean  true when accepted; false (and nothing changed) for an unknown value
+function CTLDTroopManager:setTroopSkill(skill)
+    if not _TROOP_SKILLS[skill] then
+        ctld.utils.log("WARN", "setTroopSkill: unknown skill '%s' refused (Average, Good, High, Excellent or Random)",
+            tostring(skill))
+        return false
+    end
+    self._troopSkillNow = skill
+    ctld.utils.log("INFO", "setTroopSkill: troop groups that appear from now on get the skill '%s'", skill)
+    return true
+end
+
 --- The nearest enemy ground group's leader within `searchDistance` of `point`, as CTLD v1 found it
 -- (ctld.findNearestEnemy): the first alive unit of each enemy ground group, no line of sight required.
 -- @param point          vec3
@@ -857,11 +890,12 @@ function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
     local live = grp and _liveUnits(grp) or {}
     if #live == 0 then return nil end
     local standInType = (CTLDTroopManager._ROLE_TYPENAMES.inf or {})[march.coalition] or "Soldier M4 GRG"
-    -- Each unit keeps its heading. The mission API cannot read a unit's skill: the recreated units get the one CTLD's
-    -- object registry gives its troops (High).
+    -- Each unit keeps its heading. The mission API cannot read a unit's skill: the recreated units get the one CTLD
+    -- recorded for the group when it appeared (FEAT-TROOP-SKILL).
+    local skill = self._groupSkills[name] or self:_troopSkill()
     local defs, at = {}, {}
     local function add(unitName, typeName, p, heading)
-        defs[#defs + 1] = { name = unitName, type = typeName, x = p.x, y = p.z, heading = heading or 0, skill = "High",
+        defs[#defs + 1] = { name = unitName, type = typeName, x = p.x, y = p.z, heading = heading or 0, skill = skill,
                             playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() }
     end
     -- A carried mortar destroyed in this same instant may still be listed by DCS: it is never put back by a departure
@@ -1112,12 +1146,13 @@ function CTLDTroopManager:disembark(unit)
         local spawnX    = pt.x + math.sin(randAngle) * centerDist
         local spawnZ    = pt.z + math.cos(randAngle) * centerDist
 
+        local skill = group.skill or self:_troopSkill()   -- an extracted group keeps its own
         local dcsGroup = CTLDObjectRegistry.spawnObject(
             group.templateKey,
             group.coalitionId,
             group.countryId,
             spawnX, spawnZ, hdg,
-            { circleRadius = spreadR }
+            { circleRadius = spreadR, skill = skill }
         )
 
         if not dcsGroup then
@@ -1136,6 +1171,7 @@ function CTLDTroopManager:disembark(unit)
             total          = group.unitTotal,
             specificParams = group.specificParams,
         }
+        self._groupSkills[dcsGroup:getName()] = skill
 
         if group:hasAliveJtac() then
             local jm = CTLDJTACManager.getInstance()
@@ -1309,6 +1345,7 @@ function CTLDTroopManager:embarkFromField(unit)
     local groupSize = #nearest.group:getUnits()
     local country  = nearest.group:getUnit(1):getCountry()
     local stored   = self._droppedTemplates[nearest.groupName] or {}
+    local skill    = self._groupSkills[nearest.groupName]
 
     -- Logical troop count: live survivors, excluding mortar servants (SVNT_*) so they never
     -- inflate the capacity check (Bug 2) — and so combat losses are reflected on re-embark
@@ -1362,6 +1399,7 @@ function CTLDTroopManager:embarkFromField(unit)
         _aliveUnits    = _aliveUnits,
         _jtacUnits     = _jtacUnits,
         specificParams = stored.specificParams or {},
+        skill          = skill,
     })
     table.insert(self._inTransit[unitName], extractedGroup)
 
@@ -1400,6 +1438,7 @@ function CTLDTroopManager:cleanupDeadGroups()
             else
                 -- Also purge from _droppedTemplates to avoid stale entries (BUG-08)
                 self._droppedTemplates[name] = nil
+                self._groupSkills[name] = nil
             end
         end
         self._droppedGroups[coa] = alive
@@ -1695,6 +1734,7 @@ function CTLDTroopManager:_removeFromDropped(coalition, groupName)
         if name == groupName then
             table.remove(list, i)
             self._droppedTemplates[groupName] = nil
+            self._groupSkills[groupName] = nil
             return
         end
     end
@@ -1980,6 +2020,7 @@ function CTLDTroopManager:_onAnimatedParachuteLanded(drop, result)
         total          = troopGroup.unitTotal,
         specificParams = troopGroup.specificParams,
     }
+    self._groupSkills[drop.groupName] = drop.skill
     local positions = {}
     for _, name in ipairs(result.units or {}) do
         local p = result.points and result.points[name]
@@ -2025,10 +2066,11 @@ function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, g
         end
     end
     local units, jtacNames, slot = {}, {}, 0
+    local skill = troopGroup.skill or self:_troopSkill()   -- handed per unit to ParaSimNative; Random passed as is
     for i, spec in ipairs(unitSpecs) do
         local prefix = spec.svnt and "SVNT-" or (spec.jtac and "JTAC-" or "")
         local name   = prefix .. groupName .. "-" .. i
-        units[i] = { type = spec.type, name = name, besidePrevious = spec.svnt or nil }
+        units[i] = { type = spec.type, name = name, skill = skill, besidePrevious = spec.svnt or nil }
         if not spec.svnt then
             slot = slot + 1
             if jtacSlots[slot] then jtacNames[name] = true end
@@ -2037,7 +2079,7 @@ function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, g
     local drop = {
         troopGroup = troopGroup, groupName = groupName, groupId = playerObj.groupId, jtacNames = jtacNames,
         coalition = playerObj.coalition or 2, transportName = transport:getName(), player = playerObj.unitName,
-        altitude = altAGL,
+        altitude = altAGL, skill = skill,
     }
     local mgr = self
     local accepted, refusal = CTLDParaSim.parachuteGroup(transport:getName(),
@@ -2101,6 +2143,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
     local descentRate = ctld.gs("parachuteDescentRateTroops")
     local unitDefs    = {}
     local landPositions = {}
+    local skill       = troopGroup.skill or self:_troopSkill()   -- an extracted group keeps its own
 
     -- Unit list from the template registry, resolved for the group's coalition as the landed
     -- unload does (CTLDObjectRegistry.spawnObject) — issue #322. Mortar servants (svntOf) are
@@ -2172,6 +2215,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
             x       = landPos.x,
             y       = landPos.z,   -- DCS ground group: position.y = world Z axis
             heading = math.random(0, 360) * math.pi / 180,
+            skill   = skill,
             playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive(),
         }
         if not firstDescentTime then firstDescentTime = descentTime end
@@ -2253,6 +2297,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
                 total          = _troopGroup.unitTotal,
                 specificParams = _troopGroup.specificParams,
             }
+            self._groupSkills[_groupName] = skill
             -- Register any JTAC units with CTLDJTACManager.
             -- _jtacUnits slot names end with "_u<idx>" — map to spawned unit by position
             -- (slotToPos skips the mortar servants, which the slot numbering does not count).
@@ -2700,16 +2745,18 @@ function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchD
         return false
     end
 
+    local skill = self:_troopSkill()
     local dcsGroup = CTLDObjectRegistry.spawnObject(
         tmpl._dbKey, coalitionId, countryId,
         point.x, point.z, 0,
-        { circleRadius = radius }
+        { circleRadius = radius, skill = skill }
     )
     if not dcsGroup then
         ctld.utils.log("ERROR", "CTLDTroopManager:spawnGroupAtPoint — spawnObject failed for key '%s'", tostring(tmpl._dbKey))
         return false
     end
     table.insert(self._droppedGroups[coalitionId], dcsGroup:getName())
+    self._groupSkills[dcsGroup:getName()] = skill
     ctld.utils.log("INFO", "CTLDTroopManager:spawnGroupAtPoint — '%s' spawned (%s, %d units)",
         dcsGroup:getName(), side, tmpl.total)
     self:_orderDropped(dcsGroup:getName(), point, coalitionId, tmpl.specificParams, searchDistance)

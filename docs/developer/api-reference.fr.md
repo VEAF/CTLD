@@ -65,6 +65,7 @@ scripting des troops IA.*
 | `getInstance` | `() → CTLDTroopManager` | Retourne le singleton. |
 | `spawnGroupAtTrigger` | `(side, number, triggerName, radius)` | Fait spawn un groupe d'infanterie extractible dans une zone de trigger. `side` : `"blue"` / `"red"`. Retourne le nom du groupe. |
 | `spawnGroupAtPoint` | `(side, number, point, radius)` | Fait spawn un groupe extractible à un point DCS arbitraire `{x,y,z}`. |
+| `setTroopSkill` | `(skill) → boolean` | Change la compétence IA des groupes de troupes qui apparaissent après l'appel : `"Average"`, `"Good"`, `"High"`, `"Excellent"` ou `"Random"` (DCS tire un niveau pour chaque soldat). Les groupes déjà sur le terrain gardent la leur, y compris extraits puis redéposés. Retourne `true` (ligne de log INFO) ; une valeur inconnue retourne `false` avec une ligne WARN et ne change rien. Un seul niveau pour les deux coalitions ; vaut jusqu'au redémarrage de la mission, qui repart du réglage `troopSkill`. |
 | `preLoadTransport` | `(unitName, number, troops)` | Pré-remplit un transport IA avec des troops (à appeler avant le début de la mission ou à l'exécution). `troops` (optionnel) : liste de templates explicite ; à omettre pour choisir depuis la pickup zone la plus proche. |
 | `loadTransport` | `(unitName)` | Force le chargement de troops sur un transport IA depuis sa pickup zone la plus proche. |
 | `unloadTransport` | `(unitName)` | Force le déchargement des troops d'un transport IA à sa position actuelle. |

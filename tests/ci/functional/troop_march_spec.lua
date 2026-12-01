@@ -76,6 +76,7 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         local g = makeGroup(name, defs)
         table.insert(tm._droppedGroups[BLUE], name)
         tm._droppedTemplates[name] = { key = "k", name = name, weight = 400, total = 4 }
+        tm._groupSkills[name] = "Good"   -- what CTLD records when a troop group appears (FEAT-TROOP-SKILL)
         return g
     end
 
@@ -391,14 +392,15 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         assert.is_true(math.abs(hdg("Team-1") - 1.1) < 1e-6, "the mortar faces its servant's way")
     end)
 
-    it("a recreated group's units get the skill CTLD gives its troops (High)", function()
+    it("a recreated group's units get the skill the group was given when it appeared (FEAT-TROOP-SKILL)", function()
         mortarTeam("Team")
+        tm:setTroopSkill("Average")                   -- a later change concerns the groups to come, not this one
         order("Team")
         runUntil(2)
         moveAll(groups["Team"], 990, 0)
         runUntil(8)
         assert.equals(1, #spawns)
-        for _, u in ipairs(spawns[1].data.units) do assert.equals("High", u.skill, u.name) end
+        for _, u in ipairs(spawns[1].data.units) do assert.equals("Good", u.skill, u.name) end
     end)
 
     it("works for every route CTLD gives: the template task too", function()

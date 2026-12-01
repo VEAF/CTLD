@@ -74,11 +74,12 @@ describe("animated troop parachute (ParaSimNative)", function()
         return tmpl
     end
 
-    local function load(tmpl, jtacSlots)
+    -- `skill`: the level an extracted group carries aboard (nil for a group boarded from a pickup zone).
+    local function load(tmpl, jtacSlots, skill)
         tm._inTransit[PLAYER.unitName] = tm._inTransit[PLAYER.unitName] or {}
         table.insert(tm._inTransit[PLAYER.unitName], CTLDTroopGroup:new({
             templateName = tmpl.name, templateKey = tmpl._dbKey, unitTotal = tmpl.total, weight = 100 * tmpl.total,
-            coalitionId = 2, countryId = 2, _jtacUnits = jtacSlots or {},
+            coalitionId = 2, countryId = 2, _jtacUnits = jtacSlots or {}, skill = skill,
         }))
     end
 
@@ -338,6 +339,92 @@ describe("animated troop parachute (ParaSimNative)", function()
             _G.ParaSimNative = paraSim
             drop()
             assert.equals(1, #paraSim.calls)
+        end)
+    end)
+
+    -- FEAT-TROOP-SKILL: parachuted troops get the troopSkill level, instead of a level DCS draws for each soldier.
+    describe("the skill of the parachuted troops", function()
+
+        local function withTroopSkill(skill)
+            local gs = ctld.gs
+            ctld.gs = function(k)
+                if k == "troopSkill" then return skill end
+                return gs(k)
+            end
+        end
+
+        it("is handed to ParaSimNative for every unit, servant included", function()
+            withTroopSkill("Good")
+            load(template({ name = "PSN Skill", inf = 2, mortar = 1 }))
+            drop()
+            for _, unit in ipairs(paraSim.calls[1].group.units) do assert.equals("Good", unit.skill, unit.name) end
+        end)
+
+        it("Random is handed to ParaSimNative as is", function()
+            withTroopSkill("Random")
+            load(template({ name = "PSN Skill Random", inf = 2 }))
+            drop()
+            for _, unit in ipairs(paraSim.calls[1].group.units) do assert.equals("Random", unit.skill, unit.name) end
+        end)
+
+        it("is given to every unit the virtual troops parachute spawns", function()
+            withTroopSkill("Average")
+            _G.ParaSimNative = nil
+            load(template({ name = "PSN Skill Virtual", inf = 2, mortar = 1 }))
+            drop()
+            local n = 0
+            for _, g in pairs(spawned) do
+                for _, unit in ipairs(g.units) do
+                    n = n + 1
+                    assert.equals("Average", unit.skill, unit.name)
+                end
+            end
+            assert.equals(4, n)
+        end)
+
+        it("is the level an extracted group carries aboard, handed to ParaSimNative (ticket 02)", function()
+            withTroopSkill("Good")
+            load(template({ name = "PSN Skill Extracted", inf = 2 }), nil, "High")
+            drop()
+            for _, unit in ipairs(paraSim.calls[1].group.units) do assert.equals("High", unit.skill, unit.name) end
+        end)
+
+        it("is the level an extracted group carries aboard, for the virtual troops parachute (ticket 02)", function()
+            withTroopSkill("Good")
+            _G.ParaSimNative = nil
+            load(template({ name = "PSN Skill Extracted V", inf = 2 }), nil, "High")
+            drop()
+            for _, g in pairs(spawned) do
+                for _, unit in ipairs(g.units) do assert.equals("High", unit.skill, unit.name) end
+            end
+        end)
+
+        it("is recorded for the group ParaSimNative rebuilds, as given at the drop (ticket 02)", function()
+            withTroopSkill("Good")
+            load(template({ name = "PSN Skill Kept", inf = 2 }))
+            drop()
+            tm:setTroopSkill("Average")                                       -- while the soldiers are under canopy
+            local call = paraSim.calls[1]
+            signal(call)
+            assert.equals("Good", tm._groupSkills[call.group.name])
+        end)
+
+        it("is recorded for the group the virtual troops parachute lands (ticket 02)", function()
+            withTroopSkill("Good")
+            _G.ParaSimNative = nil
+            load(template({ name = "PSN Skill Kept V", inf = 2 }))
+            drop()
+            local name = next(spawned)
+            assert.equals("Good", tm._groupSkills[name])
+        end)
+
+        it("is Excellent with the catalogue's default", function()
+            _G.ParaSimNative = nil
+            load(template({ name = "PSN Skill Default", inf = 2 }))
+            drop()
+            for _, g in pairs(spawned) do
+                for _, unit in ipairs(g.units) do assert.equals("Excellent", unit.skill, unit.name) end
+            end
         end)
     end)
 end)

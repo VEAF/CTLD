@@ -171,6 +171,7 @@ trouve. Limites :
 | Paramètre | Défaut | Description |
 |---|---|---|
 | `numberOfTroops` | `10` | Taille de groupe de troops par défaut / max par transport (surchargée par appareil via `maxTroopsOnboard`) |
+| `troopSkill` | `Excellent` | Compétence IA de chaque unité de troupes créée par CTLD — déposée, en fast-rope, parachutée (virtuelle ou animée), redéployée après une extraction, ou créée par un script : `Average`, `Good`, `High`, `Excellent`, ou `Random` (DCS tire un niveau pour chaque soldat). Une valeur inconnue donne `Excellent`. Les véhicules, systèmes AA, drones JTAC et le Fat Cow gardent leurs propres niveaux. Un script de mission peut le changer en cours de mission pour les groupes à venir avec `CTLDTroopManager.getInstance():setTroopSkill("Good")` (les groupes déjà sur le terrain gardent le leur ; un redémarrage de la mission repart de ce réglage — voir la référence API développeur). **Changé dans cette version :** les troupes recevaient `High` (les troupes parachutées un niveau tiré au hasard par soldat) ; la valeur par défaut `Excellent` est le niveau de CTLD v1 |
 | `enableFastRopeInsertion` | `true` | Autorise le déploiement en fast-rope |
 | `fastRopeMaximumHeight` | `18.28` | Hauteur max (m) pour l'insertion fast-rope (≈ 60 ft) |
 | `allowRandomAiTeamPickups` | `false` | Autorise les transports IA à choisir aléatoirement un template de troop aux zones de pickup. Si `false`, l'IA prend toujours le premier template disponible pour sa coalition |

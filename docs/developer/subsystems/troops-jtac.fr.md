@@ -186,11 +186,22 @@ Avant la route, `_startMarch()` cherche les unités d'un **type immobile** (la l
 `_watchMarch()` tourne toutes les 5 s : une unité à moins de 50 m de la destination (arrivé), ou aucune unité ayant
 bougé de plus de 5 m en 60 s (arrêté), termine la marche ; `_rebuildMarchGroup(…, true)` recrée le groupe avec le type
 propre de chaque unité et chaque mortier porté à 1 m de son servant (ou du premier survivant) ; aucune nouvelle route
-n'est donnée. Chaque unité recréée garde son orientation (un mortier prend celle de son servant) ; sa compétence est
-`High`, celle que le registre d'objets donne aux troupes, car l'API de mission ne permet pas de lire la compétence
-d'une unité. Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
+n'est donnée. Chaque unité recréée garde son orientation (un mortier prend celle de son servant) ; l'API de mission ne
+permettant pas de lire la compétence d'une unité, elle reçoit celle que CTLD a mémorisée pour le groupe à son apparition
+(`_groupSkills`, voir ci-dessous). Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
 `_marchIgnoreDeath` pour 5 s : les morts que DCS signale ne sont pas prises pour des pertes (un JTAC de troupe reste
 inscrit pour le laser, qui retrouve son unité par son nom).
+
+## La compétence d'un groupe de troupes { #the-skill-of-a-troop-group }
+
+Chaque unité de troupes créée par CTLD reçoit une seule compétence (FEAT-TROOP-SKILL) : `_troopSkill()` renvoie le
+niveau fixé en cours de mission par `setTroopSkill()`, sinon le réglage `troopSkill` (`Excellent` s'il n'est pas un
+niveau DCS). Il est passé au registre d'objets (`overrides.skill` ; les scènes gardent le `High` du registre), écrit
+dans chaque unité du parachute virtuel des troupes, et remis unité par unité à ParaSimNative (`Random` tel quel). Le
+niveau reçu par un groupe à son apparition est mémorisé dans `_groupSkills[groupName]` et réutilisé toute sa vie : la
+reconstruction de marche recrée ses unités avec, et une extraction l'emporte à bord (`CTLDTroopGroup.skill`), si bien
+que le groupe est redéposé avec. `setTroopSkill()` ne concerne donc que les nouveaux groupes ; il n'est pas conservé
+au redémarrage de la mission.
 
 ## Parachutage animé des troupes (ParaSimNative) { #animated-troop-parachute-parasimnative }
 

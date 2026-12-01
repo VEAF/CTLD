@@ -444,7 +444,7 @@ function CTLDObjectRegistry.spawnObject(objectKey, coalitionId, countryId, x, z,
                 x              = ux,
                 y              = uz,  -- DCS ground unit uses y = world Z
                 heading        = headingRad + (uDesc.dh or 0),
-                skill          = "High",
+                skill          = overrides.skill or "High",   -- troops pass troopSkill; scenes keep High
                 playerCanDrive = canDrive,
                 transportable  = { randomTransportable = false },
                 unitId         = uid,

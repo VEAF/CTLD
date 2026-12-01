@@ -231,7 +231,10 @@ internes), la licence d'ED et la règle « rien de décompilé dans un dépôt �
 de serveurs.
 
 - **Lire la compétence (skill) d'une unité vivante.** Cas : la reconstruction d'un groupe en marche (ADR 0031,
-  `FEAT-IMMOBILE-TYPES-MARCH`) ne peut pas recopier la compétence ; elle donne `High` à toutes les unités recréées.
+  `FEAT-IMMOBILE-TYPES-MARCH`) ne peut pas recopier la compétence. **Couvert pour les groupes de CTLD par
+  `FEAT-TROOP-SKILL`** : toute troupe que CTLD crée reçoit le réglage `troopSkill` (ou le niveau fixé par
+  `setTroopSkill`), CTLD mémorise le niveau de chaque groupe à son apparition et le réutilise à la reconstruction et
+  après une extraction. La fonction moteur ne reste utile que pour un groupe créé par un autre script.
   L'API n'offre aucun getter (`Unit`, `Group`, `Controller`) ; `env.mission` ne connaît que les unités de l'éditeur.
   - **Enquête côté moteur (réponse du 2026-12-01, `C:\tmp\note-unit-skill-runtime-answer.md`, hors dépôt) :** le
     moteur garde une compétence par unité et l'expose par une méthode virtuelle `getSkill()`, présente pour les
@@ -239,15 +242,10 @@ de serveurs.
     exportés, emplacement retrouvé au démarrage, auto-contrôle contre `env.mission`). Elle renvoie le **niveau
     résolu** (Excellent, High, Good, Average, Cadet, Player). Une fonction d'accès dédiée est proposée dans le projet
     du mod d'accès au moteur, **pas commencée**. Vérifié en solo ; **serveur dédié non vérifié**.
-  - **Correction :** une unité créée **sans** compétence (parachutage virtuel, ParaSimNative) n'a pas un niveau « par
-    défaut » : DCS **tire un niveau au hasard par unité**, une fois, à l'apparition. La reconstruction actuelle
-    (`High` pour tous) rend donc un groupe parachuté un peu plus fort après sa marche ; un groupe créé par le registre
-    d'objets (déjà `High`) ne change pas.
-  - **Contournement sans DLL, à faire en priorité :** CTLD retient ce qu'il a donné à chaque apparition, **y compris
-    « rien »**, et le réutilise à la reconstruction : `High` reste `High`, « rien » refait un tirage au hasard (même
-    distribution, pas le même tirage). Il peut aussi transmettre une compétence à ParaSimNative, dont le contrat
-    accepte un `skill` par unité. Ne couvre pas un groupe créé par un autre script ; le niveau exact demande la
-    fonction moteur.
+  - **Rappel :** une unité créée **sans** compétence n'a pas un niveau « par défaut » : DCS **tire un niveau au hasard
+    par unité**, une fois, à l'apparition (c'était le cas des troupes parachutées avant `FEAT-TROOP-SKILL` ; `Random`
+    le demande désormais explicitement). Avec `Random`, une reconstruction refait un tirage (même distribution, pas le
+    même tirage) ; seul le niveau exact demanderait la fonction moteur.
 
 ## Groupes déposés — reprendre la marche après un arrêt
 
