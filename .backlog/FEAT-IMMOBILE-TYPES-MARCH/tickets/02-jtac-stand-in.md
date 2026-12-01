@@ -1,6 +1,6 @@
 # 02 — An immobile JTAC marches under a stand-in
 
-**Status:** ✅ done (PR #NN) · **Type:** AFK
+**Status:** ✅ done (PR #347) · **Type:** AFK
 
 ## Parent
 

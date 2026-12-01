@@ -1,6 +1,6 @@
 # 01 — The mortar is carried by its servant during the march
 
-**Status:** ✅ done (PR #NN) · **Type:** AFK
+**Status:** ✅ done (PR #347) · **Type:** AFK
 
 ## Parent
 

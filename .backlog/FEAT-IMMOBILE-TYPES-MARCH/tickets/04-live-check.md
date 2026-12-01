@@ -1,6 +1,6 @@
 # 04 — Live check
 
-**Status:** ✅ done (PR #NN) · **Type:** HITL (the mission reloaded on the new build, the user watches the group)
+**Status:** ✅ done (PR #347) · **Type:** HITL (the mission reloaded on the new build, the user watches the group)
 
 ## Parent
 

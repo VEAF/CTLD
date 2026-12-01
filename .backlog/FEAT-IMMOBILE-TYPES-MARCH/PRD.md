@@ -1,6 +1,6 @@
 # FEAT-IMMOBILE-TYPES-MARCH — a dropped group marches with its mortar and its JTAC
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01, recorded in [ADR 0031](../../dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md) and in the `Immobile type` and `Carried mortar` terms of `CONTEXT.md`.
+**Status:** ✅ done (PR #347) — decisions taken in the grill of 2026-12-01, recorded in [ADR 0031](../../dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md) and in the `Immobile type` and `Carried mortar` terms of `CONTEXT.md`.
 
 No GitHub issue: seen by the user in game (2026-11-30) and in the ParaSim tests. Formalizes the `dev/roadmap.md` entry "Groupes déposés — le mortier et le JTAC ne suivent pas la route de leur groupe".
 
