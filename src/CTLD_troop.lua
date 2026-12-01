@@ -822,6 +822,9 @@ function CTLDTroopManager:_startMarch(name, grp, destPt)
             local nextUnit = live[i + 1]
             if nextUnit and _isServantUnitName(nextUnit.name) then
                 carried[#carried + 1] = { name = e.name, type = e.type, servant = nextUnit.name }
+            else
+                standIns[e.name] = e.type
+                count = count + 1
             end
         end
     end

@@ -294,6 +294,66 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         assert.is_nil(unit("Team-1"))
     end)
 
+    -- ── ticket 02: the stand-in ───────────────────────────────────
+
+    local function spotters(name)
+        return dropped(name, {
+            { name = "JTAC-" .. name .. "-1", type = "JTAC",           x = 0, z = 0 },
+            { name = name .. "-2",           type = "Soldier M4 GRG", x = 2, z = 0 },
+        })
+    end
+
+    it("at departure an immobile unit with no servant walks as its coalition's rifleman, under the same name", function()
+        spotters("Spot")
+        order("Spot")
+        runUntil(2)
+        local jtac = unit("JTAC-Spot-1")
+        assert.is_not_nil(jtac, "the unit keeps its name")
+        assert.equals("Soldier M4 GRG", jtac:getTypeName())
+        assert.equals(1, #spawns)
+        assert.equals(1, #orders)
+        assert.equals(groups["Spot"], orders[1].group, "the route is given to the recreated group")
+    end)
+
+    it("at the end of the march it gets its own type back", function()
+        local g = spotters("Spot")
+        order("Spot")
+        runUntil(2)
+        moveAll(groups["Spot"], 990, 0)
+        runUntil(8)
+        assert.equals("JTAC", unit("JTAC-Spot-1"):getTypeName())
+        assert.is_not_nil(g)
+    end)
+
+    it("the JTAC stays registered for the laser through both recreations", function()
+        spotters("Spot")
+        local jm = CTLDJTACManager.getInstance()
+        jm.jtacs["JTAC-Spot-1"] = { unitName = "JTAC-Spot-1", stopLase = function() end, laserCode = 1688, codeImposed = true }
+        order("Spot")
+        runUntil(2)
+        assert.is_not_nil(jm:getJTACByName("JTAC-Spot-1"), "still registered after the departure")
+        moveAll(groups["Spot"], 990, 0)
+        runUntil(8)
+        assert.is_not_nil(jm:getJTACByName("JTAC-Spot-1"), "still registered after the arrival")
+    end)
+
+    it("a group with a mortar and an immobile JTAC gets both treatments in one march", function()
+        dropped("Mix", {
+            { name = "Mix-1", type = "2B11 mortar", x = 0, z = 0 },
+            { name = "SVNT-Mix-2", type = "Soldier M4 GRG", x = 1, z = 0 },
+            { name = "JTAC-Mix-3", type = "JTAC", x = 3, z = 0 },
+        })
+        order("Mix")
+        runUntil(2)
+        assert.is_nil(unit("Mix-1"))
+        assert.equals("Soldier M4 GRG", unit("JTAC-Mix-3"):getTypeName())
+        moveAll(groups["Mix"], 990, 0)
+        runUntil(8)
+        assert.equals("2B11 mortar", unit("Mix-1"):getTypeName())
+        assert.equals("JTAC", unit("JTAC-Mix-3"):getTypeName())
+        assert.is_true(dist(unit("Mix-1"):getPoint(), unit("SVNT-Mix-2"):getPoint()) <= 1.5)
+    end)
+
     it("works for every route CTLD gives: the template task too", function()
         mortarTeam("Team")
         tm:_assignPostSpawnTask("Team", { x = 0, y = 0, z = 0 }, BLUE, { task = "gotoNearestWPZ" })

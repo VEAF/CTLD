@@ -1,6 +1,6 @@
 # 02 — An immobile JTAC marches under a stand-in
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -17,9 +17,9 @@ A unit of an immobile type with no servant (the DCS `JTAC` type, from a template
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green: stand-in of the same name at departure; real type on arrival and on a stop; the JTAC laser still registered for that unit name; no false death.
-- [ ] A group with a mortar and a DCS `JTAC` unit gets both treatments in one march.
-- [ ] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
+- [x] Tests written first, failing for the right reason, then green: stand-in of the same name at departure; real type on arrival and on a stop; the JTAC laser still registered for that unit name; no false death.
+- [x] A group with a mortar and a DCS `JTAC` unit gets both treatments in one march.
+- [x] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
 
 ## Blocked by
 
