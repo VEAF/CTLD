@@ -278,10 +278,6 @@ le serveur dédié, ou le PC en solo.
 | `enabledRadioBeaconDrop` | `true` | Autorise le déploiement de beacon |
 | `deployedBeaconBattery` | `30` | Durée de vie de la batterie du beacon (minutes) |
 | `beaconRefreshInterval` | `60` | Fréquence (secondes) à laquelle CTLD relance les émissions radio de chaque balise déployée et la contrôle : une balise à batterie vide ou dont une unité est détruite est retirée |
-| `beaconLayerEnabled` | `false` | Autorise le calque des balises par joueur, qui dessine chaque balise (cercle, nom, MGRS) sur la carte F10. Aucune entrée F10 ne l'active aujourd'hui : seul un appel de script à `CTLDBeaconManager:toggleLayer(player, unit)` le fait |
-| `beaconIconRadius` | `25` | Rayon (m) du cercle qui dessine chaque balise sur le calque des balises (cercle intérieur à moitié). Ne compte qu'avec `beaconLayerEnabled` |
-| `beaconTextSize` | `12` | Taille de police de l'étiquette (nom et MGRS) de chaque balise sur le calque des balises. Ne compte qu'avec `beaconLayerEnabled` |
-| `beaconAutoRefreshLayer` | `false` | Si `true`, une balise déposée pendant que le calque des balises est affiché y est dessinée aussitôt. Ne compte qu'avec `beaconLayerEnabled` (voir ce réglage) |
 | `radioSound` | `"beacon.ogg"` | Fichier son du beacon — l'outil le place dans le `.miz` ; si vous installez à la main, ajoutez-le vous-même, sinon les balises resteront muettes. `CTLD_beacon_custom.ogg` désigne [un son que vous avez choisi](ctld-tools.fr.md#beacon-sounds) |
 | `radioSoundFC3` | `"beaconsilent.ogg"` | Fichier de beacon silencieux pour les appareils FC3, même règle (personnalisé : `CTLD_beaconsilent_custom.ogg`) |
 

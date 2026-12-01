@@ -156,7 +156,7 @@ Full event catalogue: [Events](events.md).
 
 ## CTLDBeaconManager
 
-*Manages radio beacons: VHF/UHF/FM broadcast, battery timer, F10 map layer.*
+*Manages radio beacons: VHF/UHF/FM broadcast, battery timer.*
 
 | Method | Signature | Description |
 | --- | --- | --- |

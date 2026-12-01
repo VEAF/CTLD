@@ -15,7 +15,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["en"] = {}
-ctld.i18n["en"].translation_version = "1.43"
+ctld.i18n["en"].translation_version = "1.44"
 
 --- groups names
 ctld.i18n["en"]["Standard Group"] = "Standard Group"
@@ -174,8 +174,8 @@ ctld.i18n["en"]["Navigation beacon deployed - %1"] = "Navigation beacon deployed
 ctld.i18n["en"]["Radio beacon removed - %1"] = "Radio beacon removed - %1"
 ctld.i18n["en"]["Radio Beacons:"] = "Radio Beacons:"
 ctld.i18n["en"]["No Active Radio Beacons"] = "No Active Radio Beacons"
-ctld.i18n["en"]["Beacon layer enabled. %1 beacon(s)."] = "Beacon layer enabled. %1 beacon(s)."
-ctld.i18n["en"]["Beacon layer disabled."] = "Beacon layer disabled."
+-- STALE: ctld.i18n["en"]["Beacon layer enabled. %1 beacon(s)."] = "Beacon layer enabled. %1 beacon(s)."
+-- STALE: ctld.i18n["en"]["Beacon layer disabled."] = "Beacon layer disabled."
 ctld.i18n["en"]["CTLD"] = "CTLD"
 ctld.i18n["en"]["Radio Beacons"] = "Radio Beacons"
 ctld.i18n["en"]["Drop Beacon"] = "Drop Beacon"

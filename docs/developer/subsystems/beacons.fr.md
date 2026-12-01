@@ -5,9 +5,10 @@
 Le système de beacons permet à un équipage de transport de larguer un beacon de navigation à sa
 position courante (ou à un mission maker d'en placer un sur une trigger zone). Chaque beacon est un
 **triple émetteur radio** — un groupe DCS par bande (VHF, UHF, FM) — qui diffuse une tonalité de
-ralliement audible pour la navigation ADF/radiocompas. Les beacons fonctionnent sur batterie, sont
-rafraîchis selon une cadence fixe et peuvent être dessinés sur la carte F10 sous forme de calque
-activable/désactivable par joueur.
+ralliement audible pour la navigation ADF/radiocompas. Les beacons fonctionnent sur batterie et sont
+rafraîchis selon une cadence fixe. Ils ne sont pas dessinés sur la carte F10 : « List Beacons » les
+donne en texte (un calque de carte qu'aucun menu n'atteignait a été retiré,
+REFACTOR-REMOVE-BEACON-LAYER).
 
 Il n'existe **aucun « type de beacon » distinct** (pas de chemin TACAN ou de beacon IR séparé dans
 le code actuel) : chaque beacon est le même montage à trois groupes `TACAN_beacon` décrit ci-dessous.
@@ -114,7 +115,7 @@ removed   → manual removal by a player within 500m
 ```
 
 **Chemins de création.** Les trois passent par **`createAtPoint(point, coalitionId, countryId, opts)`**,
-qui porte le spawn, l'attribution des fréquences, la batterie et les couches de carte — et rien de ce
+qui porte le spawn, l'attribution des fréquences et la batterie — et rien de ce
 qui s'adresse à un pilote. `opts` transporte `name`, `batteryMinutes` (`-1` = n'expire jamais),
 `isFOB` et `frequencies` (voir [Pools de fréquences](#frequency-pools)). Il retourne le `CTLDBeacon`,
 dont les champs `vhf` / `uhf` / `fm` sont ce qu'un script relit — ou `nil` et une chaîne de raison si
@@ -159,7 +160,7 @@ La boucle de rafraîchissement, planifiée par `_scheduleRefresh()`, exécute `_
 
 - Les deux vrais → réexécution de `_startTransmissions()` (maintient la tonalité en vie à travers
   les timeouts de transmission de DCS).
-- Sinon → détruire les groupes du beacon, libérer ses fréquences, le retirer des calques de carte,
+- Sinon → détruire les groupes du beacon, libérer ses fréquences,
   le supprimer de `_beacons`, et publier `OnBeaconDestroyed` avec `reason` = `"battery_depleted"` ou
   `"unit_destroyed"`.
 
@@ -167,40 +168,6 @@ La boucle de rafraîchissement utilise une garde de singleton : si `CTLDBeaconMa
 plus l'instance qui l'a planifiée, la fonction planifiée renvoie `nil` et s'arrête, empêchant une
 boucle zombie après une réinitialisation. L'id du planificateur est enregistré sous
 `"beacon_refresh"` via `ctld.scheduler.register`.
-
-## Calque de dessin sur la carte { #map-draw-layer }
-
-Le calque de dessin est un **toggle par joueur** conditionné par `ctld.gs("beaconLayerEnabled")`.
-`toggleLayer(player, transport)` bascule `_layerState[player].enabled` ; lorsqu'il est activé, il
-dessine tous les beacons de même coalition, lorsqu'il est désactivé, il retire les marques du joueur.
-
-Chaque icône de beacon est composée de trois primitives dessinées par
-`_drawBeaconIcon(beacon, markId)` :
-
-- un cercle extérieur (`beaconIconRadius`, défaut `25` ; `beaconIconColor`, défaut orange
-  `{1.0, 0.5, 0.0, 1.0}`),
-- un cercle plein intérieur à mi-rayon,
-- une étiquette de texte (`beaconName` + coordonnées MGRS, taille `beaconTextSize`, défaut `12`).
-
-### Allocation des Mark ID { #mark-id-allocation }
-
-Les Mark ID proviennent du **compteur monotone applicatif global**, pas d'un schéma local au
-beacon :
-
-```lua
-ctld.utils.getNextMarkId()   -- ctld._markIdCounter starts at 10000, increments and returns
-```
-
-Chaque icône de beacon consomme **un** id de `getNextMarkId()` (encapsulé localement en
-`_nextMark()`), puis en dérive ses trois mark ids DCS : `markId*10 + 1` (cercle extérieur),
-`markId*10 + 2` (cercle intérieur), `markId*10 + 3` (texte). `_removeMarkId(markId)` appelle
-`trigger.action.removeMark` sur les trois. Le même compteur `getNextMarkId()` est partagé avec le
-calque recon et `ctld.utils.drawQuad()` (voir [Système recon](recon.md)) ; les ids ne sont jamais
-réutilisés.
-
-Lorsque `ctld.gs("beaconAutoRefreshLayer")` est vrai, `_addBeaconToLayers()` pousse un beacon
-fraîchement largué dans chaque calque actuellement activé, et `_removeBeaconFromLayers()` retire ses
-marques lorsqu'il est retiré ou détruit.
 
 ## Événements { #events }
 
@@ -212,7 +179,6 @@ Le manager de beacons publie sur le bus d'événements interne (voir [Événemen
 | `OnBeaconRemoved` | Un joueur retire manuellement le beacon le plus proche (`reason = "manual"`) |
 | `OnBeaconDestroyed` | Le rafraîchissement détecte la batterie épuisée ou moins de 3 unités en vie |
 | `OnBeaconRefreshed` | Un tick de rafraîchissement a touché au moins un beacon (les ticks sans effet sont silencieux) |
-| `OnBeaconLayerToggled` | Un joueur bascule le calque de carte |
 
 ## Menu F10 { #f10-menu }
 

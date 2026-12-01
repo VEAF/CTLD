@@ -24,10 +24,6 @@
 --   VHF : mode 0 (AM), sound = radioSound
 --   UHF : mode 0 (AM), sound = radioSoundFC3 (silent — FC3 aircraft)
 --   FM  : mode 1 (FM), sound = radioSound
---
--- Draw layer:
---   Per-player toggle. Each beacon draws 2 circles + 1 text label.
---   Mark IDs: beaconId*10+1 (outer), *10+2 (inner), *10+3 (text).
 -- ============================================================
 
 ---@diagnostic disable
@@ -125,7 +121,6 @@ end
 function CTLDBeaconManager:init()
     self._beacons         = {}   -- beaconName -> CTLDBeacon
     self._beaconCount     = 0    -- monotonic counter for display names
-    self._layerState      = {}   -- playerName -> { enabled=bool, marks={} }
     -- Mark IDs are allocated from ctld.utils.getNextMarkId() (app-wide monotonic counter)
 
     -- Frequency pools
@@ -445,7 +440,7 @@ end
 
 --- Create a radio beacon at an arbitrary point — no transport, no player.
 -- The scripted counterpart of dropBeacon, and the shared engine underneath it: same spawn,
--- same frequency pool, same battery and map layers. What it deliberately leaves out is the
+-- same frequency pool, same battery. What it deliberately leaves out is the
 -- pilot-facing half — the coalition-wide message and the `OnBeaconDropped` event, whose
 -- payload carries a `player` field that would be meaningless here. A script that wants an
 -- event of its own is a separate `OnBeaconCreated`, not added until something asks for it.
@@ -537,9 +532,6 @@ function CTLDBeaconManager:createAtPoint(point, coalitionId, countryId, opts)
     -- only starts it when the pilot action is enabled, so a scripted beacon must ask for it.
     self:_scheduleRefresh()
 
-    -- Update active layers
-    self:_addBeaconToLayers(beacon)
-
     return beacon
 end
 
@@ -621,7 +613,6 @@ function CTLDBeaconManager:removeBeacon(name)
 
     self:_destroyBeaconUnits(beacon)
     self:_freeFrequencies(beacon)
-    self:_removeBeaconFromLayers(beacon)
     self._beacons[beacon.beaconName] = nil
     ctld.utils.log("INFO", "CTLDBeaconManager: beacon '%s' removed by script", beacon.name)
     return true
@@ -653,7 +644,6 @@ function CTLDBeaconManager:removeClosestBeacon(transport, player)
     local remaining = closest:batteryRemaining()
     self:_destroyBeaconUnits(closest)
     self:_freeFrequencies(closest)
-    self:_removeBeaconFromLayers(closest)
     self._beacons[closest.beaconName] = nil
 
     trigger.action.outTextForCoalition(coalitionId,
@@ -692,58 +682,6 @@ function CTLDBeaconManager:listBeacons(transport)
         and (ctld.tr("Radio Beacons:") .. "\n" .. table.concat(lines, "\n"))
         or   ctld.tr("No Active Radio Beacons")
     trigger.action.outTextForGroup(ctld.utils.getGroupId(transport), msg, 20)
-end
-
---- Toggle the beacon map layer for a player.
--- @param player    string playerName
--- @param transport Unit
-function CTLDBeaconManager:toggleLayer(player, transport)
-    if not ctld.gs("beaconLayerEnabled") then return end
-
-    local coalitionId = transport:getCoalition()
-    if not self._layerState[player] then
-        self._layerState[player] = { enabled = false, marks = {} }
-    end
-
-    local state    = self._layerState[player]
-    local previous = state.enabled
-    state.enabled  = not state.enabled
-
-    local beaconsDisplayed = {}
-    if state.enabled then
-        for _, beacon in pairs(self._beacons) do
-            if beacon.coalitionId == coalitionId then
-                local mid = self:_nextMark()
-                self:_drawBeaconIcon(beacon, mid)
-                state.marks[#state.marks + 1] = { beaconName = beacon.beaconName, markId = mid }
-                beaconsDisplayed[#beaconsDisplayed + 1] = {
-                    beaconName = beacon.beaconName, name = beacon.name,
-                    position   = beacon.position, mgrsCoords = beacon:mgrsCoords(),
-                    frequencies= { vhf=beacon.vhf, uhf=beacon.uhf, fm=beacon.fm },
-                    markId     = mid,
-                }
-            end
-        end
-        trigger.action.outTextForGroup(ctld.utils.getGroupId(transport),
-            ctld.tr("Beacon layer enabled. %1 beacon(s).", #beaconsDisplayed), 10)
-    else
-        for _, mark in ipairs(state.marks) do self:_removeMarkId(mark.markId) end
-        state.marks = {}
-        trigger.action.outTextForGroup(ctld.utils.getGroupId(transport),
-            ctld.tr("Beacon layer disabled."), 10)
-    end
-
-    EventDispatcher.getInstance():publish("OnBeaconLayerToggled", {
-        player            = player,
-        playerUnit        = transport,
-        coalition         = coalitionId,
-        previousState     = previous,
-        newState          = state.enabled,
-        action            = state.enabled and "enabled" or "disabled",
-        beaconsDisplayed  = beaconsDisplayed,
-        totalBeaconsDisplayed = #beaconsDisplayed,
-        timestamp         = timer.getAbsTime(),
-    })
 end
 
 -- ============================================================
@@ -796,7 +734,6 @@ function CTLDBeaconManager:_refreshAll()
             local reason = (not batOk) and "battery_depleted" or "unit_destroyed"
             self:_destroyBeaconUnits(beacon)
             self:_freeFrequencies(beacon)
-            self:_removeBeaconFromLayers(beacon)
             self._beacons[beaconName] = nil
 
             destroyed[#destroyed + 1] = beacon
@@ -833,69 +770,6 @@ function CTLDBeaconManager:_refreshAll()
         totalBeaconsDestroyed = #destroyed,
         timestamp             = timer.getAbsTime(),
     })
-end
-
--- ============================================================
--- Draw layer helpers
--- ============================================================
-
-function CTLDBeaconManager:_nextMark()
-    return ctld.utils.getNextMarkId()
-end
-
-function CTLDBeaconManager:_drawBeaconIcon(beacon, markId)
-    local pos    = beacon.position
-    local radius = ctld.gs("beaconIconRadius")
-    local color  = ctld.gs("beaconIconColor")  or { 1.0, 0.5, 0.0, 1.0 }
-    local fill   = { color[1], color[2], color[3], 0.2 }
-    local p      = { x = pos.x, y = 0, z = pos.z }
-
-    -- Outer circle
-    trigger.action.circleToAll(-1, markId * 10 + 1, p, radius,
-        color, fill, 1, true, "Radio Beacon")
-    -- Inner circle (solid fill)
-    trigger.action.circleToAll(-1, markId * 10 + 2, p, radius * 0.5,
-        color, color, 1, true, "")
-    -- Text label
-    local pText = { x = pos.x, y = 0, z = pos.z + radius + 10 }
-    trigger.action.textToAll(-1, markId * 10 + 3, pText,
-        { 1.0, 1.0, 1.0, 1.0 }, { 0.0, 0.0, 0.0, 0.7 },
-        ctld.gs("beaconTextSize"), true,
-        beacon.name .. "\n" .. beacon:mgrsCoords())
-end
-
-function CTLDBeaconManager:_removeMarkId(markId)
-    for i = 1, 3 do
-        trigger.action.removeMark(markId * 10 + i)
-    end
-end
-
---- Add a newly-dropped beacon to all active layers of the same coalition.
-function CTLDBeaconManager:_addBeaconToLayers(beacon)
-    if not ctld.gs("beaconAutoRefreshLayer") then return end
-    for _, state in pairs(self._layerState) do
-        if state.enabled then
-            -- We cannot know the coalition of the layer owner here without extra state.
-            -- Conservative: add to all active layers and let the draw API handle visibility (-1=all).
-            local mid = self:_nextMark()
-            self:_drawBeaconIcon(beacon, mid)
-            state.marks[#state.marks + 1] = { beaconName = beacon.beaconName, markId = mid }
-        end
-    end
-end
-
---- Remove a beacon's marks from all active layers.
-function CTLDBeaconManager:_removeBeaconFromLayers(beacon)
-    for _, state in pairs(self._layerState) do
-        if state.enabled then
-            for i = #state.marks, 1, -1 do
-                if state.marks[i].beaconName == beacon.beaconName then
-                    self:_removeMarkId(state.marks[i].markId)
-                    table.remove(state.marks, i)
-                end
-            end
-        end
-    end
 end
 
 -- ============================================================
