@@ -2667,6 +2667,7 @@ bord.</p>
 <th>Appareil</th>
 <th>Liste lisible</th>
 <th>Caisses</th>
+<th>Caisses déchargées au sol</th>
 <th>Véhicule entier via DCS</th>
 <th>Libéré en vol (parachute DCS)</th>
 <th>Converti en caisse CTLD</th>
@@ -2677,6 +2678,7 @@ bord.</p>
 <td>C-130J-30</td>
 <td>oui</td>
 <td>oui (tablette de loadmaster)</td>
+<td>oui, par la tablette, y compris après un vol (vérifié avec 15 caisses, 2026-11-30)</td>
 <td>oui (une entrée <code>CRG:&lt;unité&gt;</code>)</td>
 <td>oui : caisses et véhicules tombent vivants et sont suivis jusqu'au sol</td>
 <td>non</td>
@@ -2685,6 +2687,7 @@ bord.</p>
 <td>Mi-8MT</td>
 <td>oui</td>
 <td>oui, à environ 5 m</td>
+<td>oui</td>
 <td><strong>non</strong> (DCS ne liste que des caisses ; utiliser le menu F10)</td>
 <td>non testé</td>
 <td>non (par défaut)</td>
@@ -2693,6 +2696,7 @@ bord.</p>
 <td>UH-1H</td>
 <td>oui</td>
 <td>oui</td>
+<td>sans objet (converties en caisses CTLD au chargement)</td>
 <td>sans objet (pas de transport de véhicule entier par défaut)</td>
 <td>non testé</td>
 <td>oui (par défaut)</td>
@@ -2703,11 +2707,13 @@ bord.</p>
 <td>non vérifié</td>
 <td>non vérifié</td>
 <td>non vérifié</td>
+<td>non vérifié</td>
 <td>oui (par défaut)</td>
 </tr>
 <tr>
 <td>Mi-24P</td>
 <td>non vérifié en jeu</td>
+<td>non vérifié</td>
 <td>non vérifié</td>
 <td>non vérifié</td>
 <td>non vérifié</td>
@@ -2720,9 +2726,14 @@ bord.</p>
 <td></td>
 <td></td>
 <td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
+<p>Si l'appareil disparaît avec des caisses à bord (détruit, crashé, ou son pilote quitte le slot), chaque caisse revient
+au sol là où DCS l'a laissée, ou cesse d'être suivie par CTLD si DCS l'a supprimée, toujours avec une ligne dans le
+journal. Si DCS recrée l'objet d'une caisse, CTLD le retrouve par son nom. Une caisse que DCS retire de la liste de
+bord sans laisser d'objet de ce nom reste chargée pour CTLD, et une ligne d'avertissement le signale au bout de 10 s.</p>
 <p>Un objet que CTLD ne suit pas (cargo créé par la tablette de loadmaster, caisses d'éditeur d'un type inconnu)
 est ignoré. Si DCS ne peut pas fournir la liste d'un type, CTLD avertit une fois pour ce type et cesse de le
 surveiller ; il ne se rabat jamais sur une estimation géométrique.</p>
