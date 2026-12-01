@@ -15,7 +15,7 @@ describe('familyOf', () => {
     expect(familyOf('aaRearmDistance', null)).toBe('aa')
     expect(familyOf('parachuteDescentRateCrates', null)).toBe('parachute')
     expect(familyOf('RIFLE_WEIGHT', null)).toBe('soldier_weights')
-    expect(familyOf('beaconTextSize', null)).toBe('beacon')
+    expect(familyOf('beaconRefreshInterval', null)).toBe('beacon')
     expect(familyOf('deployedBeaconBattery', null)).toBe('beacon')
     expect(familyOf('smokeRefreshInterval', null)).toBe('smoke')
     expect(familyOf('reconSearchRadius', null)).toBe('recon')

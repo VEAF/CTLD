@@ -56,15 +56,24 @@ describe("CTLDConfig parameter/list tiers (ADR 0011 addendum 1)", function()
         end)
 
         it("gives spawnedUnitsPlayerCanDrive = true to a 2.4.0 snapshot written before it existed (issue #327)", function()
-            local yaml = without(DEFAULT, "spawnedUnitsPlayerCanDrive"):gsub('configVersion: "2.6.0"', 'configVersion: "2.4.0"')
+            local yaml = without(DEFAULT, "spawnedUnitsPlayerCanDrive"):gsub('configVersion: "2.7.0"', 'configVersion: "2.4.0"')
             local cfg = loadUser(yaml)
             assert.equals("2.4.0", cfg:getSetting("configVersion"))
             assert.is_true(cfg:getSetting("spawnedUnitsPlayerCanDrive"))
             assert.is_true(ctld.utils.spawnedUnitsPlayerCanDrive())
         end)
 
+        it("loads a 2.6.0 snapshot that still sets the removed beacon map layer settings (REFACTOR-REMOVE-BEACON-LAYER)", function()
+            local yaml = DEFAULT:gsub('configVersion: "2.7.0"', 'configVersion: "2.6.0"')
+                                :gsub("mm_facing:\n", "mm_facing:\n  beaconLayerEnabled: true\n  beaconTextSize: 30\n", 1)
+            local cfg = loadUser(yaml)
+            assert.equals("2.6.0", cfg:getSetting("configVersion"))
+            assert.same({}, cfg:getDefaultedParameters())          -- nothing else is missing
+            assert.equals(60, cfg:getSetting("beaconRefreshInterval")) -- the beacon settings that remain resolve
+        end)
+
         it("gives troopSkill = Excellent to a 2.5.0 snapshot written before it existed (FEAT-TROOP-SKILL)", function()
-            local yaml = without(DEFAULT, "troopSkill"):gsub('configVersion: "2.6.0"', 'configVersion: "2.5.0"')
+            local yaml = without(DEFAULT, "troopSkill"):gsub('configVersion: "2.7.0"', 'configVersion: "2.5.0"')
             local cfg = loadUser(yaml)
             assert.equals("2.5.0", cfg:getSetting("configVersion"))
             assert.equals("Excellent", cfg:getSetting("troopSkill"))

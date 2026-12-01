@@ -126,7 +126,6 @@ export const DATA_FAMILY: Record<string, string> = {
   wpZones: 'zones',
   aiZones: 'zones',
   logisticUnits: 'zones',
-  beaconIconColor: 'beacon',
 }
 
 // Prefix rules for settings the schema has no `group:` for. Ordered — first match wins, so the

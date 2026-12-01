@@ -232,11 +232,6 @@ export const EN_STRINGS: Record<string, string> = {
   'web.slot.troops_red': "RED coalition",
   'web.slot.troops_blue': "BLUE coalition",
   'web.slot.troops_hint': "0 = no limit",
-  'web.slot.colour_r': "Red",
-  'web.slot.colour_g': "Green",
-  'web.slot.colour_b': "Blue",
-  'web.slot.colour_a': "Opacity",
-  'web.slot.colour_hint': "0.0 to 1.0",
   // ── beacon sounds ───────────────────────────────────────────────
   'web.sound.default': "Default",
   'web.sound.custom': "Custom",

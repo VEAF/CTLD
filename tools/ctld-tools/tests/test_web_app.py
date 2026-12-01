@@ -157,7 +157,6 @@ def test_settings_that_are_not_measurements_have_no_unit():
         "fobDestructionThreshold",
         "parachuteInertiaFactor",
         "reconIconScale",
-        "beaconTextSize",
     ):
         assert keys[key]["unit"] is None, key
 
@@ -166,7 +165,7 @@ def test_schema_endpoint_exposes_integer_type():
     # FIX-CTLD-TOOLS-INTEGER-FIELDS: a whole-number-only setting declares type: integer; a
     # continuous one (even a counter/code/fraction with no unit, per the test above) stays None.
     keys = client.get("/api/schema?lang=en").json()["keys"]
-    for key in ("numberOfTroops", "aaLaunchers", "JTAC_smokeColour_BLUE", "beaconTextSize"):
+    for key in ("numberOfTroops", "aaLaunchers", "JTAC_smokeColour_BLUE"):
         assert keys[key]["type"] == "integer", key
     for key in ("hoverTime", "parachuteInertiaFactor", "maxTransportWeight"):
         assert keys[key]["type"] is None, key
@@ -227,7 +226,7 @@ def test_defaults_endpoint_mirrors_the_default_catalogue():
 
 def test_defaults_endpoint_coerces_to_plain_json():
     values = client.get("/api/defaults").json()["values"]
-    assert values["configVersion"] == "2.6.0"
+    assert values["configVersion"] == "2.7.0"
     assert isinstance(values["spawnableCrates"], dict)
     assert isinstance(values["numberOfTroops"], int)
 
@@ -255,7 +254,7 @@ def test_load_text_then_get_catalog():
 
 def test_load_default():
     snap = client.post("/api/catalog/load-default").json()
-    assert snap["values"]["configVersion"] == "2.6.0"
+    assert snap["values"]["configVersion"] == "2.7.0"
     assert "spawnableCrates" in snap["values"]
 
 
@@ -500,10 +499,10 @@ def test_inject_blocked_by_validation_errors():
 
 
 def test_version_gap_against_default():
-    _load()  # SAMPLE is configVersion 1.0.0; default is 2.6.0
+    _load()  # SAMPLE is configVersion 1.0.0; default is 2.7.0
     gap = client.get("/api/version-gap").json()
     assert gap["fromVersion"] == "1.0.0"
-    assert gap["toVersion"] == "2.6.0"
+    assert gap["toVersion"] == "2.7.0"
     assert gap["isEmpty"] is False
 
 

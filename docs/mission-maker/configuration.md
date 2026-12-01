@@ -269,10 +269,6 @@ dedicated server, or the single-player PC.
 | `enabledRadioBeaconDrop` | `true` | Allow beacon deployment |
 | `deployedBeaconBattery` | `30` | Beacon battery life (minutes) |
 | `beaconRefreshInterval` | `60` | How often (seconds) CTLD restarts the radio transmissions of every deployed beacon and checks it: a beacon whose battery is empty or one of whose units is destroyed is removed |
-| `beaconLayerEnabled` | `false` | Allows the per-player beacon map layer, which draws every beacon (circle, name, MGRS) on the F10 map. No F10 entry turns it on today: only a script call to `CTLDBeaconManager:toggleLayer(player, unit)` does |
-| `beaconIconRadius` | `25` | Radius (m) of the circle that draws each beacon on the beacon map layer (inner circle at half). Only matters with `beaconLayerEnabled` |
-| `beaconTextSize` | `12` | Font size of the label (name and MGRS) of each beacon on the beacon map layer. Only matters with `beaconLayerEnabled` |
-| `beaconAutoRefreshLayer` | `false` | When `true`, a beacon dropped while the beacon map layer is shown is drawn on it at once. Only matters with `beaconLayerEnabled` (see that setting) |
 | `radioSound` | `"beacon.ogg"` | Beacon sound file — the tool puts it in the `.miz`; if you install by hand, add it yourself or beacons stay silent. `CTLD_beacon_custom.ogg` means [a sound you chose](ctld-tools.md#beacon-sounds) |
 | `radioSoundFC3` | `"beaconsilent.ogg"` | Silent beacon file for FC3 aircraft, same rule (custom: `CTLD_beaconsilent_custom.ogg`) |
 

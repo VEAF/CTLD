@@ -53,7 +53,7 @@ def test_integer_settings_are_declared():
     per family, plus a continuous setting that must stay undeclared.
     """
     s = sch()
-    for key in ("numberOfTroops", "JTAC_LIMIT_BLUE", "jtacLaserCodeMin", "beaconTextSize"):
+    for key in ("numberOfTroops", "JTAC_LIMIT_BLUE", "jtacLaserCodeMin", "aaLaunchers"):
         assert s.value_type(key) == "integer", f"{key} must declare type: integer"
     for key in ("aaRearmDistance", "hoverTime", "__no_such_setting__"):
         assert s.value_type(key) is None, f"{key} must stay a continuous number"

@@ -2,7 +2,7 @@
 # Sections mm_facing / advanced are for readability; the generator merges them.
 # configVersion: the schema/catalogue version this document is authored against. A
 # configUser carries it too, so the tool can detect a version gap on a CTLD upgrade.
-configVersion: "2.6.0"
+configVersion: "2.7.0"
 mm_facing:
   AASystemCrateStacking: false
   AASystemLimitBLUE: 20
@@ -1151,17 +1151,8 @@ advanced:
   SOLDIER_WEIGHT: 80
   aaLaunchers: 3
   autoUnpackRadiusParachute: 1000
-  beaconAutoRefreshLayer: false
-  beaconIconColor:
-  - 1.0
-  - 0.5
-  - 0.0
-  - 1.0
-  beaconIconRadius: 25
-  beaconLayerEnabled: false
   beaconRefreshInterval: 60
   beaconRemovalRadius: 500
-  beaconTextSize: 12
   crateDropExtraDistance: 2
   crateSpacing: 5
   crateSpawnGap: 0.5

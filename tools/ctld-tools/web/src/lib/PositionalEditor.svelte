@@ -2,8 +2,8 @@
   // A short positional array edited as named fields.
   //
   // Some catalogue values are fixed-length Lua arrays whose meaning is carried entirely by position:
-  // `nbLimitSpawnedTroops` is [RED, BLUE] by DCS coalition id, `beaconIconColor` is DCS RGBA. Shown
-  // raw they read as `[0, 0]` and `[1, 0.5, 0, 1]` — technically editable, practically undecipherable.
+  // `nbLimitSpawnedTroops` is [RED, BLUE] by DCS coalition id. Shown raw it reads as `[0, 0]` —
+  // technically editable, practically undecipherable.
   //
   // Length is preserved: the engine indexes these by position, so a missing slot is not an empty
   // value but a different meaning.

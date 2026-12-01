@@ -11,6 +11,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Removed — the beacon map layer, its five settings and its event (REFACTOR-REMOVE-BEACON-LAYER)
 
 - The beacon manager carried a map layer drawing every beacon on the F10 map, reachable from no menu (CTLD v1 had none), duplicating "List Beacons", and drawing for every coalition — the enemy would have seen a coalition's beacons. It is removed, with its event `OnBeaconLayerToggled` and its two messages. Drop, remove and list beacons are unchanged.
+- Its five settings leave the catalogue (2.7.0): `beaconLayerEnabled`, `beaconIconRadius`, `beaconIconColor`, `beaconTextSize`, `beaconAutoRefreshLayer`. A mission whose configuration still sets them loads as before (CTLD ignores them), and ctld-tools lists them as removed when it opens that configuration.
 
 ### Added — every setting is described in ctld-tools and in the mission maker's guide (DOC-SETTING-DESCRIPTIONS)
 

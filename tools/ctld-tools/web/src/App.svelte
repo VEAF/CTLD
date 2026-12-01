@@ -166,14 +166,6 @@
     { label: t('web.slot.troops_red'), hint: t('web.slot.troops_hint'), min: 0 },
     { label: t('web.slot.troops_blue'), hint: t('web.slot.troops_hint'), min: 0 },
   ])
-  const colourSlots = $derived(
-    [
-      t('web.slot.colour_r'),
-      t('web.slot.colour_g'),
-      t('web.slot.colour_b'),
-      t('web.slot.colour_a'),
-    ].map((label) => ({ label, hint: t('web.slot.colour_hint'), min: 0, max: 1, step: 0.05 })),
-  )
 
   const steps = $derived([
     { title: t('web.step.load'), hint: t('web.step.load_hint') },
@@ -722,13 +714,6 @@
                   <PositionalEditor
                     value={snapshot.values[key] as unknown[]}
                     slots={troopLimitSlots}
-                    onchange={(v) => saveData(key, v)}
-                  />
-                {:else if key === 'beaconIconColor'}
-                  <PositionalEditor
-                    value={snapshot.values[key] as unknown[]}
-                    slots={colourSlots}
-                    swatch
                     onchange={(v) => saveData(key, v)}
                   />
                 {:else if key === 'aiZones'}

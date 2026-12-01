@@ -34,14 +34,8 @@ le schéma (le schéma est la source de vérité) pour supprimer la double maint
 <!-- ctld-tools — descriptions manquantes pour une trentaine de réglages : formalisé en lot
      `.backlog/DOC-SETTING-DESCRIPTIONS/` — les 31 réglages décrits (EN + FR), test garde-fou. -->
 
-## Balises — le calque de la carte n'est proposé par aucun menu
-
-Constaté le 2026-12-01 en écrivant les descriptions des réglages (lot `DOC-SETTING-DESCRIPTIONS`) :
-`CTLDBeaconManager:toggleLayer(player, transport)` dessine chaque balise (cercle, nom, MGRS) sur la carte F10 pour un
-joueur, mais aucune entrée du menu F10 ne l'appelle, et elle n'est pas dans la référence API. Les quatre réglages qui
-la gouvernent (`beaconLayerEnabled`, `beaconIconRadius`, `beaconTextSize`, `beaconAutoRefreshLayer`) n'ont donc
-d'effet que si un script de mission l'appelle. À décider : ajouter une entrée F10 (comme les calques RECON), la
-documenter comme fonction de script, ou retirer le calque et ses réglages.
+<!-- Balises — le calque de la carte n'est proposé par aucun menu : traité par le lot
+     `.backlog/REFACTOR-REMOVE-BEACON-LAYER/` — calque, ses cinq réglages et son événement retirés. -->
 
 ## Lien générique zone ↔ objet de référence (owner-triggered)
 
