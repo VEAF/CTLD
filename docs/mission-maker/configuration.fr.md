@@ -123,7 +123,7 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 | `disableAllSmoke` | `false` | Désactive globalement toute la smoke aux zones de pickup et de drop-off |
 | `smokeRefreshInterval` | `300` | Fréquence (secondes) à laquelle CTLD rallume le fumigène des zones de troupes qui en ont un, et des zones logistiques quand `logisticZoneSmokeColor` donne une couleur à leur coalition (rien avec `disableAllSmoke`) |
 | `groundAglThreshold` | `5.0` | Hauteur (m) au-dessus du sol sous laquelle un appareil que DCS dit en vol, mais quasi immobile (moins de 0,5 m/s), est considéré au sol. Couvre les appareils à châssis haut au repos comme le CH-47 |
-| `modTypes` | `{}` | Noms de types DCS hors-stock (mod) utilisés par votre config custom (crates, parts AA, rôles de troupes). Consulté uniquement par le [compagnon asset-check](asset-validation.md) dev-time pour ne pas les signaler — voir cette page |
+| `modTypes` | `{}` | Noms de types DCS hors-stock (mod) utilisés par votre config custom (crates, rôles de troupes, véhicules). Lu par la validation de ctld-tools pour ne pas les signaler — voir [Valider votre config](asset-validation.md) |
 
 ### Crates & slingload
 

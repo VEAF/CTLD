@@ -13,15 +13,9 @@ peut être remplacée par des scènes pilotées par `CTLDSceneManager`. Les scè
 spawn ; la question porte sur la mécanique d'*assembly* (construction progressive depuis des
 caisses) : absorbable par les scènes, ou couche séparée inévitable ?
 
-## ctld-tools — dépréciation du companion asset-check
-
-Contexte (émergé du grill TUI). Le **companion asset-check** (`tools/companion/asset_check.lua`)
-fait exactement la même validation que `ctld-tools validate` (même datamine stock + `modTypes`
-déclarés par le MM, depuis `FIX-VALIDATE-MODTYPES`, PR #87), mais **dans DCS après coup** →
-largement **redondant** avec `ctld-tools`. À déprécier/retirer. Résidu couvert : les types
-**injectés au runtime** (scènes de plugins) que le design-time ne voit pas — marginal, et rattrapé
-par le test-en-DCS. `logDefaults` reste (debug power-user). Décision David (2026-07-20) : pas
-maintenant, à faire en lot séparé.
+<!-- ctld-tools — dépréciation du companion asset-check : traité par le lot
+     `.backlog/REFACTOR-REMOVE-ASSET-CHECK-COMPANION/` — validation de ctld-tools étendue, companion retiré,
+     additif à l'ADR 0007. -->
 
 ## ctld-tools — générer les tableaux de config de la doc depuis le schéma
 
