@@ -233,10 +233,21 @@ de serveurs.
 - **Lire la compétence (skill) d'une unité vivante.** Cas : la reconstruction d'un groupe en marche (ADR 0031,
   `FEAT-IMMOBILE-TYPES-MARCH`) ne peut pas recopier la compétence ; elle donne `High` à toutes les unités recréées.
   L'API n'offre aucun getter (`Unit`, `Group`, `Controller`) ; `env.mission` ne connaît que les unités de l'éditeur.
-  **Contournement sans DLL, à faire en priorité :** CTLD retient la compétence qu'il donne à chaque apparition (par nom
-  d'unité) et la réutilise à la reconstruction ; il peut aussi la transmettre à ParaSimNative, dont le contrat accepte
-  un `skill` par unité. Ne couvre pas un groupe créé par un autre script. Note détaillée pour l'enquête côté moteur :
-  `C:\tmp\note-unit-skill-runtime.md` (hors dépôt).
+  - **Enquête côté moteur (réponse du 2026-12-01, `C:\tmp\note-unit-skill-runtime-answer.md`, hors dépôt) :** le
+    moteur garde une compétence par unité et l'expose par une méthode virtuelle `getSkill()`, présente pour les
+    véhicules, l'infanterie, les avions et les hélicoptères ; un module natif peut l'appeler en lecture seule (noms
+    exportés, emplacement retrouvé au démarrage, auto-contrôle contre `env.mission`). Elle renvoie le **niveau
+    résolu** (Excellent, High, Good, Average, Cadet, Player). Une fonction d'accès dédiée est proposée dans le projet
+    du mod d'accès au moteur, **pas commencée**. Vérifié en solo ; **serveur dédié non vérifié**.
+  - **Correction :** une unité créée **sans** compétence (parachutage virtuel, ParaSimNative) n'a pas un niveau « par
+    défaut » : DCS **tire un niveau au hasard par unité**, une fois, à l'apparition. La reconstruction actuelle
+    (`High` pour tous) rend donc un groupe parachuté un peu plus fort après sa marche ; un groupe créé par le registre
+    d'objets (déjà `High`) ne change pas.
+  - **Contournement sans DLL, à faire en priorité :** CTLD retient ce qu'il a donné à chaque apparition, **y compris
+    « rien »**, et le réutilise à la reconstruction : `High` reste `High`, « rien » refait un tirage au hasard (même
+    distribution, pas le même tirage). Il peut aussi transmettre une compétence à ParaSimNative, dont le contrat
+    accepte un `skill` par unité. Ne couvre pas un groupe créé par un autre script ; le niveau exact demande la
+    fonction moteur.
 
 ## Groupes déposés — reprendre la marche après un arrêt
 
