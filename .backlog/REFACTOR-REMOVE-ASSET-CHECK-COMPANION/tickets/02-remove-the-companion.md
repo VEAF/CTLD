@@ -1,10 +1,10 @@
-# 01 — Remove the asset-check companion, and point to ctld-tools' validation
+# 02 — Remove the asset-check companion, and point to ctld-tools' validation
 
 **Status:** ⬜ ready · **Type:** AFK
 
 ## Parent
 
-[PRD — REFACTOR-REMOVE-ASSET-CHECK-COMPANION](../PRD.md). Stories 1 to 10.
+[PRD — REFACTOR-REMOVE-ASSET-CHECK-COMPANION](../PRD.md). Stories 2 to 10.
 
 ## What to build
 
@@ -21,4 +21,4 @@
 
 ## Blocked by
 
-None — can start immediately.
+- [01 — ctld-tools validates every configured type](01-validate-every-configured-type.md)

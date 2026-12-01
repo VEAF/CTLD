@@ -8,11 +8,11 @@ No GitHub issue: formalizes the `dev/roadmap.md` entry "ctld-tools — dépréci
 
 The asset-check companion (`dist/CTLD_asset_check.lua`, built from `tools/companion/` by CI and attached to every release) is a script a mission maker loads into a mission during development: it checks every configured DCS type against the stock types of the datamine plus the declared mod types (`modTypes`), and warns on unknowns. ADR 0007 chose it because a mission's own configuration then lived in no repository and could only be checked inside DCS.
 
-That is no longer true: ctld-tools reads the mission's configuration and its validation does the same check, against the same stock set and the same `modTypes`, before DCS is even started. The companion is a second, later, manual way to get the same answer, which CI builds and every release ships. The only case it saw that ctld-tools does not — types a plugin scene adds at run time — is already covered by the plugins' own CI gate.
+That is no longer true: ctld-tools reads the mission's configuration and validates it before DCS is even started. But its validation was narrower than the companion's (found in the grill of 2026-12-01, while writing the guide page): it checked the crates' `unit` and the two type-list settings, not the custom unit types of the troop templates (`loadableGroups[].componentTypes`), nor the AI zones' vehicles (`aiZones[].vehicleTypes`, the keys of `aiZones[].vehicleStock`), nor the vehicles each aircraft may carry (`capabilitiesByType[].loadableVehiclesRED/BLUE`). The AA system parts and the object registry are fixed in the engine, not in a mission's configuration, and the CI type lint already checks them.
 
 ## Solution
 
-The companion is removed: its source and build script, its spec, the CI step that builds and checks it, and its release asset. The guide's asset-validation page points to ctld-tools' validation and keeps explaining `modTypes`. An addendum to ADR 0007 records why the companion half of that decision is dropped. The type collector and the CI type lint, which the rest of the project uses, stay.
+First, ctld-tools' validation covers every DCS type a mission's configuration names: the troop templates' custom types, the AI zones' vehicle types and the aircraft's loadable vehicles become errors when unknown, like the crates; a key of an AI zone's vehicle stock that is neither a known type, a declared mod type nor an AA system of the catalogue (the names its repair crates give) gets a non-blocking warning, since it may be the name of a scene that ctld-tools cannot know. Then the companion is removed: its source and build script, its spec, the CI step that builds and checks it, and its release asset. The guide's asset-validation page points to ctld-tools' validation and keeps explaining `modTypes`. An addendum to ADR 0007 records why the companion half of that decision is dropped. The type collector and the CI type lint, which the rest of the project uses, stay.
 
 ## User Stories
 
@@ -29,6 +29,7 @@ The companion is removed: its source and build script, its spec, the CI step tha
 
 ## Implementation Decisions
 
+- **ctld-tools validation, extended** (same known set as today: the datamine ∪ `modTypes`): an unknown type in `loadableGroups[].componentTypes`, `aiZones[].vehicleTypes` or `capabilitiesByType[].loadableVehiclesRED/BLUE` is an **error** (blocks the install), naming the setting and the entry; a key of `aiZones[].vehicleStock` (other than `All`) that is not a known type and not an AA system name of the catalogue (the `_repairFor` values of its repair crates) is a **warning** (does not block), saying it must be a scene name if it is not a typo. Messages in English and French.
 - **Removed**: `tools/companion/` (the validator and its build script), the companion spec, the CI step that builds and checks `dist/CTLD_asset_check.lua` and its upload, and the release's build step and asset.
 - **Kept**: the type collector in the engine and its spec, the CI type lint over the configuration, the scene asset gate, and the `modTypes` setting (read by ctld-tools' validation).
 - **Guide**: the asset-validation page (EN + FR) keeps its place and address, rewritten around ctld-tools' validation and `modTypes`, keeping the caveat that a known type name does not prove every client has the mod; the `modTypes` row of the settings table says ctld-tools' validation reads it.
@@ -38,13 +39,13 @@ The companion is removed: its source and build script, its spec, the CI step tha
 
 ## Testing Decisions
 
-- **A good test** here is the rest of the suite still green without the companion: busted in both file orders (the type collector and type lint specs unchanged), luacheck, the ctld-tools suite, and the CI and release workflows valid without the companion steps.
-- **No new test**: nothing is added; the companion spec goes with the companion.
+- **The extended validation, tests first** (pytest, red for the right reason): an unknown type in each of the three new places is an error naming its setting and entry; a known one and a `modTypes` one pass; an unknown `vehicleStock` key is a warning, an AA system name or `All` is not; the shipped catalogue still validates clean. Prior art: the crate and type-list validation tests.
+- **The removal**: the rest of the suite still green without the companion: busted in both file orders (the type collector and type lint specs unchanged), luacheck, the ctld-tools suite, and the CI and release workflows valid without the companion steps.
 - **No live test**: nothing in the engine changes.
 
 ## Out of Scope
 
-- Any change to ctld-tools' validation itself.
+- Checking scene names in ctld-tools (it does not know the scenes; a warning only).
 - Removing the type collector or the CI type lint.
 - Checking at run time that clients have a mod installed.
 
