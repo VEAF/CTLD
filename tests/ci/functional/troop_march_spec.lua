@@ -23,7 +23,10 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         u.getName     = function(self) return self._name end
         u.getTypeName = function(self) return self._type end
         u.getPoint    = function(self) return { x = self._p.x, y = 0, z = self._p.z } end
-        u.getPosition = function(self) return { x = { x = 1, y = 0, z = 0 }, p = self:getPoint() } end
+        u._hdg        = def.heading or 0
+        u.getPosition = function(self)
+            return { x = { x = math.cos(self._hdg), y = 0, z = math.sin(self._hdg) }, p = self:getPoint() }
+        end
         u.isExist     = function(self) return self._alive end
         u.getLife     = function(self) return self._alive and 1 or 0 end
         u.getCountry  = function() return 2 end
@@ -130,7 +133,9 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         coalition.addGroup = function(countryId, _, data)
             local old = groups[data.name]
             local defs = {}
-            for _, u in ipairs(data.units) do defs[#defs + 1] = { name = u.name, type = u.type, x = u.x, z = u.y } end
+            for _, u in ipairs(data.units) do
+                defs[#defs + 1] = { name = u.name, type = u.type, x = u.x, z = u.y, heading = u.heading }
+            end
             spawns[#spawns + 1] = { country = countryId, data = data }
             -- As in DCS: a group of the same name is replaced; its units' deaths are reported while it still stands.
             if old then for _, u in ipairs(old._units) do u:destroy() end end
@@ -368,6 +373,32 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         runUntil(2)
         assert.is_nil(unit("Mix-1"), "the mortar is off the field")
         assert.equals("Soldier M4 GRG", unit("JTAC-Mix-3"):getTypeName())
+    end)
+
+    it("a recreated group keeps each unit's heading; the mortar takes its servant's", function()
+        dropped("Team", {
+            { name = "Team-1", type = "2B11 mortar",    x = 0, z = 0, heading = 0.2 },
+            { name = "SVNT-Team-2", type = "Soldier M4 GRG", x = 1, z = 0, heading = 1.1 },
+            { name = "Team-3", type = "Soldier M4 GRG", x = 3, z = 0, heading = 2.5 },
+        })
+        order("Team")
+        runUntil(2)
+        moveAll(groups["Team"], 990, 0)
+        runUntil(8)
+        local function hdg(n) local x = unit(n):getPosition().x; return math.atan2(x.z, x.x) end
+        assert.is_true(math.abs(hdg("SVNT-Team-2") - 1.1) < 1e-6)
+        assert.is_true(math.abs(hdg("Team-3") - 2.5) < 1e-6)
+        assert.is_true(math.abs(hdg("Team-1") - 1.1) < 1e-6, "the mortar faces its servant's way")
+    end)
+
+    it("a recreated group's units get the skill CTLD gives its troops (High)", function()
+        mortarTeam("Team")
+        order("Team")
+        runUntil(2)
+        moveAll(groups["Team"], 990, 0)
+        runUntil(8)
+        assert.equals(1, #spawns)
+        for _, u in ipairs(spawns[1].data.units) do assert.equals("High", u.skill, u.name) end
     end)
 
     it("works for every route CTLD gives: the template task too", function()

@@ -186,7 +186,9 @@ Avant la route, `_startMarch()` cherche les unités d'un **type immobile** (la l
 `_watchMarch()` tourne toutes les 5 s : une unité à moins de 50 m de la destination (arrivé), ou aucune unité ayant
 bougé de plus de 5 m en 60 s (arrêté), termine la marche ; `_rebuildMarchGroup(…, true)` recrée le groupe avec le type
 propre de chaque unité et chaque mortier porté à 1 m de son servant (ou du premier survivant) ; aucune nouvelle route
-n'est donnée. Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
+n'est donnée. Chaque unité recréée garde son orientation (un mortier prend celle de son servant) ; sa compétence est
+`High`, celle que le registre d'objets donne aux troupes, car l'API de mission ne permet pas de lire la compétence
+d'une unité. Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
 `_marchIgnoreDeath` pour 5 s : les morts que DCS signale ne sont pas prises pour des pertes (un JTAC de troupe reste
 inscrit pour le laser, qui retrouve son unité par son nom).
 

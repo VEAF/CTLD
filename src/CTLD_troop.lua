@@ -800,7 +800,10 @@ local function _liveUnits(grp)
     if not ok or type(units) ~= "table" then return out end
     for _, u in ipairs(units) do
         if u and u:isExist() then
-            out[#out + 1] = { unit = u, name = u:getName(), type = u:getTypeName(), point = u:getPoint() }
+            local okPos, pos = pcall(function() return u:getPosition() end)
+            local heading = (okPos and pos and pos.x) and math.atan2(pos.x.z, pos.x.x) or 0
+            out[#out + 1] = { unit = u, name = u:getName(), type = u:getTypeName(), point = u:getPoint(),
+                              heading = heading }
         end
     end
     return out
@@ -854,9 +857,11 @@ function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
     local live = grp and _liveUnits(grp) or {}
     if #live == 0 then return nil end
     local standInType = (CTLDTroopManager._ROLE_TYPENAMES.inf or {})[march.coalition] or "Soldier M4 GRG"
+    -- Each unit keeps its heading. The mission API cannot read a unit's skill: the recreated units get the one CTLD's
+    -- object registry gives its troops (High).
     local defs, at = {}, {}
-    local function add(unitName, typeName, p)
-        defs[#defs + 1] = { name = unitName, type = typeName, x = p.x, y = p.z, heading = 0,
+    local function add(unitName, typeName, p, heading)
+        defs[#defs + 1] = { name = unitName, type = typeName, x = p.x, y = p.z, heading = heading or 0, skill = "High",
                             playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() }
     end
     -- A carried mortar destroyed in this same instant may still be listed by DCS: it is never put back by a departure
@@ -873,17 +878,19 @@ function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
     for _, e in ipairs(live) do
         if final then
             for _, c in ipairs(march.carried) do
-                if c.servant == e.name then add(c.name, c.type, { x = e.point.x + 1, z = e.point.z }) end
+                if c.servant == e.name then add(c.name, c.type, { x = e.point.x + 1, z = e.point.z }, e.heading) end
             end
         end
         local typeName = e.type
         if march.standIns[e.name] then typeName = final and march.standIns[e.name] or standInType end
-        add(e.name, typeName, e.point)
+        add(e.name, typeName, e.point, e.heading)
         self:_ignoreDeathOf(e.name)
     end
     if final then                                  -- a mortar whose servant fell comes back beside a survivor
         for _, c in ipairs(march.carried) do
-            if not at[c.servant] then add(c.name, c.type, { x = live[1].point.x + 1, z = live[1].point.z }) end
+            if not at[c.servant] then
+                add(c.name, c.type, { x = live[1].point.x + 1, z = live[1].point.z }, live[1].heading)
+            end
         end
     end
     local ok, err = ctld.utils.spawnAs("GROUND", march.countryId, { name = name, task = "Ground Nothing", units = defs })
