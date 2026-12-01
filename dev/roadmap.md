@@ -219,6 +219,25 @@ Le lot `FEAT-IMMOBILE-TYPES-MARCH` (ADR 0031) tient la liste des types qui ne su
 un réglage du catalogue (incrément de `configVersion` et forme de catalogue, selon `CLAUDE.md`). À faire le jour où le
 besoin se présente.
 
+## Besoins non couverts par l'API de mission
+
+Registre des besoins de CTLD que l'API de script de mission de DCS ne permet pas de satisfaire, chacun avec son cas
+concret et son contournement éventuel. Il sert à décider, le jour venu, s'il faut un mod d'accès au moteur (un hook qui
+charge un module natif et expose des fonctions à la mission, sur le modèle de ParaSimNative), et quoi y mettre. Idée
+discutée le 2026-12-01 : **pas de mod tant qu'il n'y a pas deux ou trois besoins sans contournement acceptable.**
+S'il voit le jour : un projet à part, un contrat versionné, un adaptateur côté CTLD (comme `CTLDParaSim`), activation
+automatique et repli, CTLD restant complet sans lui. Risques à peser : la fragilité aux mises à jour de DCS (fonctions
+internes), la licence d'ED et la règle « rien de décompilé dans un dépôt », la confiance demandée aux administrateurs
+de serveurs.
+
+- **Lire la compétence (skill) d'une unité vivante.** Cas : la reconstruction d'un groupe en marche (ADR 0031,
+  `FEAT-IMMOBILE-TYPES-MARCH`) ne peut pas recopier la compétence ; elle donne `High` à toutes les unités recréées.
+  L'API n'offre aucun getter (`Unit`, `Group`, `Controller`) ; `env.mission` ne connaît que les unités de l'éditeur.
+  **Contournement sans DLL, à faire en priorité :** CTLD retient la compétence qu'il donne à chaque apparition (par nom
+  d'unité) et la réutilise à la reconstruction ; il peut aussi la transmettre à ParaSimNative, dont le contrat accepte
+  un `skill` par unité. Ne couvre pas un groupe créé par un autre script. Note détaillée pour l'enquête côté moteur :
+  `C:\tmp\note-unit-skill-runtime.md` (hors dépôt).
+
 ## Groupes déposés — reprendre la marche après un arrêt
 
 Avec l'ADR 0031, un groupe qui s'arrête en route (un combat, un JTAC qui lase, un obstacle) est reconstruit sur place,
