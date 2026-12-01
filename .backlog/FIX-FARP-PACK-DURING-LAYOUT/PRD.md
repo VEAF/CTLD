@@ -1,6 +1,6 @@
 # FIX-FARP-PACK-DURING-LAYOUT — a FARP still being laid out cannot be packed
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ merged (PR #351) — decisions taken in the grill of 2026-12-01 (below); live check PASS 10/10.
 
 No GitHub issue: formalizes the `dev/roadmap.md` entry "Scènes — le bouton « Pack » est offert avant la fin de la pose de la FARP". Follows `FIX-SCENE-PACK-WHILE-LAYING-OUT` (PR #304), which made a pack during the layout stop the scene, and deliberately left the menu entry as it was.
 
