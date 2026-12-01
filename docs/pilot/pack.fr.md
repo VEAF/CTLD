@@ -58,6 +58,13 @@ pendant le trajet.
     Seuls les types de FARP que la mission a configurés comme packables peuvent être packés —
     voir le guide Mission Maker ci-dessous.
 
+!!! note "Attendez que la FARP soit en place"
+    Une FARP met une trentaine de secondes à se mettre en place, et une FARP redéployée ne retrouve
+    son carburant qu'à la toute fin. Tant qu'elle est en cours de mise en place, CTLD refuse de la
+    packer et vous indique combien de temps attendre : *"La FARP est encore en cours de mise en place :
+    réessayez dans N s."* La FARP continue de se mettre en place ; sélectionnez de nouveau Pack une fois
+    le délai écoulé.
+
 ## Désactiver la fonction { #turning-it-off }
 
 Les deux moitiés de Pack Equipt sont activées par défaut et contrôlées indépendamment par la

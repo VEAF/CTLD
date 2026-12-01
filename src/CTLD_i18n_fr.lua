@@ -9,7 +9,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["fr"] = {}
-ctld.i18n["fr"].translation_version = "1.42"
+ctld.i18n["fr"].translation_version = "1.43"
 
 --- groups names
 ctld.i18n["fr"]["Standard Group"] = "Groupe standard"
@@ -782,3 +782,6 @@ ctld.i18n["fr"]["The Fat Cow is empty: send it home with RTB."] = "La Fat Cow es
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-11-24
 ctld.i18n["fr"]["The Fat Cow is low on fuel and returns home."] = "La Fat Cow n'a presque plus de carburant et rentre à la base."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-01
+ctld.i18n["fr"]["The FARP is still being laid out: try again in %1 s."] = "La FARP est encore en cours de mise en place : réessayez dans %1 s."

@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — a FARP still being laid out is no longer packed (FIX-FARP-PACK-DURING-LAYOUT)
+
+- A Countryside FARP takes about thirty seconds to lay itself out, and was offered in **Pack Equipt** from its first second. A redeployed FARP gets its warehouse stock back only at the last step of its layout, so a pack a few seconds after the deployment gave crates carrying an empty warehouse, with "FARP packed successfully!": its fuel and weapons were lost at the next deployment.
+  The pack is now refused while the FARP is being laid out, with the time left: "The FARP is still being laid out: try again in N s." (FR, ES, KO translated). The FARP goes on laying out, and the pack works as before once it is complete. A scene that stopped by itself stays packable; the Fat Cow's own FARP is unchanged.
+
 ### Added — ctld-tools checks how the mission loads CTLD before installing (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK)
 
 - After you pick the mission, and before anything is written, ctld-tools looks for triggers of the mission that already load a CTLD engine themselves: a DO SCRIPT that mentions `CTLD.lua`, or a DO SCRIPT FILE that includes a file named `CTLD.lua` (its own triggers excepted). With "Configuration only" unticked and such a trigger found, a full install would load the engine twice: a window names the triggers and offers "Configuration only" (the default), "Install anyway" or "Cancel". Nothing is written before your answer, and the box then shows the mode that was written.

@@ -98,6 +98,19 @@ function CtldScene:abort(reason)
     ctld.utils.log("WARN", "CtldScene '%s' aborted: %s", self._name, tostring(reason or "no reason"))
 end
 
+--- Seconds until the scene has laid itself out, or nil when it is not laying out (complete, or stopped by itself).
+-- The next step is due at _timeMarker; each step after it comes the delay of the step before it later, as
+-- _runNextStep schedules them (FIX-FARP-PACK-DURING-LAYOUT).
+-- @return number|nil
+function CtldScene:secondsLeftToLayOut()
+    if self._completed or self._aborted then return nil end
+    local left = (self._timeMarker or 0) - timer.getTime()
+    for i = (self._stepIndex or 0) + 1, #(self._steps or {}) - 1 do
+        left = left + (tonumber(self._steps[i].delayAfterPreviousStep) or 0)
+    end
+    return left
+end
+
 -- Executes the current step then schedules the next one.
 function CtldScene:_runNextStep()
     if self._aborted then return end

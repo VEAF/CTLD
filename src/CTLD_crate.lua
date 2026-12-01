@@ -1037,6 +1037,17 @@ function CTLDCrateManager:refreshPackEquiptSection(playerObj, overrideInAir, noR
                         ctld.tr("FARP no longer deployed."), 10)
                     return
                 end
+                -- A FARP still laying out is not packed: a redeployed one gets its stock back only at its last step,
+                -- so its crates would carry an empty warehouse (FIX-FARP-PACK-DURING-LAYOUT).
+                local left = CtldScene.secondsLeftToLayOut(sc)
+                if left then
+                    local seconds = math.max(1, math.ceil(left))
+                    ctld.utils.log("INFO", "[PackCallback] '%s' still laying out (%d s left): pack refused (unit=%s)",
+                        tostring(arg.sceneName), seconds, tostring(arg.unitName))
+                    trigger.action.outTextForGroup(gid,
+                        ctld.tr("The FARP is still being laid out: try again in %1 s.", seconds), 10)
+                    return
+                end
                 local model = smgr:getModel(sc._modelName)
                 local cd    = model and model.crate
                 local mgr_c = CTLDCrateManager.getInstance()
