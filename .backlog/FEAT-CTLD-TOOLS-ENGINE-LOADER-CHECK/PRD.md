@@ -1,6 +1,6 @@
 # FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK — ctld-tools checks how the mission loads CTLD before installing
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ merged (PR #350) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: formalizes the `dev/roadmap.md` entry "ctld-tools — « Configuration seule » oubliée sur une mission à moteur de dev" (observed 2026-10-01). Follows `FEAT-CTLD-TOOLS-CONFIG-ONLY-INSTALL` (PR #174), which added the "Configuration only" mode.
 
