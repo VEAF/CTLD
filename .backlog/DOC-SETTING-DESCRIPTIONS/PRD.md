@@ -1,6 +1,6 @@
 # DOC-SETTING-DESCRIPTIONS — every setting described in ctld-tools and in the mission maker's guide
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ merged (PR #352) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: formalizes the `dev/roadmap.md` entry "ctld-tools — descriptions manquantes pour une trentaine de réglages".
 
