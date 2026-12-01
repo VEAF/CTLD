@@ -2419,6 +2419,11 @@ event.</em></p>
 <td>Spawn an extractable group at an arbitrary DCS point <code>{x,y,z}</code>.</td>
 </tr>
 <tr>
+<td><code>setTroopSkill</code></td>
+<td><code>(skill) → boolean</code></td>
+<td>Change the AI skill of the troop groups that appear after the call: <code>"Average"</code>, <code>"Good"</code>, <code>"High"</code>, <code>"Excellent"</code> or <code>"Random"</code> (DCS draws a level for each soldier). Groups already in the field keep theirs, also when extracted and dropped again. Returns <code>true</code> (INFO log line); an unknown value returns <code>false</code> with a WARN line and changes nothing. One level for both coalitions; lasts until the mission restarts, which starts again from the <code>troopSkill</code> setting.</td>
+</tr>
+<tr>
 <td><code>preLoadTransport</code></td>
 <td><code>(unitName, number, troops)</code></td>
 <td>Pre-fill an AI transport with troops (call before mission start or at runtime). <code>troops</code> (optional): explicit template list; omit to pick from the nearest pickup zone.</td>

@@ -1600,6 +1600,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-skill-of-a-troop-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La compétence d'un groupe de troupes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#animated-troop-parachute-parasimnative" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2202,6 +2213,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-skill-of-a-troop-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La compétence d'un groupe de troupes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#animated-troop-parachute-parasimnative" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2589,11 +2611,20 @@ Avant la route, <code>_startMarch()</code> cherche les unités d'un <strong>type
 <p><code>_watchMarch()</code> tourne toutes les 5 s : une unité à moins de 50 m de la destination (arrivé), ou aucune unité ayant
 bougé de plus de 5 m en 60 s (arrêté), termine la marche ; <code>_rebuildMarchGroup(…, true)</code> recrée le groupe avec le type
 propre de chaque unité et chaque mortier porté à 1 m de son servant (ou du premier survivant) ; aucune nouvelle route
-n'est donnée. Chaque unité recréée garde son orientation (un mortier prend celle de son servant) ; sa compétence est
-<code>High</code>, celle que le registre d'objets donne aux troupes, car l'API de mission ne permet pas de lire la compétence
-d'une unité. Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
+n'est donnée. Chaque unité recréée garde son orientation (un mortier prend celle de son servant) ; l'API de mission ne
+permettant pas de lire la compétence d'une unité, elle reçoit celle que CTLD a mémorisée pour le groupe à son apparition
+(<code>_groupSkills</code>, voir ci-dessous). Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
 <code>_marchIgnoreDeath</code> pour 5 s : les morts que DCS signale ne sont pas prises pour des pertes (un JTAC de troupe reste
 inscrit pour le laser, qui retrouve son unité par son nom).</p>
+<h2 id="the-skill-of-a-troop-group">La compétence d'un groupe de troupes<a class="headerlink" href="#the-skill-of-a-troop-group" title="Permanent link">&para;</a></h2>
+<p>Chaque unité de troupes créée par CTLD reçoit une seule compétence (FEAT-TROOP-SKILL) : <code>_troopSkill()</code> renvoie le
+niveau fixé en cours de mission par <code>setTroopSkill()</code>, sinon le réglage <code>troopSkill</code> (<code>Excellent</code> s'il n'est pas un
+niveau DCS). Il est passé au registre d'objets (<code>overrides.skill</code> ; les scènes gardent le <code>High</code> du registre), écrit
+dans chaque unité du parachute virtuel des troupes, et remis unité par unité à ParaSimNative (<code>Random</code> tel quel). Le
+niveau reçu par un groupe à son apparition est mémorisé dans <code>_groupSkills[groupName]</code> et réutilisé toute sa vie : la
+reconstruction de marche recrée ses unités avec, et une extraction l'emporte à bord (<code>CTLDTroopGroup.skill</code>), si bien
+que le groupe est redéposé avec. <code>setTroopSkill()</code> ne concerne donc que les nouveaux groupes ; il n'est pas conservé
+au redémarrage de la mission.</p>
 <h2 id="animated-troop-parachute-parasimnative">Parachutage animé des troupes (ParaSimNative)<a class="headerlink" href="#animated-troop-parachute-parasimnative" title="Permanent link">&para;</a></h2>
 <p><code>parachuteTroops()</code> a deux façons de poser un groupe (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md">ADR 0030</a>).
 Le <strong>parachutage animé des troupes</strong> demande le <a href="https://github.com/FullGas1/ParaSim/releases">mod ParaSim</a>

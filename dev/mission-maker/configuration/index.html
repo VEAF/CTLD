@@ -2837,6 +2837,11 @@ fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it 
 <td>Default / max troop group size per transport (overridden per aircraft by <code>maxTroopsOnboard</code>)</td>
 </tr>
 <tr>
+<td><code>troopSkill</code></td>
+<td><code>Excellent</code></td>
+<td>AI skill of every troop unit CTLD spawns — unloaded, fast-roped, parachuted (virtual or animated), redeployed after an extraction, or spawned by a script: <code>Average</code>, <code>Good</code>, <code>High</code>, <code>Excellent</code>, or <code>Random</code> (DCS draws a level for each soldier). An unknown value gives <code>Excellent</code>. Vehicles, AA systems, JTAC drones and the Fat Cow keep their own levels. A mission script can change it during the mission for the groups to come with <code>CTLDTroopManager.getInstance():setTroopSkill("Good")</code> (groups already in the field keep theirs; a mission restart starts again from this setting — see the developer API reference). <strong>Changed in this version:</strong> troops used to get <code>High</code> (parachuted troops a random level per soldier); the default <code>Excellent</code> is CTLD v1's level</td>
+</tr>
+<tr>
 <td><code>enableFastRopeInsertion</code></td>
 <td><code>true</code></td>
 <td>Allow fast-rope deployment</td>
