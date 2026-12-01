@@ -354,6 +354,22 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         assert.is_true(dist(unit("Mix-1"):getPoint(), unit("SVNT-Mix-2"):getPoint()) <= 1.5)
     end)
 
+    it("a destroyed mortar DCS still lists in the same instant is not put back by the departure rebuild", function()
+        -- Seen in game (ticket 04): the mortar removed at departure was still among the group's units when the stand-in
+        -- rebuild ran in the same instant, and came back on the field.
+        dropped("Mix", {
+            { name = "Mix-1", type = "2B11 mortar", x = 0, z = 0 },
+            { name = "SVNT-Mix-2", type = "Soldier M4 GRG", x = 1, z = 0 },
+            { name = "JTAC-Mix-3", type = "JTAC", x = 3, z = 0 },
+        })
+        local mortar = unit("Mix-1")
+        mortar.destroy = function(self) report(self) end    -- still listed until the next frame
+        order("Mix")
+        runUntil(2)
+        assert.is_nil(unit("Mix-1"), "the mortar is off the field")
+        assert.equals("Soldier M4 GRG", unit("JTAC-Mix-3"):getTypeName())
+    end)
+
     it("works for every route CTLD gives: the template task too", function()
         mortarTeam("Team")
         tm:_assignPostSpawnTask("Team", { x = 0, y = 0, z = 0 }, BLUE, { task = "gotoNearestWPZ" })

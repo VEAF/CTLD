@@ -859,6 +859,16 @@ function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
         defs[#defs + 1] = { name = unitName, type = typeName, x = p.x, y = p.z, heading = 0,
                             playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() }
     end
+    -- A carried mortar destroyed in this same instant may still be listed by DCS: it is never put back by a departure
+    -- rebuild (seen in game, FEAT-IMMOBILE-TYPES-MARCH ticket 04); a final rebuild puts it back beside its servant below.
+    local carriedNames = {}
+    for _, c in ipairs(march.carried) do carriedNames[c.name] = true end
+    local kept = {}
+    for _, e in ipairs(live) do
+        if not carriedNames[e.name] then kept[#kept + 1] = e end
+    end
+    live = kept
+    if #live == 0 then return nil end
     for _, e in ipairs(live) do at[e.name] = e.point end
     for _, e in ipairs(live) do
         if final then
