@@ -53,8 +53,6 @@ describe("FARP / minefield scenes", function()
         dofile(_thisFile .. "src/scenes/CTLD_countrysideFarpScene.lua")
     end)
 
-    teardown(function() dictionaries:restore() end)
-
     before_each(function()
         sm = CTLDSceneManager.getInstance()
     end)
@@ -493,4 +491,6 @@ describe("FARP / minefield scenes", function()
 
     end)
 
+    -- Last in the block: tools/lua-test runs a teardown where it is declared, busted at the end of the block.
+    teardown(function() dictionaries:restore() end)
 end)

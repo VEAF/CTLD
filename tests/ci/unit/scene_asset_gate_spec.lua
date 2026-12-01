@@ -117,8 +117,6 @@ describe("scene asset hard-gate", function()
         end
     end)
 
-    teardown(function() dictionaries:restore() end)
-
     it("all built-in scene files register a model", function()
         assert.equals(#SCENE_FILES, #myModels)
     end)
@@ -150,4 +148,6 @@ describe("scene asset hard-gate", function()
         assert.equals("grp: TYPO_NOT_STOCK", bad[1])
     end)
 
+    -- Last in the block: tools/lua-test runs a teardown where it is declared, busted at the end of the block.
+    teardown(function() dictionaries:restore() end)
 end)

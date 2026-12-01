@@ -23,8 +23,6 @@ describe("mineFieldScene", function()
         dofile(_thisFile .. "src/scenes/CTLD_mineFieldScene.lua")
     end)
 
-    teardown(function() dictionaries:restore() end)
-
     -- ── U-074 : structure + auto-registration ─────────────────
     describe("U-074 — structure + auto-registration", function()
 
@@ -111,4 +109,6 @@ describe("mineFieldScene", function()
 
     end)
 
+    -- Last in the block: tools/lua-test runs a teardown where it is declared, busted at the end of the block.
+    teardown(function() dictionaries:restore() end)
 end)
