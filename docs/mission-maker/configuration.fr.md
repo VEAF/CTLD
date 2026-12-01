@@ -144,6 +144,28 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 | `maximumMoveDistance` | `2000` | Sans ennemi à portée, un groupe déposé marche vers un point tiré au hasard dans cette distance de l'endroit où il a été déposé. Avec celle-ci et `maximumSearchDistance` à `0`, un groupe déposé reste où il a été déposé |
 | `maximumDistancePackableUnitsSearch` | `200` | Distance max pour chercher des véhicules pack-ables |
 
+#### Un groupe déposé en marche { #a-dropped-group-on-the-march }
+
+Certains types d'unités ne suivent jamais une route dans DCS : le `2B11 mortar` ne peut pas bouger, et une unité du
+type DCS `JTAC` n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — l'ordre ci-dessus, une zone de
+waypoint, ou une tâche de son modèle —, il les emmène ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)) :
+
+- **le mortier est porté par son servant** : il quitte le terrain quand le groupe part, compte toujours comme une
+  troupe (un pilote qui extrait le groupe en route l'embarque), et revient à côté de son servant là où le groupe
+  arrive ou s'arrête (à côté d'un autre soldat si le servant a été tué) ;
+- **un JTAC du type DCS `JTAC`** (seulement dans un modèle qui le demande par `componentTypes` ; le JTAC de CTLD est
+  un fantassin et marche) marche sous la forme d'un fantassin portant le même nom d'unité, et reprend son type à la
+  fin de la marche.
+
+La marche se termine quand une unité du groupe est à moins de 50 m de sa destination, ou quand le groupe n'a pas bougé
+depuis 60 s (un combat, un JTAC qui désigne une cible, un obstacle) ; le groupe est alors reconstruit là où il se
+trouve. Limites :
+
+- une route donnée par un autre script (pas par CTLD) laisse toujours le mortier sur place ;
+- un groupe arrêté par un combat ne reprend pas sa marche ensuite ;
+- un groupe avec une unité de type DCS `JTAC` est recréé au départ et à l'arrivée : un script qui garde un de ses
+  objets DCS doit le relire par son nom.
+
 ### Troops
 
 | Paramètre | Défaut | Description |

@@ -13,7 +13,7 @@ A unit of an immobile type with no servant (the DCS `JTAC` type, from a template
 - **At departure** the group is recreated under its name, every unit where it stands, the immobile unit replaced by its coalition's rifleman (`Soldier M4 GRG` blue, `Infantry AK` red) under the same unit name; the route is given to the recreated group. The recreation's deaths are ignored.
 - **At the end of the march** (the watch of ticket 01) the unit gets its own type back.
 - **The troop JTAC laser** keeps working throughout, since it looks its unit up by name.
-- **Log:** the march-start line names the stand-in units.
+- **Log:** the march-start line counts the carried and stand-in units.
 
 ## Acceptance criteria
 

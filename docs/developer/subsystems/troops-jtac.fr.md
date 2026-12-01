@@ -170,6 +170,26 @@ L'ordonnancement **deregister-before-destroy** dans `embarkFromField()` est l'in
 `group:destroy()` déclenche `S_EVENT_DEAD` pour chaque unité JTAC, et sans deregister préalable cet
 événement déclencherait à tort `killJTAC()` sur un JTAC qui est en réalité récupéré, pas tué.
 
+## Un groupe déposé en marche (types immobiles) { #a-dropped-group-on-the-march-immobile-types }
+
+Toute route que CTLD donne à un groupe déposé — l'ordre par défaut de l'ADR 0029, une zone de waypoint (routage
+commun ou déchargement d'hélicoptère), une tâche de modèle — passe par `_giveRoute()`
+([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)).
+Avant la route, `_startMarch()` cherche les unités d'un **type immobile** (la liste constante : `2B11 mortar`, `JTAC`) :
+
+- celle suivie de son servant (`SVNT-`) est un **mortier porté** : noté dans `_marches[groupName].carried` et détruit ;
+  `_carriedCount()` l'ajoute à `_countLogicalUnits()` (extraction, groupe déposé le plus proche) et au contrôle des
+  servants orphelins de `onUnitDead()` ; une extraction efface la marche ;
+- celle sans servant marche sous un **remplaçant** : `_rebuildMarchGroup(…, false)` recrée le groupe (mêmes noms de
+  groupe et d'unités, unités là où elles se trouvent) avec le type de fantassin de la coalition à sa place.
+
+`_watchMarch()` tourne toutes les 5 s : une unité à moins de 50 m de la destination (arrivé), ou aucune unité ayant
+bougé de plus de 5 m en 60 s (arrêté), termine la marche ; `_rebuildMarchGroup(…, true)` recrée le groupe avec le type
+propre de chaque unité et chaque mortier porté à 1 m de son servant (ou du premier survivant) ; aucune nouvelle route
+n'est donnée. Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
+`_marchIgnoreDeath` pour 5 s : les morts que DCS signale ne sont pas prises pour des pertes (un JTAC de troupe reste
+inscrit pour le laser, qui retrouve son unité par son nom).
+
 ## Parachutage animé des troupes (ParaSimNative) { #animated-troop-parachute-parasimnative }
 
 `parachuteTroops()` a deux façons de poser un groupe ([ADR 0030](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md)).

@@ -1,6 +1,6 @@
 # 03 — Document the march
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -15,9 +15,9 @@
 
 ## Acceptance criteria
 
-- [ ] Developer page and mission maker's guide updated in English and French, anchors and links checked.
-- [ ] Roadmap entry replaced and the two new entries added.
-- [ ] `CHANGELOG.md` `[Unreleased]` entry.
+- [x] Developer page and mission maker's guide updated in English and French, anchors and links checked.
+- [x] Roadmap entry replaced and the two new entries added.
+- [x] `CHANGELOG.md` `[Unreleased]` entry.
 
 ## Blocked by
 
