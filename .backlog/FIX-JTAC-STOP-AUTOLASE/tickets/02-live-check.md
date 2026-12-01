@@ -20,7 +20,7 @@ The result is recorded in this ticket, with the log lines that prove it. Then is
 
 - [x] Each check is recorded PASS or FAIL with its proof.
 - [x] Nothing the scenario created or replaced is left in the mission afterwards.
-- [ ] Issue #333 is answered and closed with a comment (once the PR is merged).
+- [x] Issue #333 is answered and closed with a comment (once the PR is merged): closed by PR #338, comment posted 2026-11-30.
 
 ## Result (2026-11-30, `Test_CTLDNEXT_01.miz` reloaded on the new build): PASS 13/13
 
