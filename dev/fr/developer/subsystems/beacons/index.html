@@ -1679,34 +1679,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#map-draw-layer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Calque de dessin sur la carte
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Calque de dessin sur la carte">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#mark-id-allocation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Allocation des Mark ID
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#events" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2176,34 +2148,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#map-draw-layer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Calque de dessin sur la carte
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Calque de dessin sur la carte">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#mark-id-allocation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Allocation des Mark ID
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#events" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2261,9 +2205,10 @@
 <p>Le système de beacons permet à un équipage de transport de larguer un beacon de navigation à sa
 position courante (ou à un mission maker d'en placer un sur une trigger zone). Chaque beacon est un
 <strong>triple émetteur radio</strong> — un groupe DCS par bande (VHF, UHF, FM) — qui diffuse une tonalité de
-ralliement audible pour la navigation ADF/radiocompas. Les beacons fonctionnent sur batterie, sont
-rafraîchis selon une cadence fixe et peuvent être dessinés sur la carte F10 sous forme de calque
-activable/désactivable par joueur.</p>
+ralliement audible pour la navigation ADF/radiocompas. Les beacons fonctionnent sur batterie et sont
+rafraîchis selon une cadence fixe. Ils ne sont pas dessinés sur la carte F10 : « List Beacons » les
+donne en texte (un calque de carte qu'aucun menu n'atteignait a été retiré,
+REFACTOR-REMOVE-BEACON-LAYER).</p>
 <p>Il n'existe <strong>aucun « type de beacon » distinct</strong> (pas de chemin TACAN ou de beacon IR séparé dans
 le code actuel) : chaque beacon est le même montage à trois groupes <code>TACAN_beacon</code> décrit ci-dessous.</p>
 <h2 id="the-two-classes">Les deux classes<a class="headerlink" href="#the-two-classes" title="Permanent link">&para;</a></h2>
@@ -2422,7 +2367,7 @@ destroyed → battery depleted OR fewer than 3 units alive → cleanup + free fr
 removed   → manual removal by a player within 500m
 </code></pre></div>
 <p><strong>Chemins de création.</strong> Les trois passent par <strong><code>createAtPoint(point, coalitionId, countryId, opts)</code></strong>,
-qui porte le spawn, l'attribution des fréquences, la batterie et les couches de carte — et rien de ce
+qui porte le spawn, l'attribution des fréquences et la batterie — et rien de ce
 qui s'adresse à un pilote. <code>opts</code> transporte <code>name</code>, <code>batteryMinutes</code> (<code>-1</code> = n'expire jamais),
 <code>isFOB</code> et <code>frequencies</code> (voir <a href="#frequency-pools">Pools de fréquences</a>). Il retourne le <code>CTLDBeacon</code>,
 dont les champs <code>vhf</code> / <code>uhf</code> / <code>fm</code> sont ce qu'un script relit — ou <code>nil</code> et une chaîne de raison si
@@ -2463,7 +2408,7 @@ infini.</p>
 <ul>
 <li>Les deux vrais → réexécution de <code>_startTransmissions()</code> (maintient la tonalité en vie à travers
   les timeouts de transmission de DCS).</li>
-<li>Sinon → détruire les groupes du beacon, libérer ses fréquences, le retirer des calques de carte,
+<li>Sinon → détruire les groupes du beacon, libérer ses fréquences,
   le supprimer de <code>_beacons</code>, et publier <code>OnBeaconDestroyed</code> avec <code>reason</code> = <code>"battery_depleted"</code> ou
   <code>"unit_destroyed"</code>.</li>
 </ul>
@@ -2471,32 +2416,6 @@ infini.</p>
 plus l'instance qui l'a planifiée, la fonction planifiée renvoie <code>nil</code> et s'arrête, empêchant une
 boucle zombie après une réinitialisation. L'id du planificateur est enregistré sous
 <code>"beacon_refresh"</code> via <code>ctld.scheduler.register</code>.</p>
-<h2 id="map-draw-layer">Calque de dessin sur la carte<a class="headerlink" href="#map-draw-layer" title="Permanent link">&para;</a></h2>
-<p>Le calque de dessin est un <strong>toggle par joueur</strong> conditionné par <code>ctld.gs("beaconLayerEnabled")</code>.
-<code>toggleLayer(player, transport)</code> bascule <code>_layerState[player].enabled</code> ; lorsqu'il est activé, il
-dessine tous les beacons de même coalition, lorsqu'il est désactivé, il retire les marques du joueur.</p>
-<p>Chaque icône de beacon est composée de trois primitives dessinées par
-<code>_drawBeaconIcon(beacon, markId)</code> :</p>
-<ul>
-<li>un cercle extérieur (<code>beaconIconRadius</code>, défaut <code>25</code> ; <code>beaconIconColor</code>, défaut orange
-  <code>{1.0, 0.5, 0.0, 1.0}</code>),</li>
-<li>un cercle plein intérieur à mi-rayon,</li>
-<li>une étiquette de texte (<code>beaconName</code> + coordonnées MGRS, taille <code>beaconTextSize</code>, défaut <code>12</code>).</li>
-</ul>
-<h3 id="mark-id-allocation">Allocation des Mark ID<a class="headerlink" href="#mark-id-allocation" title="Permanent link">&para;</a></h3>
-<p>Les Mark ID proviennent du <strong>compteur monotone applicatif global</strong>, pas d'un schéma local au
-beacon :</p>
-<div class="highlight"><pre><span></span><code><span class="nv">ctld</span><span class="p">.</span><span class="py">utils</span><span class="p">.</span><span class="nf">getNextMarkId</span><span class="p">()</span><span class="w">   </span><span class="c1">-- ctld._markIdCounter starts at 10000, increments and returns</span>
-</code></pre></div>
-<p>Chaque icône de beacon consomme <strong>un</strong> id de <code>getNextMarkId()</code> (encapsulé localement en
-<code>_nextMark()</code>), puis en dérive ses trois mark ids DCS : <code>markId*10 + 1</code> (cercle extérieur),
-<code>markId*10 + 2</code> (cercle intérieur), <code>markId*10 + 3</code> (texte). <code>_removeMarkId(markId)</code> appelle
-<code>trigger.action.removeMark</code> sur les trois. Le même compteur <code>getNextMarkId()</code> est partagé avec le
-calque recon et <code>ctld.utils.drawQuad()</code> (voir <a href="../recon/">Système recon</a>) ; les ids ne sont jamais
-réutilisés.</p>
-<p>Lorsque <code>ctld.gs("beaconAutoRefreshLayer")</code> est vrai, <code>_addBeaconToLayers()</code> pousse un beacon
-fraîchement largué dans chaque calque actuellement activé, et <code>_removeBeaconFromLayers()</code> retire ses
-marques lorsqu'il est retiré ou détruit.</p>
 <h2 id="events">Événements<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
 <p>Le manager de beacons publie sur le bus d'événements interne (voir <a href="../../events/">Événements</a>) :</p>
 <table>
@@ -2522,10 +2441,6 @@ marques lorsqu'il est retiré ou détruit.</p>
 <tr>
 <td><code>OnBeaconRefreshed</code></td>
 <td>Un tick de rafraîchissement a touché au moins un beacon (les ticks sans effet sont silencieux)</td>
-</tr>
-<tr>
-<td><code>OnBeaconLayerToggled</code></td>
-<td>Un joueur bascule le calque de carte</td>
 </tr>
 </tbody>
 </table>

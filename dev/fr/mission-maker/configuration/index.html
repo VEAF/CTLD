@@ -3169,26 +3169,6 @@ le serveur dédié, ou le PC en solo.</p>
 <td>Fréquence (secondes) à laquelle CTLD relance les émissions radio de chaque balise déployée et la contrôle : une balise à batterie vide ou dont une unité est détruite est retirée</td>
 </tr>
 <tr>
-<td><code>beaconLayerEnabled</code></td>
-<td><code>false</code></td>
-<td>Autorise le calque des balises par joueur, qui dessine chaque balise (cercle, nom, MGRS) sur la carte F10. Aucune entrée F10 ne l'active aujourd'hui : seul un appel de script à <code>CTLDBeaconManager:toggleLayer(player, unit)</code> le fait</td>
-</tr>
-<tr>
-<td><code>beaconIconRadius</code></td>
-<td><code>25</code></td>
-<td>Rayon (m) du cercle qui dessine chaque balise sur le calque des balises (cercle intérieur à moitié). Ne compte qu'avec <code>beaconLayerEnabled</code></td>
-</tr>
-<tr>
-<td><code>beaconTextSize</code></td>
-<td><code>12</code></td>
-<td>Taille de police de l'étiquette (nom et MGRS) de chaque balise sur le calque des balises. Ne compte qu'avec <code>beaconLayerEnabled</code></td>
-</tr>
-<tr>
-<td><code>beaconAutoRefreshLayer</code></td>
-<td><code>false</code></td>
-<td>Si <code>true</code>, une balise déposée pendant que le calque des balises est affiché y est dessinée aussitôt. Ne compte qu'avec <code>beaconLayerEnabled</code> (voir ce réglage)</td>
-</tr>
-<tr>
 <td><code>radioSound</code></td>
 <td><code>"beacon.ogg"</code></td>
 <td>Fichier son du beacon — l'outil le place dans le <code>.miz</code> ; si vous installez à la main, ajoutez-le vous-même, sinon les balises resteront muettes. <code>CTLD_beacon_custom.ogg</code> désigne <a href="../ctld-tools/#beacon-sounds">un son que vous avez choisi</a></td>

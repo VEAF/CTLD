@@ -1679,34 +1679,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#map-draw-layer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Map draw layer
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Map draw layer">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#mark-id-allocation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Mark ID allocation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#events" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2176,34 +2148,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#map-draw-layer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Map draw layer
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Map draw layer">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#mark-id-allocation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Mark ID allocation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#events" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2261,8 +2205,9 @@
 <p>The beacon system lets a transport crew drop a navigation beacon at its current position (or a
 mission maker place one at a trigger zone). Every beacon is a <strong>triple radio transmitter</strong> — one
 DCS group per band (VHF, UHF, FM) — that broadcasts an audible homing tone for ADF/radio-compass
-navigation. Beacons run on a battery, are refreshed on a fixed schedule, and can be drawn on the
-F10 map as a per-player toggleable layer.</p>
+navigation. Beacons run on a battery and are refreshed on a fixed schedule. They are not drawn on the F10
+map: "List Beacons" gives them in text (a map layer that no menu reached was removed,
+REFACTOR-REMOVE-BEACON-LAYER).</p>
 <p>There are <strong>no separate "beacon types"</strong> (no distinct TACAN or IR beacon path in the current
 code): every beacon is the same three-<code>TACAN_beacon</code>-group construct described below.</p>
 <h2 id="the-two-classes">The two classes<a class="headerlink" href="#the-two-classes" title="Permanent link">&para;</a></h2>
@@ -2418,7 +2363,7 @@ destroyed → battery depleted OR fewer than 3 units alive → cleanup + free fr
 removed   → manual removal by a player within 500m
 </code></pre></div>
 <p><strong>Creation paths.</strong> All three go through <strong><code>createAtPoint(point, coalitionId, countryId, opts)</code></strong>,
-which owns the spawn, the frequency assignment, the battery and the map layers — and nothing that
+which owns the spawn, the frequency assignment and the battery — and nothing that
 addresses a pilot. <code>opts</code> carries <code>name</code>, <code>batteryMinutes</code> (<code>-1</code> = never expires), <code>isFOB</code> and
 <code>frequencies</code> (see <a href="#frequency-pools">Frequency pools</a>). It returns the <code>CTLDBeacon</code>, whose
 <code>vhf</code> / <code>uhf</code> / <code>fm</code> fields are what a script reads back — or <code>nil</code> and a reason string when the
@@ -2457,7 +2402,7 @@ time a normal beacon's <code>batteryEndTime</code> is set to <code>timer.getTime
 <ul>
 <li>Both true → re-run <code>_startTransmissions()</code> (keeps the tone alive across DCS's transmission
   timeouts).</li>
-<li>Otherwise → destroy the beacon's groups, free its frequencies, remove it from map layers, drop
+<li>Otherwise → destroy the beacon's groups, free its frequencies, drop
   it from <code>_beacons</code>, and publish <code>OnBeaconDestroyed</code> with <code>reason</code> = <code>"battery_depleted"</code> or
   <code>"unit_destroyed"</code>.</li>
 </ul>
@@ -2465,29 +2410,6 @@ time a normal beacon's <code>batteryEndTime</code> is set to <code>timer.getTime
 instance that scheduled it, the scheduled function returns <code>nil</code> and stops, preventing a zombie
 loop after a re-init. The scheduler id is registered under <code>"beacon_refresh"</code> via
 <code>ctld.scheduler.register</code>.</p>
-<h2 id="map-draw-layer">Map draw layer<a class="headerlink" href="#map-draw-layer" title="Permanent link">&para;</a></h2>
-<p>The draw layer is a <strong>per-player toggle</strong> gated by <code>ctld.gs("beaconLayerEnabled")</code>.
-<code>toggleLayer(player, transport)</code> flips <code>_layerState[player].enabled</code>; when enabled it draws every
-same-coalition beacon, when disabled it removes the player's marks.</p>
-<p>Each beacon icon is three primitives drawn by <code>_drawBeaconIcon(beacon, markId)</code>:</p>
-<ul>
-<li>an outer circle (<code>beaconIconRadius</code>, default <code>25</code>; <code>beaconIconColor</code>, default orange
-  <code>{1.0, 0.5, 0.0, 1.0}</code>),</li>
-<li>an inner solid circle at half radius,</li>
-<li>a text label (<code>beaconName</code> + MGRS coords, size <code>beaconTextSize</code>, default <code>12</code>).</li>
-</ul>
-<h3 id="mark-id-allocation">Mark ID allocation<a class="headerlink" href="#mark-id-allocation" title="Permanent link">&para;</a></h3>
-<p>Mark IDs come from the <strong>application-wide monotonic counter</strong>, not a beacon-local scheme:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">ctld</span><span class="p">.</span><span class="py">utils</span><span class="p">.</span><span class="nf">getNextMarkId</span><span class="p">()</span><span class="w">   </span><span class="c1">-- ctld._markIdCounter starts at 10000, increments and returns</span>
-</code></pre></div>
-<p>Each beacon icon consumes <strong>one</strong> id from <code>getNextMarkId()</code> (wrapped locally as <code>_nextMark()</code>),
-then derives its three DCS mark ids from it: <code>markId*10 + 1</code> (outer circle), <code>markId*10 + 2</code>
-(inner circle), <code>markId*10 + 3</code> (text). <code>_removeMarkId(markId)</code> calls <code>trigger.action.removeMark</code>
-on all three. The same <code>getNextMarkId()</code> counter is shared with the recon layer and
-<code>ctld.utils.drawQuad()</code> (see <a href="../recon/">Recon system</a>); ids are never reused.</p>
-<p>When <code>ctld.gs("beaconAutoRefreshLayer")</code> is true, <code>_addBeaconToLayers()</code> pushes a newly-dropped
-beacon into every currently-enabled layer, and <code>_removeBeaconFromLayers()</code> strips its marks when
-it is removed or destroyed.</p>
 <h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
 <p>The beacon manager publishes on the internal event bus (see <a href="../../events/">Events</a>):</p>
 <table>
@@ -2513,10 +2435,6 @@ it is removed or destroyed.</p>
 <tr>
 <td><code>OnBeaconRefreshed</code></td>
 <td>A refresh tick touched at least one beacon (no-op ticks are silent)</td>
-</tr>
-<tr>
-<td><code>OnBeaconLayerToggled</code></td>
-<td>A player toggles the map layer</td>
 </tr>
 </tbody>
 </table>

@@ -3160,26 +3160,6 @@ dedicated server, or the single-player PC.</p>
 <td>How often (seconds) CTLD restarts the radio transmissions of every deployed beacon and checks it: a beacon whose battery is empty or one of whose units is destroyed is removed</td>
 </tr>
 <tr>
-<td><code>beaconLayerEnabled</code></td>
-<td><code>false</code></td>
-<td>Allows the per-player beacon map layer, which draws every beacon (circle, name, MGRS) on the F10 map. No F10 entry turns it on today: only a script call to <code>CTLDBeaconManager:toggleLayer(player, unit)</code> does</td>
-</tr>
-<tr>
-<td><code>beaconIconRadius</code></td>
-<td><code>25</code></td>
-<td>Radius (m) of the circle that draws each beacon on the beacon map layer (inner circle at half). Only matters with <code>beaconLayerEnabled</code></td>
-</tr>
-<tr>
-<td><code>beaconTextSize</code></td>
-<td><code>12</code></td>
-<td>Font size of the label (name and MGRS) of each beacon on the beacon map layer. Only matters with <code>beaconLayerEnabled</code></td>
-</tr>
-<tr>
-<td><code>beaconAutoRefreshLayer</code></td>
-<td><code>false</code></td>
-<td>When <code>true</code>, a beacon dropped while the beacon map layer is shown is drawn on it at once. Only matters with <code>beaconLayerEnabled</code> (see that setting)</td>
-</tr>
-<tr>
 <td><code>radioSound</code></td>
 <td><code>"beacon.ogg"</code></td>
 <td>Beacon sound file — the tool puts it in the <code>.miz</code>; if you install by hand, add it yourself or beacons stay silent. <code>CTLD_beacon_custom.ogg</code> means <a href="../ctld-tools/#beacon-sounds">a sound you chose</a></td>
