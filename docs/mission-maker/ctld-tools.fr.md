@@ -158,6 +158,25 @@ ce contrôle), etc. Cliquez sur un problème et l'application saute directement 
 L'injection est **idempotente** — ré-injecter met à jour le même trigger au lieu de le dupliquer — et
 place le trigger **en premier**, pour qu'il s'exécute avant CTLD.
 
+**Configuration seule.** Par défaut, l'installation écrit le moteur CTLD, les sons des balises et votre
+configuration. Cochez **Configuration seule** à côté du bouton pour une mission qui charge déjà CTLD à sa façon (un
+script à vous, un chargeur serveur) : seule votre configuration est écrite, et un trigger moteur laissé par une
+installation complète précédente est retiré.
+
+Après le choix de la mission, et avant toute écriture, l'outil regarde comment la mission charge CTLD : un trigger
+qui exécute un script mentionnant `CTLD.lua`, ou qui inclut un fichier nommé `CTLD.lua` (les triggers de l'outil ne
+comptent pas). Quand la case et la mission ne concordent pas, il demande :
+
+- **La case est décochée et la mission charge déjà CTLD** : une installation complète chargerait le moteur deux
+  fois. La fenêtre cite les triggers trouvés et propose **Configuration seule** (le choix par défaut), **Installer
+  quand même** (par exemple pour remplacer un ancien moteur ajouté à la main) ou **Annuler**.
+- **La case est cochée et la mission ne charge aucun moteur CTLD** : CTLD ne démarrerait pas. La fenêtre propose
+  **Installation complète** (le choix par défaut), **Configuration seule quand même** (quand le moteur se charge
+  d'une façon que l'outil ne voit pas) ou **Annuler**.
+
+Rien n'est écrit avant votre réponse, et la case indique ensuite le mode écrit. Un moteur renommé à la main (autre
+que `CTLD.lua`) n'est pas reconnu.
+
 !!! warning "Sauvegardez votre mission et testez-la dans DCS"
     L'injection modifie la mission directement. Gardez une sauvegarde, et ouvrez le résultat dans DCS
     une fois pour confirmer qu'elle charge et que CTLD prend votre config. L'outil valide la

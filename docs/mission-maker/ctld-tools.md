@@ -145,6 +145,25 @@ concerns.
 Injection is **idempotent** — re-injecting updates the same trigger instead of duplicating it — and
 places the trigger **first**, so it runs before CTLD.
 
+**Configuration only.** By default the install writes the CTLD engine, the beacon sounds and your configuration.
+Tick **Configuration only** next to the button for a mission that already loads CTLD its own way (a script of
+yours, a server loader): only your configuration is written, and an engine trigger left by an earlier full install
+is removed.
+
+After you pick the mission, and before anything is written, the tool looks at how the mission loads CTLD: a
+trigger that runs a script mentioning `CTLD.lua`, or that includes a file named `CTLD.lua` (the tool's own triggers
+do not count). When the box and the mission disagree, it asks:
+
+- **The box is unticked and the mission already loads CTLD**: a full install would load the engine twice. The
+  window names the triggers it found and offers **Configuration only** (the default), **Install anyway** (for
+  example to replace an old engine added by hand) or **Cancel**.
+- **The box is ticked and the mission loads no CTLD engine**: CTLD would not start. The window offers **Full
+  install** (the default), **Configuration only anyway** (when the engine loads in a way the tool cannot see) or
+  **Cancel**.
+
+Nothing is written before you answer, and the box then shows the mode that was written. An engine renamed by hand
+(not `CTLD.lua`) is not recognised.
+
 !!! warning "Back up your mission and test it in DCS"
     Injection edits the mission directly. Keep a backup, and open the result in DCS once to confirm
     it loads and CTLD picks up your config. The tool validates the structure, but only DCS confirms

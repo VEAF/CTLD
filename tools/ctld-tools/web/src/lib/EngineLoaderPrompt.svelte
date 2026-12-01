@@ -1,14 +1,17 @@
 <script lang="ts">
   // FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK: shown after the Mission Maker picks a mission and before anything is written,
-  // when the "Configuration only" box disagrees with how the mission loads CTLD. The safe answer has the focus.
+  // when the "Configuration only" box disagrees with how the mission loads CTLD. The safe answer has the focus:
+  // configuration only when the mission loads its own engine (`double`), the full install when it loads none (`none`).
   import { onMount } from 'svelte'
   import type { EngineLoader } from './api'
   import { t } from './i18n.svelte'
 
   let {
+    kind,
     loaders,
     onchoose,
   }: {
+    kind: 'double' | 'none'
     loaders: EngineLoader[]
     /** `true` = configuration only, `false` = full install, `null` = cancel (nothing written). */
     onchoose: (configOnly: boolean | null) => void
@@ -20,18 +23,28 @@
 
 <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="loader-title">
   <div class="modal">
-    <h2 id="loader-title">{t('web.loader.double.title')}</h2>
-    <p class="body">{t('web.loader.double.body')}</p>
-    <ul>
-      {#each loaders as lo (lo.trigger)}
-        <li>{t(lo.kind === 'file' ? 'web.loader.file' : 'web.loader.script', { trigger: lo.trigger, name: lo.name })}</li>
-      {/each}
-    </ul>
-    <div class="actions">
-      <button onclick={() => onchoose(null)}>{t('web.loader.cancel')}</button>
-      <button onclick={() => onchoose(false)}>{t('web.loader.install_anyway')}</button>
-      <button class="primary" bind:this={safe} onclick={() => onchoose(true)}>{t('web.loader.config_only')}</button>
-    </div>
+    {#if kind === 'double'}
+      <h2 id="loader-title">{t('web.loader.double.title')}</h2>
+      <p class="body">{t('web.loader.double.body')}</p>
+      <ul>
+        {#each loaders as lo (lo.trigger)}
+          <li>{t(lo.kind === 'file' ? 'web.loader.file' : 'web.loader.script', { trigger: lo.trigger, name: lo.name })}</li>
+        {/each}
+      </ul>
+      <div class="actions">
+        <button onclick={() => onchoose(null)}>{t('web.loader.cancel')}</button>
+        <button onclick={() => onchoose(false)}>{t('web.loader.install_anyway')}</button>
+        <button class="primary" bind:this={safe} onclick={() => onchoose(true)}>{t('web.loader.config_only')}</button>
+      </div>
+    {:else}
+      <h2 id="loader-title">{t('web.loader.none.title')}</h2>
+      <p class="body">{t('web.loader.none.body')}</p>
+      <div class="actions">
+        <button onclick={() => onchoose(null)}>{t('web.loader.cancel')}</button>
+        <button onclick={() => onchoose(true)}>{t('web.loader.config_only_anyway')}</button>
+        <button class="primary" bind:this={safe} onclick={() => onchoose(false)}>{t('web.loader.full_install')}</button>
+      </div>
+    {/if}
   </div>
 </div>
 

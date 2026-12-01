@@ -11,6 +11,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Added — ctld-tools checks how the mission loads CTLD before installing (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK)
 
 - After you pick the mission, and before anything is written, ctld-tools looks for triggers of the mission that already load a CTLD engine themselves: a DO SCRIPT that mentions `CTLD.lua`, or a DO SCRIPT FILE that includes a file named `CTLD.lua` (its own triggers excepted). With "Configuration only" unticked and such a trigger found, a full install would load the engine twice: a window names the triggers and offers "Configuration only" (the default), "Install anyway" or "Cancel". Nothing is written before your answer, and the box then shows the mode that was written.
+- The reverse mistake is caught too: with "Configuration only" ticked and no such trigger, CTLD would not start in that mission; the window offers "Full install" (the default), "Configuration only anyway" or "Cancel". The ctld-tools page of the mission maker's guide now explains the mode and both warnings.
 
 ### Added — the skill of CTLD's troops is a setting (FEAT-TROOP-SKILL)
 

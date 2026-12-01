@@ -1,6 +1,6 @@
 # 02 — Warn when no engine will load, and document the mode
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done · **Type:** AFK
 
 ## Parent
 
@@ -14,9 +14,13 @@
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green: the window, its three buttons, the default, the checkbox following the answer, no install call on "Cancel", no window when a loader is found.
-- [ ] The web app's type check and tests green (incl. the English/French parity test); pytest and ruff unaffected.
-- [ ] Guide page (EN + FR) and CHANGELOG updated.
+- [x] Tests written first, failing for the right reason, then green: the window, its three buttons, the default, the checkbox following the answer, no install call on "Cancel", no window when a loader is found.
+- [x] The web app's type check and tests green (incl. the English/French parity test); pytest and ruff unaffected.
+- [x] Guide page (EN + FR) and CHANGELOG updated.
+
+## Result
+
+vitest 3 red (no window), then green: 209 passed (3 new; the existing configuration-only test now uses a mission that loads its engine, as the new question requires). `npm run check` 0 errors / 0 warnings.
 
 ## Blocked by
 

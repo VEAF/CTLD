@@ -109,7 +109,7 @@
   let installConfigOnly = $state(false)
   // FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK: the picked mission and its engine loaders, while the Mission Maker answers
   // the question the box and the mission raised. Nothing is written until then.
-  let pendingInstall = $state<{ path: string; loaders: EngineLoader[] } | null>(null)
+  let pendingInstall = $state<{ path: string; kind: 'double' | 'none'; loaders: EngineLoader[] } | null>(null)
   // Read once at boot: the help panel shows it, and its docs link depends on it.
   let version = $state<ToolVersion | null>(null)
   let helpOpen = $state(false)
@@ -357,11 +357,16 @@
     try {
       const { path } = await openDialog('miz')
       if (!path) return
-      // Looked at before anything is written: a full install into a mission that loads its own engine would load it
-      // twice, so the Mission Maker is asked first (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK).
+      // Looked at before anything is written (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK): a full install into a mission that
+      // loads its own engine would load it twice; a configuration-only one into a mission that loads none would leave
+      // CTLD off. Either way the Mission Maker is asked first.
       const { loaders } = await getEngineLoaders(path)
       if (!installConfigOnly && loaders.length > 0) {
-        pendingInstall = { path, loaders }
+        pendingInstall = { path, kind: 'double', loaders }
+        return
+      }
+      if (installConfigOnly && loaders.length === 0) {
+        pendingInstall = { path, kind: 'none', loaders }
         return
       }
       await runInject(path)
@@ -564,7 +569,7 @@
 {/if}
 
 {#if pendingInstall}
-  <EngineLoaderPrompt loaders={pendingInstall.loaders} onchoose={answerInstall} />
+  <EngineLoaderPrompt kind={pendingInstall.kind} loaders={pendingInstall.loaders} onchoose={answerInstall} />
 {/if}
 
 {#if helpOpen}
