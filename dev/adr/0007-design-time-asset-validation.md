@@ -64,3 +64,18 @@ Rolled out in two lots:
   needed).
 - Making crates/troops themselves *pluggable* (like scenes) is a possible future generalisation,
   explicitly **out of scope** for Lot B.
+
+## Addendum 1 — the companion is dropped; ctld-tools validates the mission's configuration (2026-12-01)
+
+Lot B kept an opt-in companion because a mission's own crate/troop configuration lived in no repository and could
+only be checked inside DCS. Since then ctld-tools opens the mission's configuration and validates it before DCS
+starts, against the same set (`datamine ∪ modTypes`). Its validation was extended to every DCS type a configuration
+names — crate units, the two type-list settings, troop template custom types, AI zone vehicle types, aircraft
+loadable vehicles — and a key of an AI zone's `vehicleStock` it cannot place (possibly a scene name, which it does
+not know) is a non-blocking warning. The companion therefore duplicated it, later and by hand, and is removed
+(lot `REFACTOR-REMOVE-ASSET-CHECK-COMPANION`): no `tools/companion/`, no `dist/CTLD_asset_check.lua` built by CI or
+attached to releases.
+
+The rest of this decision stands: lookup instead of probing, declared mod types, the hard gate for scenes. The
+type collector stays in the engine for the CI type lint and the scene gate. The accepted residual risk is unchanged:
+a known type name does not prove a client has the mod.

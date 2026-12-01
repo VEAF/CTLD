@@ -30,10 +30,6 @@ jobs:
         run: powershell -ExecutionPolicy Bypass -File tools\build\merge_CTLD.ps1
         shell: pwsh
 
-      - name: Build the dev-time asset-check companion
-        run: powershell -ExecutionPolicy Bypass -File tools\companion\build_companion.ps1
-        shell: pwsh
-
       - name: Resolve version from tag
         id: ver
         run: |
@@ -61,7 +57,7 @@ jobs:
           # repo-only, which made the manual install impossible to finish from the release page
           # alone (FEAT-ONE-CLICK-INSTALL). The exe bundles them as well, for the tool path.
           gh release create "${{ github.ref_name }}" \
-            CTLD.lua dist/CTLD_userConfig.lua dist/CTLD_asset_check.lua \
+            CTLD.lua dist/CTLD_userConfig.lua \
             assets/beacon.ogg assets/beaconsilent.ogg \
             --title "CTLD v${{ steps.ver.outputs.version }}" \
             "${notes[@]}" "${pre[@]}"

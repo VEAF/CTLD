@@ -287,7 +287,7 @@ mm_facing:
     troopStock:
       All: -1
     vehicleStock:
-      Hummer: 3
+      Ural-375: 3
 """)
     assert [f for f in validate(c, EMPTY, TYPES) if f.key.startswith("validate.aizone.")] == []
 
@@ -457,3 +457,99 @@ def test_a_distance_without_a_sector_is_a_warning():
 def test_a_zero_distance_with_no_sector_is_silent():
     # the editor writes 0 for an empty number: nothing declared, nothing to report
     assert validate(_caps("      crateSpawnDistance: 0\n"), EMPTY, TYPES) == []
+
+
+# ── Every DCS type a mission's configuration names (REFACTOR-REMOVE-ASSET-CHECK-COMPANION) ────
+# The dev-time companion checked these inside DCS; ctld-tools checks them before the install.
+
+
+def _unknown_types(findings):
+    return [f for f in findings if f.key == "validate.config_type.unknown"]
+
+
+TROOPS = """\
+mm_facing:
+  loadableGroups:
+  - name: Alpha
+    inf: 2
+    componentTypes:
+      inf:
+      - Ural-375
+      - {blue}
+"""
+
+
+def test_a_troop_template_type_must_be_known():
+    findings = validate(cat(TROOPS.format(blue="Soldier Bogus")), EMPTY, TYPES)
+    unknown = _unknown_types(findings)
+    assert len(unknown) == 1
+    assert unknown[0].severity == ERROR
+    assert unknown[0].params == {"setting": "loadableGroups[Alpha].componentTypes.inf", "type": "Soldier Bogus"}
+
+
+def test_a_troop_template_type_may_be_declared_in_modtypes():
+    c = cat(TROOPS.format(blue="Soldier_Mod") + "advanced:\n  modTypes:\n  - Soldier_Mod\n")
+    assert _unknown_types(validate(c, EMPTY, TYPES)) == []
+
+
+def test_a_troop_template_type_given_by_coalition_number_is_checked_too():
+    text = "mm_facing:\n  loadableGroups:\n  - name: Bravo\n    componentTypes:\n      mg:\n        1: M 818\n        2: MG Bogus\n"
+    unknown = _unknown_types(validate(cat(text), EMPTY, TYPES))
+    assert [f.params for f in unknown] == [{"setting": "loadableGroups[Bravo].componentTypes.mg", "type": "MG Bogus"}]
+
+
+ZONE = """\
+mm_facing:
+  aiZones:
+  - dcsZoneName: depot
+    coalition: BLUE
+    isPickup: true
+    cargoType: V
+    vehicleTypes:
+    - {vtype}
+    vehicleStock:
+      {skey}: 2
+"""
+
+
+def test_an_ai_zone_vehicle_type_must_be_known():
+    unknown = _unknown_types(validate(cat(ZONE.format(vtype="Humvee Bogus", skey="Ural-375")), EMPTY, TYPES))
+    assert [(f.severity, f.params) for f in unknown] == [
+        (ERROR, {"setting": "aiZones[depot].vehicleTypes", "type": "Humvee Bogus"})
+    ]
+
+
+def test_an_aircraft_loadable_vehicle_must_be_known():
+    text = "mm_facing:\n  capabilitiesByType:\n    UH-1H:\n      loadableVehiclesBLUE:\n      - M-1 Abrams\n      - Tank Bogus\n"
+    unknown = _unknown_types(validate(cat(text), EMPTY, TYPES))
+    assert [(f.severity, f.params) for f in unknown] == [
+        (ERROR, {"setting": "capabilitiesByType[UH-1H].loadableVehiclesBLUE", "type": "Tank Bogus"})
+    ]
+
+
+def _stock_warnings(findings):
+    return [f for f in findings if f.key == "validate.aizone.vehicle_stock_unknown"]
+
+
+def test_an_unknown_vehicle_stock_key_is_only_a_warning():
+    """A vehicleStock key may name a scene, which ctld-tools cannot know: a warning, never a block."""
+    findings = validate(cat(ZONE.format(vtype="Ural-375", skey="Hummmer")), EMPTY, TYPES)
+    warned = _stock_warnings(findings)
+    assert [(f.severity, f.params) for f in warned] == [(WARNING, {"name": "depot", "key": "Hummmer"})]
+    assert not has_errors(findings)
+
+
+def test_a_vehicle_stock_key_naming_a_known_type_an_aa_system_or_all_is_not_flagged():
+    aa = "  spawnableCrates:\n    SAM:\n    - desc: HAWK Repair\n      weight: 1004.06\n      _repairFor: HAWK AA System\n"
+    for key in ("Ural-375", "All", "HAWK AA System"):
+        findings = validate(cat(ZONE.format(vtype="Ural-375", skey=f"'{key}'") + aa), EMPTY, TYPES)
+        assert _stock_warnings(findings) == [], key
+
+
+def test_the_real_catalogue_names_no_unknown_type():
+    from pathlib import Path
+
+    src = Path(__file__).resolve().parents[3] / "src"
+    c = Catalog.load(src / "CTLD_config.yaml")
+    s = Schema.load(src / "CTLD_config_schema.yaml")
+    assert _unknown_types(validate(c, s)) == []

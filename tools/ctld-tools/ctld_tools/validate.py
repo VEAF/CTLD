@@ -110,6 +110,78 @@ def _validate_type_lists(catalog: Catalog, types: set[str], out: list[Finding]) 
                 )
 
 
+def _iter_config_types(catalog: Catalog):
+    """Yield (setting path, type name) for the DCS types a configuration names outside the crates.
+
+    REFACTOR-REMOVE-ASSET-CHECK-COMPANION: the same places the engine's `CTLDTypeCollector` reads
+    from a mission's configuration — troop templates' custom roles, the AI zones' vehicle types,
+    each aircraft's loadable vehicles. (AA system parts and the object registry are fixed in the
+    engine, not in a configuration: the CI type lint checks them.)
+    """
+    for tmpl in catalog.get("loadableGroups") or []:
+        if not isinstance(tmpl, dict) or not isinstance(tmpl.get("componentTypes"), dict):
+            continue
+        for role, by_coalition in tmpl["componentTypes"].items():
+            if isinstance(by_coalition, dict):  # { 1: red type, 2: blue type }
+                names = list(by_coalition.values())
+            elif isinstance(by_coalition, list):  # [red type, blue type]
+                names = by_coalition
+            else:
+                names = [by_coalition]
+            for name in names:
+                if isinstance(name, str):
+                    yield f"loadableGroups[{tmpl.get('name')}].componentTypes.{role}", name
+    for zone in _iter_ai_zones(catalog):
+        if isinstance(zone, dict):
+            for name in zone.get("vehicleTypes") or []:
+                if isinstance(name, str):
+                    yield f"aiZones[{zone.get('dcsZoneName')}].vehicleTypes", name
+    for type_name, caps in (catalog.get("capabilitiesByType") or {}).items():
+        if isinstance(caps, dict):
+            for field_name in ("loadableVehiclesRED", "loadableVehiclesBLUE"):
+                for name in caps.get(field_name) or []:
+                    if isinstance(name, str):
+                        yield f"capabilitiesByType[{type_name}].{field_name}", name
+
+
+def _validate_config_types(catalog: Catalog, types: set[str], out: list[Finding]) -> None:
+    for setting, name in _iter_config_types(catalog):
+        if name not in types:
+            out.append(
+                Finding(
+                    ERROR, f"settings.{setting}", "validate.config_type.unknown", {"setting": setting, "type": name}
+                )
+            )
+
+
+def _validate_vehicle_stock_keys(catalog: Catalog, types: set[str], out: list[Finding]) -> None:
+    """A `vehicleStock` key names a DCS type, an AA system (the `_repairFor` of its repair crates) or a scene.
+
+    ctld-tools does not know the scenes (they live in the engine and its plugins), so a key it cannot
+    place is a warning — likely a typo, possibly a scene — never a blocking error.
+    """
+    aa_systems = {
+        e["_repairFor"]
+        for _, e in _iter_crates(catalog)
+        if isinstance(e, dict) and isinstance(e.get("_repairFor"), str)
+    }
+    for zone in _iter_ai_zones(catalog):
+        if not isinstance(zone, dict) or not isinstance(zone.get("vehicleStock"), dict):
+            continue
+        for key in zone["vehicleStock"]:
+            if key == "All" or key in types or key in aa_systems:
+                continue
+            where = f"aiZones[{zone.get('dcsZoneName')}].vehicleStock"
+            out.append(
+                Finding(
+                    WARNING,
+                    where,
+                    "validate.aizone.vehicle_stock_unknown",
+                    {"name": zone.get("dcsZoneName"), "key": key},
+                )
+            )
+
+
 def _validate_choices(catalog: Catalog, schema: Schema, out: list[Finding]) -> None:
     for key in catalog.keys():
         choices = schema.choices(key)
@@ -355,6 +427,8 @@ def validate(
     out: list[Finding] = []
     _validate_crates(catalog, resolved, out)
     _validate_type_lists(catalog, resolved, out)
+    _validate_config_types(catalog, resolved, out)
+    _validate_vehicle_stock_keys(catalog, resolved, out)
     _validate_choices(catalog, schema, out)
     _validate_ai_zones(catalog, out)
     _validate_integer_fields(catalog, schema, out)

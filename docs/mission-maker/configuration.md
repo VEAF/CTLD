@@ -117,7 +117,7 @@ used, defaults that moved — without ever merging anything behind your back.
 | `disableAllSmoke` | `false` | Globally disable all smoke at pickup and drop-off zones |
 | `smokeRefreshInterval` | `300` | How often (seconds) CTLD lights again the smoke of the troop zones that have one, and of the logistic zones when `logisticZoneSmokeColor` gives their coalition a colour (nothing with `disableAllSmoke`) |
 | `groundAglThreshold` | `5.0` | Height (m) above the ground under which an aircraft DCS reports airborne, but nearly stopped (under 0.5 m/s), is treated as on the ground. Covers high-chassis aircraft at rest such as the CH-47 |
-| `modTypes` | `{}` | Non-stock (mod) DCS type names your custom config uses (crates, AA parts, troop roles). Only consulted by the optional dev-time [asset-check companion](asset-validation.md) so it does not flag them — see that page |
+| `modTypes` | `{}` | Non-stock (mod) DCS type names your custom config uses (crates, troop roles, vehicles). Read by the ctld-tools validation so it does not flag them — see [Validating your config](asset-validation.md) |
 
 ### Crates & slingload
 

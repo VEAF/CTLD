@@ -8,6 +8,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — ctld-tools checks every DCS type a mission's configuration names (REFACTOR-REMOVE-ASSET-CHECK-COMPANION)
+
+- Validation already rejected an unknown DCS type in a crate's `unit`, `logisticUnitTypes` and `troopZoneShipTypes`. It now also rejects one in a troop template's custom unit types (`loadableGroups[].componentTypes`), an AI zone's `vehicleTypes`, and an aircraft's `loadableVehiclesRED` / `loadableVehiclesBLUE`, naming the setting and the entry; a type declared in `modTypes` stays accepted.
+- A key of an AI zone's `vehicleStock` that is neither a known type nor an AA system of the catalogue gets a warning that does not block the install: it may be the name of a scene, which ctld-tools cannot know.
+
+### Removed — the dev-time asset-check companion (REFACTOR-REMOVE-ASSET-CHECK-COMPANION)
+
+- `CTLD_asset_check.lua`, the optional script a mission maker loaded during development to check the configured DCS types inside DCS, is no longer built nor attached to releases: ctld-tools now makes the same check before DCS starts (above). If a mission still loads it, remove that trigger; `modTypes` keeps declaring mod types. Older releases keep their file. ADR 0007 gains an addendum.
+
 ### Removed — the beacon map layer, its five settings and its event (REFACTOR-REMOVE-BEACON-LAYER)
 
 - The beacon manager carried a map layer drawing every beacon on the F10 map, reachable from no menu (CTLD v1 had none), duplicating "List Beacons", and drawing for every coalition — the enemy would have seen a coalition's beacons. It is removed, with its event `OnBeaconLayerToggled` and its two messages. Drop, remove and list beacons are unchanged.
