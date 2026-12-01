@@ -41,7 +41,7 @@ if _SCN_ATP_STAGE == "CLEAN" then
     _SCN_ATP_RESULT = string.format("[ATP] PASS 1/1 (CLEAN: %d ground group(s) removed)", n)
     return _SCN_ATP_RESULT
 end
-if not CTLDTroopManager._parachuteAnimated then
+if not (CTLDTroopManager._parachuteAnimated and CTLDParaSim) then
     _SCN_ATP_RESULT = "[ATP] ABORT: this CTLD.lua has no animated troop parachute (reload the mission on the new build)"
     return _SCN_ATP_RESULT
 end
@@ -232,7 +232,7 @@ local function dropB()                                                    -- Par
     check("B.0 transport in the air", tr ~= nil and tr:inAir(), "the C-130 is not airborne")
     if not tr then return end
     local before = #handed
-    tm._paraSimUsable_, tm._paraSimNoted = nil, nil
+    CTLDParaSim.reset(); tm._paraSimNoted = nil
     ParaSimNative = nil
     load()
     tm:parachuteTroops(tr, playerObj)
@@ -247,7 +247,7 @@ local function dropC()                                                    -- Par
     check("C.0 transport in the air", tr ~= nil and tr:inAir(), "the C-130 is not airborne")
     if not tr then return end
     local before = #handed
-    tm._paraSimUsable_, tm._paraSimNoted = nil, nil
+    CTLDParaSim.reset(); tm._paraSimNoted = nil
     P.ready = function() return false, "ATP test" end
     load()
     tm:parachuteTroops(tr, playerObj)
@@ -262,7 +262,7 @@ local function dropA()                                                    -- the
     local tr = aircraft()
     check("A.0 transport in the air", tr ~= nil and tr:inAir(), "the C-130 is not airborne")
     if not tr then return end
-    tm._paraSimUsable_, tm._paraSimNoted = nil, nil
+    CTLDParaSim.reset(); tm._paraSimNoted = nil
     load()
     tm:parachuteTroops(tr, playerObj)
     gA, tA = handed[1], timer.getTime()

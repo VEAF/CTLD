@@ -53,6 +53,7 @@ dofile(SRC .. "core/CTLDParachuteEffect.lua")
 -- ── Business domain managers ──────────────────────────────────
 dofile(SRC .. "CTLD_sceneManager.lua")
 dofile(SRC .. "CTLD_zone.lua")
+dofile(SRC .. "CTLD_paraSim.lua")
 dofile(SRC .. "CTLD_troop.lua")
 dofile(SRC .. "CTLD_crate.lua")
 dofile(SRC .. "CTLD_vehicle.lua")

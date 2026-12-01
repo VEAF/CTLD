@@ -1783,26 +1783,9 @@ end
 -- ============================================================
 
 -- ============================================================
--- Animated troop parachute — the ParaSimNative mod (ADR 0030)
+-- Animated troop parachute (ADR 0030). What knows the ParaSimNative mod is in CTLDParaSim (CTLD_paraSim.lua);
+-- this part is CTLD's: unit names, JTAC, hold, messages, events and the handling after landing.
 -- ============================================================
-
---- True when the ParaSimNative mod can take a drop: present, version 0.3 or more, and ready; else false and why.
--- Checked at drop time, never at load time: the mod's hook injects it at the end of the mission load, possibly after
--- CTLD started. A positive answer is kept for the mission; a negative one is not, so the next drop checks again.
-function CTLDTroopManager:_paraSimUsable()
-    if self._paraSimUsable_ then return true end
-    local P = rawget(_G, "ParaSimNative")
-    if not (P and P.dropGroup and P.ready) then return false, "ParaSimNative is not installed" end
-    local major, minor = tostring(P.version):match("^(%d+)%.(%d+)")
-    if not major or tonumber(major) * 1000 + tonumber(minor) < 3 then
-        return false, string.format("ParaSimNative %s found, 0.3 or later needed", tostring(P.version))
-    end
-    local ok, ready, why = pcall(P.ready)
-    if not ok then return false, "ParaSimNative.ready() failed: " .. tostring(ready) end
-    if not ready then return false, "ParaSimNative is not ready: " .. tostring(why) end
-    self._paraSimUsable_ = true
-    return true
-end
 
 --- Says once per mission why the virtual troops parachute is used instead of the animated one.
 function CTLDTroopManager:_noteParaSimUnused(reason)
@@ -1812,9 +1795,10 @@ function CTLDTroopManager:_noteParaSimUnused(reason)
         tostring(reason))
 end
 
---- ParaSimNative's signal for a group CTLD handed over: the group stands where its soldiers landed, under its own
+--- The landing signal of a group handed to CTLDParaSim: the group stands where its soldiers landed, under its own
 -- name (new DCS objects: its units are looked up by name). CTLD does what the virtual troops parachute does at
 -- the landing: register the dropped group, lase with the JTAC, order the group, publish OnTroopsParachuteLanded.
+-- @param result table  { group, units, points, lost, refused } (CTLDParaSim.parachuteGroup)
 function CTLDTroopManager:_onAnimatedParachuteLanded(drop, result)
     if not (result and result.group) then
         ctld.utils.log("WARN", "parachuteTroops: no unit of '%s' reached the ground (lost %s, refused %s)",
@@ -1860,15 +1844,14 @@ function CTLDTroopManager:_onAnimatedParachuteLanded(drop, result)
     })
 end
 
---- Hands the first troop group of the hold to ParaSimNative (the animated troop parachute), as it was boarded.
+--- Hands the first troop group of the hold to the animated troop parachute (CTLDParaSim), as it was boarded.
 -- @return true when ParaSim took it (the group has left the hold); false when CTLD must drop it virtually.
 function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, groupName, unitSpecs, altAGL)
-    local usable, why = self:_paraSimUsable()
-    if not usable then
+    local ready, why = CTLDParaSim.isReady()
+    if not ready then
         self:_noteParaSimUnused(why)
         return false
     end
-    local P = rawget(_G, "ParaSimNative")
     -- The JTACs that lase are those the boarded group still has, by logical slot (servants not counted), as in the
     -- virtual troops parachute.
     local jtacSlots = {}
@@ -1894,17 +1877,15 @@ function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, g
         altitude = altAGL,
     }
     local mgr = self
-    -- Protected: a mod that raises instead of answering nil, message must not stop the drop.
-    local okCall, handle, err = pcall(P.dropGroup, transport:getName(),
+    local accepted, refusal = CTLDParaSim.parachuteGroup(transport:getName(),
         { name = groupName, countryId = troopGroup.countryId, units = units },
-        { onGroupLanded = function(result) mgr:_onAnimatedParachuteLanded(drop, result) end })
-    if not okCall then handle, err = nil, handle end
-    if not handle then
-        self:_noteParaSimUnused(err)
+        function(landed) mgr:_onAnimatedParachuteLanded(drop, landed) end)
+    if not accepted then
+        self:_noteParaSimUnused(refusal)
         return false
     end
 
-    local descentTime = altAGL / (tonumber(P.DESCENT_RATE) or 4.3)
+    local descentTime = altAGL / CTLDParaSim.descentRate()
     trigger.action.outTextForGroup(playerObj.groupId,
         ctld.tr("Parachuting %1 (%2 troops) — landing in ~%3s",
             troopGroup.templateName, troopGroup.unitTotal, math.floor(descentTime)), 10)
