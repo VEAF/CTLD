@@ -31,19 +31,17 @@ dans la TUI. Il reste une **duplication** : les tableaux de settings de `docs/mi
 configuration.md` / `.fr.md` répètent ces descriptions. Candidat lot : **générer** ces tableaux depuis
 le schéma (le schéma est la source de vérité) pour supprimer la double maintenance.
 
-## ctld-tools — descriptions manquantes pour une trentaine de réglages
+<!-- ctld-tools — descriptions manquantes pour une trentaine de réglages : formalisé en lot
+     `.backlog/DOC-SETTING-DESCRIPTIONS/` — les 31 réglages décrits (EN + FR), test garde-fou. -->
 
-Constaté le 2026-08-10 (~44 réglages), recompté le 2026-11-30 : **31** entrées de `src/CTLD_config_schema.yaml` n'ont
-pas de `description`. Une dizaine sont des listes (`capabilitiesByType`, `extractableGroups`, `groundVehicleWeights`,
-`loadableGroups`, `logisticUnits`, `spawnableCrates`, `spawnableCratesModels`, `transportPilotNames`, `troopZones`,
-`wpZones`) ; `tableFields` décrit les champs de six d'entre elles, mais rien ne décrit `extractableGroups`,
-`logisticUnits`, `spawnableCratesModels` ni `transportPilotNames`. Les autres sont des réglages simples : `JTAC_jtacStatusF10`,
-`JTAC_laseIntervalSeconds`, `JTAC_location`, `JTAC_searchIntervalSeconds`, `JTAC_targetDeconfliction`,
-`beaconAutoRefreshLayer`, `beaconIconRadius`, `beaconLayerEnabled`, `beaconRefreshInterval`, `beaconTextSize`,
-`crateSpacing`, `debugScreenLogDuration`, `dynamicZoneRadius`, `enableAutoOrbitingFlyingJtacOnTarget`,
-`groundAglThreshold`, `hoverTime`, `maxDistanceFromCrate`, `smokeAutoResume`, `smokeAutoResumeInterval`,
-`smokeRefreshInterval`, `spawnDistanceInCircle`. Les inventer serait contraire à la règle zéro-supposition : chacune
-doit être écrite d'après le code qui lit le réglage. Une dette de documentation, pas un lot en soi.
+## Balises — le calque de la carte n'est proposé par aucun menu
+
+Constaté le 2026-12-01 en écrivant les descriptions des réglages (lot `DOC-SETTING-DESCRIPTIONS`) :
+`CTLDBeaconManager:toggleLayer(player, transport)` dessine chaque balise (cercle, nom, MGRS) sur la carte F10 pour un
+joueur, mais aucune entrée du menu F10 ne l'appelle, et elle n'est pas dans la référence API. Les quatre réglages qui
+la gouvernent (`beaconLayerEnabled`, `beaconIconRadius`, `beaconTextSize`, `beaconAutoRefreshLayer`) n'ont donc
+d'effet que si un script de mission l'appelle. À décider : ajouter une entrée F10 (comme les calques RECON), la
+documenter comme fonction de script, ou retirer le calque et ses réglages.
 
 ## Lien générique zone ↔ objet de référence (owner-triggered)
 

@@ -112,8 +112,11 @@ used, defaults that moved — without ever merging anything behind your back.
 | `i18n_lang` | `"en"` | CTLD interface language: `en`, `fr`, `es` or `ko` |
 | `ctldLogPath` | `""` | Override the log file path; empty = default DCS Saved Games folder |
 | `debugScreenLog` | `false` | Also echo log messages to the DCS screen via `outText` |
+| `debugScreenLogDuration` | `10` | How long (seconds) a log line stays on screen when `debugScreenLog` is on |
 | `location_DMS` | `false` | Show coordinates as Degrees-Minutes-Seconds instead of Degrees-Decimal-Minutes |
 | `disableAllSmoke` | `false` | Globally disable all smoke at pickup and drop-off zones |
+| `smokeRefreshInterval` | `300` | How often (seconds) CTLD lights again the smoke of the troop zones that have one, and of the logistic zones when `logisticZoneSmokeColor` gives their coalition a colour (nothing with `disableAllSmoke`) |
+| `groundAglThreshold` | `5.0` | Height (m) above the ground under which an aircraft DCS reports airborne, but nearly stopped (under 0.5 m/s), is treated as on the ground. Covers high-chassis aircraft at rest such as the CH-47 |
 | `modTypes` | `{}` | Non-stock (mod) DCS type names your custom config uses (crates, AA parts, troop roles). Only consulted by the optional dev-time [asset-check companion](asset-validation.md) so it does not flag them — see that page |
 
 ### Crates & slingload
@@ -124,8 +127,14 @@ used, defaults that moved — without ever merging anything behind your back.
 | `enableAllCrates` | `true` | Show the "All crates" shortcut entries in the Request Equipment menus. Set `false` to keep only individual crate entries |
 | `slingLoad` | `false` | Use DCS sling-load physics instead of the virtual hover system |
 | `enableHoverSlingload` | `true` | Allow crate loading by hovering above it. If `false`, crates load only via the F10 menu (`loadCrateFromMenu`) |
+| `hoverTime` | `10` | How long (seconds) a pilot must hold a hover above a crate, within `maxDistanceFromCrate` and between `minimumHoverHeight` and `maximumHoverHeight`, to hook it. Hover pickup only (`enableHoverSlingload`) |
+| `maxDistanceFromCrate` | `5.5` | Horizontal distance (m) under which a hovering aircraft counts as above a crate for the hover pickup. Hover pickup only (`enableHoverSlingload`) |
 | `loadCrateFromMenu` | `true` | Allow crate loading via the F10 menu (useful for fixed-wing that cannot hover) |
 | `enableSmokeDrop` | `true` | Enable the "Drop Smoke" F10 entry |
+| `smokeAutoResume` | `false` | Initial state of each player's smoke auto-resume, which the player can toggle in the F10 menu: when on, the smokes the player drops through CTLD are lit again every `smokeAutoResumeInterval` seconds |
+| `smokeAutoResumeInterval` | `270` | With smoke auto-resume on, how long (seconds) after it was lit a smoke is lit again (a DCS smoke lasts about 5 minutes) |
+| `crateSpacing` | `5` | Distance (m) between the crates of one request when they are placed around the aircraft (types with no crate spawn plan), and between the objects a scene lays in a row |
+| `spawnableCratesModels` | `{...}` | The DCS static object used for crates, per way of carrying them: dynamic (aircraft using the DCS native cargo system, `slingLoad` off), sling (`slingLoad` on), load (otherwise); each gives its DCS type, shape and size (m, used to space crates set in a row) |
 | `forbidUnpackInLogisticZone` | `false` | When `true`, an ordinary crate (a vehicle, an AA system) cannot be unpacked inside a friendly logistic zone (the pilot is told "You can't unpack that here!"), and a parachuted equipment crate that lands there is not unpacked by itself. FOB and FARP crates keep their own rules. Replaces the v1 `minimumDeployDistance` |
 
 ### Distances (metres)
@@ -137,6 +146,8 @@ used, defaults that moved — without ever merging anything behind your back.
 | `maximumSearchDistance` | `4000` | Max distance within which a dropped group (troops, or a vehicle unloaded from a transport) looks for the nearest enemy to go for. `0` looks for none |
 | `maximumMoveDistance` | `2000` | With no enemy in range, a dropped group walks to a random point within this distance of where it was dropped. With both this and `maximumSearchDistance` at `0`, a dropped group stays where it was dropped |
 | `maximumDistancePackableUnitsSearch` | `200` | Max distance to search for packable vehicles |
+| `spawnDistanceInCircle` | `10` | Radius (m) of the circle in which unloaded troops are set down, its centre that far beyond the aircraft's clearance distance. Also widens the circle of a scene's group laid out in a circle |
+| `dynamicZoneRadius` | `200` | Radius (m) of every logistic zone declared by an `LGZ_` trigger zone; the trigger zone's own radius is not used |
 
 #### A dropped group on the march
 
@@ -169,6 +180,7 @@ fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it 
 | `allowRandomAiTeamPickups` | `false` | Allow AI transports to randomly pick a troop template at pickup zones. When `false`, the AI always picks the first available template for its coalition |
 | `nbLimitSpawnedTroops` | `{0, 0}` | Cumulative troop cap per coalition `{RED, BLUE}` — `0` = unlimited (Lua table) |
 | `extractableGroups` | `[]` | Names of pre-placed Mission Editor groups that can be extracted at the F10 menu (list of strings) |
+| `loadableGroups` | `{...}` | The troop templates pilots can load at a pickup zone, one entry per template: its name and its composition (riflemen, machine guns, anti-tank, AA, mortars, JTAC…) |
 
 Instead of (or in addition to) listing a group in `extractableGroups`, you can simply name it
 `EXTR_<name>` in the Mission Editor — no config entry needed. Both ways register the same group
@@ -256,6 +268,11 @@ dedicated server, or the single-player PC.
 |---|---|---|
 | `enabledRadioBeaconDrop` | `true` | Allow beacon deployment |
 | `deployedBeaconBattery` | `30` | Beacon battery life (minutes) |
+| `beaconRefreshInterval` | `60` | How often (seconds) CTLD restarts the radio transmissions of every deployed beacon and checks it: a beacon whose battery is empty or one of whose units is destroyed is removed |
+| `beaconLayerEnabled` | `false` | Allows the per-player beacon map layer, which draws every beacon (circle, name, MGRS) on the F10 map. No F10 entry turns it on today: only a script call to `CTLDBeaconManager:toggleLayer(player, unit)` does |
+| `beaconIconRadius` | `25` | Radius (m) of the circle that draws each beacon on the beacon map layer (inner circle at half). Only matters with `beaconLayerEnabled` |
+| `beaconTextSize` | `12` | Font size of the label (name and MGRS) of each beacon on the beacon map layer. Only matters with `beaconLayerEnabled` |
+| `beaconAutoRefreshLayer` | `false` | When `true`, a beacon dropped while the beacon map layer is shown is drawn on it at once. Only matters with `beaconLayerEnabled` (see that setting) |
 | `radioSound` | `"beacon.ogg"` | Beacon sound file — the tool puts it in the `.miz`; if you install by hand, add it yourself or beacons stay silent. `CTLD_beacon_custom.ogg` means [a sound you chose](ctld-tools.md#beacon-sounds) |
 | `radioSoundFC3` | `"beaconsilent.ogg"` | Silent beacon file for FC3 aircraft, same rule (custom: `CTLD_beaconsilent_custom.ogg`) |
 
@@ -277,6 +294,11 @@ dedicated server, or the single-player PC.
 | `JTAC_dropEnabled` | `true` | Allow JTAC crate spawn from F10 |
 | `JTAC_maxDistance` | `10000` | JTAC line-of-sight range (metres) |
 | `JTAC_lock` | `"all"` | Target filter: `"vehicle"` \| `"troop"` \| `"all"` |
+| `JTAC_targetDeconfliction` | `true` | When `true`, a JTAC skips a target another JTAC is already lasing, so two JTACs do not mark the same target. When `false`, each takes the nearest target |
+| `JTAC_location` | `true` | When `true`, a JTAC's new-target message gives the target's position: latitude/longitude (format set by `location_DMS`), MGRS and altitude |
+| `JTAC_laseIntervalSeconds` | `15` | While a JTAC lases, how often (seconds) it checks its target again (destroyed, out of sight) and moves its laser onto it |
+| `JTAC_searchIntervalSeconds` | `10` | How often (seconds) a JTAC without a target searches again; also its pace while in standby or carried in an aircraft |
+| `JTAC_jtacStatusF10` | `true` | Shows the JTAC Status section in the F10 menu: a status command and one submenu per active JTAC of the player's coalition |
 | `JTAC_allowStandbyMode` | `true` | Allow toggling lasing on/off |
 | `JTAC_laseSpotCorrections` | `true` | Lead moving targets, accounting for wind and target speed |
 | `JTAC_allow9Line` | `true` | Allow 9-line requests |
@@ -293,6 +315,7 @@ dedicated server, or the single-player PC.
 | `JTAC_droneRadiusOnLase` | `1000` | Orbit radius (m) once a drone JTAC is lasing a target — tighter, so it stays close to what it designates |
 | `JTAC_droneAltitude` | `3000` | Orbit altitude AGL (m) for drone JTACs, used for the spawn altitude too |
 | `JTAC_droneSpeed` | `150` | Orbit airspeed (km/h) for drone JTACs, used for the spawn speed too |
+| `enableAutoOrbitingFlyingJtacOnTarget` | `true` | When `true`, a flying JTAC (drone) circles its target once it lases it, at `JTAC_droneRadiusOnLase`. When `false`, it keeps its initial route |
 | `jtacLaserCodeMin` | `1111` | Lowest laser code CTLD hands out automatically |
 | `jtacLaserCodeMax` | `1688` | Highest laser code CTLD hands out automatically (handed out first) |
 
@@ -481,7 +504,7 @@ Configuration that is not global lives on dedicated pages:
 
 | Topic | Page |
 |---|---|
-| Troop / logistics / extract / waypoint zones (`troopZones`, `aiZones`, `wpZones`…) | [Zone setup](zones.md) |
+| Troop / logistics / extract / waypoint zones (`troopZones`, `aiZones`, `wpZones`, `logisticUnits`…) | [Zone setup](zones.md) |
 | FOB building and scene deployment | [Scenes & FOB](scenes-fob.md) |
 | `spawnableCrates`, crate descriptors and AA templates | [Crate catalogue](crates-catalogue.md) |
 | Minefield deployment | [Minefield](minefield.md) |
