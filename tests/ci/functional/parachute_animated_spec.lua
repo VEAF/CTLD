@@ -18,6 +18,7 @@ local function resetAll()
     CTLDBeaconManager._instance  = nil
     CTLDReconManager._instance   = nil
     CTLDJTACManager._instance    = nil
+    CTLDParaSim.reset()   -- REFACTOR-PARASIM-MODULE: the readiness cache lives in the module, not on the troop manager
 end
 
 describe("animated troop parachute (ParaSimNative)", function()

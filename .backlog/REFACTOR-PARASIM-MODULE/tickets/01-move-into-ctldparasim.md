@@ -1,6 +1,6 @@
 # 01 — Move the ParaSim code into the CTLDParaSim module
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -20,11 +20,11 @@ Everything that knows ParaSimNative leaves the troop manager for a module of its
 
 ## Acceptance criteria
 
-- [ ] The reset line is added to the animated parachute specs first and fails because the module does not exist; after the move, the 15 cases pass with all their assertions unchanged.
-- [ ] The troop manager no longer names ParaSimNative, its version or its contract fields.
-- [ ] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
-- [ ] The live scenario uses the module's reset.
-- [ ] Developer documentation (EN + FR) and ADR 0030 updated.
+- [x] The reset line is added to the animated parachute specs first and fails because the module does not exist; after the move, the 15 cases pass with all their assertions unchanged.
+- [x] The troop manager no longer names ParaSimNative, its version or its contract fields.
+- [x] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
+- [x] The live scenario uses the module's reset.
+- [x] Developer documentation (EN + FR) and ADR 0030 updated.
 
 ## Blocked by
 

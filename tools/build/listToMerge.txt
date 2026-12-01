@@ -17,6 +17,8 @@ core/CTLDParachuteEffect.lua
 -- Business domain managers
 CTLD_sceneManager.lua
 CTLD_zone.lua
+-- Adapter to the ParaSimNative mod, used by the troop manager (REFACTOR-PARASIM-MODULE)
+CTLD_paraSim.lua
 CTLD_troop.lua
 CTLD_crate.lua
 CTLD_vehicle.lua
