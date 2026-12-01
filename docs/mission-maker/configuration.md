@@ -134,6 +134,7 @@ used, defaults that moved — without ever merging anything behind your back.
 | `smokeAutoResume` | `false` | Initial state of each player's smoke auto-resume, which the player can toggle in the F10 menu: when on, the smokes the player drops through CTLD are lit again every `smokeAutoResumeInterval` seconds |
 | `smokeAutoResumeInterval` | `270` | With smoke auto-resume on, how long (seconds) after it was lit a smoke is lit again (a DCS smoke lasts about 5 minutes) |
 | `crateSpacing` | `5` | Distance (m) between the crates of one request when they are placed around the aircraft (types with no crate spawn plan), and between the objects a scene lays in a row |
+| `spawnableCratesModels` | `{...}` | The DCS static object used for crates, per way of carrying them: dynamic (aircraft using the DCS native cargo system, `slingLoad` off), sling (`slingLoad` on), load (otherwise); each gives its DCS type, shape and size (m, used to space crates set in a row) |
 | `forbidUnpackInLogisticZone` | `false` | When `true`, an ordinary crate (a vehicle, an AA system) cannot be unpacked inside a friendly logistic zone (the pilot is told "You can't unpack that here!"), and a parachuted equipment crate that lands there is not unpacked by itself. FOB and FARP crates keep their own rules. Replaces the v1 `minimumDeployDistance` |
 
 ### Distances (metres)
@@ -179,6 +180,7 @@ fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it 
 | `allowRandomAiTeamPickups` | `false` | Allow AI transports to randomly pick a troop template at pickup zones. When `false`, the AI always picks the first available template for its coalition |
 | `nbLimitSpawnedTroops` | `{0, 0}` | Cumulative troop cap per coalition `{RED, BLUE}` — `0` = unlimited (Lua table) |
 | `extractableGroups` | `[]` | Names of pre-placed Mission Editor groups that can be extracted at the F10 menu (list of strings) |
+| `loadableGroups` | `{...}` | The troop templates pilots can load at a pickup zone, one entry per template: its name and its composition (riflemen, machine guns, anti-tank, AA, mortars, JTAC…) |
 
 Instead of (or in addition to) listing a group in `extractableGroups`, you can simply name it
 `EXTR_<name>` in the Mission Editor — no config entry needed. Both ways register the same group
@@ -502,7 +504,7 @@ Configuration that is not global lives on dedicated pages:
 
 | Topic | Page |
 |---|---|
-| Troop / logistics / extract / waypoint zones (`troopZones`, `aiZones`, `wpZones`…) | [Zone setup](zones.md) |
+| Troop / logistics / extract / waypoint zones (`troopZones`, `aiZones`, `wpZones`, `logisticUnits`…) | [Zone setup](zones.md) |
 | FOB building and scene deployment | [Scenes & FOB](scenes-fob.md) |
 | `spawnableCrates`, crate descriptors and AA templates | [Crate catalogue](crates-catalogue.md) |
 | Minefield deployment | [Minefield](minefield.md) |

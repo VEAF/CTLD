@@ -31,19 +31,8 @@ dans la TUI. Il reste une **duplication** : les tableaux de settings de `docs/mi
 configuration.md` / `.fr.md` répètent ces descriptions. Candidat lot : **générer** ces tableaux depuis
 le schéma (le schéma est la source de vérité) pour supprimer la double maintenance.
 
-## ctld-tools — descriptions manquantes pour une trentaine de réglages
-
-Constaté le 2026-08-10 (~44 réglages), recompté le 2026-11-30 : **31** entrées de `src/CTLD_config_schema.yaml` n'ont
-pas de `description`. Une dizaine sont des listes (`capabilitiesByType`, `extractableGroups`, `groundVehicleWeights`,
-`loadableGroups`, `logisticUnits`, `spawnableCrates`, `spawnableCratesModels`, `transportPilotNames`, `troopZones`,
-`wpZones`) ; `tableFields` décrit les champs de six d'entre elles, mais rien ne décrit `extractableGroups`,
-`logisticUnits`, `spawnableCratesModels` ni `transportPilotNames`. Les autres sont des réglages simples : `JTAC_jtacStatusF10`,
-`JTAC_laseIntervalSeconds`, `JTAC_location`, `JTAC_searchIntervalSeconds`, `JTAC_targetDeconfliction`,
-`beaconAutoRefreshLayer`, `beaconIconRadius`, `beaconLayerEnabled`, `beaconRefreshInterval`, `beaconTextSize`,
-`crateSpacing`, `debugScreenLogDuration`, `dynamicZoneRadius`, `enableAutoOrbitingFlyingJtacOnTarget`,
-`groundAglThreshold`, `hoverTime`, `maxDistanceFromCrate`, `smokeAutoResume`, `smokeAutoResumeInterval`,
-`smokeRefreshInterval`, `spawnDistanceInCircle`. Les inventer serait contraire à la règle zéro-supposition : chacune
-doit être écrite d'après le code qui lit le réglage. Une dette de documentation, pas un lot en soi.
+<!-- ctld-tools — descriptions manquantes pour une trentaine de réglages : formalisé en lot
+     `.backlog/DOC-SETTING-DESCRIPTIONS/` — les 31 réglages décrits (EN + FR), test garde-fou. -->
 
 ## Balises — le calque de la carte n'est proposé par aucun menu
 

@@ -1176,8 +1176,14 @@ debugScreenLogDuration:
     fr: 'Durée (secondes) d''affichage d''une ligne de journal à l''écran quand debugScreenLog est activé'
 capabilitiesByType:
   label: {en: Aircraft capabilities, fr: Capacités des appareils}
+  description:
+    en: 'What each aircraft type may do, one entry per DCS type: what it carries (troops, crates, whole vehicles), its limits (troops on board, vehicle weight) and where its crates are set down. A type with no entry gets no transport menus'
+    fr: 'Ce que chaque type d''appareil peut faire, une entrée par type DCS : ce qu''il transporte (troupes, caisses, véhicules entiers), ses limites (troupes à bord, poids de véhicule) et où ses caisses sont posées. Un type sans entrée n''a pas de menus de transport'
 transportPilotNames:
   label: {en: Transport pilot slot names, fr: Noms des slots pilote de transport}
+  description:
+    en: 'Unit names of the aircraft that get the CTLD transport menus when addPlayerAircraftByType is false; always used for AI transports'
+    fr: 'Noms d''unités des appareils qui reçoivent les menus de transport CTLD quand addPlayerAircraftByType vaut false ; toujours utilisés pour les transports IA'
 crateDropExtraDistance:
   label: {en: Extra clearance for dropped crates, fr: Dégagement supplémentaire des caisses larguées}
   unit: m
@@ -1250,10 +1256,19 @@ groundAglThreshold:
     fr: 'Hauteur (m) au-dessus du sol sous laquelle un appareil que DCS dit en vol, mais quasi immobile (moins de 0,5 m/s), est considéré au sol. Couvre les appareils à châssis haut au repos comme le CH-47'
 spawnableCrates:
   label: {en: Spawnable crates, fr: Caisses disponibles}
+  description:
+    en: 'The crate catalogue: the crates pilots can request in the F10 menu, grouped by menu category; each entry gives what the crate unpacks into, its weight and how many crates it needs'
+    fr: 'Le catalogue des caisses : les caisses que les pilotes peuvent demander dans le menu F10, rangées par catégorie de menu ; chaque entrée donne ce que la caisse devient au déballage, son poids et le nombre de caisses nécessaires'
 spawnableCratesModels:
   label: {en: Crate 3D models, fr: Modèles 3D des caisses}
+  description:
+    en: 'The DCS static object used for crates, per way of carrying them: dynamic (aircraft using the DCS native cargo system, slingLoad off), sling (slingLoad on), load (otherwise); each gives its DCS type, shape and size (m, used to space crates set in a row)'
+    fr: 'L''objet statique DCS utilisé pour les caisses, selon la façon de les transporter : dynamic (appareils utilisant le cargo natif DCS, slingLoad désactivé), sling (slingLoad activé), load (sinon) ; chacun donne son type DCS, sa forme et sa taille (m, utilisée pour espacer les caisses posées en ligne)'
 logisticUnits:
   label: {en: Logistic units, fr: Unités logistiques}
+  description:
+    en: 'Names of units or statics placed in the Mission Editor that become logistic points: a logistic zone of radius maximumDistanceLogistic is anchored to each, and moves with it. A name not found is reported at start'
+    fr: 'Noms d''unités ou de statiques placées dans le Mission Editor qui deviennent des points logistiques : une zone logistique de rayon maximumDistanceLogistic est ancrée à chacune et se déplace avec elle. Un nom introuvable est signalé au démarrage'
 logisticUnitTypes:
   label: {en: Logistic unit types, fr: Types d'unités logistiques}
   group: fob
@@ -1262,10 +1277,19 @@ logisticUnitTypes:
     fr: "Une liste de noms de types DCS — chaque unité ou objet statique de la mission dont le type est listé devient une zone logistique, sans avoir à le nommer dans logisticUnits. La zone suit l'objet : un porte-avions conserve donc son point logistique en route. Un type listé absent de la mission n'est pas une erreur : c'est un catalogue de types, pas une liste d'unités. Exemple — [Stennis, CVN_71, FARP Ammo Dump Coating]."
 groundVehicleWeights:
   label: {en: Ground vehicle weights, fr: Poids des véhicules terrestres}
+  description:
+    en: 'Weight (kg) per DCS vehicle type, checked against each aircraft''s maxVehicleWeight when a whole vehicle is carried'
+    fr: 'Poids (kg) par type de véhicule DCS, comparé au maxVehicleWeight de chaque appareil quand un véhicule entier est transporté'
 loadableGroups:
   label: {en: Troop groups, fr: Groupes de troupes}
+  description:
+    en: 'The troop templates pilots can load at a pickup zone, one entry per template: its name and its composition (riflemen, machine guns, anti-tank, AA, mortars, JTAC…)'
+    fr: 'Les modèles de troupes que les pilotes peuvent embarquer dans une zone de ramassage, une entrée par modèle : son nom et sa composition (fusiliers, mitrailleuses, antichars, AA, mortiers, JTAC…)'
 extractableGroups:
   label: {en: Extractable troop groups, fr: Groupes de troupes extractibles}
+  description:
+    en: 'Names of groups placed in the Mission Editor that pilots can extract from the F10 menu, like troops they dropped. A group that does not exist at mission start (late activation) is ignored'
+    fr: 'Noms de groupes placés dans le Mission Editor que les pilotes peuvent extraire depuis le menu F10, comme des troupes qu''ils ont déposées. Un groupe absent au démarrage de la mission (activation différée) est ignoré'
 nbLimitSpawnedTroops:
   label: {en: Spawned troop limits, fr: Limites de troupes créées}
   description:
@@ -1279,6 +1303,9 @@ dynamicZoneRadius:
     fr: 'Rayon (m) de chaque zone logistique déclarée par une zone de déclenchement LGZ_ ; le rayon de la zone de déclenchement elle-même n''est pas utilisé'
 troopZones:
   label: {en: Troop pickup zones, fr: Zones d'embarquement de troupes}
+  description:
+    en: 'Older way to declare troop zones (pickup and drop-off): one entry per trigger zone or unit name, with its smoke colour, troop stock, active flag and coalition. A zone found from a TRZ_ trigger zone wins over an entry of the same name'
+    fr: 'Ancienne façon de déclarer les zones de troupes (ramassage et dépose) : une entrée par zone de déclenchement ou nom d''unité, avec sa couleur de fumigène, son stock de troupes, son état actif et sa coalition. Une zone trouvée par une zone de déclenchement TRZ_ l''emporte sur une entrée du même nom'
 troopZoneShipTypes:
   label: {en: Troop pickup ship types, fr: Types de navires d'embarquement}
   group: zones
@@ -1287,6 +1314,9 @@ troopZoneShipTypes:
     fr: "Une liste de noms de types DCS — chaque navire de la mission dont le type est listé devient un point d'embarquement de troupes à stock illimité, sans avoir à le nommer dans troopZones. La zone suit le navire (rayon de 200 m) : les troupes peuvent donc encore embarquer après que le porte-avions a fait route. Un type listé absent de la mission n'est pas une erreur : c'est un catalogue de types, pas une liste d'unités. Exemple — [CVN_71, Stennis, LHA_Tarawa]."
 wpZones:
   label: {en: Waypoint zones, fr: Zones de waypoint}
+  description:
+    en: 'Older way to declare waypoint zones: one entry per trigger zone, with its smoke colour and coalition; troops dropped inside one walk to its centre. A zone of the same name already found wins over the entry'
+    fr: 'Ancienne façon de déclarer les zones de waypoint : une entrée par zone de déclenchement, avec sa couleur de fumigène et sa coalition ; les troupes déposées dedans marchent vers son centre. Une zone du même nom déjà trouvée l''emporte sur l''entrée'
 aiZones:
   label: {en: AI transport zones, fr: Zones de transport IA}
   group: zones

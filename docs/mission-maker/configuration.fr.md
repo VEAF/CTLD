@@ -140,6 +140,7 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 | `smokeAutoResume` | `false` | État initial de la relance automatique des fumigènes de chaque joueur, qu'il peut basculer dans le menu F10 : activée, les fumigènes que le joueur lâche par CTLD sont rallumés toutes les `smokeAutoResumeInterval` secondes |
 | `smokeAutoResumeInterval` | `270` | Avec la relance automatique des fumigènes, délai (secondes) après lequel un fumigène est rallumé (un fumigène DCS dure environ 5 minutes) |
 | `crateSpacing` | `5` | Distance (m) entre les caisses d'une même demande quand elles sont placées autour de l'appareil (types sans plan de placement), et entre les objets qu'une scène pose en ligne |
+| `spawnableCratesModels` | `{...}` | L'objet statique DCS utilisé pour les caisses, selon la façon de les transporter : dynamic (appareils utilisant le cargo natif DCS, `slingLoad` désactivé), sling (`slingLoad` activé), load (sinon) ; chacun donne son type DCS, sa forme et sa taille (m, utilisée pour espacer les caisses posées en ligne) |
 | `forbidUnpackInLogisticZone` | `false` | Si `true`, une caisse ordinaire (véhicule, système AA) ne peut pas être déballée dans une zone logistique amie (le pilote lit « You can't unpack that here! »), et une caisse d'équipement larguée qui y atterrit ne se déballe pas toute seule. Les caisses FOB et FARP gardent leurs propres règles. Remplace le `minimumDeployDistance` de la v1 |
 
 ### Distances (mètres)
@@ -187,6 +188,7 @@ trouve. Limites :
 | `allowRandomAiTeamPickups` | `false` | Autorise les transports IA à choisir aléatoirement un template de troop aux zones de pickup. Si `false`, l'IA prend toujours le premier template disponible pour sa coalition |
 | `nbLimitSpawnedTroops` | `{0, 0}` | Plafond cumulé de troops par coalition `{RED, BLUE}` — `0` = illimité (table Lua) |
 | `extractableGroups` | `[]` | Noms des groupes pré-placés dans le Mission Editor extractibles au menu F10 (liste de chaînes) |
+| `loadableGroups` | `{...}` | Les modèles de troupes que les pilotes peuvent embarquer dans une zone de ramassage, une entrée par modèle : son nom et sa composition (fusiliers, mitrailleuses, antichars, AA, mortiers, JTAC…) |
 
 Au lieu de (ou en plus de) lister un groupe dans `extractableGroups`, vous pouvez simplement le
 nommer `EXTR_<nom>` dans le Mission Editor — aucune entrée de config nécessaire. Les deux voies
@@ -517,7 +519,7 @@ La configuration qui n'est pas globale vit sur des pages dédiées :
 
 | Sujet | Page |
 |---|---|
-| Zones de troop / logistique / extract / waypoint (`troopZones`, `aiZones`, `wpZones`…) | [Zone setup](zones.md) |
+| Zones de troop / logistique / extract / waypoint (`troopZones`, `aiZones`, `wpZones`, `logisticUnits`…) | [Zone setup](zones.md) |
 | Construction de FOB et déploiement de scène | [Scenes & FOB](scenes-fob.md) |
 | `spawnableCrates`, descripteurs de crate et templates AA | [Crate catalogue](crates-catalogue.md) |
 | Déploiement de minefield | [Minefield](minefield.md) |

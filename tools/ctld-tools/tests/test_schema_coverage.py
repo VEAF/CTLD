@@ -45,6 +45,21 @@ def test_field_has_en_and_fr(table, field):
     assert meta.get("fr"), f"{table}.{field} missing FR description"
 
 
+def _catalogue_settings() -> list[str]:
+    """Every setting of the engine catalogue: the keys of its `mm_facing` and `advanced` sections."""
+    from ruamel.yaml import YAML
+
+    cat = YAML(typ="safe").load((Path(__file__).resolve().parents[3] / "src" / "CTLD_config.yaml").read_text("utf-8"))
+    return sorted(set(cat.get("mm_facing") or {}) | set(cat.get("advanced") or {}))
+
+
+def test_every_catalogue_setting_has_an_en_and_fr_description():
+    """DOC-SETTING-DESCRIPTIONS: ctld-tools shows each setting with its schema description, so a setting must not ship
+    without one. No exception list: every setting of the catalogue is described."""
+    missing = [k for k in _catalogue_settings() if not (_SCHEMA.description(k, "en") and _SCHEMA.description(k, "fr"))]
+    assert missing == [], f"settings without an EN and FR description: {missing}"
+
+
 @pytest.mark.parametrize("ztype", sorted(ZONE_FIELD_SCHEMAS))
 def test_zone_editor_fields_are_documented(ztype):
     documented = set(_TABLE_FIELDS.get(ztype, {}))
