@@ -107,6 +107,21 @@ busted tests/ci/functional/
 
 # Exécuter une seule spec
 busted tests/ci/functional/troop_manager_spec.lua
+
+# Exécuter toute la suite dans l'ordre inverse des fichiers (comme la CI après l'exécution avec couverture)
+busted $(find tests/ci -name '*_spec.lua' | sort -r)
+```
+
+Toutes les specs tournent dans un seul processus et partagent son état : la table de réglages, les dictionnaires de
+traduction, les singletons. Une spec qui change un réglage partagé l'emprunte avec `ctldTestSettings.borrow(...)` et
+le rend avec `restore()` ; une spec qui charge un fichier de scène (qui écrit ses libellés dans toutes les langues)
+fait de même avec `ctldTestSettings.borrowDictionaries()` (les deux dans `tests/ci/helpers/settings.lua`). Une spec
+qui laisse quelque chose de modifié casse les specs suivantes dans un seul ordre : la CI lance donc la suite deux
+fois, dans l'ordre des fichiers avec la couverture, puis dans l'ordre inverse. Sous Windows, construire la liste
+inversée en PowerShell :
+
+```powershell
+$files = Get-ChildItem -Recurse -Filter *_spec.lua tests\ci | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length + 1) -replace '\\','/' }; [array]::Reverse($files); busted @files
 ```
 
 ### Quand busted refuse de s'installer { #when-busted-will-not-install }
@@ -170,7 +185,7 @@ et peut être déclenchée manuellement. Quatre jobs indépendants :
 | `lua-lint` | `ubuntu-latest` | Vérifie la syntaxe de chaque `src/**/*.lua` avec `luac5.1 -p` — attrape les constructions Lua 5.2+ (`goto`, `<const>`, suffixes entiers…) invalides dans DCS |
 | `gitleaks` | `ubuntu-latest` | Analyse de secrets sur tout l'historique (configuration dans `.gitleaks.toml`) |
 | `build` | `windows-latest` | Exécute `merge_CTLD.ps1`, vérifie que `CTLD.lua` n'est pas vide, le téléverse en tant qu'artefact |
-| `busted` | `ubuntu-latest` | Exécute la suite avec la couverture et applique le ratchet de couverture |
+| `busted` | `ubuntu-latest` | Exécute la suite avec la couverture et applique le ratchet de couverture, puis la relance dans l'ordre inverse des fichiers |
 
 Les releases sont gérées par un workflow distinct (`.github/workflows/release.yml`), pas par
 celui-ci.

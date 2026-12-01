@@ -57,10 +57,12 @@ describe("F-150 — _safeToFastRope conditions", function()
     local tm
     local _origGs
     local _origLandHeight
+    local borrowed
 
     before_each(function()
         CTLDTroopManager._instance = nil
-        CTLDConfig.get().settings["loadableGroups"] = {}
+        -- Borrowed, not written: the settings table is shared by every spec (FIX-TEST-SHARED-STATE).
+        borrowed = ctldTestSettings.borrow({ loadableGroups = {} })
 
         _origGs = ctld.gs
         ctld.gs = function(k)
@@ -82,6 +84,7 @@ describe("F-150 — _safeToFastRope conditions", function()
     after_each(function()
         ctld.gs      = _origGs
         land.getHeight = _origLandHeight
+        borrowed:restore()
     end)
 
     it("returns true when AGL <= max and speed < 2.2 m/s", function()

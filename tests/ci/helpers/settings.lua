@@ -54,6 +54,35 @@ function M.borrow(values)
     }
 end
 
+--- Keep the translation dictionaries as they are now, and return a handle whose `restore()` puts every entry back:
+-- the entries added since are removed, the changed ones get their old value. A spec that loads a scene file (which
+-- writes its labels into every language) gives the dictionaries back this way, so a later spec that reloads one
+-- dictionary file does not find the others carrying keys it lacks (FIX-TEST-SHARED-STATE).
+-- @return table  handle with a `restore()` method
+function M.borrowDictionaries()
+    local saved = {}
+    for lang, dict in pairs(ctld.i18n or {}) do
+        if type(dict) == "table" then
+            local copy = {}
+            for k, v in pairs(dict) do copy[k] = v end
+            saved[lang] = copy
+        end
+    end
+    return {
+        restore = function()
+            for lang, dict in pairs(ctld.i18n or {}) do
+                local copy = saved[lang]
+                if type(dict) == "table" and copy then
+                    for k in pairs(dict) do
+                        if copy[k] == nil then dict[k] = nil end
+                    end
+                    for k, v in pairs(copy) do dict[k] = v end
+                end
+            end
+        end,
+    }
+end
+
 --- Marker for "delete this key" — `borrow{ capabilitiesByType = settings.ABSENT }`.
 -- A plain `nil` in a table literal is indistinguishable from an absent field, so callers that need
 -- to *remove* a setting have to say so explicitly.

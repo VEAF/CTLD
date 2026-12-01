@@ -40,16 +40,20 @@ dofile(_thisFile .. "src/CTLD_i18n_ko.lua")
 describe("FARP / minefield scenes", function()
 
     local sm
+    local dictionaries
 
     -- Register the scene models once. registerSceneModel is a no-op if a model of the
     -- same name is already registered (e.g. mineField loaded by another spec), so this is
     -- safe regardless of spec execution order.
     setup(function()
+        dictionaries = ctldTestSettings.borrowDictionaries()   -- the scene files write their labels in every language
         dofile(_thisFile .. "src/scenes/CTLD_mineFieldScene.lua")
         dofile(_thisFile .. "src/scenes/CTLD_farpAlphaScene.lua")
         dofile(_thisFile .. "src/scenes/CTLD_farpScene.lua")
         dofile(_thisFile .. "src/scenes/CTLD_countrysideFarpScene.lua")
     end)
+
+    teardown(function() dictionaries:restore() end)
 
     before_each(function()
         sm = CTLDSceneManager.getInstance()

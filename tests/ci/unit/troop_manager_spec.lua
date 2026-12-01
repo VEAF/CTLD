@@ -341,13 +341,22 @@ end)
 -- These use a common setup: 2 standard templates.
 -- ─────────────────────────────────────────────────────────────
 
+-- The two templates are borrowed, not written: the settings table is shared by every spec, and each describe that
+-- uses this setup gives them back in its after_each (FIX-TEST-SHARED-STATE).
+local _twoTemplates
+
 local function _setupManagerWithTwoTemplates()
     CTLDTroopManager._instance = nil
-    CTLDConfig.get().settings["loadableGroups"] = {
+    _twoTemplates = ctldTestSettings.borrow({ loadableGroups = {
         { name = "Standard Group", inf = 10 },
         { name = "JTAC Group",     inf = 4, jtac = 1 },
-    }
+    } })
     return CTLDTroopManager.getInstance()
+end
+
+local function _releaseTwoTemplates()
+    _twoTemplates:restore()
+    CTLDTroopManager._instance = nil
 end
 
 describe("CTLDTroopManager createLoadableGroup", function()
@@ -357,6 +366,8 @@ describe("CTLDTroopManager createLoadableGroup", function()
     before_each(function()
         mgr = _setupManagerWithTwoTemplates()
     end)
+
+    after_each(_releaseTwoTemplates)
 
     -- ── Valid cases (U-076) ────────────────────────────────────
     describe("valid cases (U-076)", function()
@@ -514,6 +525,8 @@ describe("CTLDTroopManager removeLoadableGroup", function()
         mgr = _setupManagerWithTwoTemplates()
     end)
 
+    after_each(_releaseTwoTemplates)
+
     -- ── U-078 ─────────────────────────────────────────────────
     it("add then remove custom: returns true", function()
         mgr:createLoadableGroup({ name="Custom Alpha", composition={ inf=4 } })
@@ -566,6 +579,8 @@ end)
 describe("CTLDTroopManager editLoadableGroup", function()
 
     local mgr
+
+    after_each(_releaseTwoTemplates)
 
     before_each(function()
         mgr = _setupManagerWithTwoTemplates()
@@ -659,6 +674,8 @@ describe("CTLDTroopManager disable/enableLoadableGroup", function()
         mgr = _setupManagerWithTwoTemplates()
     end)
 
+    after_each(_releaseTwoTemplates)
+
     -- ── U-080 ─────────────────────────────────────────────────
     it("all templates start with disabled=false", function()
         for _, tmpl in ipairs(mgr._templates) do
@@ -714,6 +731,8 @@ end)
 describe("CTLDTroopManager _resolveTemplateForLegacy", function()
 
     local mgr
+
+    after_each(_releaseTwoTemplates)
 
     before_each(function()
         mgr = _setupManagerWithTwoTemplates()

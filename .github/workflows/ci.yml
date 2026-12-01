@@ -181,6 +181,11 @@ jobs:
             echo "::error::Coverage ${total}% is below the ratchet floor ${COVERAGE_FLOOR}%."
             exit 1
           }
+      # Every spec shares one process (settings table, translation dictionaries, singletons): a spec that
+      # leaves shared state changed breaks the specs after it, in one order only. The same suite in reverse
+      # file order, without coverage, catches that (FIX-TEST-SHARED-STATE).
+      - name: Run busted in reverse file order
+        run: busted $(find tests/ci -name '*_spec.lua' | sort -r)
 
   # ─────────────────────────────────────────────────────────────
   # luacheck static analysis over src/, with an inverted ratchet on the warning

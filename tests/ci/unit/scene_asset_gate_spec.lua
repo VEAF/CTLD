@@ -54,12 +54,14 @@ describe("scene asset hard-gate", function()
     local myModels     -- the built-in scene models (captured, not the polluted _models)
     local sceneDescs   -- label → descriptor, contributed by the scenes (both sources)
     local known        -- datamine ∪ ⋃ scene.modTypes
+    local dictionaries
 
     setup(function()
         ctld.i18n = ctld.i18n or {}
         for _, lang in ipairs({ "en", "fr", "es", "ko" }) do
             ctld.i18n[lang] = ctld.i18n[lang] or {}
         end
+        dictionaries = ctldTestSettings.borrowDictionaries()   -- the scene files write their labels in every language
 
         local reg = CTLDObjectRegistry
         local sm  = CTLDSceneManager.getInstance()
@@ -114,6 +116,8 @@ describe("scene asset hard-gate", function()
             end
         end
     end)
+
+    teardown(function() dictionaries:restore() end)
 
     it("all built-in scene files register a model", function()
         assert.equals(#SCENE_FILES, #myModels)
