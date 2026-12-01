@@ -1,6 +1,6 @@
 # FIX-TEST-SHARED-STATE — tests that depend on state they do not own
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ merged (PR #349) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: formalizes the `dev/roadmap.md` entry "ctld-tools — les tests lisent la copie de travail de la mission partagée", plus a busted defect found on 2026-12-01 during FEAT-TROOP-SKILL.
 
