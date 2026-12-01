@@ -1,6 +1,6 @@
 # 01 — The mortar is carried by its servant during the march
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done (PR #NN) · **Type:** AFK
 
 ## Parent
 
@@ -19,9 +19,9 @@ A dropped group sent on a march by CTLD takes its mortar along: carried by its s
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green: carried at departure; put back beside the servant on arrival (50 m) and on a stop (60 s); no false death, no orphaned-servant removal; extraction mid-march counts and takes the mortar; servant killed → beside a survivor; group annihilated → nothing recreated; a group with no immobile unit unchanged.
-- [ ] The three routing places go through one function; the existing dropped-group and route specs pass unchanged.
-- [ ] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
+- [x] Tests written first, failing for the right reason, then green: carried at departure; put back beside the servant on arrival (50 m) and on a stop (60 s); no false death, no orphaned-servant removal; extraction mid-march counts and takes the mortar; servant killed → beside a survivor; group annihilated → nothing recreated; a group with no immobile unit unchanged.
+- [x] The three routing places go through one function; the existing dropped-group and route specs pass unchanged.
+- [x] Full busted suite and luacheck green; `CTLD.lua` rebuilt.
 
 ## Blocked by
 

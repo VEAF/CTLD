@@ -229,6 +229,8 @@ function CTLDTroopManager:init()
     self._droppedGroups    = { [1]={}, [2]={} }  -- [coalition] = { groupName, ... }
     self._droppedTemplates = {}              -- [groupName] = templateKey (for re-deploy after extract)
     self._parachuteEffect  = CTLDNullParachuteEffect:new()
+    self._marches          = {}              -- [groupName] = a march with immobile units (ADR 0031)
+    self._marchIgnoreDeath = {}              -- [unitName] = time until which a reported death is CTLD's own
     self._templates        = {}              -- mutable runtime list (standard + custom)
     self:_registerTemplates()
     self:_loadUserConfig()
@@ -723,17 +725,28 @@ function CTLDTroopManager:_scheduleRoute(grpName, fromPt, destPt)
     local wpFrom = ctld.utils.buildWP("_scheduleRoute", fromPt, 'Off Road', 50)
     local wpDest = ctld.utils.buildWP("_scheduleRoute", destPt, 'Off Road', 50)
     if not (wpFrom and wpDest) then return false end
-    local mission = { id = 'Mission', params = { route = { points = { wpFrom, wpDest } } } }
 
     -- Delay 2 s: the DCS group controller may be empty immediately after the spawn.
     ctld.scheduler.schedule(function(arg)
-        local grp = Group.getByName(arg.grpName)
-        if not grp or not grp:isExist() then return end
-        local ctrl = grp:getController()
-        ctrl:setOption(AI.Option.Ground.id.ALARM_STATE, AI.Option.Ground.val.ALARM_STATE.AUTO)
-        ctrl:setOption(AI.Option.Ground.id.ROE,         AI.Option.Ground.val.ROE.OPEN_FIRE)
-        ctrl:setTask(arg.mission)
-    end, { grpName = grpName, mission = mission }, timer.getTime() + 2)
+        CTLDTroopManager.getInstance():_giveRoute(arg.grpName, arg.fromPt, arg.destPt)
+    end, { grpName = grpName, fromPt = fromPt, destPt = destPt }, timer.getTime() + 2)
+    return true
+end
+
+--- Every route CTLD gives a dropped group goes through here (ADR 0031): the march sets off with its immobile units
+-- carried or under a stand-in, then the group gets its two-point route (off road), alarm state auto, fire at will.
+-- @return boolean  true when the route was given
+function CTLDTroopManager:_giveRoute(grpName, fromPt, destPt)
+    local grp = Group.getByName(grpName)
+    if not grp or not grp:isExist() then return false end
+    local wpFrom = ctld.utils.buildWP("_giveRoute", fromPt, 'Off Road', 50)
+    local wpDest = ctld.utils.buildWP("_giveRoute", destPt, 'Off Road', 50)
+    if not (wpFrom and wpDest) then return false end
+    grp = self:_startMarch(grpName, grp, destPt) or grp
+    local ctrl = grp:getController()
+    ctrl:setOption(AI.Option.Ground.id.ALARM_STATE, AI.Option.Ground.val.ALARM_STATE.AUTO)
+    ctrl:setOption(AI.Option.Ground.id.ROE,         AI.Option.Ground.val.ROE.OPEN_FIRE)
+    ctrl:setTask({ id = 'Mission', params = { route = { points = { wpFrom, wpDest } } } })
     return true
 end
 
@@ -756,6 +769,146 @@ function CTLDTroopManager:_orderDropped(grpName, pt, coalitionId, specificParams
         return
     end
     self:_orderDroppedGroup(grpName, pt, coalitionId, searchDistance)
+end
+
+-- ============================================================
+-- The march of a group with immobile units (ADR 0031)
+-- ============================================================
+
+-- Unit types that do not follow a route in DCS: the 2B11 has a maximum speed of 0; the DCS JTAC type did not follow a
+-- route in the ParaSim tests although its maximum speed is a rifleman's. Their maximum speed alone does not find them.
+local _IMMOBILE_TYPES = { ["2B11 mortar"] = true, ["JTAC"] = true }
+local _MARCH_CHECK_S, _MARCH_ARRIVED_M, _MARCH_MOVED_M, _MARCH_STOPPED_S = 5, 50, 5, 60
+
+local function _flatDistance(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) end
+
+--- A death DCS reports for a unit CTLD itself removes or replaces in the next seconds is not a casualty.
+function CTLDTroopManager:_ignoreDeathOf(unitName)
+    self._marchIgnoreDeath[unitName] = timer.getTime() + 5
+end
+
+--- How many mortars a marching group carries (they count as troops: ADR 0031).
+function CTLDTroopManager:_carriedCount(groupName)
+    local march = self._marches[groupName]
+    return march and #march.carried or 0
+end
+
+--- The group's live units, in order, with their name, type and position.
+local function _liveUnits(grp)
+    local ok, units = pcall(function() return grp:getUnits() end)
+    local out = {}
+    if not ok or type(units) ~= "table" then return out end
+    for _, u in ipairs(units) do
+        if u and u:isExist() then
+            out[#out + 1] = { unit = u, name = u:getName(), type = u:getTypeName(), point = u:getPoint() }
+        end
+    end
+    return out
+end
+
+--- Sets a group off on a march: an immobile unit followed by its servant is carried (recorded, removed from the field);
+-- one with no servant walks under its coalition's rifleman, the group being recreated with that stand-in under the same
+-- unit name. Returns the group to route (recreated or not), or nil when the group has no immobile unit.
+function CTLDTroopManager:_startMarch(name, grp, destPt)
+    local march = self._marches[name]
+    if march then                                  -- a new route for a group already marching: same carried units
+        march.dest, march.ref, march.refTime = destPt, nil, nil
+        return nil
+    end
+    local live = _liveUnits(grp)
+    local carried, standIns, count = {}, {}, 0
+    for i, e in ipairs(live) do
+        if _IMMOBILE_TYPES[e.type] then
+            local nextUnit = live[i + 1]
+            if nextUnit and _isServantUnitName(nextUnit.name) then
+                carried[#carried + 1] = { name = e.name, type = e.type, servant = nextUnit.name }
+            end
+        end
+    end
+    if #carried == 0 and count == 0 then return nil end
+
+    march = { dest = destPt, carried = carried, standIns = standIns, coalition = grp:getCoalition(),
+              countryId = live[1].unit:getCountry() }
+    self._marches[name] = march
+    for _, c in ipairs(carried) do
+        self:_ignoreDeathOf(c.name)
+        local u = Unit.getByName(c.name)
+        if u then u:destroy() end
+    end
+    if count > 0 then self:_rebuildMarchGroup(name, march, false) end
+    ctld.utils.log("INFO", "march: '%s' sets off with %d carried and %d stand-in unit(s)", name, #carried, count)
+    ctld.scheduler.schedule(function(gn, t) return CTLDTroopManager.getInstance():_watchMarch(gn, t) end,
+        name, timer.getTime() + _MARCH_CHECK_S)
+    return Group.getByName(name)
+end
+
+--- Recreates a marching group under its name, every unit where it stands. At departure (final = false) an immobile unit
+-- with no servant becomes its coalition's rifleman under the same unit name; at the end of the march (final = true) it
+-- gets its own type back and each carried mortar comes back 1 m from its servant, or from the first surviving unit.
+-- The deaths DCS reports for the replaced units are CTLD's own.
+function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
+    local grp  = Group.getByName(name)
+    local live = grp and _liveUnits(grp) or {}
+    if #live == 0 then return nil end
+    local standInType = (CTLDTroopManager._ROLE_TYPENAMES.inf or {})[march.coalition] or "Soldier M4 GRG"
+    local defs, at = {}, {}
+    local function add(unitName, typeName, p)
+        defs[#defs + 1] = { name = unitName, type = typeName, x = p.x, y = p.z, heading = 0,
+                            playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() }
+    end
+    for _, e in ipairs(live) do at[e.name] = e.point end
+    for _, e in ipairs(live) do
+        if final then
+            for _, c in ipairs(march.carried) do
+                if c.servant == e.name then add(c.name, c.type, { x = e.point.x + 1, z = e.point.z }) end
+            end
+        end
+        local typeName = e.type
+        if march.standIns[e.name] then typeName = final and march.standIns[e.name] or standInType end
+        add(e.name, typeName, e.point)
+        self:_ignoreDeathOf(e.name)
+    end
+    if final then                                  -- a mortar whose servant fell comes back beside a survivor
+        for _, c in ipairs(march.carried) do
+            if not at[c.servant] then add(c.name, c.type, { x = live[1].point.x + 1, z = live[1].point.z }) end
+        end
+    end
+    local ok, err = ctld.utils.spawnAs("GROUND", march.countryId, { name = name, task = "Ground Nothing", units = defs })
+    if not ok then
+        ctld.utils.log("WARN", "march: '%s' could not be recreated: %s", name, tostring(err))
+        return nil
+    end
+    return Group.getByName(name)
+end
+
+--- Every few seconds while a group marches: arrived (a unit near the destination) or stopped (no unit has moved for a
+-- while: a fight, a JTAC lasing, an obstacle) ends the march where the group stands, with no new route.
+function CTLDTroopManager:_watchMarch(name, t)
+    local march = self._marches[name]
+    if not march then return nil end
+    local grp  = Group.getByName(name)
+    local live = grp and _liveUnits(grp) or {}
+    if #live == 0 then
+        self._marches[name] = nil
+        ctld.utils.log("INFO", "march: '%s' ended with no unit left", name)
+        return nil
+    end
+    local now, arrived, moved = timer.getTime(), false, false
+    local positions = {}
+    for _, e in ipairs(live) do
+        positions[e.name] = e.point
+        if _flatDistance(e.point, march.dest) <= _MARCH_ARRIVED_M then arrived = true end
+        local before = march.ref and march.ref[e.name]
+        if before and _flatDistance(e.point, before) > _MARCH_MOVED_M then moved = true end
+    end
+    if not march.ref or moved then march.ref, march.refTime = positions, now end
+    local stopped = now - march.refTime >= _MARCH_STOPPED_S
+    if not (arrived or stopped) then return t + _MARCH_CHECK_S end
+
+    self._marches[name] = nil
+    self:_rebuildMarchGroup(name, march, true)
+    ctld.utils.log("INFO", "march: '%s' %s, rebuilt with its immobile units", name, arrived and "arrived" or "stopped")
+    return nil
 end
 
 -- ============================================================
@@ -982,25 +1135,8 @@ function CTLDTroopManager:disembark(unit)
         local wpzZone = (not _hasPostTask) and
             CTLDZoneManager.getInstance():getWaypointZoneAt(pt, group.coalitionId)
         if wpzZone then
-            local dest    = wpzZone:getCenter()
-            local wpFrom  = ctld.utils.buildWP("TroopManager.deploy.WPZ", pt,   'Off Road', 50)
-            local wpDest  = ctld.utils.buildWP("TroopManager.deploy.WPZ", dest, 'Off Road', 50)
-            if wpFrom and wpDest then
-                local mission = {
-                    id = 'Mission',
-                    params = { route = { points = { wpFrom, wpDest } } },
-                }
-                -- Delay 2 s: DCS group controller may be empty immediately after spawn
-                ctld.scheduler.schedule(function(arg)
-                    local grp = Group.getByName(arg.grpName)
-                    if not grp or not grp:isExist() then return end
-                    local ctrl = grp:getController()
-                    ctrl:setOption(AI.Option.Ground.id.ALARM_STATE,
-                                   AI.Option.Ground.val.ALARM_STATE.AUTO)
-                    ctrl:setOption(AI.Option.Ground.id.ROE,
-                                   AI.Option.Ground.val.ROE.OPEN_FIRE)
-                    ctrl:setTask(arg.mission)
-                end, { grpName = grpName, mission = mission }, timer.getTime() + 2)
+            -- The route goes through the one place where every CTLD route goes (ADR 0031), 2 s after the spawn.
+            if self:_scheduleRoute(grpName, pt, wpzZone:getCenter()) then
                 ctld.utils.log("INFO",
                     "deploy: WPZ '%s' — group '%s' ordered to march to zone center",
                     wpzZone.zoneName, grpName)
@@ -1210,6 +1346,7 @@ function CTLDTroopManager:embarkFromField(unit)
     table.insert(self._inTransit[unitName], extractedGroup)
 
     self:_removeFromDropped(coalition, nearest.groupName)
+    self._marches[nearest.groupName] = nil   -- its carried mortar went aboard with it (counted above)
     nearest.group:destroy()
 
     local _wok, _werr = pcall(self._updateWeight, self, unitName)
@@ -1328,6 +1465,16 @@ function CTLDTroopManager:onUnitDead(event)
         return
     end
 
+    -- A unit CTLD itself removed or replaced for a march (ADR 0031) is not a casualty.
+    local until_ = self._marchIgnoreDeath[unitName]
+    if until_ then
+        self._marchIgnoreDeath[unitName] = nil
+        if timer.getTime() <= until_ then
+            ctld.utils.log("DEBUG", "onUnitDead: '%s' removed or replaced by its march — not a casualty", unitName)
+            return
+        end
+    end
+
     local grp = self:_findGroupByAliveUnit(unitName)
     if not grp then
         ctld.utils.log("DEBUG", "onUnitDead: no group found for unit '%s' — skipping", unitName)
@@ -1344,8 +1491,9 @@ function CTLDTroopManager:onUnitDead(event)
     end
 
     -- Orphaned servant cleanup: deployed group, zero real troops left, servant(s) still standing.
+    -- A carried mortar is still a troop (ADR 0031): its servant is not orphaned.
     if grp.dcsGroup and grp.state == CTLDTroopGroup.STATE.DEPLOYED
-        and grp:getLogicalCount() == 0 and grp:getAliveCount() > 0 then
+        and grp:getLogicalCount() + self:_carriedCount(grp.dcsGroup:getName()) == 0 and grp:getAliveCount() > 0 then
         local groupName = grp.dcsGroup:getName()
         grp.dcsGroup:destroy()
         self:_removeFromDropped(grp.coalitionId, groupName)
@@ -1490,6 +1638,9 @@ function CTLDTroopManager:_countLogicalUnits(dcsGroup)
             count = count + 1
         end
     end
+    -- A mortar its servant carries during a march still counts (ADR 0031).
+    local okName, groupName = pcall(function() return dcsGroup:getName() end)
+    if okName and groupName then count = count + self:_carriedCount(groupName) end
     return count
 end
 
@@ -1711,7 +1862,6 @@ function CTLDTroopManager:_assignPostSpawnTask(grpName, spawnPt, coalitionId, sp
     ctld.scheduler.schedule(function(arg)
         local grp = Group.getByName(arg.grpName)
         if not grp or not grp:isExist() then return end
-        local ctrl = grp:getController()
 
         local destPt = nil  -- Vec3 destination, set by each branch
 
@@ -1766,14 +1916,7 @@ function CTLDTroopManager:_assignPostSpawnTask(grpName, spawnPt, coalitionId, sp
 
         if not destPt then return end  -- no valid target found
 
-        local wpFrom = ctld.utils.buildWP("_assignPostSpawnTask", arg.spawnPt, 'Off Road', 50)
-        local wpDest = ctld.utils.buildWP("_assignPostSpawnTask", destPt,      'Off Road', 50)
-        if not (wpFrom and wpDest) then return end
-
-        ctrl:setOption(AI.Option.Ground.id.ALARM_STATE, AI.Option.Ground.val.ALARM_STATE.AUTO)
-        ctrl:setOption(AI.Option.Ground.id.ROE,         AI.Option.Ground.val.ROE.OPEN_FIRE)
-        ctrl:setTask({ id = 'Mission',
-                       params = { route = { points = { wpFrom, wpDest } } } })
+        CTLDTroopManager.getInstance():_giveRoute(arg.grpName, arg.spawnPt, destPt)
     end, { grpName = grpName, spawnPt = spawnPt, coalitionId = coalitionId, task = task },
          timer.getTime() + 2)
 end
