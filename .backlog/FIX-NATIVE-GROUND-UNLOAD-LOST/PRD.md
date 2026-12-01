@@ -1,6 +1,6 @@
 # FIX-NATIVE-GROUND-UNLOAD-LOST — crates unloaded on the ground through the C-130J-30 loadmaster tablet never come back to CTLD
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-11-30 (below).
+**Status:** ✅ done (PR #339) — decisions taken in the grill of 2026-11-30 (below).
 
 GitHub issue [#332](https://github.com/VEAF/CTLD/issues/332), reported by veaf-Sharko for VMCT (VMCT 6.37.0, CTLD 2.0.0-rc17; same native release pass on `develop` 2.1.0).
 

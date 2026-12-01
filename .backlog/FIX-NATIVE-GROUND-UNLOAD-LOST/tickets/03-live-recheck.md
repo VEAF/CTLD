@@ -1,6 +1,6 @@
 # 03 — Live recheck with 5 crates
 
-**Status:** ✅ done (PR #NN) · **Type:** HITL (the user flies the C-130J-30, mission reloaded on the new build)
+**Status:** ✅ done (PR #339) · **Type:** HITL (the user flies the C-130J-30, mission reloaded on the new build)
 
 ## Parent
 

@@ -1,6 +1,6 @@
 # 02 — Never lose a native crate in silence: carrier gone, and name gone from the list
 
-**Status:** ✅ done (PR #NN) · **Type:** AFK
+**Status:** ✅ done (PR #339) · **Type:** AFK
 
 ## Parent
 

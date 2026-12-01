@@ -1,6 +1,6 @@
 # 01 — Measure a tablet ground unload and a slot exit in single player
 
-**Status:** ✅ done (PR #NN) · **Type:** HITL (the user flies the C-130J-30)
+**Status:** ✅ done (PR #339) · **Type:** HITL (the user flies the C-130J-30)
 
 ## Parent
 
