@@ -1034,6 +1034,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Distances (metres)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-dropped-group-on-the-march" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A dropped group on the march
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2312,6 +2329,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Distances (metres)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-dropped-group-on-the-march" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A dropped group on the march
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2768,6 +2802,25 @@ snapshot produced by the tool is always complete.</p>
 </tr>
 </tbody>
 </table>
+<h4 id="a-dropped-group-on-the-march">A dropped group on the march<a class="headerlink" href="#a-dropped-group-on-the-march" title="Permanent link">&para;</a></h4>
+<p>Some unit types never follow a route in DCS: the <code>2B11 mortar</code> cannot move, and a unit of the DCS <code>JTAC</code> type does not
+follow one either. When CTLD sends a dropped group on a march — the order above, a waypoint zone, or a task of its
+template — it takes them along (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>):</p>
+<ul>
+<li><strong>the mortar is carried by its servant</strong>: it leaves the field when the group sets off, still counts as a troop (a
+  pilot who extracts the group on its way takes it aboard), and comes back beside its servant where the group arrives
+  or stops (beside another soldier if the servant was killed);</li>
+<li><strong>a JTAC of the DCS <code>JTAC</code> type</strong> (only in a template that sets it through <code>componentTypes</code>; CTLD's own JTAC is a
+  rifleman and walks) walks as a rifleman under the same unit name, and gets its type back at the end of the march.</li>
+</ul>
+<p>The march ends when a unit of the group is within 50 m of its destination, or when the group has not moved for 60 s (a
+fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it stands. Limits:</p>
+<ul>
+<li>a route given by another script (not by CTLD) still leaves the mortar behind;</li>
+<li>a group stopped by a fight does not resume its march afterwards;</li>
+<li>a group with a DCS <code>JTAC</code> unit is recreated at departure and at arrival: a script holding one of its DCS objects
+  must look it up again by name.</li>
+</ul>
 <h3 id="troops">Troops<a class="headerlink" href="#troops" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

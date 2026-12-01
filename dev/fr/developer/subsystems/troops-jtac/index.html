@@ -1589,6 +1589,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-dropped-group-on-the-march-immobile-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un groupe déposé en marche (types immobiles)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#animated-troop-parachute-parasimnative" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2180,6 +2191,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-dropped-group-on-the-march-immobile-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un groupe déposé en marche (types immobiles)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#animated-troop-parachute-parasimnative" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2552,6 +2574,26 @@ est décalé de +1 s et se contente de re-sonder.</p>
 <p>L'ordonnancement <strong>deregister-before-destroy</strong> dans <code>embarkFromField()</code> est l'invariant de correction clé :
 <code>group:destroy()</code> déclenche <code>S_EVENT_DEAD</code> pour chaque unité JTAC, et sans deregister préalable cet
 événement déclencherait à tort <code>killJTAC()</code> sur un JTAC qui est en réalité récupéré, pas tué.</p>
+<h2 id="a-dropped-group-on-the-march-immobile-types">Un groupe déposé en marche (types immobiles)<a class="headerlink" href="#a-dropped-group-on-the-march-immobile-types" title="Permanent link">&para;</a></h2>
+<p>Toute route que CTLD donne à un groupe déposé — l'ordre par défaut de l'ADR 0029, une zone de waypoint (routage
+commun ou déchargement d'hélicoptère), une tâche de modèle — passe par <code>_giveRoute()</code>
+(<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>).
+Avant la route, <code>_startMarch()</code> cherche les unités d'un <strong>type immobile</strong> (la liste constante : <code>2B11 mortar</code>, <code>JTAC</code>) :</p>
+<ul>
+<li>celle suivie de son servant (<code>SVNT-</code>) est un <strong>mortier porté</strong> : noté dans <code>_marches[groupName].carried</code> et détruit ;
+  <code>_carriedCount()</code> l'ajoute à <code>_countLogicalUnits()</code> (extraction, groupe déposé le plus proche) et au contrôle des
+  servants orphelins de <code>onUnitDead()</code> ; une extraction efface la marche ;</li>
+<li>celle sans servant marche sous un <strong>remplaçant</strong> : <code>_rebuildMarchGroup(…, false)</code> recrée le groupe (mêmes noms de
+  groupe et d'unités, unités là où elles se trouvent) avec le type de fantassin de la coalition à sa place.</li>
+</ul>
+<p><code>_watchMarch()</code> tourne toutes les 5 s : une unité à moins de 50 m de la destination (arrivé), ou aucune unité ayant
+bougé de plus de 5 m en 60 s (arrêté), termine la marche ; <code>_rebuildMarchGroup(…, true)</code> recrée le groupe avec le type
+propre de chaque unité et chaque mortier porté à 1 m de son servant (ou du premier survivant) ; aucune nouvelle route
+n'est donnée. Chaque unité recréée garde son orientation (un mortier prend celle de son servant) ; sa compétence est
+<code>High</code>, celle que le registre d'objets donne aux troupes, car l'API de mission ne permet pas de lire la compétence
+d'une unité. Un groupe sans unité restante efface sa marche. Chaque unité que CTLD détruit ou remplace est mise dans
+<code>_marchIgnoreDeath</code> pour 5 s : les morts que DCS signale ne sont pas prises pour des pertes (un JTAC de troupe reste
+inscrit pour le laser, qui retrouve son unité par son nom).</p>
 <h2 id="animated-troop-parachute-parasimnative">Parachutage animé des troupes (ParaSimNative)<a class="headerlink" href="#animated-troop-parachute-parasimnative" title="Permanent link">&para;</a></h2>
 <p><code>parachuteTroops()</code> a deux façons de poser un groupe (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md">ADR 0030</a>).
 Le <strong>parachutage animé des troupes</strong> demande le <a href="https://github.com/FullGas1/ParaSim/releases">mod ParaSim</a>

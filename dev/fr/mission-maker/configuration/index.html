@@ -1034,6 +1034,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Distances (mètres)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-dropped-group-on-the-march" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un groupe déposé en marche
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2312,6 +2329,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Distances (mètres)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-dropped-group-on-the-march" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un groupe déposé en marche
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2774,6 +2808,27 @@ un instantané produit par l'outil est donc toujours complet.</p>
 </tr>
 </tbody>
 </table>
+<h4 id="a-dropped-group-on-the-march">Un groupe déposé en marche<a class="headerlink" href="#a-dropped-group-on-the-march" title="Permanent link">&para;</a></h4>
+<p>Certains types d'unités ne suivent jamais une route dans DCS : le <code>2B11 mortar</code> ne peut pas bouger, et une unité du
+type DCS <code>JTAC</code> n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — l'ordre ci-dessus, une zone de
+waypoint, ou une tâche de son modèle —, il les emmène (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>) :</p>
+<ul>
+<li><strong>le mortier est porté par son servant</strong> : il quitte le terrain quand le groupe part, compte toujours comme une
+  troupe (un pilote qui extrait le groupe en route l'embarque), et revient à côté de son servant là où le groupe
+  arrive ou s'arrête (à côté d'un autre soldat si le servant a été tué) ;</li>
+<li><strong>un JTAC du type DCS <code>JTAC</code></strong> (seulement dans un modèle qui le demande par <code>componentTypes</code> ; le JTAC de CTLD est
+  un fantassin et marche) marche sous la forme d'un fantassin portant le même nom d'unité, et reprend son type à la
+  fin de la marche.</li>
+</ul>
+<p>La marche se termine quand une unité du groupe est à moins de 50 m de sa destination, ou quand le groupe n'a pas bougé
+depuis 60 s (un combat, un JTAC qui désigne une cible, un obstacle) ; le groupe est alors reconstruit là où il se
+trouve. Limites :</p>
+<ul>
+<li>une route donnée par un autre script (pas par CTLD) laisse toujours le mortier sur place ;</li>
+<li>un groupe arrêté par un combat ne reprend pas sa marche ensuite ;</li>
+<li>un groupe avec une unité de type DCS <code>JTAC</code> est recréé au départ et à l'arrivée : un script qui garde un de ses
+  objets DCS doit le relire par son nom.</li>
+</ul>
 <h3 id="troops">Troops<a class="headerlink" href="#troops" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
