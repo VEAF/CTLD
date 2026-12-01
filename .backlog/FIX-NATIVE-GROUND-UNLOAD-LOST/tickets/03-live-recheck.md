@@ -17,7 +17,7 @@ The result is recorded in this ticket with the log lines. After the merge, issue
 - [x] Each unloaded crate is released ("DCS native UNLOAD", the pilot's message) and offered in Unpack.
 - [x] Every crate left aboard at the slot exit gets a log line naming it.
 - [x] Nothing the scenario created is left in the mission afterwards.
-- [ ] Issue #332 is answered and closed with a comment (once the PR is merged).
+- [x] Issue #332 is answered and closed with a comment (once the PR is merged): 2026-12-01.
 
 ## Result (2026-12-01, `Test_CTLDNEXT_01.miz` reloaded on the new build, single player, the user flying `c130-1`): PASS
 
