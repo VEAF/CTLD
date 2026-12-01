@@ -1,6 +1,6 @@
 # 01 — Warn before a double engine load
 
-**Status:** ⬜ ready · **Type:** AFK
+**Status:** ✅ done · **Type:** AFK
 
 ## Parent
 
@@ -14,9 +14,13 @@
 
 ## Acceptance criteria
 
-- [ ] Tests written first, failing for the right reason, then green: the inspection reports the `CTLD_DEV_ROOT` loader of the tests' mission copy and a "DO SCRIPT FILE" including `CTLD.lua`, ignores ctld-tools' own engine trigger, reports nothing on a mission without `CTLD.lua`, finds a loader in another case; the endpoint returns them; the window, its three buttons, the default, the checkbox following the answer, no install call on "Cancel", no window when the box is ticked.
-- [ ] pytest, `ruff check`, `ruff format --check`, the web app's type check and tests green (incl. the English/French parity test).
-- [ ] CHANGELOG and roadmap updated.
+- [x] Tests written first, failing for the right reason, then green: the inspection reports the `CTLD_DEV_ROOT` loader of the tests' mission copy and a "DO SCRIPT FILE" including `CTLD.lua`, ignores ctld-tools' own engine trigger, reports nothing on a mission without `CTLD.lua`, finds a loader in another case; the endpoint returns them; the window, its three buttons, the default, the checkbox following the answer, no install call on "Cancel", no window when the box is ticked.
+- [x] pytest, `ruff check`, `ruff format --check`, the web app's type check and tests green (incl. the English/French parity test).
+- [x] CHANGELOG and roadmap updated.
+
+## Result
+
+pytest first red (no `engine_loaders`), vitest 3 red (no window), then green: pytest 430 passed (7 new), vitest 206 passed (4 new), `npm run check` 0 errors / 0 warnings, `npm run build` OK, `ruff check` and `ruff format --check` clean. The window cannot be driven in a browser preview (the mission is picked through the native file dialog), so the component tests are the proof.
 
 ## Blocked by
 

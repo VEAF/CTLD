@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — ctld-tools checks how the mission loads CTLD before installing (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK)
+
+- After you pick the mission, and before anything is written, ctld-tools looks for triggers of the mission that already load a CTLD engine themselves: a DO SCRIPT that mentions `CTLD.lua`, or a DO SCRIPT FILE that includes a file named `CTLD.lua` (its own triggers excepted). With "Configuration only" unticked and such a trigger found, a full install would load the engine twice: a window names the triggers and offers "Configuration only" (the default), "Install anyway" or "Cancel". Nothing is written before your answer, and the box then shows the mode that was written.
+
 ### Added — the skill of CTLD's troops is a setting (FEAT-TROOP-SKILL)
 
 - `troopSkill` (catalogue 2.6.0) sets the AI skill of every troop unit CTLD spawns — unloaded from a helicopter or a vehicle, fast-roped, parachuted (virtual or animated, handed per soldier to ParaSimNative), redeployed after an extraction, or spawned by a script: `Average`, `Good`, `High`, `Excellent`, or `Random` (DCS draws a level for each soldier). ctld-tools offers it among the troop settings; a configuration written before it gets the default. Vehicles, AA systems, JTAC drones and the Fat Cow keep their own levels.

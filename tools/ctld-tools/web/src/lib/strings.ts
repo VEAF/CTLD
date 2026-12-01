@@ -86,6 +86,16 @@ export const EN_STRINGS: Record<string, string> = {
     'Could not reach the CTLD tools service. Close this window and start ctld-tools again; keep the console window open while you work.',
   'web.confirm_discard': 'You have unsaved changes. Discard them?',
 
+  // ── engine loader check (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK) ───
+  'web.loader.cancel': 'Cancel',
+  'web.loader.config_only': 'Configuration only',
+  'web.loader.double.body':
+    'These triggers load a CTLD engine of their own. A full install would load the engine a second time. Install only your configuration, unless you are replacing that engine.',
+  'web.loader.double.title': 'This mission already loads CTLD',
+  'web.loader.file': 'Trigger {trigger} “{name}”: includes the file CTLD.lua',
+  'web.loader.install_anyway': 'Install anyway',
+  'web.loader.script': 'Trigger {trigger} “{name}”: a script that loads CTLD.lua',
+
   // ── version gap ─────────────────────────────────────────────────
   'web.gap.title': 'This config was written for an older CTLD',
   'web.gap.body':

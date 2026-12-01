@@ -4,6 +4,7 @@
     getCatalog,
     getDcsTypes,
     getDefaults,
+    getEngineLoaders,
     getSchema,
     getSounds,
     getValidate,
@@ -21,6 +22,7 @@
     save,
     selectMission,
     type CompletionAddition,
+    type EngineLoader,
     type Finding,
     type SchemaInfo,
     type Snapshot,
@@ -42,6 +44,7 @@
   import StringListEditor from './lib/StringListEditor.svelte'
   import ValidationPanel from './lib/ValidationPanel.svelte'
   import CompletionSummary from './lib/CompletionSummary.svelte'
+  import EngineLoaderPrompt from './lib/EngineLoaderPrompt.svelte'
   import VersionGapPopup from './lib/VersionGapPopup.svelte'
   import ZonesEditor from './lib/ZonesEditor.svelte'
   import { DATA_FAMILY, familyDescription, familyIcon, familyLabel, familyOf } from './lib/families'
@@ -104,6 +107,9 @@
   // Off by default: today's one-click install (engine + sounds + configuration) is unchanged
   // unless the Mission Maker opts into skipping the engine/sounds explicitly.
   let installConfigOnly = $state(false)
+  // FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK: the picked mission and its engine loaders, while the Mission Maker answers
+  // the question the box and the mission raised. Nothing is written until then.
+  let pendingInstall = $state<{ path: string; loaders: EngineLoader[] } | null>(null)
   // Read once at boot: the help panel shows it, and its docs link depends on it.
   let version = $state<ToolVersion | null>(null)
   let helpOpen = $state(false)
@@ -351,22 +357,47 @@
     try {
       const { path } = await openDialog('miz')
       if (!path) return
-      const r = await injectMiz(path, installConfigOnly)
-      error = null
-      injected = true
-      // Report what actually landed in the archive: an install that only says "done" is what sent
-      // Mission Makers checking in the Mission Editor in the first place. A different wording in
-      // config-only mode, since this report never mentions an engine or sounds that weren't
-      // touched.
-      status =
-        (installConfigOnly
-          ? t('web.outcome.injected_config_only', { miz: r.mission, changed: r.changedSettings })
-          : t('web.outcome.injected', { miz: r.mission, version: r.engineVersion ?? '?', changed: r.changedSettings })) +
-        (r.replacedPrevious ? ' ' + t('web.outcome.installed_replaced') : '')
+      // Looked at before anything is written: a full install into a mission that loads its own engine would load it
+      // twice, so the Mission Maker is asked first (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK).
+      const { loaders } = await getEngineLoaders(path)
+      if (!installConfigOnly && loaders.length > 0) {
+        pendingInstall = { path, loaders }
+        return
+      }
+      await runInject(path)
     } catch (e) {
       status = null
       error = hasErrors ? t('web.outcome.inject_blocked') : String(e)
     }
+  }
+
+  /** The Mission Maker's answer: `null` cancels (nothing written); otherwise the box takes the chosen mode. */
+  async function answerInstall(configOnly: boolean | null) {
+    const pending = pendingInstall
+    pendingInstall = null
+    if (!pending || configOnly === null) return
+    installConfigOnly = configOnly
+    try {
+      await runInject(pending.path)
+    } catch (e) {
+      status = null
+      error = hasErrors ? t('web.outcome.inject_blocked') : String(e)
+    }
+  }
+
+  async function runInject(path: string) {
+    const r = await injectMiz(path, installConfigOnly)
+    error = null
+    injected = true
+    // Report what actually landed in the archive: an install that only says "done" is what sent
+    // Mission Makers checking in the Mission Editor in the first place. A different wording in
+    // config-only mode, since this report never mentions an engine or sounds that weren't
+    // touched.
+    status =
+      (installConfigOnly
+        ? t('web.outcome.injected_config_only', { miz: r.mission, changed: r.changedSettings })
+        : t('web.outcome.injected', { miz: r.mission, version: r.engineVersion ?? '?', changed: r.changedSettings })) +
+      (r.replacedPrevious ? ' ' + t('web.outcome.installed_replaced') : '')
   }
 
   async function doSelectMission() {
@@ -530,6 +561,10 @@
 
 {#if gap}
   <VersionGapPopup {gap} {labelOf} onclose={() => (gap = null)} />
+{/if}
+
+{#if pendingInstall}
+  <EngineLoaderPrompt loaders={pendingInstall.loaders} onchoose={answerInstall} />
 {/if}
 
 {#if helpOpen}
