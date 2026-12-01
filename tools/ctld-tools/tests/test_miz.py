@@ -6,7 +6,7 @@ from ctld_tools.miz import MARKER, inject_userconfig, read_mission, zone_names
 from ctld_tools.vendor import luadata
 
 REPO = Path(__file__).resolve().parents[3]
-MIZ = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"  # frozen copy: see conftest.py
 
 
 def test_injects_mission_start_trigger_at_rank1(tmp_path):

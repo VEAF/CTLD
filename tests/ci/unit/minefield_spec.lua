@@ -11,12 +11,15 @@ if not _thisFile then _thisFile = "" end  -- relative path: cwd is repo root
 -- ─────────────────────────────────────────────────────────────
 describe("mineFieldScene", function()
 
+    local dictionaries
+
     -- Load the scene file once before any test.
     -- CTLDSceneManager, CTLDObjectRegistry and CTLDPlayerManager
     -- are already available via tests/helpers/loader.lua.
     setup(function()
         -- Reset singleton so scene registration is clean
         _smInstance = nil
+        dictionaries = ctldTestSettings.borrowDictionaries()   -- the scene file writes its labels in every language
         dofile(_thisFile .. "src/scenes/CTLD_mineFieldScene.lua")
     end)
 
@@ -106,4 +109,6 @@ describe("mineFieldScene", function()
 
     end)
 
+    -- Last in the block: tools/lua-test runs a teardown where it is declared, busted at the end of the block.
+    teardown(function() dictionaries:restore() end)
 end)

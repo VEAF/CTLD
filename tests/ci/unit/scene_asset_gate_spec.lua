@@ -54,12 +54,14 @@ describe("scene asset hard-gate", function()
     local myModels     -- the built-in scene models (captured, not the polluted _models)
     local sceneDescs   -- label → descriptor, contributed by the scenes (both sources)
     local known        -- datamine ∪ ⋃ scene.modTypes
+    local dictionaries
 
     setup(function()
         ctld.i18n = ctld.i18n or {}
         for _, lang in ipairs({ "en", "fr", "es", "ko" }) do
             ctld.i18n[lang] = ctld.i18n[lang] or {}
         end
+        dictionaries = ctldTestSettings.borrowDictionaries()   -- the scene files write their labels in every language
 
         local reg = CTLDObjectRegistry
         local sm  = CTLDSceneManager.getInstance()
@@ -146,4 +148,6 @@ describe("scene asset hard-gate", function()
         assert.equals("grp: TYPO_NOT_STOCK", bad[1])
     end)
 
+    -- Last in the block: tools/lua-test runs a teardown where it is declared, busted at the end of the block.
+    teardown(function() dictionaries:restore() end)
 end)

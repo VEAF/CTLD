@@ -62,6 +62,12 @@ guard**: the committed round-trip reference `tests/ci/data/config_defaults.json`
 `ctld-tools gen`) must equal a fresh emit from the YAML. The busted suite then checks the Lua
 `CTLDConfig.parseYAML` reproduces that oracle — two independent parsers agreeing.
 
+**The ctld-tools tests use their own copy of the mission.** `tools/ctld-tools/tests/data/mission_fixture.miz` is a
+frozen copy of `missions/Test_CTLDNEXT_01.miz` as committed; every installation, injection and completion test starts
+from it. The dev mission stays the live-test mission and can be re-exported at will (engine, sounds) without changing
+a test result. Change the copy only through a deliberate commit; `test_no_shared_mission.py` fails when a test refers
+to the `missions/` folder.
+
 **Catalogue version rule.** The catalogue carries a version tag (`configVersion` in `src/CTLD_config.yaml`,
 independent of the CTLD release number). ctld-tools reads the tag of a configuration it opens to tell a field the
 Mission Maker removed from one the configuration simply predates, and completes only the latter. So **adding or
@@ -96,6 +102,20 @@ busted tests/ci/functional/
 
 # Run a single spec
 busted tests/ci/functional/troop_manager_spec.lua
+
+# Run the whole suite in reverse file order (as CI does after the coverage run)
+busted $(find tests/ci -name '*_spec.lua' | sort -r)
+```
+
+Every spec runs in one process and shares its state: the live settings table, the translation dictionaries, the
+singletons. A spec that changes a shared setting borrows it with `ctldTestSettings.borrow(...)` and gives it back
+with `restore()`; a spec that loads a scene file (which writes its labels into every language) does the same with
+`ctldTestSettings.borrowDictionaries()` (both in `tests/ci/helpers/settings.lua`). A spec that leaves something
+changed breaks the specs after it in one order only, so CI runs the suite twice: in file order with coverage, then in
+reverse file order. On Windows, build the reversed file list in PowerShell:
+
+```powershell
+$files = Get-ChildItem -Recurse -Filter *_spec.lua tests\ci | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length + 1) -replace '\\','/' }; [array]::Reverse($files); busted @files
 ```
 
 ### When busted will not install
@@ -156,7 +176,7 @@ can be triggered manually. Four independent jobs:
 | `lua-lint` | `ubuntu-latest` | Parse-checks every `src/**/*.lua` with `luac5.1 -p` — catches Lua 5.2+ constructs (`goto`, `<const>`, integer suffixes…) invalid in DCS |
 | `gitleaks` | `ubuntu-latest` | Secret scan over the full history (config in `.gitleaks.toml`) |
 | `build` | `windows-latest` | Runs `merge_CTLD.ps1`, verifies `CTLD.lua` is non-empty, uploads it as an artifact |
-| `busted` | `ubuntu-latest` | Runs the suite with coverage and enforces the coverage ratchet |
+| `busted` | `ubuntu-latest` | Runs the suite with coverage and enforces the coverage ratchet, then runs it again in reverse file order |
 
 Releases are handled by a separate workflow (`.github/workflows/release.yml`), not by this one.
 

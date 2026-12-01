@@ -142,7 +142,7 @@ describe("the skill of CTLD's troops during the mission (FEAT-TROOP-SKILL)", fun
     end)
 
     it("a group spawned by a script records its level, as every troop group CTLD spawns", function()
-        -- its own template: the configured ones may have been emptied by another spec
+        -- its own template, so the case does not depend on the configured ones
         assert.is_true(tm:createLoadableGroup({ name = "Skill Squad", composition = { inf = 4 } }))
         assert.is_true(tm:spawnGroupAtPoint("blue", 4, { x = 0, y = 0, z = 0 }, 0))
         tm:setTroopSkill("Average")

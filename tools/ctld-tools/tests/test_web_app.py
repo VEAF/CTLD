@@ -14,7 +14,7 @@ client = TestClient(app)
 #: no shared helper exists, so the convention is one constant per file rather than the path
 #: recomputed at each use.
 REPO = Path(__file__).resolve().parents[3]
-MIZ = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"  # frozen copy: see conftest.py
 
 SAMPLE = """\
 configVersion: "1.0.0"
@@ -456,7 +456,7 @@ def test_inject_into_miz(pristine_miz, tmp_path):
 def test_inject_config_only_writes_only_the_configuration(tmp_path):
     import shutil
 
-    src_miz = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+    src_miz = MIZ
     miz = tmp_path / "out.miz"
     shutil.copy(src_miz, miz)
     client.post("/api/catalog/load-default")
@@ -475,7 +475,7 @@ def test_inject_config_only_ignores_an_unavailable_customised_sound(tmp_path):
     never block it — but the same setup still blocks a full install, unchanged."""
     import shutil
 
-    src_miz = REPO / "missions" / "Test_CTLDNEXT_01.miz"
+    src_miz = MIZ
     miz = tmp_path / "out.miz"
     shutil.copy(src_miz, miz)
     client.post("/api/catalog/load-default")
