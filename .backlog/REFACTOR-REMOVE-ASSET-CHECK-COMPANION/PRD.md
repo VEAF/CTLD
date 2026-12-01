@@ -1,6 +1,6 @@
 # REFACTOR-REMOVE-ASSET-CHECK-COMPANION — retire the dev-time asset-check companion
 
-**Status:** ⬜ ready — decisions taken in the grill of 2026-12-01 (below).
+**Status:** ✅ merged (PR #354) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: formalizes the `dev/roadmap.md` entry "ctld-tools — dépréciation du companion asset-check" (decided on 2026-07-20 to come as a separate lot).
 
