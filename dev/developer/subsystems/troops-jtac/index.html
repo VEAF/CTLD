@@ -2556,19 +2556,26 @@ event would falsely trigger <code>killJTAC()</code> on a JTAC that is actually b
 <p><code>parachuteTroops()</code> has two ways to land a group (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md">ADR 0030</a>).
 The <strong>animated troop parachute</strong> needs the <a href="https://github.com/FullGas1/ParaSim/releases">ParaSim mod</a>
 (ParaSimNative 0.3 or later) on the server; without it, the <strong>virtual troops parachute</strong> runs as before.</p>
+<p><strong>Where the code lives.</strong> Everything that knows the mod is in the module <code>CTLDParaSim</code> (<code>src/CTLD_paraSim.lua</code>),
+a concrete adapter with three functions: <code>isReady()</code> (<code>true</code>, or <code>false</code> and the reason), <code>descentRate()</code> and
+<code>parachuteGroup(aircraftName, group, onGroupLanded)</code>. The troop manager keeps what is CTLD's: unit names, JTAC, the
+hold, the messages, the events and the handling after landing. A change of ParaSim's contract changes only that
+module. It is not a CTLD plugin, for the reasons recorded in ADR 0030.</p>
 <ul>
-<li><strong>Usable?</strong> <code>_paraSimUsable()</code> checks, at drop time, that <code>ParaSimNative</code> exists, that its version is 0.3 or more,
-  and that <code>ParaSimNative.ready()</code> answers <code>true</code>. Never at load time: the mod's hook injects it at the end of the
-  mission load, possibly after CTLD started. A positive answer is kept for the mission; a negative one is not.
-  <code>_noteParaSimUnused()</code> writes why, once per mission, at INFO.</li>
-<li><strong>Hand-over</strong> (<code>_parachuteAnimated()</code>): <code>ParaSimNative.dropGroup(aircraftUnitName, group, opts)</code> with
-  <code>group = { name, countryId, units }</code>. The name is CTLD's unique group name; each unit carries its real type and
-  its final name (<code>JTAC-</code> / <code>SVNT-</code> prefixes kept); the mortar's servant has <code>besidePrevious = true</code> (it does not
-  jump and is recreated 1 m from its mortar). The call is protected: a refusal (<code>nil, message</code>) or an error falls
-  back to the virtual troops parachute before the group leaves <code>_inTransit</code>.</li>
+<li><strong>Ready?</strong> <code>CTLDParaSim.isReady()</code> checks, at drop time, that <code>ParaSimNative</code> exists, that its version is 0.3 or
+  more, and that <code>ParaSimNative.ready()</code> answers <code>true</code>. Never at load time: the mod's hook injects it at the end of
+  the mission load, possibly after CTLD started. A positive answer is kept for the mission (<code>CTLDParaSim.reset()</code>
+  forgets it); a negative one is not. The troop manager's <code>_noteParaSimUnused()</code> writes why, once per mission, at INFO.</li>
+<li><strong>Hand-over</strong> (<code>_parachuteAnimated()</code>, then <code>CTLDParaSim.parachuteGroup()</code>, which calls
+  <code>ParaSimNative.dropGroup(aircraftUnitName, group, opts)</code>), with <code>group = { name, countryId, units }</code>. The name is
+  CTLD's unique group name; each unit carries its real type and its final name (<code>JTAC-</code> / <code>SVNT-</code> prefixes kept); the
+  mortar's servant has <code>besidePrevious = true</code> (it does not jump and is recreated 1 m from its mortar). The call is
+  protected: a refusal (<code>nil, message</code>) or an error falls back to the virtual troops parachute before the group
+  leaves <code>_inTransit</code>.</li>
 <li><strong>During the descent</strong> each soldier is already a ground unit under its final name. The announcement uses
-  <code>ParaSimNative.DESCENT_RATE</code> (about 4.3 m/s); <code>parachuteDescentRateTroops</code> is the virtual parachute's.</li>
-<li><strong>The signal</strong> (<code>opts.onGroupLanded(result)</code>, handled by <code>_onAnimatedParachuteLanded()</code>): ParaSim has recreated
+  <code>CTLDParaSim.descentRate()</code>, ParaSim's <code>DESCENT_RATE</code> (about 4.3 m/s); <code>parachuteDescentRateTroops</code> is the virtual
+  parachute's.</li>
+<li><strong>The signal</strong> (<code>opts.onGroupLanded(result)</code>, read by <code>CTLDParaSim</code> and handled by <code>_onAnimatedParachuteLanded()</code>): ParaSim has recreated
   the group under its name, each unit at its own landing point; the units are new DCS objects, looked up by name.
   CTLD registers the dropped group and its template, starts the JTAC laser, gives the dropped-group order from the
   first landing point, and publishes <code>OnTroopsParachuteLanded</code> with the real points. With no group recreated, it

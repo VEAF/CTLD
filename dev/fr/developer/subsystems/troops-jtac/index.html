@@ -2556,19 +2556,27 @@ est décalé de +1 s et se contente de re-sonder.</p>
 <p><code>parachuteTroops()</code> a deux façons de poser un groupe (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md">ADR 0030</a>).
 Le <strong>parachutage animé des troupes</strong> demande le <a href="https://github.com/FullGas1/ParaSim/releases">mod ParaSim</a>
 (ParaSimNative 0.3 ou plus) sur le serveur ; sans lui, le <strong>parachutage virtuel des troupes</strong> fonctionne comme avant.</p>
+<p><strong>Où vit le code.</strong> Tout ce qui connaît le mod est dans le module <code>CTLDParaSim</code> (<code>src/CTLD_paraSim.lua</code>), un
+adaptateur concret à trois fonctions : <code>isReady()</code> (<code>true</code>, ou <code>false</code> et la raison), <code>descentRate()</code> et
+<code>parachuteGroup(aircraftName, group, onGroupLanded)</code>. Le gestionnaire de troupes garde ce qui est à CTLD : les noms
+d'unités, le JTAC, la soute, les messages, les événements et le traitement après l'atterrissage. Un changement du
+contrat de ParaSim ne change que ce module. Ce n'est pas un plugin CTLD, pour les raisons notées dans l'ADR 0030.</p>
 <ul>
-<li><strong>Utilisable ?</strong> <code>_paraSimUsable()</code> vérifie, au moment du largage, que <code>ParaSimNative</code> existe, que sa version vaut
+<li><strong>Prêt ?</strong> <code>CTLDParaSim.isReady()</code> vérifie, au moment du largage, que <code>ParaSimNative</code> existe, que sa version vaut
   0.3 ou plus, et que <code>ParaSimNative.ready()</code> répond <code>true</code>. Jamais au chargement : le hook du mod l'injecte à la fin
-  du chargement de la mission, parfois après le démarrage de CTLD. Une réponse positive est gardée pour la mission,
-  une réponse négative non. <code>_noteParaSimUnused()</code> écrit pourquoi, une fois par mission, en INFO.</li>
-<li><strong>Passation</strong> (<code>_parachuteAnimated()</code>) : <code>ParaSimNative.dropGroup(aircraftUnitName, group, opts)</code> avec
-  <code>group = { name, countryId, units }</code>. Le nom est le nom de groupe unique de CTLD ; chaque unité porte son vrai type
-  et son nom définitif (préfixes <code>JTAC-</code> / <code>SVNT-</code> conservés) ; le servant du mortier a <code>besidePrevious = true</code> (il
-  ne saute pas et est recréé à 1 m de son mortier). L'appel est protégé : un refus (<code>nil, message</code>) ou une erreur
-  retombe sur le parachutage virtuel avant que le groupe quitte <code>_inTransit</code>.</li>
+  du chargement de la mission, parfois après le démarrage de CTLD. Une réponse positive est gardée pour la mission
+  (<code>CTLDParaSim.reset()</code> l'oublie), une réponse négative non. <code>_noteParaSimUnused()</code>, dans le gestionnaire de
+  troupes, écrit pourquoi, une fois par mission, en INFO.</li>
+<li><strong>Passation</strong> (<code>_parachuteAnimated()</code>, puis <code>CTLDParaSim.parachuteGroup()</code>, qui appelle
+  <code>ParaSimNative.dropGroup(aircraftUnitName, group, opts)</code>), avec <code>group = { name, countryId, units }</code>. Le nom est le
+  nom de groupe unique de CTLD ; chaque unité porte son vrai type et son nom définitif (préfixes <code>JTAC-</code> / <code>SVNT-</code>
+  conservés) ; le servant du mortier a <code>besidePrevious = true</code> (il ne saute pas et est recréé à 1 m de son mortier).
+  L'appel est protégé : un refus (<code>nil, message</code>) ou une erreur retombe sur le parachutage virtuel avant que le
+  groupe quitte <code>_inTransit</code>.</li>
 <li><strong>Pendant la descente</strong>, chaque soldat est déjà une unité au sol sous son nom définitif. L'annonce utilise
-  <code>ParaSimNative.DESCENT_RATE</code> (environ 4,3 m/s) ; <code>parachuteDescentRateTroops</code> est celle du parachutage virtuel.</li>
-<li><strong>Le signal</strong> (<code>opts.onGroupLanded(result)</code>, traité par <code>_onAnimatedParachuteLanded()</code>) : ParaSim a recréé le
+  <code>CTLDParaSim.descentRate()</code>, le <code>DESCENT_RATE</code> de ParaSim (environ 4,3 m/s) ; <code>parachuteDescentRateTroops</code> est
+  celle du parachutage virtuel.</li>
+<li><strong>Le signal</strong> (<code>opts.onGroupLanded(result)</code>, lu par <code>CTLDParaSim</code> et traité par <code>_onAnimatedParachuteLanded()</code>) : ParaSim a recréé le
   groupe sous son nom, chaque unité à son propre point d'atterrissage ; ce sont de nouveaux objets DCS, retrouvés
   par leur nom. CTLD inscrit le groupe déposé et son modèle, démarre le laser du JTAC, donne l'ordre de groupe
   déposé depuis le premier point d'atterrissage, et publie <code>OnTroopsParachuteLanded</code> avec les vrais points. Sans
