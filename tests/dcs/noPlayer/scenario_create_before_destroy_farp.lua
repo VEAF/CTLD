@@ -173,8 +173,11 @@ if not scene then
 end
 
 poll(function()
+    -- Laid out, not just started: a FARP still laying out is not packed (FIX-FARP-PACK-DURING-LAYOUT).
     for _, sc in pairs(sm._active) do
-        if sc._modelName == "Countryside FARP" and sc._params and sc._params.player == MOCK then return true end
+        if sc._modelName == "Countryside FARP" and sc._params and sc._params.player == MOCK and sc._completed then
+            return true
+        end
     end
     return false
 end, function()
