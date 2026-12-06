@@ -1,22 +1,37 @@
-# REFACTOR-PARASIM-MODULE — the ParaSimNative integration in a module of its own
+# REFACTOR-PARASIM-MODULE
+
+**Status:** merged (PR #346). Compacted from `REFACTOR-PARASIM-MODULE/` on 2026-12-06; the ticket files live on in git history.
+
+Asked by the user after FEAT-PARASIM-PARADROP: should ParaSim have been a CTLD plugin? No (ADR 0030, alternatives), but the ParaSim code mixed into the troop manager moves into its own module, `CTLDParaSim` (`isReady`, `descentRate`, `parachuteGroup`), with no behaviour change.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-move-into-ctldparasim` | ✅ done (PR #346) (PR #346) | 01 — Move the ParaSim code into the CTLDParaSim module |
+| `02-replay-stage-a` | ✅ done (PR #346) (PR #346) | 02 — Replay stage A in game |
+
+## PRD
+
+## REFACTOR-PARASIM-MODULE — the ParaSimNative integration in a module of its own
 
 **Status:** ✅ done (PR #346) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: asked by the user after FEAT-PARASIM-PARADROP (PR #336, ADR 0030). Pure refactor: no behaviour change.
 
-## Problem Statement
+### Problem Statement
 
 The animated troop parachute hands a pilot's troop group to the ParaSimNative mod. Everything that knows the mod — whether it is present, its version, whether it is ready, the call that hands the group over, its descent rate, the signal it sends when the group is down — is mixed into the troop manager, among CTLD's own handling of the drop (about 140 lines). The troop manager therefore knows the mod's global name, its version numbers and the fields of its contract.
 
 The user asked whether this should have been a CTLD plugin instead. It should not: the existing parachute effect hook cannot replace the spawn, so a plugin would need a new extension point for a single provider; the mission maker would have to load one more script, against the automatic activation decided in ADR 0030; and the handling after landing belongs to CTLD. But the mixing has a cost: a change of ParaSim's contract means editing the troop manager, and the boundary between "what the mod does" and "what CTLD does" can only be read from the code.
 
-## Solution
+### Solution
 
 Everything that knows ParaSim moves into a module of its own, behind a small interface of three functions: is ParaSim ready (and if not, why), what is its descent rate, and parachute this group from this aircraft. The troop manager keeps everything that is CTLD's: the names of the units, the JTAC, the hold, the announcement, the events and the whole handling after landing.
 
 Nothing changes in game: pilots, mission makers and scripts see exactly the same behaviour, messages, log lines and events. The module is concrete — an adapter to this mod, not a generic provider system — and is ready to move into a plugin if a second provider ever appears.
 
-## User Stories
+### User Stories
 
 1. As a CTLD developer, I want everything that knows ParaSim in one module, so that I can read the mod's contract in one place.
 2. As a CTLD developer, I want the troop manager to contain no ParaSim name, version or contract field, so that it only describes CTLD's own behaviour.
@@ -37,7 +52,7 @@ Nothing changes in game: pilots, mission makers and scripts see exactly the same
 17. As a CTLD developer reading the developer documentation, I want to be told where the ParaSim code lives and what it exposes, so that I find it at once.
 18. As a future reader of ADR 0030, I want the plugin alternative recorded with the reasons it was rejected, so that the question is not reopened without them.
 
-## Implementation Decisions
+### Implementation Decisions
 
 - **Boundary.** Into the module: ParaSim's presence (its global), its version (0.3 or later), its readiness (its own readiness function, protected) and the cache that keeps a positive answer for the mission; the call that hands the group over, protected, and the reading of its answer (accepted, or refused with the reason — a raising call is a refusal); the descent rate (the mod's own value, 4.3 m/s when absent); the reading of the landing signal. In the troop manager: the units' final names (`JTAC-` and `SVNT-` prefixes) and the servant placed beside its mortar; the JTAC found by its logical slot (servants not counted); the group leaving the hold, the menu refresh, the announcement and the troops-deployed event; everything after landing (registration of the dropped group and its template, the JTAC laser, the dropped-group order, the parachute-landed event, the "troops lost" message and its warning); and the once-per-mission INFO line saying why the virtual troops parachute is used, which is CTLD's decision, the module giving the reason.
 - **Interface** (names chosen by the user):
@@ -49,19 +64,19 @@ Nothing changes in game: pilots, mission makers and scripts see exactly the same
 - **ADR 0030.** One line in its alternatives: the CTLD plugin, rejected, with the reasons, and the module as the outcome (already written on the branch).
 - **CHANGELOG.** No entry: nothing changes for pilots or mission makers; the pull request carries the `skip-changelog` label.
 
-## Testing Decisions
+### Testing Decisions
 
 - **A good test** observes behaviour: what is handed over to the mod, the hold, the announcement, the handling after landing, the fallbacks and their log line. It never inspects the module's internals.
 - **Seam, unchanged:** the troop manager's parachute path in busted, against a fake global ParaSimNative (the existing animated parachute specs, 15 cases). They keep all their assertions. Their only change is a reset of the module's readiness cache before each case: the cache used to live on the troop manager, recreated for each case, and at module level it would leak from one case to the next. That line is written first and fails because the module does not exist yet; the move makes it pass. Full suite and luacheck green.
 - **Live:** the existing animated parachute scenario resets the readiness cache and the once-per-mission note in three places; the cache reset now goes through the module, the note reset stays on the troop manager. Stage A (the animated drop, 13 checks, about 3 minutes) is replayed once on the new build, the user present and the mission reloaded; stages B and C (ParaSim absent, not ready) are covered by busted.
 
-## Out of Scope
+### Out of Scope
 
 - Any behaviour change.
 - A CTLD plugin, or a registry of parachute providers.
 - The virtual troops parachute and the parachute effect hook.
 - Crates and whole vehicles.
 
-## Further Notes
+### Further Notes
 
 - Lot ID `REFACTOR-PARASIM-MODULE`, branch `feature/REFACTOR-PARASIM-MODULE`.

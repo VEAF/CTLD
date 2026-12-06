@@ -1,10 +1,26 @@
-# FEAT-TROOP-SKILL — the AI skill of CTLD's troops, set by the mission maker and changeable during the mission
+# FEAT-TROOP-SKILL
+
+**Status:** merged (PR #348). Compacted from `FEAT-TROOP-SKILL/` on 2026-12-06; the ticket files live on in git history.
+
+The AI skill of CTLD's troops was fixed in code and inconsistent (v1 Excellent, v2 registry High, parachutes random by omission, march rebuild High). A ctld-tools setting `troopSkill` (default Excellent, v1 parity), a runtime `setTroopSkill` for the groups to come, and a level that travels with each group.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-troop-skill-setting` | ✅ done (PR #348) | 01 — The `troopSkill` setting, applied to every troop CTLD spawns |
+| `02-set-troop-skill-and-group-skill` | ✅ done (PR #348) | 02 — `setTroopSkill`, and the skill that travels with the group |
+| `03-live-smoke` | ✅ done (PR #348) | 03 — Live smoke test |
+
+## PRD
+
+## FEAT-TROOP-SKILL — the AI skill of CTLD's troops, set by the mission maker and changeable during the mission
 
 **Status:** ✅ merged (PR #348) — decisions taken in the grill of 2026-12-01 (below); live smoke PASS 6/6.
 
 No GitHub issue: follows the skill limit found in FEAT-IMMOBILE-TYPES-MARCH (PR #347) and the user's engine investigation of 2026-12-01. Formalizes the skill part of the `dev/roadmap.md` entry "Besoins non couverts par l'API de mission".
 
-## Problem Statement
+### Problem Statement
 
 The AI skill of the troops CTLD spawns is fixed in the code, and not even consistent:
 
@@ -15,13 +31,13 @@ The AI skill of the troops CTLD spawns is fixed in the code, and not even consis
 
 A mission maker cannot choose how good CTLD's troops are, nor change it while the mission runs.
 
-## Solution
+### Solution
 
 A setting, `troopSkill`, editable in ctld-tools, sets the skill of every troop unit CTLD spawns: `Average`, `Good`, `High`, `Excellent`, or `Random` (DCS draws a level per soldier). Its default is `Excellent`, as in CTLD v1. A mission script can change it during the mission with one call; the groups that appear after the call get the new level, those already in the field keep theirs.
 
 CTLD remembers the skill it gave each troop group, so a group keeps its level for its whole life: when the march rebuilds it, and when a pilot extracts it and drops it again.
 
-## User Stories
+### User Stories
 
 1. As a mission maker, I want to set the skill of CTLD's troops in ctld-tools, so that I can tune a mission's difficulty.
 2. As a mission maker, I want a choice among `Average`, `Good`, `High`, `Excellent` and `Random`, so that I use the levels DCS knows.
@@ -46,7 +62,7 @@ CTLD remembers the skill it gave each troop group, so a group keeps its level fo
 21. As a CTLD developer, I want the catalogue version raised with its shape file, so that ctld-tools completes an older configuration with the new key.
 22. As the project owner, I want to be able to confirm the real level in game with my own engine probe, since a mission script cannot read it.
 
-## Implementation Decisions
+### Implementation Decisions
 
 - **The setting `troopSkill`** in the catalogue: a parameter with the values `Average`, `Good`, `High`, `Excellent`, `Random`; default `Excellent`. A catalogue change: the catalogue version is raised and a shape file added (as `CLAUDE.md` requires); the ctld-tools schema gives it a family, its list of values and a description in English and French. Missing from a mission's configuration, it takes the default, like every parameter.
 - **Default `Excellent`, a requested behaviour change** for existing missions without the key: the object registry's troops go from `High` to `Excellent`, parachuted troops from a random level per soldier to `Excellent`, the march rebuild from `High` to `Excellent`. It restores CTLD v1's level.
@@ -57,21 +73,21 @@ CTLD remembers the skill it gave each troop group, so a group keeps its level fo
 - **CHANGELOG:** *Added* (the setting and the function) and *Changed* (the default level of CTLD's troops is `Excellent`; parachuted troops are no longer drawn at random).
 - **Roadmap:** the entry on needs the mission API does not cover is updated: the skill need is covered for CTLD's own groups (recorded at spawn); the engine getter stays relevant only for groups spawned by other scripts.
 
-## Testing Decisions
+### Testing Decisions
 
 - **A good test** checks what CTLD asks of DCS and of ParaSimNative: the skill written in each unit it spawns or hands over, and the log lines. The real level cannot be read from a mission.
 - **Seams (busted, tests first, failing for the right reason):** the object registry's troop spawn; the troop manager's parachute paths, virtual and animated (against the existing fake ParaSimNative); the march rebuild (the existing fake world of the march specs); the extraction and redeploy path. Cases: the current `troopSkill` in every one of them; `setTroopSkill` changing the next groups, refusing an unknown value, leaving the groups in the field alone; an extracted and redeployed group keeping its level; a configuration without the key giving `Excellent`. The existing specs pass, adjusted only where they assert the former fixed `High`.
 - **Catalogue:** the ctld-tools tests (catalogue version, shape file, schema coverage).
 - **Live:** a light smoke test in game — the setting loads, `setTroopSkill` answers, a group appears. The level itself cannot be checked from the mission; the user may confirm it with his own engine probe (outside every repository).
 
-## Out of Scope
+### Out of Scope
 
 - Vehicles, AA systems, JTAC drones, the Fat Cow, beacons.
 - Reading the real skill from the engine.
 - A per-coalition level.
 - Keeping a level set at runtime across a mission restart.
 
-## Further Notes
+### Further Notes
 
 - Lot ID `FEAT-TROOP-SKILL`, branch `feature/FEAT-TROOP-SKILL`.
 - CTLD v1 gave troop units `Excellent`; v2 had moved to `High` with no recorded decision. This lot restores `Excellent` as the default, as the user decided.

@@ -1,10 +1,26 @@
-# FEAT-PARASIM-PARADROP — troops parachuted by a pilot really jump and descend, through the ParaSimNative mod
+# FEAT-PARASIM-PARADROP
+
+**Status:** merged (PR #336). Compacted from `FEAT-PARASIM-PARADROP/` on 2026-12-06; the ticket files live on in git history.
+
+Requested by the user: a pilot's troop parachute was entirely virtual, nothing seen in the sky. With the ParaSimNative mod (0.3.0+) on the server, the soldiers really jump and descend under their final names, and ParaSim recreates the group under its original identity where they landed (ADR 0030); CTLD then does on the ground what it did before. Without the mod, the virtual troops parachute is unchanged. Every doc page links the mod's download page.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-hand-the-group-to-parasim` | ✅ done (PR #336) (PR #336) | 01 — Hand the parachuted group to ParaSimNative, act on its signal, fall back otherwise |
+| `02-document-the-animated-troop-parachute` | ✅ done (PR #336) (PR #336) | 02 — Document the animated troop parachute, with the ParaSim download link everywhere |
+| `03-live-check` | ✅ done (PR #336) (PR #336) | 03 — Live check in DCS with ParaSimNative 0.3.0 |
+
+## PRD
+
+## FEAT-PARASIM-PARADROP — troops parachuted by a pilot really jump and descend, through the ParaSimNative mod
 
 **Status:** ✅ done (PR #336) — decisions taken in the grill of 2026-11-30, recorded in [ADR 0030](../../dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md) and in the `Virtual troops parachute` and `Animated troop parachute` terms of `CONTEXT.md`.
 
 No GitHub issue: requested by the user. Provider: the ParaSimNative mod (repository `FullGas1/ParaSim`).
 
-## Problem Statement
+### Problem Statement
 
 When a pilot parachutes a troop group (F10 **Parachute Troops**, **Parachute All**, or one group from the per-group submenu), nothing is seen in the sky. CTLD's troop parachute is entirely virtual:
 
@@ -17,7 +33,7 @@ What CTLD does on the ground is correct: a unique group name, the `JTAC-` and `S
 
 This is the only path that parachutes troops: AI transports never parachute, and the drop mode of an AI zone only applies to landed drops.
 
-## Solution
+### Solution
 
 When the ParaSimNative mod is installed on the server, in a version that keeps the group's identity, a pilot's troop parachute becomes the **animated troop parachute**:
 
@@ -30,7 +46,7 @@ When the mod is absent, too old or not working, nothing changes: CTLD does its *
 
 Everywhere CTLD is documented, the reader learns that the ParaSim mod must be installed on the server to see the paratroopers under canopy, with a link to its download page.
 
-## User Stories
+### User Stories
 
 1. As a pilot, I want to see my troops jump from my aircraft when I parachute them, so that the drop looks like one.
 2. As a pilot, I want to see them descend under canopy and land scattered, so that I can judge where they came down.
@@ -57,7 +73,7 @@ Everywhere CTLD is documented, the reader learns that the ParaSim mod must be in
 23. As a maintainer, I want the existing virtual troops parachute covered by its current tests unchanged, so that the fallback stays exactly as it is.
 24. As a maintainer, I want a live scenario that drops a mixed group from an AI transport far from the player, and checks the fallback cases, so that the integration is verified in the game before the pull request.
 
-## Implementation Decisions
+### Implementation Decisions
 
 - **The animated troop parachute is ParaSimNative's** (ADR 0030). ParaSim owns the whole drop, as if the original group had always existed before, during and after it.
 - **What CTLD hands over at the drop:**
@@ -89,7 +105,7 @@ Everywhere CTLD is documented, the reader learns that the ParaSim mod must be in
 - **The download link, everywhere CTLD is consulted.** Every one of these places says that the ParaSim mod must be installed on the server to see the paratroopers animated under canopy, and links to its download page, `https://github.com/FullGas1/ParaSim/releases`.
 - **Recorded with the lot:** ADR 0030, the two glossary terms, and two roadmap entries (AI transports that parachute groups onto a point and then an objective; the mortar and the JTAC that do not follow a group's route).
 
-## Testing Decisions
+### Testing Decisions
 
 - **A good test** observes what CTLD hands over to the mod, what the pilot reads, what exists on the ground, and which CTLD events fire. It does not look at internals.
 - **Seam.** The troop manager's parachute path, in the existing parachute and dropped-group specs, with a **double of the ParaSimNative contract**: a fake mod with a version, a readiness answer and a descent rate, whose drop call records what it was given and lets the test play the signal with chosen results.
@@ -106,7 +122,7 @@ Everywhere CTLD is documented, the reader learns that the ParaSim mod must be in
   - everything is cleaned up at the end;
   - plus a visual check by the user from his own aircraft, which a script cannot judge.
 
-## Out of Scope
+### Out of Scope
 
 - Implementing ParaSim's side: a separate project, with its own repository, session and release.
 - Crates and whole vehicles: they keep their own parachute.
@@ -116,7 +132,7 @@ Everywhere CTLD is documented, the reader learns that the ParaSim mod must be in
 - Returning soldiers who could not jump to the hold.
 - Visual effects through the parachute-effect hook.
 
-## Further Notes
+### Further Notes
 
 - **The download link.** The `FullGas1/ParaSim` repository was made **public** by the user on 2026-11-30, so the link to its download page works for every reader of CTLD's documentation.
 - **ParaSim 0.3.0 is released** (2026-11-30, release `v0.3.0`, commit `fb5d0c4` of the ParaSim repository), and holds the contract handed over. Its `docs/INTEGRATION.md` is the reference for the names; they are the proposed ones: `dropGroup(aircraftUnitName, group, opts)` in original group mode when `group.name` is given, `opts.onGroupLanded(result)`, the DCS event `ParaSimNative.EVENT_GROUP_LANDED` (8800), `ready()`, `version` `'0.3.0'`, `DESCENT_RATE` 4.3. Points of that release this lot must respect:
