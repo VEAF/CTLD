@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [2.2.0] — 2026-12-06
 
 ### Added — ctld-tools checks every DCS type a mission's configuration names (REFACTOR-REMOVE-ASSET-CHECK-COMPANION)
 
