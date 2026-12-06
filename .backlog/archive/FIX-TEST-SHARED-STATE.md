@@ -1,21 +1,36 @@
-# FIX-TEST-SHARED-STATE — tests that depend on state they do not own
+# FIX-TEST-SHARED-STATE
+
+**Status:** merged (PR #349). Compacted from `FIX-TEST-SHARED-STATE/` on 2026-12-06; the ticket files live on in git history.
+
+ctld-tools tests read the developer's working mission (red locally after a re-export, green in CI); busted specs leak settings (12 failures in reverse order). A frozen mission copy for ctld-tools + a guard test; leaking specs borrow their settings; CI also runs busted in reverse order.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-ctld-tools-frozen-mission` | ✅ done (PR #349) | 01 — The ctld-tools tests start from a frozen copy of the mission |
+| `02-busted-specs-give-settings-back` | ✅ done (PR #349) | 02 — The busted specs give back the settings they change, and CI also runs them in reverse order |
+
+## PRD
+
+## FIX-TEST-SHARED-STATE — tests that depend on state they do not own
 
 **Status:** ✅ merged (PR #349) — decisions taken in the grill of 2026-12-01 (below).
 
 No GitHub issue: formalizes the `dev/roadmap.md` entry "ctld-tools — les tests lisent la copie de travail de la mission partagée", plus a busted defect found on 2026-12-01 during FEAT-TROOP-SKILL.
 
-## Problem Statement
+### Problem Statement
 
 Two groups of tests give a result that depends on something they do not own, so a green suite in CI can be red on the developer's machine, or the reverse, with correct code.
 
 - **ctld-tools tests read the developer's working mission.** About 35 uses across the ctld-tools test suite (installation, injection, sounds, completion, web app) and its shared fixtures open `missions/Test_CTLDNEXT_01.miz` directly. That file is also the developer's live-test mission: he opens it in DCS and re-exports it with ctld-tools, which adds the engine and the sounds. The tests assume a mission with neither, so on the developer's machine an installation "adds nothing" and they fail (`test_every_payload_gets_a_resource_key` on 2026-12-01), while CI, which uses the committed file, is green. Failures that are not real get ignored, and a real one would then go unnoticed.
 - **busted specs leak settings.** Every spec shares one live settings table. Some specs write into it directly and do not put the old value back: the troop fast-rope spec empties the troop templates, and the troop manager spec's template setup replaces them outside its borrowing scope. Specs that run after them inherit the change: on 2026-12-01 a new troop spec found no template ("0 templates registered") only in the full suite. Run in reverse file order, the suite fails 12 tests in two innocent specs. CI runs one order only, so nothing catches a leak.
 
-## Solution
+### Solution
 
 The ctld-tools tests get their own frozen copy of the mission, stored with the tests; the developer's mission is his again, and a guard test keeps the tests away from it. The leaking busted specs borrow the settings they change and give them back, and CI runs busted a second time in reverse file order, so any dependence on the order of the specs fails in CI.
 
-## User Stories
+### User Stories
 
 1. As a developer, I want the ctld-tools tests to pass on my machine whatever state my live-test mission is in, so that a red test means a real defect.
 2. As a developer, I want to re-export my live-test mission with ctld-tools without breaking any test, so that I use it freely for live tests.
@@ -35,7 +50,7 @@ The ctld-tools tests get their own frozen copy of the mission, stored with the t
 16. As a developer, I want the troop skill spec's comment about emptied templates corrected, so that it no longer describes a leak that is gone.
 17. As the project owner, I want the roadmap entry replaced by a pointer to this lot, so that the roadmap stays current.
 
-## Implementation Decisions
+### Implementation Decisions
 
 - **A frozen mission for the ctld-tools tests.** An exact copy of the committed `Test_CTLDNEXT_01.miz` (about 43 KB) is added to the ctld-tools test data, and every ctld-tools test and shared fixture uses it instead of the developer's mission. The "pristine mission" fixture derives from it as it derives from the shared mission today. No assertion changes: only the path the tests open. A note where the path is defined says the copy changes only through a deliberate commit, never by a re-export.
 - **The developer's mission is unchanged**: same name, same place, still the mission of the live tests (HTTP runner).
@@ -46,14 +61,14 @@ The ctld-tools tests get their own frozen copy of the mission, stored with the t
 - **CHANGELOG**: no entry — the lot does not change `src/` (the PR takes the `skip-changelog` label if the guard asks for it).
 - **Roadmap**: the entry on the ctld-tools tests reading the working mission becomes a pointer to this lot.
 
-## Testing Decisions
+### Testing Decisions
 
 - **A good test here** is the suite itself run in conditions that used to break it: the ctld-tools suite against a re-exported developer mission (engine and sounds installed), and the busted suite in reverse order.
 - **ctld-tools**: the full pytest suite green, with `ruff check` and `ruff format --check`; the guard test red when a test refers to the developer's mission folder (checked once by hand), green otherwise; the suite green while the local developer mission is the re-exported one (the case of 2026-12-01).
 - **busted**: the full suite green in both orders; luacheck unaffected (no `src/` change).
 - **No live test**: nothing in the mission changes.
 
-## Out of Scope
+### Out of Scope
 
 - Converting the specs that already restore their settings to the borrow helper.
 - A random-order (shuffled) busted run.
@@ -61,7 +76,7 @@ The ctld-tools tests get their own frozen copy of the mission, stored with the t
 - Changing the developer's live-test mission or the live-test runner.
 - A minimal, hand-built test mission.
 
-## Further Notes
+### Further Notes
 
 - Lot ID `FIX-TEST-SHARED-STATE`, branch `fix/FIX-TEST-SHARED-STATE`.
 - Measured on 2026-12-01: busted in reverse file order, 2150 successes / 12 failures (9 in the dropped-group spec, 3 in the functional config spec); the committed mission is 42,959 bytes, the developer's re-exported copy 710,269 bytes.

@@ -1,10 +1,26 @@
-# FIX-NATIVE-GROUND-UNLOAD-LOST — crates unloaded on the ground through the C-130J-30 loadmaster tablet never come back to CTLD
+# FIX-NATIVE-GROUND-UNLOAD-LOST
+
+**Status:** merged (PR #339). Compacted from `FIX-NATIVE-GROUND-UNLOAD-LOST/` on 2026-12-06; the ticket files live on in git history.
+
+Issue #332 (VMCT): crates unloaded on the ground through the C-130J-30 loadmaster tablet stayed loaded in CTLD and could not be unpacked; 28 of 32 tablet-loaded crates never produced another log line. Measure first in single player, then a crate whose carrier is gone, or whose name left the on-board list, is always resolved with a log line, rebound by name when DCS re-created it.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-measure-in-single-player` | ✅ done (PR #339) (PR #339) | 01 — Measure a tablet ground unload and a slot exit in single player |
+| `02-never-lose-a-native-crate-in-silence` | ✅ done (PR #339) (PR #339) | 02 — Never lose a native crate in silence: carrier gone, and name gone from the list |
+| `03-live-recheck` | ✅ done (PR #339) (PR #339) | 03 — Live recheck with 5 crates |
+
+## PRD
+
+## FIX-NATIVE-GROUND-UNLOAD-LOST — crates unloaded on the ground through the C-130J-30 loadmaster tablet never come back to CTLD
 
 **Status:** ✅ done (PR #339) — decisions taken in the grill of 2026-11-30 (below).
 
 GitHub issue [#332](https://github.com/VEAF/CTLD/issues/332), reported by veaf-Sharko for VMCT (VMCT 6.37.0, CTLD 2.0.0-rc17; same native release pass on `develop` 2.1.0).
 
-## Problem Statement
+### Problem Statement
 
 On the VMCT dedicated server, a pilot flying a C-130J-30 loaded CTLD crates through the loadmaster tablet, landed elsewhere and unloaded them on the ground through the tablet. The crates showed up half outside the aircraft, absent from the F10 map and still listed on the tablet. None of them could be unpacked: CTLD never saw them leave the aircraft and kept them loaded, and Unpack never lists a loaded crate. On one flight, 21 crates (Abrams, Avenger, FOB and FARP crates) were lost to the mission that way. Over two days on the same slot, 28 of the 32 crates loaded through the tablet never produced another CTLD log line after their load line. When the aircraft crashed with crates aboard, only some of them got the "transport lost" line (3 of 5 on 2026-11-20, none on 2026-11-21). The in-flight release of one crate through the tablet worked the same day.
 
@@ -12,7 +28,7 @@ Why the log says nothing: CTLD's native release pass only looks at a loaded crat
 
 What is not known: why the server behaved differently from our own live test of 2026-10-01, in single player, where the same aircraft loaded and unloaded CTLD crates through the tablet and CTLD followed every unload (one crate about 5 s late, because the pass waits for the crate's object to exist again; the risk that DCS re-creates an object under a new identity was flagged then). The server case differs by a dedicated server with a client-piloted aircraft, many crates (22) and crashes.
 
-## Solution
+### Solution
 
 First, measure. The user flies the C-130J-30 alone, in single player, through a tablet load and ground unload of 18 crates and a slot exit with crates aboard, while an observer records what DCS and CTLD do every second.
 
@@ -25,7 +41,7 @@ A third case, DCS keeping the crates on the on-board list after they were unload
 
 Finally, a live recheck with the fixes, and the issue answered.
 
-## User Stories
+### User Stories
 
 1. As a C-130J-30 pilot who unloads CTLD crates on the ground through the loadmaster tablet, I want each crate to come back to CTLD, so that I can unpack it.
 2. As that pilot, I want the usual "Crate unloaded (DCS native)" message for each crate, so that I know CTLD followed the unload.
@@ -48,7 +64,7 @@ Finally, a live recheck with the fixes, and the issue answered.
 19. As a mission maker reading the crates catalogue, I want the per-type native cargo table to say what is verified for a ground unload through the tablet, so that I know what to expect.
 20. As the VMCT maintainers, I want the issue answered with what was measured and what changed, so that we know what to look for on our server.
 
-## Implementation Decisions
+### Implementation Decisions
 
 - **Three steps:** a measurement (ticket 01), the fixes (ticket 02), a live recheck (ticket 03).
 - **The measurement**, in single player, the user being the only pilot, in the shared test mission at Batumi:
@@ -70,13 +86,13 @@ Finally, a live recheck with the fixes, and the issue answered.
 - **Documentation:** the per-type native cargo table of the crates catalogue (English and French) gains what is verified for a ground unload through the tablet.
 - **CHANGELOG:** a *Fixed* entry under `[Unreleased]`, citing #332. No configuration change; the new log lines are not player-facing, so no translation.
 
-## Testing Decisions
+### Testing Decisions
 
 - **A good test** checks what a pilot and the log observe: the crate's state, whether Unpack offers it, the events published, the pilot's message, the log lines. Not internal fields for their own sake.
 - **Seam:** the crate manager's native carry pass in busted, with stubs of the on-board list, of the unit and static lookups by name and of object existence, beside the existing on-board list specs. Tests first, failing for the right reason, for each case of the two rules above: carrier gone with the object present, re-created under the same name, or absent; carrier present with the name gone from the list and the object present, re-created, or absent (no warning before 10 s, one warning after, none twice, still loaded); an unreadable list releases nothing; the in-flight release and the conversion path unchanged (existing specs pass unchanged).
 - **Live:** the measurement (ticket 01) and the recheck (ticket 03), both flown by the user in single player, with the observer, through the HTTP runner (never the MCP tool). The recheck repeats the load, ground unload and slot exit with 5 crates: each unloaded crate released and offered in Unpack, a log line for every crate left aboard at the slot exit.
 
-## Out of Scope
+### Out of Scope
 
 - Adopting cargo CTLD does not track (tablet-made cargo, editor crates).
 - The conversion of native loads into CTLD crates (UH-1H, CH-47F) beyond what the shared pass covers.
@@ -84,7 +100,7 @@ Finally, a live recheck with the fixes, and the issue answered.
 - DCS-side faults (to be reported to Eagle Dynamics if the measurement shows one).
 - Gravity extraction.
 
-## Further Notes
+### Further Notes
 
 - Lot ID `FIX-NATIVE-GROUND-UNLOAD-LOST`, branch `fix/FIX-NATIVE-GROUND-UNLOAD-LOST`.
 - At the end, the issue is answered with what was measured and what changed, and closed.

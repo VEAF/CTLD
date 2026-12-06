@@ -14,7 +14,7 @@ spawn ; la question porte sur la mécanique d'*assembly* (construction progressi
 caisses) : absorbable par les scènes, ou couche séparée inévitable ?
 
 <!-- ctld-tools — dépréciation du companion asset-check : traité par le lot
-     `.backlog/REFACTOR-REMOVE-ASSET-CHECK-COMPANION/` — validation de ctld-tools étendue, companion retiré,
+     `.backlog/archive/REFACTOR-REMOVE-ASSET-CHECK-COMPANION.md` — validation de ctld-tools étendue, companion retiré,
      additif à l'ADR 0007. -->
 
 ## ctld-tools — générer les tableaux de config de la doc depuis le schéma
@@ -26,10 +26,10 @@ configuration.md` / `.fr.md` répètent ces descriptions. Candidat lot : **gén�
 le schéma (le schéma est la source de vérité) pour supprimer la double maintenance.
 
 <!-- ctld-tools — descriptions manquantes pour une trentaine de réglages : formalisé en lot
-     `.backlog/DOC-SETTING-DESCRIPTIONS/` — les 31 réglages décrits (EN + FR), test garde-fou. -->
+     `.backlog/archive/DOC-SETTING-DESCRIPTIONS.md` — les 31 réglages décrits (EN + FR), test garde-fou. -->
 
 <!-- Balises — le calque de la carte n'est proposé par aucun menu : traité par le lot
-     `.backlog/REFACTOR-REMOVE-BEACON-LAYER/` — calque, ses cinq réglages et son événement retirés. -->
+     `.backlog/archive/REFACTOR-REMOVE-BEACON-LAYER.md` — calque, ses cinq réglages et son événement retirés. -->
 
 ## Lien générique zone ↔ objet de référence (owner-triggered)
 
@@ -110,11 +110,11 @@ configurations existantes. À cadrer le jour où le catalogue gagne un tel champ
 `unit`…).
 
 <!-- ctld-tools — « Configuration seule » oubliée sur une mission à moteur de dev : formalisé en lot
-     `.backlog/FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK/` — détection des chargeurs `CTLD.lua` de la mission, avertissement
+     `.backlog/archive/FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK.md` — détection des chargeurs `CTLD.lua` de la mission, avertissement
      avant d'écrire dans les deux sens. -->
 
 <!-- ctld-tools — les tests lisent la copie de travail de la mission partagée : formalisé en lot
-     `.backlog/FIX-TEST-SHARED-STATE/` — copie figée de la mission pour les tests de ctld-tools, test garde-fou. -->
+     `.backlog/archive/FIX-TEST-SHARED-STATE.md` — copie figée de la mission pour les tests de ctld-tools, test garde-fou. -->
 
 ## Fat Cow — Mi-8 piloté en « petite cow » (lot 3, optionnel)
 
@@ -123,7 +123,7 @@ Assez pour un ou deux hélicos (par exemple 1 400 kg de carburant et 20 Vikhr) :
 Demande un réservoir plus petit que celui de 800 gal du CH-47 et son entrée dans `fatCowTypes` / `capabilitiesByType`.
 
 <!-- Scènes — le bouton « Pack » est offert avant la fin de la pose de la FARP : formalisé en lot
-     `.backlog/FIX-FARP-PACK-DURING-LAYOUT/` — pack refusé pendant la pose, avec le temps restant. -->
+     `.backlog/archive/FIX-FARP-PACK-DURING-LAYOUT.md` — pack refusé pendant la pose, avec le temps restant. -->
 
 ## Parachutage — transports IA : embarquer des groupes, les larguer sur un point, puis les envoyer sur un objectif
 
@@ -141,7 +141,7 @@ priorité avec l'ordre de groupe déposé (ADR 0029) et les zones de waypoint, l
 (parachutage virtuel de CTLD), et ce que devient un groupe dont le transport est abattu avant le largage.
 
 <!-- Groupes déposés — le mortier et le JTAC ne suivent pas la route de leur groupe : formalisé en lot
-     `.backlog/FEAT-IMMOBILE-TYPES-MARCH/` (ADR 0031) — mortier porté par son servant, JTAC immobile sous un remplaçant
+     `.backlog/archive/FEAT-IMMOBILE-TYPES-MARCH.md` (ADR 0031) — mortier porté par son servant, JTAC immobile sous un remplaçant
      du même nom, groupe reconstruit là où il arrive ou s'arrête. -->
 
 ## Groupes déposés — liste des types immobiles configurable
