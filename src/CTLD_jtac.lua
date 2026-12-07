@@ -1057,17 +1057,17 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
         end
     end
 
-    if found then
-        -- keep it
-    elseif ctld.gs("JTAC_targetDeconfliction") ~= false then
-        for _, candidate in ipairs(candidates) do
-            if not self._claimedTargets[candidate.unitName] then
-                found = candidate
-                break
+    if not found then
+        if ctld.gs("JTAC_targetDeconfliction") ~= false then
+            for _, candidate in ipairs(candidates) do
+                if not self._claimedTargets[candidate.unitName] then
+                    found = candidate
+                    break
+                end
             end
+        else
+            found = candidates[1]
         end
-    else
-        found = candidates[1]
     end
 
     if not found then
