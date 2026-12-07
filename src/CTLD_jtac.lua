@@ -51,6 +51,7 @@ CTLDJTAC.STOP_REASON = {
     IN_TRANSIT    = "jtac_in_transit",
     DEAD          = "jtac_dead",
     CODE_CHANGED  = "code_changed",
+    TARGET_SELECTION = "target_selection",
 }
 
 -- Lock mode values (mirrors JTAC_lock config)
@@ -977,6 +978,27 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
         end
     end
 
+    -- ── Manual target selection (F10 > JTAC > <name> > Target Selection) ──
+    -- A selected unit that is gone for good puts the JTAC back in automatic mode. One that is alive but
+    -- out of sight is waited for (the JTAC works on another target meanwhile, as in v1); as soon as
+    -- it is seen again the JTAC switches to it.
+    local candidates
+    if type(jtac.selectedTarget) == "string" then
+        local selectedUnit = Unit.getByName(jtac.selectedTarget)
+        if not selectedUnit or not selectedUnit:isExist() or selectedUnit:getLife() <= 1 then
+            jtac.selectedTarget = 1
+        elseif jtac.currentTarget and jtac.currentTarget.unitName ~= jtac.selectedTarget then
+            candidates = CTLDJTACDetector.findAllVisibleEnemies(
+                jtacUnit, jtac.lockMode, ctld.gs("JTAC_maxDistance"))
+            for _, candidate in ipairs(candidates) do
+                if candidate.unitName == jtac.selectedTarget then
+                    self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.TARGET_SELECTION)
+                    break
+                end
+            end
+        end
+    end
+
     -- ── Check existing target ──────────────────────────────────
     if jtac.currentTarget then
         local targetUnit = Unit.getByName(jtac.currentTarget.unitName)
@@ -1021,19 +1043,31 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     -- With deconfliction enabled, iterate until a non-claimed target is found.
     -- jtacKey identifies this JTAC's slot in _claimedTargets.
     local jtacKey    = jtac.unitName or groupName
-    local candidates = CTLDJTACDetector.findAllVisibleEnemies(
+    candidates = candidates or CTLDJTACDetector.findAllVisibleEnemies(
         jtacUnit, jtac.lockMode, ctld.gs("JTAC_maxDistance"))
     local found = nil
 
-    if ctld.gs("JTAC_targetDeconfliction") ~= false then
+    -- The target the players selected comes first, claimed by another JTAC or not.
+    if type(jtac.selectedTarget) == "string" then
         for _, candidate in ipairs(candidates) do
-            if not self._claimedTargets[candidate.unitName] then
+            if candidate.unitName == jtac.selectedTarget then
                 found = candidate
                 break
             end
         end
-    else
-        found = candidates[1]
+    end
+
+    if not found then
+        if ctld.gs("JTAC_targetDeconfliction") ~= false then
+            for _, candidate in ipairs(candidates) do
+                if not self._claimedTargets[candidate.unitName] then
+                    found = candidate
+                    break
+                end
+            end
+        else
+            found = candidates[1]
+        end
     end
 
     if not found then
@@ -1075,16 +1109,19 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     end
 
     -- Build and send player notification
+    local wasSelected = (jtac.selectedTarget == found.unitName)
     local msg = CTLDJTACMessage.build({
         event       = "new_target",
         jtacName    = groupName,
         targetType  = found.unitType,
         laserCode   = jtac.laserCode,
         positionStr = ctld.utils.getPositionString(found.dcsUnit),
-        wasSelected = (jtac.selectedTarget == found.unitName),
+        wasSelected = wasSelected,
         standby     = jtac.standbyMode,
     })
     ctld.utils.notifyCoalition(msg.full, 10, jtac.coalitionId, jtac.radio, msg.short)
+    -- the list of targets in the F10 menu follows what the JTAC sees
+    self:_rebuildJTACCommandBranch(groupName, true)
 
     self:_publishEvent("OnJTACLaseStart", {
         jtac = {
@@ -1100,8 +1137,8 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
             coalition           = found.dcsUnit:getCoalition(),
             position            = found.position,
             priority            = found.priority,
-            selectionMethod     = "auto_nearest",
-            wasManuallySelected = false,
+            selectionMethod     = wasSelected and "manual" or "auto_nearest",
+            wasManuallySelected = wasSelected,
         },
         laserCode   = jtac.laserCode,
         lockMode    = jtac.lockMode,
@@ -1416,6 +1453,7 @@ function CTLDJTACManager:_stopLaseAndPublish(jtac, reason)
             wasSelected = prevTarget ~= nil and (prevTarget.unitName == jtac.selectedTarget),
         })
         ctld.utils.notifyCoalition(msg.full, 10, jtac.coalitionId, jtac.radio, msg.short)
+        self:_rebuildJTACCommandBranch(jtac.groupName, true)
     end
 
     self:_publishEvent("OnJTACLaseStop", {
@@ -1701,9 +1739,11 @@ end
 --- Rebuild the per-JTAC command submenu for all coalition players of this JTAC.
 -- Called after toggleStandby / toggleSpotCorrections to update dynamic labels.
 -- @param jtacGroupName string
-function CTLDJTACManager:_rebuildJTACCommandBranch(jtacGroupName)
+-- @param refreshTargets boolean  look again at what the JTAC sees instead of using the list of the last few seconds
+function CTLDJTACManager:_rebuildJTACCommandBranch(jtacGroupName, refreshTargets)
     local jtac = self.jtacs[jtacGroupName]
     if not jtac then return end
+    if refreshTargets then jtac._targetTypes = nil end
     local mm      = ctld.MenuManager:getInstance()
     local root    = ctld.tr("CTLD")
     local jtacSub = ctld.tr("JTAC")
@@ -1766,6 +1806,104 @@ function CTLDJTACManager:_buildJTACCommandsForGroup(groupName, jtac, menu, playe
             end,
             { groupName = groupName })
     end
+
+    self:_buildTargetSelection(groupName, jtac, menu, playerGroupId)
+end
+
+--- The enemy types a JTAC sees, with their count and the first unit of each (it is the one a click selects).
+-- Computed from what the JTAC sees now; the result is kept a few seconds so that rebuilding the menu of every
+-- player does not search the world once per player.
+-- @param jtac CTLDJTAC
+-- @return table  array of { typeName, count, unitName }, in the order the JTAC would take them
+function CTLDJTACManager:_listTargetTypes(jtac)
+    local now = timer.getTime()
+    if jtac._targetTypes and now - jtac._targetTypes.time < 5 then
+        return jtac._targetTypes.list
+    end
+    local list = {}
+    local jtacUnit
+    if jtac.unitName then
+        jtacUnit = Unit.getByName(jtac.unitName)
+    else
+        local g = Group.getByName(jtac.groupName)
+        jtacUnit = g and g:getUnits()[1]
+    end
+    if jtacUnit and jtacUnit:isExist() then
+        local byType = {}
+        local candidates = CTLDJTACDetector.findAllVisibleEnemies(
+            jtacUnit, jtac.lockMode, ctld.gs("JTAC_maxDistance"))
+        for _, candidate in ipairs(candidates) do
+            local entry = byType[candidate.unitType]
+            if entry then
+                entry.count = entry.count + 1
+            else
+                entry = { typeName = candidate.unitType, count = 1, unitName = candidate.unitName }
+                byType[candidate.unitType] = entry
+                list[#list + 1] = entry
+            end
+        end
+    end
+    jtac._targetTypes = { time = now, list = list }
+    return list
+end
+
+--- The "Target Selection" submenu of one JTAC: back to automatic, refresh, and one entry per visible enemy type.
+-- @param groupName     string
+-- @param jtac          CTLDJTAC
+-- @param menu          ctld.Menu
+-- @param playerGroupId number
+function CTLDJTACManager:_buildTargetSelection(groupName, jtac, menu, playerGroupId)
+    local root    = ctld.tr("CTLD")
+    local jtacSub = ctld.tr("JTAC")
+    local selSub  = ctld.tr("Target Selection")
+    local path    = { root, jtacSub, groupName, selSub }
+
+    menu:addSubMenu({ root, jtacSub, groupName }, selSub)
+    menu:addCommand(path, ctld.tr("Reset TGT Selection"),
+        function(arg)
+            CTLDJTACManager.getInstance():setSelectedTarget(arg.groupName, nil, arg.groupId)
+        end,
+        { groupName = groupName, groupId = playerGroupId })
+    menu:addCommand(path, ctld.tr("Refresh Target List"),
+        function(arg)
+            CTLDJTACManager.getInstance():_rebuildJTACCommandBranch(arg.groupName, true)
+        end,
+        { groupName = groupName })
+    for _, entry in ipairs(self:_listTargetTypes(jtac)) do
+        menu:addCommand(path, string.format("%s (%d)", entry.typeName, entry.count),
+            function(arg)
+                CTLDJTACManager.getInstance():setSelectedTarget(arg.groupName, arg.targetName, arg.groupId)
+            end,
+            { groupName = groupName, targetName = entry.unitName, groupId = playerGroupId })
+    end
+end
+
+--- Select the unit a JTAC lases, or (targetName nil) give the choice back to the JTAC.
+-- A selected unit is lased as soon as the JTAC sees it, whatever the automatic priorities say.
+-- @param groupName  string
+-- @param targetName string|nil  DCS unit name of the target; nil = automatic choice
+-- @param groupId    number|nil  player group id for the "not found" message
+function CTLDJTACManager:setSelectedTarget(groupName, targetName, groupId)
+    local jtac = self.jtacs[groupName]
+    if not jtac then
+        if groupId then trigger.action.outTextForGroup(groupId, ctld.tr("JTAC not found."), 8) end
+        return
+    end
+    local msg
+    if targetName == nil then
+        jtac.selectedTarget = 1
+        msg = ctld.tr("%1, target selection reset.", groupName)
+    else
+        jtac.selectedTarget = targetName
+        local targetUnit = Unit.getByName(targetName)
+        msg = ctld.tr("%1, target selected: %2.", groupName,
+            targetUnit and targetUnit:getTypeName() or targetName)
+    end
+    if jtac.currentTarget and jtac.currentTarget.unitName ~= targetName then
+        self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.TARGET_SELECTION)
+    end
+    ctld.utils.notifyCoalition(msg, 10, jtac.coalitionId, jtac.radio, msg)
+    self:_rebuildJTACCommandBranch(groupName, true)
 end
 
 -- Requires JTAC_jtacStatusF10 = true (configKey gate).

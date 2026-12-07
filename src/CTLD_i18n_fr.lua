@@ -9,7 +9,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["fr"] = {}
-ctld.i18n["fr"].translation_version = "1.44"
+ctld.i18n["fr"].translation_version = "1.45"
 
 --- groups names
 ctld.i18n["fr"]["Standard Group"] = "Groupe standard"
@@ -785,3 +785,10 @@ ctld.i18n["fr"]["The Fat Cow is low on fuel and returns home."] = "La Fat Cow n'
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-01
 ctld.i18n["fr"]["The FARP is still being laid out: try again in %1 s."] = "La FARP est encore en cours de mise en place : réessayez dans %1 s."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-07
+ctld.i18n["fr"]["%1, target selected: %2."] = "%1, cible sélectionnée : %2."
+ctld.i18n["fr"]["%1, target selection reset."] = "%1, sélection de cible réinitialisée."
+ctld.i18n["fr"]["Refresh Target List"] = "Actualiser la liste des cibles"
+ctld.i18n["fr"]["Reset TGT Selection"] = "Réinitialiser sélection TGT"
+ctld.i18n["fr"]["Target Selection"] = "Sélection de cible"

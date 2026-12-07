@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.44"
+ctld.i18n["ko"].translation_version = "1.45"
 
 --- groups names
 ctld.i18n["ko"]["Standard Group"] = "표준 그룹"
@@ -643,3 +643,10 @@ ctld.i18n["ko"]["The Fat Cow is low on fuel and returns home."] = "Fat Cow의 �
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-01
 ctld.i18n["ko"]["The FARP is still being laid out: try again in %1 s."] = "FARP 설치가 아직 진행 중입니다: %1초 후에 다시 시도하세요."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-07
+ctld.i18n["ko"]["%1, target selected: %2."] = "%1, 표적 선택됨: %2."
+ctld.i18n["ko"]["%1, target selection reset."] = "%1, 표적 선택 초기화됨."
+ctld.i18n["ko"]["Refresh Target List"] = "표적 목록 새로고침"
+ctld.i18n["ko"]["Reset TGT Selection"] = "TGT 선택 초기화"
+ctld.i18n["ko"]["Target Selection"] = "표적 선택"

@@ -767,4 +767,188 @@ describe("CTLDJTACManager", function()
 
     end)
 
+    describe("target selection from the F10 menu (FIX-JTAC-TARGET-SELECTION)", function()
+
+        local NAME = "Enfield 9 1"
+        local _origSchedule, _origFind, _origLaser, _origNotify, _origPosStr, _origRefresh, _origStopMoving
+        local _origLog, _origUnitGet, _origIR
+        local queue, targets, alive, notes
+
+        local function stubDrone(name)
+            local unit = {
+                _desc        = { attributes = { Planes = true } },
+                getName      = function() return name .. "_Unit" end,
+                getID        = function() return 9901 end,
+                getTypeName  = function() return "MQ-9 Reaper" end,
+                getPoint     = function() return { x = 0, y = 3000, z = 0 } end,
+                getDesc      = function(self) return self._desc end,
+                isExist      = function() return true end,
+                getCoalition = function() return coalition.side.BLUE end,
+            }
+            local group = makeMockGroup(name, name .. "_Unit")
+            group.getUnits = function() return { unit } end
+            unit.getGroup  = function() return group end
+            local controller = { setTask = function() end, pushTask = function() end, popTask = function() end }
+            group.getController = function() return controller end
+            unit.getController  = function() return controller end
+            Group.getByName = function(n) return n == name and group or _origGetByName(n) end
+        end
+
+        local function tgt(name, typeName, priority, distance)
+            local u = {
+                getPoint     = function() return { x = distance, y = 0, z = 0 } end,
+                getCoalition = function() return coalition.side.RED end,
+                getName      = function() return name end,
+                getTypeName  = function() return typeName end,
+                getLife      = function() return 10 end,
+                getVelocity  = function() return { x = 0, y = 0, z = 0 } end,
+                isExist      = function() return true end,
+            }
+            alive[name] = u
+            return { dcsUnit = u, unitName = name, unitType = typeName, unitId = 70, priority = priority,
+                     position = { x = distance, y = 0, z = 0 }, distance = distance }
+        end
+
+        local function runPass(t)
+            local current = queue
+            queue = {}
+            for _, q in ipairs(current) do
+                local nextTime = q.fn(q.arg, t)
+                if type(nextTime) == "number" then queue[#queue + 1] = q end
+            end
+        end
+
+        -- A menu that records what the JTAC puts in it.
+        local function recordingMenu()
+            local m = { subs = {}, cmds = {} }
+            function m:addSubMenu(path, name) self.subs[#self.subs + 1] = { path = path, name = name } end
+            function m:addCommand(path, name, fn, args)
+                self.cmds[#self.cmds + 1] = { path = path, name = name, fn = fn, args = args }
+            end
+            function m:cmd(name)
+                for _, c in ipairs(self.cmds) do if c.name == name then return c end end
+            end
+            return m
+        end
+
+        before_each(function()
+            _origSchedule, _origFind, _origLaser = timer.scheduleFunction, CTLDJTACDetector.findAllVisibleEnemies, Spot.createLaser
+            _origNotify, _origPosStr, _origLog = ctld.utils.notifyCoalition, ctld.utils.getPositionString, ctld.utils.log
+            _origRefresh = CTLDPlayerManager.getInstance().refreshAll
+            _origStopMoving, _origUnitGet, _origIR = trigger.action.groupStopMoving, Unit.getByName, Spot.createInfraRed
+            Spot.createInfraRed = function() return { setPoint = function() end, destroy = function() end } end
+            queue, alive, notes = {}, {}, {}
+            targets = {}
+            timer.scheduleFunction = function(fn, arg) queue[#queue + 1] = { fn = fn, arg = arg }; return #queue end
+            CTLDJTACDetector.findAllVisibleEnemies = function() return targets end
+            Spot.createLaser = function()
+                return { setPoint = function() end, destroy = function() end }
+            end
+            ctld.utils.getPositionString = function() return "" end
+            ctld.utils.notifyCoalition = function(msg) notes[#notes + 1] = msg end
+            ctld.utils.log = function() end
+            CTLDPlayerManager.getInstance().refreshAll = function() end
+            trigger.action.groupStopMoving = function() end
+            Unit.getByName = function(n) return alive[n] or _origUnitGet(n) end
+            stubDrone(NAME)
+        end)
+
+        after_each(function()
+            timer.scheduleFunction, CTLDJTACDetector.findAllVisibleEnemies, Spot.createLaser = _origSchedule, _origFind, _origLaser
+            ctld.utils.notifyCoalition, ctld.utils.getPositionString, ctld.utils.log = _origNotify, _origPosStr, _origLog
+            CTLDPlayerManager.getInstance().refreshAll = _origRefresh
+            trigger.action.groupStopMoving, Unit.getByName, Spot.createInfraRed = _origStopMoving, _origUnitGet, _origIR
+        end)
+
+        -- What veafSpawn.JTACAutoLase does for the shop's drone: an imposed code and a supplied radio.
+        local function registerShopDrone()
+            return mgr:autoLase(NAME, 1688, false, "all", nil, { freq = "40.4", mod = "FM", name = NAME })
+        end
+
+        it("the per-JTAC submenu offers the target selection: reset, refresh, and the visible types with their count", function()
+            registerShopDrone()
+            targets = { tgt("SA-18 #1", "SA-18 Igla-S manpad", 3, 3000),
+                        tgt("BMP-2 #1", "BMP-2", 4, 2000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
+            local m = recordingMenu()
+            mgr:_buildJTACCommandsForGroup(NAME, mgr:getJTACByName(NAME), m, 5)
+            assert.equals(ctld.tr("Target Selection"), m.subs[#m.subs].name)
+            assert.same({ ctld.tr("CTLD"), ctld.tr("JTAC"), NAME }, m.subs[#m.subs].path)
+            assert.is_not_nil(m:cmd(ctld.tr("Reset TGT Selection")))
+            assert.is_not_nil(m:cmd(ctld.tr("Refresh Target List")))
+            assert.is_not_nil(m:cmd("SA-18 Igla-S manpad (1)"))
+            assert.is_not_nil(m:cmd("BMP-2 (2)"))
+        end)
+
+        it("clicking a type selects the first visible unit of that type", function()
+            registerShopDrone()
+            targets = { tgt("BMP-2 #1", "BMP-2", 4, 2000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
+            local m = recordingMenu()
+            mgr:_buildJTACCommandsForGroup(NAME, mgr:getJTACByName(NAME), m, 5)
+            local c = m:cmd("BMP-2 (2)")
+            c.fn(c.args)
+            assert.equals("BMP-2 #1", mgr:getJTACByName(NAME).selectedTarget)
+        end)
+
+        it("the selected target is lased in preference to the automatic choice", function()
+            local j = registerShopDrone()
+            targets = { tgt("SA-18 #1", "SA-18 Igla-S manpad", 3, 3000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
+            runPass(10)
+            assert.equals("SA-18 #1", j.currentTarget.unitName)
+            mgr:setSelectedTarget(NAME, "BMP-2 #2", 5)
+            runPass(20)
+            assert.equals("BMP-2 #2", j.currentTarget.unitName)
+        end)
+
+        it("the selection is honoured even when another JTAC claims the target", function()
+            local j = registerShopDrone()
+            targets = { tgt("SA-18 #1", "SA-18 Igla-S manpad", 3, 3000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
+            mgr._claimedTargets["BMP-2 #2"] = "Another JTAC"
+            mgr:setSelectedTarget(NAME, "BMP-2 #2", 5)
+            runPass(10)
+            assert.equals("BMP-2 #2", j.currentTarget.unitName)
+        end)
+
+        it("a selected target out of sight is picked again as soon as it is seen", function()
+            local j = registerShopDrone()
+            local sam = tgt("SA-18 #1", "SA-18 Igla-S manpad", 3, 3000)
+            local bmp = tgt("BMP-2 #2", "BMP-2", 4, 2500)
+            mgr:setSelectedTarget(NAME, "BMP-2 #2", 5)
+            targets = { sam }
+            runPass(10)
+            assert.equals("SA-18 #1", j.currentTarget.unitName)
+            assert.equals("BMP-2 #2", j.selectedTarget)
+            targets = { sam, bmp }
+            runPass(20)
+            assert.equals("BMP-2 #2", j.currentTarget.unitName)
+        end)
+
+        it("reset goes back to the automatic choice", function()
+            local j = registerShopDrone()
+            targets = { tgt("SA-18 #1", "SA-18 Igla-S manpad", 3, 3000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
+            mgr:setSelectedTarget(NAME, "BMP-2 #2", 5)
+            runPass(10)
+            mgr:setSelectedTarget(NAME, nil, 5)
+            assert.equals(1, j.selectedTarget)
+            runPass(20)
+            assert.equals("SA-18 #1", j.currentTarget.unitName)
+        end)
+
+        it("a destroyed selected target puts the JTAC back in automatic mode", function()
+            local j = registerShopDrone()
+            targets = { tgt("SA-18 #1", "SA-18 Igla-S manpad", 3, 3000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
+            mgr:setSelectedTarget(NAME, "BMP-2 #2", 5)
+            runPass(10)
+            alive["BMP-2 #2"] = nil
+            targets = { targets[1] }
+            runPass(20)
+            assert.equals(1, j.selectedTarget)
+            assert.equals("SA-18 #1", j.currentTarget.unitName)
+        end)
+
+        it("selecting on an unknown JTAC does nothing and does not fail", function()
+            assert.has_no_error(function() mgr:setSelectedTarget("No such JTAC", "BMP-2 #2", 5) end)
+        end)
+
+    end)
+
 end)

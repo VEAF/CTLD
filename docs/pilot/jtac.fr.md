@@ -81,9 +81,27 @@ la mission.
   la fumée pour un repérage visuel. Affiché lorsque `JTAC_allowSmokeRequest` est activé.
 - F10 → CTLD → JTAC → [nom du groupe] → Request 9-Line — demander le briefing CAS 9-line. Affiché
   lorsque `JTAC_allow9Line` est activé.
+- F10 → CTLD → JTAC → [nom du groupe] → Target Selection — choisir ce que le JTAC lase (voir plus bas).
 
 Un JTAC déployé lase automatiquement sans aucune action de votre part : il accroche l'ennemi le
 plus proche dans sa ligne de vue et sa portée de balayage, allume le laser et réacquiert la cible
 suivante lorsque l'actuelle est détruite. Le libellé de l'entrée *Lasing* bascule pour refléter
 l'état courant, de sorte que vous pouvez voir d'un coup d'œil si un JTAC est en train de laser
 activement ou en standby.
+
+### Choisir la cible
+
+**Utilité :** faire laser au JTAC l'ennemi que vous voulez, pas celui que ses règles automatiques choisissent.
+
+**Fonctionnement :** *Target Selection* liste une entrée par type d'ennemi que le JTAC voit, avec leur
+nombre (`BMP-2 (2)`). Choisissez-en une : le JTAC abandonne sa cible actuelle et lase la première
+unité de ce type qu'il voit. Si cette unité est hors de vue, le JTAC travaille sur son choix
+automatique et bascule dès qu'il la revoit. Quand l'unité est détruite, le JTAC repasse en
+automatique. La liste est reconstruite à chaque début ou perte de lase ; *Refresh Target List* la
+reconstruit à la demande.
+
+**Activation :**
+
+- F10 → CTLD → JTAC → [nom du groupe] → Target Selection → [type (nombre)] — sélectionner cette cible.
+- F10 → CTLD → JTAC → [nom du groupe] → Target Selection → Reset TGT Selection — retour à l'automatique.
+- F10 → CTLD → JTAC → [nom du groupe] → Target Selection → Refresh Target List — reconstruire la liste.
