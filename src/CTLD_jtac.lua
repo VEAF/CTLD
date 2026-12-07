@@ -356,7 +356,8 @@ CTLDJTACMessage = {}
 --   positionStr (string|nil)   pre-formatted MGRS/DMS string
 --   wasSelected (boolean)      target was manually selected by player
 --   standby     (boolean)      standby mode active (laser off)
---   radio       (table|nil)    JTAC radio { freq, mod } (code_changed only)
+--   radio       (table|nil)    JTAC radio { freq, mod } (code_changed and nine_line)
+--   "nine_line"         the 9-line sheet a player asks for (targetType nil = no target)
 --
 -- @return table { short (string), full (string) }
 --   short : concise, suitable for SRS read-out (no coords)
@@ -409,6 +410,26 @@ function CTLDJTACMessage.build(ctx)
     elseif ctx.event == "no_targets" then
         short = ctld.tr("%1, no targets in range.", name)
         full  = short
+
+    elseif ctx.event == "nine_line" then
+        local head
+        if ctx.radio and ctx.radio.freq then
+            head = ctld.tr("%1, available on %2 %3.", name, ctx.radio.freq, string.upper(ctx.radio.mod or "FM"))
+        else
+            head = name .. "."
+        end
+        local state
+        if ctx.targetType then
+            state = ctx.wasSelected and ctld.tr("Target: %1 (selected).", ttype) or ctld.tr("Target: %1.", ttype)
+            if ctx.standby then state = state .. " " .. ctld.tr("Laser off (standby).") end
+        elseif ctx.standby then
+            state = ctld.tr("Laser off (standby).")
+        else
+            state = ctld.tr("No target, searching.")
+        end
+        short = head .. " " .. state .. " " .. ctld.tr("Laser code %1.", code)
+        full  = head .. "\n" .. state .. "\n" .. ctld.tr("CODE: %1", code)
+        if pos ~= "" then full = full .. "\n" .. ctld.tr("POSITION: %1", pos) end
 
     elseif ctx.event == "code_changed" then
         if ctx.radio and ctx.radio.freq then
@@ -1802,12 +1823,44 @@ function CTLDJTACManager:_buildJTACCommandsForGroup(groupName, jtac, menu, playe
     if ctld.gs("JTAC_allow9Line") then
         menu:addCommand({ root, jtacSub, groupName }, ctld.tr("Request 9-Line"),
             function(arg)
-                ctld.utils.log("INFO", "9-Line for " .. arg.groupName)
+                CTLDJTACManager.getInstance():request9Line(arg.groupName, arg.groupId)
             end,
-            { groupName = groupName })
+            { groupName = groupName, groupId = playerGroupId })
     end
 
     self:_buildTargetSelection(groupName, jtac, menu, playerGroupId)
+end
+
+--- The 9-line sheet of a JTAC: shown to the requesting group only, read on the JTAC's radio (no coordinates).
+-- @param groupName string
+-- @param groupId   number  player group id that asked
+function CTLDJTACManager:request9Line(groupName, groupId)
+    local jtac = self.jtacs[groupName]
+    if not jtac then
+        trigger.action.outTextForGroup(groupId, ctld.tr("JTAC not found."), 8)
+        return
+    end
+    if jtac.state == CTLDJTAC.STATE.DEAD then
+        trigger.action.outTextForGroup(groupId, ctld.tr("%1 is down.", groupName), 8)
+        return
+    end
+    local target, posStr = jtac.currentTarget, nil
+    if target then
+        local unit = Unit.getByName(target.unitName)
+        if unit and unit:isExist() then posStr = ctld.utils.getPositionString(unit) end
+    end
+    local msg = CTLDJTACMessage.build({
+        event       = "nine_line",
+        jtacName    = groupName,
+        targetType  = target and target.unitType or nil,
+        laserCode   = jtac.laserCode,
+        positionStr = posStr,
+        wasSelected = target ~= nil and jtac.selectedTarget == target.unitName,
+        standby     = jtac.standbyMode,
+        radio       = jtac.radio or nil,
+    })
+    trigger.action.outTextForGroup(groupId, msg.full, 20)
+    ctld.utils.speakCoalition(msg.short, jtac.coalitionId, jtac.radio)
 end
 
 --- The enemy types a JTAC sees, with their count and the first unit of each (it is the one a click selects).
@@ -1934,8 +1987,10 @@ function CTLDJTACManager:buildMenuSection(playerObj, menu)
             for gname, j in pairs(mgr.jtacs) do
                 if j.coalitionId == arg.coalition and j.state ~= CTLDJTAC.STATE.DEAD then
                     local target = j.currentTarget and j.currentTarget.unitName or ctld.tr("no target")
-                    table.insert(lines, string.format("%s [%s] → %s (code %s)",
-                        gname, tostring(j.state), target, tostring(j.laserCode or "?")))
+                    local radio = j.radio and j.radio.freq
+                        and string.format(" %s %s", j.radio.freq, string.upper(j.radio.mod or "FM")) or ""
+                    table.insert(lines, string.format("%s [%s] → %s (code %s)%s",
+                        gname, tostring(j.state), target, tostring(j.laserCode or "?"), radio))
                 end
             end
             local msg = #lines > 0 and table.concat(lines, "\n") or ctld.tr("No active JTACs.")
