@@ -1,6 +1,6 @@
 # 01 — Target selection in the per-JTAC F10 submenu
 
-Status: pending merge
+Status: merged (PR #357)
 
 F10 → CTLD → JTAC → [group name] → **Target Selection**: `Reset TGT Selection`, `Refresh Target List`, and one entry per enemy type the JTAC sees now, with its count (`BMP-2 (2)`). A click selects the first visible unit of that type (v1 behaviour).
 

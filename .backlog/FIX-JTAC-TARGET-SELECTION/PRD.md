@@ -1,6 +1,6 @@
 # FIX-JTAC-TARGET-SELECTION — the pilot chooses the target a JTAC lases
 
-Status: pending merge
+Status: merged (PR #357)
 
 Reported by David on 2026-12-06 on the VEAF Campagne server, from VMCT (`VMCT FIX-SHOP-JTAC-CTLD-CONTROL`): the JTAC drone bought in the campaign shop "cannot be controlled as a CTLD JTAC and ignores CTLD's target priorities".
 
