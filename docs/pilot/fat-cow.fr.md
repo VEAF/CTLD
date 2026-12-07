@@ -44,6 +44,12 @@ Tout se trouve dans **F10 → CTLD → Fat Cow**.
 Une FARP ouverte reste jusqu'à ce qu'un CH-47 la replie, quoi qu'il arrive à celui qui l'a installée : abattu, son pilote parti, un autre pilote dans le slot.
 N'importe quel CH-47 piloté de votre coalition peut la replier, pas seulement le vôtre.
 
+!!! tip "L'équipe au sol ne répond pas"
+    Vérifiez d'abord votre cockpit : l'équipe au sol ne vous entend que si la radio est réglée pour elle.
+    UH-1H : mettez l'**intercom** sur ON.
+    Ka-50 : mettez le sélecteur radio sur **GRND CREW**.
+    Cela vaut sur n'importe quel FARP, pas seulement celui d'une Fat Cow.
+
 !!! note "Quand le stock s'épuise"
     Un hélicoptère qui demande plus que ce qui reste reçoit ce qui reste, et son équipe au sol répond « Unable to comply ».
     Une demande sur une FARP vide reçoit « We don't have this in stock ».

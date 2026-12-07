@@ -44,6 +44,12 @@ Everything is in **F10 → CTLD → Fat Cow**.
 An open FARP stays until a CH-47 packs it, whatever happens to the one that laid it out: shot down, its pilot gone, another pilot in the slot.
 Any piloted CH-47 of your coalition can pack it, not only yours.
 
+!!! tip "The ground crew does not answer"
+    Check your cockpit first: the ground crew only hears you when the radio is set for it.
+    UH-1H: switch the **intercom** on.
+    Ka-50: set the radio selector to **GRND CREW**.
+    This is true on any FARP, not only a Fat Cow's.
+
 !!! note "When the stock runs out"
     A helicopter asking for more than what is left gets what is left, and its ground crew answers "Unable to comply".
     A request on an empty FARP gets "We don't have this in stock".
