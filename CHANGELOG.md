@@ -6,6 +6,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed — a JTAC's target can be chosen from the F10 menu again (FIX-JTAC-TARGET-SELECTION)
+
+- Reported from VMCT: the JTAC drone bought in the campaign shop "could not be controlled like a CTLD JTAC". The drone is an ordinary CTLD JTAC; what was missing is v1's target selection, which no JTAC of v2 had: the field existed but no menu set it, so a JTAC lased whatever its automatic rules picked.
+- Each JTAC's submenu gets **Target Selection**: `Reset TGT Selection`, `Refresh Target List`, and one entry per enemy type the JTAC sees, with its count. A click selects the first visible unit of that type. The JTAC lases it as soon as it sees it (claimed by another JTAC or not); out of sight, it works on its automatic choice and switches when it sees the unit again; once the unit is destroyed it goes back to automatic. The list is rebuilt when the JTAC starts or loses a lase (FR, ES, KO translated).
+
+---
+
 ## [2.2.0] — 2026-12-06
 
 ### Added — ctld-tools checks every DCS type a mission's configuration names (REFACTOR-REMOVE-ASSET-CHECK-COMPANION)

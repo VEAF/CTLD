@@ -771,7 +771,7 @@ describe("CTLDJTACManager", function()
 
         local NAME = "Enfield 9 1"
         local _origSchedule, _origFind, _origLaser, _origNotify, _origPosStr, _origRefresh, _origStopMoving
-        local _origLog, _origUnitGet
+        local _origLog, _origUnitGet, _origIR
         local queue, targets, alive, notes
 
         local function stubDrone(name)
@@ -788,6 +788,9 @@ describe("CTLDJTACManager", function()
             local group = makeMockGroup(name, name .. "_Unit")
             group.getUnits = function() return { unit } end
             unit.getGroup  = function() return group end
+            local controller = { setTask = function() end, pushTask = function() end, popTask = function() end }
+            group.getController = function() return controller end
+            unit.getController  = function() return controller end
             Group.getByName = function(n) return n == name and group or _origGetByName(n) end
         end
 
@@ -832,7 +835,8 @@ describe("CTLDJTACManager", function()
             _origSchedule, _origFind, _origLaser = timer.scheduleFunction, CTLDJTACDetector.findAllVisibleEnemies, Spot.createLaser
             _origNotify, _origPosStr, _origLog = ctld.utils.notifyCoalition, ctld.utils.getPositionString, ctld.utils.log
             _origRefresh = CTLDPlayerManager.getInstance().refreshAll
-            _origStopMoving, _origUnitGet = trigger.action.groupStopMoving, Unit.getByName
+            _origStopMoving, _origUnitGet, _origIR = trigger.action.groupStopMoving, Unit.getByName, Spot.createInfraRed
+            Spot.createInfraRed = function() return { setPoint = function() end, destroy = function() end } end
             queue, alive, notes = {}, {}, {}
             targets = {}
             timer.scheduleFunction = function(fn, arg) queue[#queue + 1] = { fn = fn, arg = arg }; return #queue end
@@ -853,7 +857,7 @@ describe("CTLDJTACManager", function()
             timer.scheduleFunction, CTLDJTACDetector.findAllVisibleEnemies, Spot.createLaser = _origSchedule, _origFind, _origLaser
             ctld.utils.notifyCoalition, ctld.utils.getPositionString, ctld.utils.log = _origNotify, _origPosStr, _origLog
             CTLDPlayerManager.getInstance().refreshAll = _origRefresh
-            trigger.action.groupStopMoving, Unit.getByName = _origStopMoving, _origUnitGet
+            trigger.action.groupStopMoving, Unit.getByName, Spot.createInfraRed = _origStopMoving, _origUnitGet, _origIR
         end)
 
         -- What veafSpawn.JTACAutoLase does for the shop's drone: an imposed code and a supplied radio.

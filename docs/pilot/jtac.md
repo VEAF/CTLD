@@ -73,8 +73,26 @@ matching feature is enabled in the mission config.
   for visual pickup. Shown when `JTAC_allowSmokeRequest` is enabled.
 - F10 → CTLD → JTAC → [group name] → Request 9-Line — request the 9-line CAS brief. Shown when
   `JTAC_allow9Line` is enabled.
+- F10 → CTLD → JTAC → [group name] → Target Selection — choose what the JTAC lases (see below).
 
-A deployed JTAC auto-lases without any action from you: it locks the nearest enemy within its
+A deployed JTAC auto-lases without any action from you: it locks the highest-priority enemy (units whose name
+contains `hpriority` or `priority`, then air defence, then the nearest) within its
 line of sight and scan range, fires the laser, and re-acquires the next target when the current
 one is destroyed. The label on the *Lasing* entry flips to reflect the current state, so you can
 see at a glance whether a JTAC is actively lasing or in standby.
+
+### Choose the target
+
+**Utility:** Make a JTAC lase the enemy you want, not the one its automatic rules pick.
+
+**How it works:** *Target Selection* lists one entry per enemy type the JTAC sees, with how many
+(`BMP-2 (2)`). Pick one: the JTAC drops its current target and lases the first unit of that type it
+sees. If that unit is out of sight, the JTAC works on its automatic choice and switches as soon as
+it sees the unit again. When the unit is destroyed, the JTAC goes back to automatic. The list is
+rebuilt each time the JTAC starts or loses a lase; *Refresh Target List* rebuilds it on demand.
+
+**Activation:**
+
+- F10 → CTLD → JTAC → [group name] → Target Selection → [type (count)] — select that target.
+- F10 → CTLD → JTAC → [group name] → Target Selection → Reset TGT Selection — back to automatic.
+- F10 → CTLD → JTAC → [group name] → Target Selection → Refresh Target List — rebuild the list.
