@@ -2348,14 +2348,25 @@ end
 ---@param shortMessage string|nil  Short version for TTS (falls back to message)
 function ctld.utils.notifyCoalition(message, displayFor, side, radio, shortMessage)
     trigger.action.outTextForCoalition(side, message, displayFor)
-    local short = shortMessage or message
-    if STTS and STTS.TextToSpeech and radio and radio.freq then
-        STTS.TextToSpeech(short, radio.freq, radio.mod or "FM", radio.volume or "1.0",
-            radio.name or "JTAC", side, nil, 1, radio.gender or "male",
-            radio.culture or "en-US", radio.voice, radio.googleTTS or false)
-    else
+    if not ctld.utils.speakCoalition(shortMessage or message, side, radio) then
         trigger.action.outSoundForCoalition(side, "radiobeep.ogg")
     end
+end
+
+--- Speak a text on a radio via STTS (SRS), without any on-screen message.
+-- An STTS failure is logged, never raised.
+---@param text  string
+---@param side  number   coalition.side value
+---@param radio table|nil  { freq, mod, volume, name, gender, culture, voice, googleTTS }
+---@return boolean sent  false when there is no STTS or no radio frequency (nothing was spoken)
+function ctld.utils.speakCoalition(text, side, radio)
+    if not (STTS and STTS.TextToSpeech and radio and radio.freq) then return false end
+    ctld.utils.protectedCall("STTS.TextToSpeech", function()
+        STTS.TextToSpeech(text, radio.freq, radio.mod or "FM", radio.volume or "1.0",
+            radio.name or "JTAC", side, nil, 1, radio.gender or "male",
+            radio.culture or "en-US", radio.voice, radio.googleTTS or false)
+    end)
+    return true
 end
 
 --- Reads a DCS object's name without ever raising.

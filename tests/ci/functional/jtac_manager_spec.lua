@@ -951,4 +951,160 @@ describe("CTLDJTACManager", function()
 
     end)
 
+    describe("9-line sheet and radio frequency (FEAT-JTAC-9LINE)", function()
+
+        local NAME = "JTAC Kobuleti"
+        local _origOut, _origNotify, _origSTTS, _origPos, _origUnitGet
+        local screen, spoken, ttsCalls
+
+        local function jtacWith(fields)
+            local j = {
+                groupName = NAME, coalitionId = coalition.side.BLUE, state = CTLDJTAC.STATE.IDLE,
+                laserCode = 1688, radio = { name = NAME, freq = "40.4", mod = "fm" },
+                standbyMode = false, selectedTarget = 1,
+            }
+            for k, v in pairs(fields or {}) do j[k] = v end
+            mgr.jtacs[NAME] = j
+            return j
+        end
+
+        local function lasing(selected)
+            return { unitName = "BTR-80 #1", unitType = "BTR-80", unitId = 5, position = { x = 0, y = 0, z = 0 } }
+        end
+
+        before_each(function()
+            _origOut, _origNotify = trigger.action.outTextForGroup, ctld.utils.notifyCoalition
+            _origSTTS, _origPos, _origUnitGet = STTS, ctld.utils.getPositionString, Unit.getByName
+            screen, ttsCalls = {}, {}
+            trigger.action.outTextForGroup = function(id, text) screen[#screen + 1] = { id = id, text = text } end
+            ctld.utils.getPositionString = function() return "38T LN 12345 67890" end
+            Unit.getByName = function(n)
+                if n == "BTR-80 #1" then
+                    return { isExist = function() return true end, getTypeName = function() return "BTR-80" end }
+                end
+                return _origUnitGet(n)
+            end
+            STTS = { TextToSpeech = function(...) ttsCalls[#ttsCalls + 1] = { ... } end }
+        end)
+
+        after_each(function()
+            trigger.action.outTextForGroup, ctld.utils.notifyCoalition = _origOut, _origNotify
+            STTS, ctld.utils.getPositionString, Unit.getByName = _origSTTS, _origPos, _origUnitGet
+        end)
+
+        it("the sheet goes to the requesting group only, with type, code, frequency and position", function()
+            local sent = {}
+            local origTrigCoal = trigger.action.outTextForCoalition
+            trigger.action.outTextForCoalition = function(...) sent[#sent + 1] = { ... } end
+            jtacWith({ currentTarget = lasing(), state = CTLDJTAC.STATE.LASING })
+            mgr:request9Line(NAME, 42)
+            trigger.action.outTextForCoalition = origTrigCoal
+            assert.equals(0, #sent)
+            assert.equals(1, #screen)
+            assert.equals(42, screen[1].id)
+            local t = screen[1].text
+            assert.is_truthy(t:find("BTR-80", 1, true))
+            assert.is_truthy(t:find("1688", 1, true))
+            assert.is_truthy(t:find("40.4", 1, true))
+            assert.is_truthy(t:find("FM", 1, true))
+            assert.is_truthy(t:find("38T LN 12345 67890", 1, true))
+        end)
+
+        it("a selected target is flagged as selected", function()
+            jtacWith({ currentTarget = lasing(), selectedTarget = "BTR-80 #1" })
+            mgr:request9Line(NAME, 42)
+            assert.is_truthy(screen[1].text:find("selected", 1, true))
+        end)
+
+        it("an automatic target is not flagged as selected", function()
+            jtacWith({ currentTarget = lasing() })
+            mgr:request9Line(NAME, 42)
+            assert.is_nil(screen[1].text:find("selected", 1, true))
+        end)
+
+        it("no target: says it is searching and still gives code and frequency", function()
+            jtacWith({})
+            mgr:request9Line(NAME, 42)
+            local t = screen[1].text
+            assert.is_truthy(t:lower():find("searching", 1, true))
+            assert.is_truthy(t:find("1688", 1, true))
+            assert.is_truthy(t:find("40.4", 1, true))
+        end)
+
+        it("standby: says the laser is off", function()
+            jtacWith({ standbyMode = true })
+            mgr:request9Line(NAME, 42)
+            assert.is_truthy(screen[1].text:lower():find("standby", 1, true))
+        end)
+
+        it("a dead JTAC gets a short message and no voice", function()
+            jtacWith({ state = CTLDJTAC.STATE.DEAD })
+            mgr:request9Line(NAME, 42)
+            assert.equals(1, #screen)
+            assert.equals(0, #ttsCalls)
+        end)
+
+        it("an unknown JTAC does nothing and does not fail", function()
+            assert.has_no_error(function() mgr:request9Line("No such JTAC", 42) end)
+            assert.equals(1, #screen)
+            assert.equals(0, #ttsCalls)
+        end)
+
+        it("the sheet is read on the JTAC frequency, without coordinates", function()
+            jtacWith({ currentTarget = lasing() })
+            mgr:request9Line(NAME, 42)
+            assert.equals(1, #ttsCalls)
+            local c = ttsCalls[1]
+            assert.is_truthy(c[1]:find("BTR-80", 1, true))
+            assert.is_nil(c[1]:find("38T", 1, true))
+            assert.equals("40.4", c[2])
+            assert.equals("fm", c[3])
+        end)
+
+        it("a JTAC without radio: sheet on screen, nothing spoken", function()
+            jtacWith({ currentTarget = lasing(), radio = false })
+            mgr:request9Line(NAME, 42)
+            assert.equals(1, #screen)
+            assert.equals(0, #ttsCalls)
+        end)
+
+        it("a failing STTS does not break the request", function()
+            STTS.TextToSpeech = function() error("SRS down") end
+            local origLog = ctld.utils.log
+            ctld.utils.log = function() end
+            jtacWith({ currentTarget = lasing() })
+            assert.has_no_error(function() mgr:request9Line(NAME, 42) end)
+            ctld.utils.log = origLog
+            assert.equals(1, #screen)
+        end)
+
+        it("notifyCoalition: a failing STTS no longer raises", function()
+            local origLog = ctld.utils.log
+            ctld.utils.log = function() end
+            STTS.TextToSpeech = function() error("SRS down") end
+            assert.has_no_error(function()
+                ctld.utils.notifyCoalition("hello", 5, coalition.side.BLUE, { freq = "40.4" }, "hi")
+            end)
+            ctld.utils.log = origLog
+        end)
+
+        it("JTAC Status shows each JTAC's frequency", function()
+            jtacWith({ currentTarget = lasing() })
+            local cmds = {}
+            local menu = {
+                addSubMenu = function() end,
+                addCommand = function(_, path, name, fn, args) end,
+            }
+            menu.addCommand = function(_, _, name, fn, args) cmds[name] = { fn = fn, args = args } end
+            mgr:buildMenuSection({ groupId = 42, coalition = coalition.side.BLUE, isTransport = false }, menu)
+            local status = cmds[ctld.tr("JTAC Status")]
+            assert.is_not_nil(status)
+            status.fn(status.args)
+            local t = screen[#screen].text
+            assert.is_truthy(t:find("40.4", 1, true))
+            assert.is_truthy(t:find("1688", 1, true))
+        end)
+
+    end)
+
 end)

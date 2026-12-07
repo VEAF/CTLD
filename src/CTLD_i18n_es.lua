@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["es"] = {}
-ctld.i18n["es"].translation_version = "1.45"
+ctld.i18n["es"].translation_version = "1.46"
 
 --- groups names
 ctld.i18n["es"]["Standard Group"] = "Grupo estándar"
@@ -233,7 +233,6 @@ ctld.i18n["es"]["List Beacons"] = "Listar balizas"
 -- STALE: ctld.i18n["es"]["DISABLE "] = "DESHABILITAR "
 -- STALE: ctld.i18n["es"]["ENABLE "] = "HABILITAR "
 -- STALE: ctld.i18n["es"]["REQUEST "] = "SOLICITUD "
--- STALE: ctld.i18n["es"]["Reset TGT Selection"] = "Restablecer selección de objetivo"
 
 --- F10 RECON menus
 -- STALE: ctld.i18n["es"]["activate"] = "activar"
@@ -767,3 +766,14 @@ ctld.i18n["es"]["%1, target selection reset."] = "%1, selección de objetivo res
 ctld.i18n["es"]["Refresh Target List"] = "Actualizar lista de objetivos"
 ctld.i18n["es"]["Reset TGT Selection"] = "Restablecer selección de objetivo"
 ctld.i18n["es"]["Target Selection"] = "Selección de objetivo"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-07
+ctld.i18n["es"]["%1 is down."] = "%1 está fuera de servicio."
+ctld.i18n["es"]["%1, available on %2 %3."] = "%1, disponible en %2 %3."
+ctld.i18n["es"]["CODE: %1"] = "CÓDIGO: %1"
+ctld.i18n["es"]["Laser code %1."] = "Código láser %1."
+ctld.i18n["es"]["Laser off (standby)."] = "Láser apagado (espera)."
+ctld.i18n["es"]["No target, searching."] = "Sin objetivo, buscando."
+ctld.i18n["es"]["POSITION: %1"] = "POSICIÓN: %1"
+ctld.i18n["es"]["Target: %1 (selected)."] = "Objetivo: %1 (seleccionado)."
+ctld.i18n["es"]["Target: %1."] = "Objetivo: %1."

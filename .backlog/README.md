@@ -14,6 +14,7 @@ authored **per lot, when the lot is started** (not in batch).
 
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
+| [`FIX-JTAC-9LINE`](FIX-JTAC-9LINE/PRD.md) | merged (PR #NN) | Reported on the VEAF Campagne server (2026-12-07): `Request 9-Line` did nothing and the JTAC frequency was not shown. Shows a sheet to the requester only, reads it on the JTAC radio via SRS, and puts the frequency back in `JTAC Status`. | `claude/feat-jtac-9line-644699` |
 | [`FIX-JTAC-TARGET-SELECTION`](FIX-JTAC-TARGET-SELECTION/PRD.md) | merged (PR #357) | Reported from VMCT (shop JTAC drone, 2026-12-06): a v2 JTAC has no way to choose its target. v1's per-JTAC "Selection" menu was never ported; `selectedTarget` was set by nothing. Restores it (Reset, Refresh, one entry per visible enemy type). The drone is an ordinary CTLD JTAC: no VMCT change. | `fix/jtac-target-selection` |
 
 ### Planned lots

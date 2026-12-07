@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — `Request 9-Line` does something, and the JTAC's frequency is back (FIX-JTAC-9LINE)
+
+- `Request 9-Line` only wrote a line in the log. It now shows a sheet to the requesting group only: the JTAC's radio frequency, the target type (flagged when selected), the laser code and the target position; with no target it says the JTAC is searching, in standby that the laser is off, and a dead JTAC gets a short message.
+- The sheet is also read on the JTAC's radio through SRS (STTS), without coordinates. `ctld.utils.speakCoalition` does the voice alone; `notifyCoalition` uses it, and an STTS error is now logged instead of raised. The voice can only be heard on a server that runs SRS: if it stays silent there, check the SRS configuration of the server.
+- `JTAC Status` shows each JTAC's frequency again, as v1 did (FR, ES, KO translated).
+
 ### Fixed — a JTAC's target can be chosen from the F10 menu again (FIX-JTAC-TARGET-SELECTION)
 
 - Reported from VMCT: the JTAC drone bought in the campaign shop "could not be controlled like a CTLD JTAC". The drone is an ordinary CTLD JTAC; what was missing is v1's target selection, which no JTAC of v2 had: the field existed but no menu set it, so a JTAC lased whatever its automatic rules picked.
