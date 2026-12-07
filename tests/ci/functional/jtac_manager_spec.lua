@@ -974,7 +974,7 @@ describe("CTLDJTACManager", function()
 
         before_each(function()
             _origOut, _origNotify = trigger.action.outTextForGroup, ctld.utils.notifyCoalition
-            _origSTTS, _origPos, _origUnitGet = STTS, ctld.utils.getPositionString, Unit.getByName
+            _origSTTS, _origPos, _origUnitGet = _G.STTS, ctld.utils.getPositionString, Unit.getByName
             screen, ttsCalls = {}, {}
             trigger.action.outTextForGroup = function(id, text) screen[#screen + 1] = { id = id, text = text } end
             ctld.utils.getPositionString = function() return "38T LN 12345 67890" end
@@ -984,12 +984,12 @@ describe("CTLDJTACManager", function()
                 end
                 return _origUnitGet(n)
             end
-            STTS = { TextToSpeech = function(...) ttsCalls[#ttsCalls + 1] = { ... } end }
+            _G.STTS = { TextToSpeech = function(...) ttsCalls[#ttsCalls + 1] = { ... } end }
         end)
 
         after_each(function()
             trigger.action.outTextForGroup, ctld.utils.notifyCoalition = _origOut, _origNotify
-            STTS, ctld.utils.getPositionString, Unit.getByName = _origSTTS, _origPos, _origUnitGet
+            _G.STTS, ctld.utils.getPositionString, Unit.getByName = _origSTTS, _origPos, _origUnitGet
         end)
 
         it("the sheet goes to the requesting group only, with type, code, frequency and position", function()
@@ -1069,7 +1069,7 @@ describe("CTLDJTACManager", function()
         end)
 
         it("a failing STTS does not break the request", function()
-            STTS.TextToSpeech = function() error("SRS down") end
+            _G.STTS.TextToSpeech = function() error("SRS down") end
             local origLog = ctld.utils.log
             ctld.utils.log = function() end
             jtacWith({ currentTarget = lasing() })
@@ -1081,7 +1081,7 @@ describe("CTLDJTACManager", function()
         it("notifyCoalition: a failing STTS no longer raises", function()
             local origLog = ctld.utils.log
             ctld.utils.log = function() end
-            STTS.TextToSpeech = function() error("SRS down") end
+            _G.STTS.TextToSpeech = function() error("SRS down") end
             assert.has_no_error(function()
                 ctld.utils.notifyCoalition("hello", 5, coalition.side.BLUE, { freq = "40.4" }, "hi")
             end)
