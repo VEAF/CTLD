@@ -2130,7 +2130,7 @@ n'apparaissent que lorsque la fonctionnalité correspondante est activée dans l
 la mission.</p>
 <p><strong>Activation :</strong></p>
 <ul>
-<li>F10 → CTLD → JTAC → JTAC Status — liste tous les JTAC actifs, leurs cibles et leurs codes laser.</li>
+<li>F10 → CTLD → JTAC → JTAC Status — liste tous les JTAC actifs, leur fréquence radio, leurs cibles et leurs codes laser.</li>
 <li>F10 → CTLD → JTAC → [nom du groupe] → Lasing [deactivate] / Lasing [activate] — éteindre le
   laser (standby) ou le rallumer. Affiché lorsque <code>JTAC_allowStandbyMode</code> est activé.</li>
 <li>F10 → CTLD → JTAC → [nom du groupe] → Spot Corrections [activate] / Spot Corrections
@@ -2138,8 +2138,11 @@ la mission.</p>
   <code>JTAC_laseSpotCorrections</code> est défini.</li>
 <li>F10 → CTLD → JTAC → [nom du groupe] → Request Smoke on Target — marquer la cible lasée avec de
   la fumée pour un repérage visuel. Affiché lorsque <code>JTAC_allowSmokeRequest</code> est activé.</li>
-<li>F10 → CTLD → JTAC → [nom du groupe] → Request 9-Line — demander le briefing CAS 9-line. Affiché
-  lorsque <code>JTAC_allow9Line</code> est activé.</li>
+<li>F10 → CTLD → JTAC → [nom du groupe] → Request 9-Line — afficher la fiche du JTAC à votre seul
+  groupe : sa fréquence radio, le type de cible (et si vous l'avez sélectionnée), le code laser et la
+  position de la cible ; sans cible, elle indique que le JTAC cherche, en standby que le laser est
+  coupé. La fiche est aussi lue à voix haute, sans coordonnées, sur la fréquence du JTAC quand le
+  serveur fait tourner SRS avec STTS. Affiché lorsque <code>JTAC_allow9Line</code> est activé.</li>
 <li>F10 → CTLD → JTAC → [nom du groupe] → Target Selection — choisir ce que le JTAC lase (voir plus bas).</li>
 </ul>
 <p>Un JTAC déployé lase automatiquement sans aucune action de votre part : il accroche l'ennemi le

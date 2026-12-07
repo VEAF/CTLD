@@ -2123,15 +2123,18 @@ target, and its laser code. The per-JTAC entries are context-sensitive and only 
 matching feature is enabled in the mission config.</p>
 <p><strong>Activation:</strong></p>
 <ul>
-<li>F10 → CTLD → JTAC → JTAC Status — list all active JTACs, targets and laser codes.</li>
+<li>F10 → CTLD → JTAC → JTAC Status — list all active JTACs, their radio frequency, targets and laser codes.</li>
 <li>F10 → CTLD → JTAC → [group name] → Lasing [deactivate] / Lasing [activate] — turn the laser
   off (standby) or back on. Shown when <code>JTAC_allowStandbyMode</code> is enabled.</li>
 <li>F10 → CTLD → JTAC → [group name] → Spot Corrections [activate] / Spot Corrections
   [deactivate] — toggle laser-spot corrections. Shown when <code>JTAC_laseSpotCorrections</code> is set.</li>
 <li>F10 → CTLD → JTAC → [group name] → Request Smoke on Target — mark the lased target with smoke
   for visual pickup. Shown when <code>JTAC_allowSmokeRequest</code> is enabled.</li>
-<li>F10 → CTLD → JTAC → [group name] → Request 9-Line — request the 9-line CAS brief. Shown when
-  <code>JTAC_allow9Line</code> is enabled.</li>
+<li>F10 → CTLD → JTAC → [group name] → Request 9-Line — show the JTAC's sheet to your group only:
+  its radio frequency, the target type (and whether you selected it), the laser code and the target
+  position; with no target it says the JTAC is searching, in standby it says the laser is off. The
+  sheet is also read aloud, without coordinates, on the JTAC's frequency when the server runs SRS
+  with STTS. Shown when <code>JTAC_allow9Line</code> is enabled.</li>
 <li>F10 → CTLD → JTAC → [group name] → Target Selection — choose what the JTAC lases (see below).</li>
 </ul>
 <p>A deployed JTAC auto-lases without any action from you: it locks the highest-priority enemy (units whose name
