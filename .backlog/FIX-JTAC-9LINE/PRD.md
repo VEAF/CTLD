@@ -1,6 +1,6 @@
 # FIX-JTAC-9LINE — `Request 9-Line` shows and speaks a sheet; the JTAC frequency is back
 
-Status: merged (PR #NN)
+Status: merged (PR #359)
 
 Reported by David on 2026-12-07 on the VEAF Campagne server: tuning the FM radio to the JTAC drone's frequency gave nothing, and `Request 9-Line` in the F10 menu did nothing.
 
