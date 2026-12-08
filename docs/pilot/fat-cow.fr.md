@@ -49,6 +49,7 @@ N'importe quel CH-47 piloté de votre coalition peut la replier, pas seulement l
     UH-1H : mettez l'**intercom** sur ON.
     Ka-50 : mettez le sélecteur radio sur **GRND CREW**.
     Cela vaut sur n'importe quel FARP, pas seulement celui d'une Fat Cow.
+    Un soldat ennemi près du FARP d'une Fat Cow, un pilote éjecté par exemple, ne l'empêche pas de servir : le FARP garde son camp.
 
 !!! note "Quand le stock s'épuise"
     Un hélicoptère qui demande plus que ce qui reste reçoit ce qui reste, et son équipe au sol répond « Unable to comply ».
