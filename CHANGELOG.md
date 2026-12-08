@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — an enemy soldier near a Fat Cow's FARP no longer stops its ground crew (FIX-FATCOW-FARP-NO-SERVICE)
+
+- Reported on the VEAF Campagne server (2026-12-06): a helicopter on a Fat Cow's FARP got no answer from the ground crew. Measured in VMCT on the campaign mission: one enemy ground unit within 1.5 km — a CSAR ejected pilot, invisible and immortal, is enough — makes DCS turn the FARP contested, and a contested FARP's crew does not answer. The FARP's automatic capture is now turned off at every deployment (`Airbase:autoCapture(false)`), so it keeps its side and serves; measured in game with an enemy pilot 600 m away.
+- The deployment log line gives the FARP's coalition.
+
 ### Fixed — `Request 9-Line` does something, and the JTAC's frequency is back (FIX-JTAC-9LINE)
 
 - `Request 9-Line` only wrote a line in the log. It now shows a sheet to the requesting group only: the JTAC's radio frequency, the target type (flagged when selected), the laser code and the target position; with no target it says the JTAC is searching, in standby that the laser is off, and a dead JTAC gets a short message.

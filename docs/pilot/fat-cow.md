@@ -49,6 +49,7 @@ Any piloted CH-47 of your coalition can pack it, not only yours.
     UH-1H: switch the **intercom** on.
     Ka-50: set the radio selector to **GRND CREW**.
     This is true on any FARP, not only a Fat Cow's.
+    An enemy soldier near a Fat Cow's FARP, an ejected pilot for instance, does not stop it serving: the FARP keeps its side.
 
 !!! note "When the stock runs out"
     A helicopter asking for more than what is left gets what is left, and its ground crew answers "Unable to comply".

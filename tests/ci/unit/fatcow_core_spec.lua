@@ -266,6 +266,27 @@ describe("CTLDFatCowManager deploy / pack", function()
         assert.equals("CTLD_FatCow_FARP_1", cow.farpName)
     end)
 
+    it("turns the automatic capture of its FARP off, so an enemy nearby cannot stop the service", function()
+        local captureCalls = {}
+        Airbase.getByName = function(name)
+            if name:find("^CTLD_FatCow_FARP_") then
+                return {
+                    getWarehouse = function() return w end,
+                    autoCapture  = function(_, on) captureCalls[#captureCalls + 1] = on end,
+                    getCoalition = function() return coalition.side.BLUE end,
+                }
+            end
+        end
+        local unit = cowUnit("Cow-1")
+        mgr:addCow(unit, { fuelKg = 100, items = {} })
+        assert.is_true(mgr:deploy(unit))
+        assert.same({ false }, captureCalls)
+        -- Every deployment adds the FARP again at the new spot: capture is turned off each time.
+        mgr:pack("Cow-1")
+        assert.is_true(mgr:deploy(unit))
+        assert.same({ false, false }, captureCalls)
+    end)
+
     it("gives each cow one FARP name, the same at every deployment", function()
         local a, b = cowUnit("Cow-1"), cowUnit("Cow-2")
         mgr:addCow(a, { fuelKg = 100, items = {} })

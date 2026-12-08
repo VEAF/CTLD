@@ -279,11 +279,18 @@ function CTLDFatCowManager:onSceneLaidOut(scene)
         self:onSceneFailed(scene)
         return
     end
+    -- One enemy ground unit within 1.5 km makes a FARP contested, and a contested FARP's ground crew
+    -- does not answer: a CSAR ejected pilot, invisible and immortal, is enough (measured in VMCT,
+    -- FIX-FATCOW-FARP-NO-SERVICE, 2026-12-07). With capture off the FARP keeps its side and serves.
+    -- Turned off at every deployment: the FARP is added again at each new spot.
+    local ab = Airbase.getByName(cow.farpName)
+    if ab and ab.autoCapture then pcall(ab.autoCapture, ab, false) end
+    local okC, side = pcall(function() return ab:getCoalition() end)
     cow:writeWarehouse(w)
     cow.state = CTLDFatCow.STATE_DEPLOYED
     if cow.crates then self:_consumeCrates(cow) end
-    ctld.utils.log("INFO", "CTLDFatCowManager: cow '%s' deployed, FARP '%s', %d kg of fuel",
-        cow.unitName, cow.farpName, cow.stock.fuelKg)
+    ctld.utils.log("INFO", "CTLDFatCowManager: cow '%s' deployed, FARP '%s' (coalition %s), %d kg of fuel",
+        cow.unitName, cow.farpName, okC and tostring(side) or "?", cow.stock.fuelKg)
     self:_notify(cow, ctld.tr("Fat Cow FARP open: %1", CTLDFatCow.describeStock(cow.stock)))
 end
 
