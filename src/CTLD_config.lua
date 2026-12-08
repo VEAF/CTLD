@@ -2,7 +2,7 @@
 -- src version — do not edit source/ original
 ctld = ctld or {}
 
-ctld.VERSION = "2.2.0"
+ctld.VERSION = "2.2.1"
 
 CTLDConfig = {}
 CTLDConfig._instance = nil
