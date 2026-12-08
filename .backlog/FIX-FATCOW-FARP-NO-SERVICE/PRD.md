@@ -1,6 +1,6 @@
 # FIX-FATCOW-FARP-NO-SERVICE — an enemy soldier near a Fat Cow's FARP stops its ground crew
 
-Status: merged (PR #PRNUM)
+Status: merged (PR #361)
 
 Reported on the VEAF Campagne server (2026-12-06): a Ka-50 on the FARP of an AI Fat Cow, radio selector on GRND CREW, got no answer from the ground crew. Investigated and measured in VMCT (lot `FIX-FATCOW-FARP-NO-SERVICE` there).
 
