@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [2.2.1] — 2026-12-08
 
 ### Fixed — an enemy soldier near a Fat Cow's FARP no longer stops its ground crew (FIX-FATCOW-FARP-NO-SERVICE)
 
