@@ -1,4 +1,4 @@
-**Status:** ⬜ ready (seams and link label validated by the maintainer, 2026-12-09)
+**Status:** 🔄 in-progress (tickets 01 and 02 merged in PR #364; ticket 03, the maintainer's, waits for them)
 
 # DOC-PARASIM-HOME — CTLD points to ParaSimNative's new home
 
