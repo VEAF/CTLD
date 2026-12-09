@@ -124,7 +124,7 @@ see [Zone setup](../mission-maker/zones.md).
 While airborne over the drop area, **F10 → CTLD → Troop Commands → Parachute Troops** air-drops
 the team by virtual parachute (available only on aircraft the mission has cleared for air-drops).
 See [Parachute](parachute.md) for the full drop mechanics. With the
-[ParaSim mod](https://github.com/FullGas1/ParaSim/releases) installed on the server, the soldiers really jump and
+[ParaSimNative mod](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) installed on the server, the soldiers really jump and
 descend under canopy: see [Animated troop parachute](parachute.md#animated-troop-parachute).
 
 ## Checking cargo

@@ -19,7 +19,7 @@ La livraison est *virtuelle* : pour les hélicoptères, CTLD calcule où le carg
 place après une courte descente, si bien que vous ne verrez pas de voilure 3D sous l'aéronef.
 (Certains transports à voilure fixe utilisent le parachute natif de DCS à la place, avec une vraie
 voilure animée — voir [Comment ça marche](#how-it-works).) Les troupes se voient sauter et descendre sous voile
-quand le serveur a le [mod ParaSim](https://github.com/FullGas1/ParaSim/releases) installé — voir
+quand le serveur a le [mod ParaSimNative](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) installé — voir
 [Parachutage animé des troupes](#animated-troop-parachute).
 
 ## Comment ça marche { #how-it-works }
@@ -67,7 +67,7 @@ s'est posé intact). Quels aéronefs se comportent de quelle manière est un ré
 
 ## Parachutage animé des troupes { #animated-troop-parachute }
 
-Quand le serveur a le mod **ParaSim** installé ([le télécharger ici](https://github.com/FullGas1/ParaSim/releases) ;
+Quand le serveur a le mod **ParaSim** installé ([le télécharger ici](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) ;
 ParaSimNative 0.3 ou plus, sur le serveur seulement), les troupes que vous parachutez ne sont plus virtuelles :
 
 - les soldats sautent de votre aéronef l'un après l'autre, et vous voyez chacun descendre sous voile ;

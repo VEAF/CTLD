@@ -131,7 +131,7 @@ carte, sans pickup zone — voir [Configuration des zones](../mission-maker/zone
 En vol au-dessus de la zone de largage, **F10 → CTLD → Troop Commands → Parachute Troops** largue
 l'équipe par parachute virtuel (disponible uniquement sur les aéronefs autorisés par la mission aux
 largages aériens). Voir [Parachute](parachute.md) pour l'ensemble des mécaniques de largage. Avec le
-[mod ParaSim](https://github.com/FullGas1/ParaSim/releases) installé sur le serveur, les soldats sautent et
+[mod ParaSimNative](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) installé sur le serveur, les soldats sautent et
 descendent vraiment sous voile : voir [Parachutage animé des troupes](parachute.md#animated-troop-parachute).
 
 ## Vérifier le chargement { #checking-cargo }

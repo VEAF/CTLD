@@ -674,8 +674,8 @@ parachuteDescentRateTroops:
   label: {en: Troop descent rate, fr: Vitesse de descente des troupes}
   unit: m/s
   description:
-    en: 'Descent rate (m/s) of the virtual troops parachute only. The animated troop parachute descends at the rate DCS fixes (about 4.3 m/s) and needs the ParaSim mod on the server: https://github.com/FullGas1/ParaSim/releases'
-    fr: 'Vitesse de descente (m/s) du parachutage virtuel des troupes seulement. Le parachutage animé descend à la vitesse que fixe DCS (environ 4,3 m/s) et demande le mod ParaSim sur le serveur : https://github.com/FullGas1/ParaSim/releases'
+    en: 'Descent rate (m/s) of the virtual troops parachute only. The animated troop parachute descends at the rate DCS fixes (about 4.3 m/s) and needs the ParaSim mod on the server: https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative'
+    fr: 'Vitesse de descente (m/s) du parachutage virtuel des troupes seulement. Le parachutage animé descend à la vitesse que fixe DCS (environ 4,3 m/s) et demande le mod ParaSim sur le serveur : https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative'
 parachuteDescentRateVehicles:
   group: parachute
   label: {en: Vehicle descent rate, fr: Vitesse de descente des véhicules}

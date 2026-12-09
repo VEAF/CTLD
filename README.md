@@ -99,7 +99,7 @@ page.
 - **Crates** — spawn, hover-load, drop, and unpack supply crates to build vehicles and AA systems
 - **Vehicle Pack** — pack a ground vehicle into crates for air transport, then reassemble it on the other side
 - **Virtual Parachute** — drop troops, crates or vehicles by parachute with inertia and lateral drift simulation
-- **Animated troop parachute** — with the [ParaSim mod](https://github.com/FullGas1/ParaSim/releases) installed on the server, parachuted troops really jump and descend under canopy, and the group lands where its soldiers do
+- **Animated troop parachute** — with the [ParaSimNative mod](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) installed on the server, parachuted troops really jump and descend under canopy, and the group lands where its soldiers do
 - **Virtual Slingload** — simulate cargo sling loading without DCS sling-load physics bugs (hover detection, overspeed loss)
 - **FOB Construction** — assemble a Forward Operating Base from dropped crates; becomes a new spawn and logistics point
 - **FARP Deployment** — deploy a Forward Arming and Refuelling Point using a helicopter-carried crate sequence
