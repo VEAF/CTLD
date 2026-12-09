@@ -1,4 +1,4 @@
-**Status:** 🔄 in-progress (tickets 01 and 02 merged in PR #364; ticket 03, the maintainer's, waits for them)
+**Status:** ✅ done (tickets 01 and 02 merged in PR #364; the old repository was given its note and archived on 2026-12-09)
 
 # DOC-PARASIM-HOME — CTLD points to ParaSimNative's new home
 
