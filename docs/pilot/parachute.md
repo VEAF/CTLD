@@ -17,7 +17,7 @@ The delivery is *virtual*: for helicopters CTLD computes where the cargo lands a
 there after a short descent, so you will not see a 3D canopy under the aircraft. (Some
 fixed-wing transports use the DCS native parachute instead, with a real animated canopy — see
 [How it works](#how-it-works).) Troops can be seen jumping and descending under canopy when the server has the
-[ParaSim mod](https://github.com/FullGas1/ParaSim/releases) installed — see
+[ParaSimNative mod](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) installed — see
 [Animated troop parachute](#animated-troop-parachute).
 
 ## How it works
@@ -61,7 +61,7 @@ release, one from about 1500 m landed intact). Which aircraft behave which way i
 
 ## Animated troop parachute
 
-When the server has the **ParaSim** mod installed ([download it here](https://github.com/FullGas1/ParaSim/releases);
+When the server has the **ParaSim** mod installed ([download it here](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative);
 ParaSimNative 0.3 or later, on the server only), the troops you parachute are no longer virtual:
 
 - the soldiers jump from your aircraft one after the other, and you see each of them descend under canopy;

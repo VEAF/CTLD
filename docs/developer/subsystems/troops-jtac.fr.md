@@ -206,7 +206,7 @@ au redémarrage de la mission.
 ## Parachutage animé des troupes (ParaSimNative) { #animated-troop-parachute-parasimnative }
 
 `parachuteTroops()` a deux façons de poser un groupe ([ADR 0030](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md)).
-Le **parachutage animé des troupes** demande le [mod ParaSim](https://github.com/FullGas1/ParaSim/releases)
+Le **parachutage animé des troupes** demande le [mod ParaSimNative](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative)
 (ParaSimNative 0.3 ou plus) sur le serveur ; sans lui, le **parachutage virtuel des troupes** fonctionne comme avant.
 
 **Où vit le code.** Tout ce qui connaît le mod est dans le module `CTLDParaSim` (`src/CTLD_paraSim.lua`), un

@@ -204,7 +204,7 @@ therefore concerns new groups only; it is not kept across a mission restart.
 ## Animated troop parachute (ParaSimNative)
 
 `parachuteTroops()` has two ways to land a group ([ADR 0030](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md)).
-The **animated troop parachute** needs the [ParaSim mod](https://github.com/FullGas1/ParaSim/releases)
+The **animated troop parachute** needs the [ParaSimNative mod](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative)
 (ParaSimNative 0.3 or later) on the server; without it, the **virtual troops parachute** runs as before.
 
 **Where the code lives.** Everything that knows the mod is in the module `CTLDParaSim` (`src/CTLD_paraSim.lua`),

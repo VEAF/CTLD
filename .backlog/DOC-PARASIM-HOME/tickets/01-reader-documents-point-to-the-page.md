@@ -1,4 +1,4 @@
-**Status:** ⬜ ready
+**Status:** ✅ done
 
 # 01 — The documents a reader opens point to ParaSimNative's own page, with a test that keeps it so
 

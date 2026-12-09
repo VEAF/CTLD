@@ -239,12 +239,12 @@ randomised 90–120 % of `SOLDIER_WEIGHT`, plus kit and role-specific gear.
 | Parameter | Default | Description |
 |---|---|---|
 | `enableParachuteDrop` | `true` | Master switch for parachute dropping (crates, troops, vehicles). When `false`, every "Parachute" F10 entry is hidden for every aircraft, regardless of that aircraft's own `canParachuteDrop` capability |
-| `parachuteDescentRateTroops` | `5` | Descent rate (m/s) of the **virtual troops parachute** only. The animated troop parachute descends at the rate DCS fixes (about 4.3 m/s); it needs the [ParaSim mod](https://github.com/FullGas1/ParaSim/releases) on the server (see below) |
+| `parachuteDescentRateTroops` | `5` | Descent rate (m/s) of the **virtual troops parachute** only. The animated troop parachute descends at the rate DCS fixes (about 4.3 m/s); it needs the [ParaSimNative mod](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) on the server (see below) |
 
 #### Animated troop parachute (ParaSim mod)
 
 To let pilots **see** their troops jump and descend under canopy, install the **ParaSim** mod
-([download it here](https://github.com/FullGas1/ParaSim/releases)) on the machine that runs the mission: the
+([download it here](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative)) on the machine that runs the mission: the
 dedicated server, or the single-player PC.
 
 - **Version and installation.** ParaSimNative **0.3 or later**, on the server only: clients install nothing. There

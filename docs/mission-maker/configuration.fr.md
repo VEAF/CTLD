@@ -247,12 +247,12 @@ aléatoire de 90–120 % de `SOLDIER_WEIGHT`, plus l'équipement et le matériel
 | Paramètre | Défaut | Description |
 |---|---|---|
 | `enableParachuteDrop` | `true` | Interrupteur maître pour le parachutage (caisses, troupes, véhicules). À `false`, toutes les entrées F10 « Parachute » sont masquées pour tous les appareils, quelle que soit leur capacité `canParachuteDrop` |
-| `parachuteDescentRateTroops` | `5` | Vitesse de descente (m/s) du **parachutage virtuel des troupes** seulement. Le parachutage animé descend à la vitesse que fixe DCS (environ 4,3 m/s) ; il demande le [mod ParaSim](https://github.com/FullGas1/ParaSim/releases) sur le serveur (voir ci-dessous) |
+| `parachuteDescentRateTroops` | `5` | Vitesse de descente (m/s) du **parachutage virtuel des troupes** seulement. Le parachutage animé descend à la vitesse que fixe DCS (environ 4,3 m/s) ; il demande le [mod ParaSimNative](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative) sur le serveur (voir ci-dessous) |
 
 #### Parachutage animé des troupes (mod ParaSim) { #animated-troop-parachute-parasim-mod }
 
 Pour que les pilotes **voient** leurs troupes sauter et descendre sous voile, installez le mod **ParaSim**
-([le télécharger ici](https://github.com/FullGas1/ParaSim/releases)) sur la machine qui fait tourner la mission :
+([le télécharger ici](https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative)) sur la machine qui fait tourner la mission :
 le serveur dédié, ou le PC en solo.
 
 - **Version et installation.** ParaSimNative **0.3 ou plus**, sur le serveur seulement : les clients n'installent
