@@ -6,6 +6,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Changed — every link to the animated parachute's mod leads to its own page (DOC-PARASIM-HOME)
+
+- ParaSimNative now lives in the maintainer's workshop and is published in the showcase. The README, the pilot, mission-maker and developer pages (English and French) and the description of `parachuteDescentRateTroops` send a reader to the mod's page there, with its installation steps and its latest download, instead of the old ParaSim repository's releases.
+- A test keeps the old address out of the README, the documentation and the settings' descriptions.
+
+---
+
 ## [2.2.1] — 2026-12-08
 
 ### Fixed — an enemy soldier near a Fat Cow's FARP no longer stops its ground crew (FIX-FATCOW-FARP-NO-SERVICE)

@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from ctld_tools.schema import Schema
+
 REPO = Path(__file__).resolve().parents[3]
 
 OLD_REPOSITORY = re.compile(r"github\.com/FullGas1/ParaSim\b")
@@ -67,6 +69,20 @@ def test_a_link_to_the_mod_calls_it_by_its_real_name(page):
     text = (REPO / page).read_text(encoding="utf-8")
     old_name = [words for words in link_texts_to_the_page(text) if re.search(r"\bParaSim\b(?!Native)", words)]
     assert not old_name, f"{page}: the link text names the mod ParaSim, not ParaSimNative: {old_name}"
+
+
+def test_no_setting_description_sends_a_reader_to_the_old_repository():
+    """The descriptions of the settings, shown in ctld-tools in both languages, are read by the same guard."""
+    path = REPO / "src" / "CTLD_config_schema.yaml"
+    found = [f"{path.relative_to(REPO).as_posix()}:{number}" for number in old_links(path.read_text(encoding="utf-8"))]
+    assert not found, "link to the old ParaSim repository, use " + MOD_PAGE + " : " + ", ".join(found)
+
+
+def test_the_parachute_setting_is_described_with_the_mod_page_in_both_languages():
+    schema = Schema.load(REPO / "src" / "CTLD_config_schema.yaml")
+    for language in ("en", "fr"):
+        description = schema.description("parachuteDescentRateTroops", language) or ""
+        assert MOD_PAGE in description, f"parachuteDescentRateTroops.{language} does not carry {MOD_PAGE}"
 
 
 def test_the_guard_sees_an_old_link_and_a_lost_one():

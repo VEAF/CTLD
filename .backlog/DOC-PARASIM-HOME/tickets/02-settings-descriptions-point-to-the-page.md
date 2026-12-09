@@ -1,4 +1,4 @@
-**Status:** ⬜ ready
+**Status:** ✅ done
 
 # 02 — The settings' descriptions point to ParaSimNative's own page
 
