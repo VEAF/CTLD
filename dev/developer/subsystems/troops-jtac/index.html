@@ -2625,7 +2625,7 @@ an extraction carries it aboard (<code>CTLDTroopGroup.skill</code>), so the grou
 therefore concerns new groups only; it is not kept across a mission restart.</p>
 <h2 id="animated-troop-parachute-parasimnative">Animated troop parachute (ParaSimNative)<a class="headerlink" href="#animated-troop-parachute-parasimnative" title="Permanent link">&para;</a></h2>
 <p><code>parachuteTroops()</code> has two ways to land a group (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md">ADR 0030</a>).
-The <strong>animated troop parachute</strong> needs the <a href="https://github.com/FullGas1/ParaSim/releases">ParaSim mod</a>
+The <strong>animated troop parachute</strong> needs the <a href="https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative">ParaSimNative mod</a>
 (ParaSimNative 0.3 or later) on the server; without it, the <strong>virtual troops parachute</strong> runs as before.</p>
 <p><strong>Where the code lives.</strong> Everything that knows the mod is in the module <code>CTLDParaSim</code> (<code>src/CTLD_paraSim.lua</code>),
 a concrete adapter with three functions: <code>isReady()</code> (<code>true</code>, or <code>false</code> and the reason), <code>descentRate()</code> and

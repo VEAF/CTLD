@@ -2627,7 +2627,7 @@ que le groupe est redéposé avec. <code>setTroopSkill()</code> ne concerne donc
 au redémarrage de la mission.</p>
 <h2 id="animated-troop-parachute-parasimnative">Parachutage animé des troupes (ParaSimNative)<a class="headerlink" href="#animated-troop-parachute-parasimnative" title="Permanent link">&para;</a></h2>
 <p><code>parachuteTroops()</code> a deux façons de poser un groupe (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0030-animated-troop-parachute-is-delegated-to-parasimnative.md">ADR 0030</a>).
-Le <strong>parachutage animé des troupes</strong> demande le <a href="https://github.com/FullGas1/ParaSim/releases">mod ParaSim</a>
+Le <strong>parachutage animé des troupes</strong> demande le <a href="https://github.com/FullGas1/DCS-mods/tree/main/ParaSimNative">mod ParaSimNative</a>
 (ParaSimNative 0.3 ou plus) sur le serveur ; sans lui, le <strong>parachutage virtuel des troupes</strong> fonctionne comme avant.</p>
 <p><strong>Où vit le code.</strong> Tout ce qui connaît le mod est dans le module <code>CTLDParaSim</code> (<code>src/CTLD_paraSim.lua</code>), un
 adaptateur concret à trois fonctions : <code>isReady()</code> (<code>true</code>, ou <code>false</code> et la raison), <code>descentRate()</code> et
