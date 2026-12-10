@@ -186,3 +186,27 @@ avec son mortier, et sa marche s'arrête là : il ne repart pas vers son objecti
 demanderait de retirer à nouveau le mortier puis de le remettre au prochain arrêt, à chaque arrêt. Écarté pour
 l'instant (plus fragile, gain discutable) ; à reprendre si des équipages le demandent. Un ordre de tir donné aux
 mortiers (CTLD n'en donne aucun aujourd'hui) reste aussi à définir.
+
+## Metal FARP (CTLD_plugins) — hide the pad on pack with a draw argument
+
+Context: [VEAF/CTLD_plugins#30](https://github.com/VEAF/CTLD_plugins/issues/30). A packed Metal FARP leaves its pad.
+Removing it was tried and dropped (2026-12-10). The only direction kept: give the `FG_small_Helipad` model an argument
+that hides it, and set that argument when the pad is packed.
+
+**To test first — does a client need anything?** Needs a multiplayer session with a client that has no hook.
+
+1. Server (with the hook): spawn a standard `FARP` by script.
+2. Server: set draw argument 4 to -2 on its launch pad (`lLandObject::SetDrawArg`, native). One pad disappears and
+   leaves a hole.
+3. Client: look at the FARP. A hole means the value is sent over the network and clients need nothing. No hole means
+   every client needs the native module.
+
+Known so far:
+
+- The mission action *Play Argument* does nothing on a static; the native call works in single player, with no crash
+  seen.
+- Use an argument DCS does not drive (50 for instance): arguments 1 to 3 of a standard `FARP` did not keep the value.
+- Loading without a desanitized mission: the common `FG_mods_hook.lua` plus an `fg_loading.lua` in the mod, called
+  with `net.dostring_in('gui', ...)`, as in the BrancardV2 `chanim` prototype (DCS-mods-dev). The prototype used on
+  2026-12-10 is outside the repositories and would need a `luaopen_` export to load that way.
+- The F10 icon and the airbase would remain: only the model can be hidden.
