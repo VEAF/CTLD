@@ -7,7 +7,9 @@ Checks the whole `Catalog`:
   - every AA `mixedSet` weight resolves to a crate in its section (the invariant the
     runtime injection loop used to guarantee — now static data),
   - settings with a schema `choices` enum hold an allowed value,
-  - every *parameter* is present (ADR 0011 Addendum 1) — see `_validate_completeness`.
+  - every *parameter* is present (ADR 0011 Addendum 1) — see `_validate_completeness`,
+  - with a mission known, no mod type is used that the mission does not require — see
+    `_validate_mod_requirements`.
 
 **The known-type set is resolved once, in `validate()`, and every type-aware rule gets the same
 one.** It is the datamine set (or whatever the caller injects) union the catalogue's `modTypes`,
@@ -32,6 +34,7 @@ from typing import Any
 from ctld_tools.catalog import Catalog
 from ctld_tools.datamine import known_dcs_types
 from ctld_tools.i18n import t
+from ctld_tools.mission_mods import MissionMods
 from ctld_tools.schema import Schema
 
 ERROR = "error"
@@ -46,6 +49,8 @@ class Finding:
     where: str
     key: str
     params: dict = field(default_factory=dict)
+    #: The setting the web app should name and jump to, when `key` is not it; "" for none.
+    setting: str | None = None
 
     @property
     def message(self) -> str:
@@ -406,12 +411,51 @@ def _validate_crate_spawn_plans(catalog: Catalog, out: list[Finding]) -> None:
             out.append(Finding(WARNING, where, "validate.capability.spawn_pair_incomplete", {"type": type_name}))
 
 
+def _iter_used_types(catalog: Catalog):
+    """Yield every DCS type name the configuration spawns or matches.
+
+    Not the keys of `capabilitiesByType`: the shipped catalogue names mod aircraft there, and a player's slot is
+    a placed unit, which the Mission Editor already counts.
+    """
+    for _, entry in _iter_crates(catalog):
+        yield entry.get("unit")
+    for key in _TYPE_LIST_SETTINGS:
+        yield from catalog.get(key) or []
+    for _, name in _iter_config_types(catalog):
+        yield name
+    for zone in _iter_ai_zones(catalog):
+        if isinstance(zone, dict) and isinstance(zone.get("vehicleStock"), dict):
+            yield from zone["vehicleStock"]
+
+
+def _validate_mod_requirements(catalog: Catalog, stock: set[str], mission: MissionMods, out: list[Finding]) -> None:
+    """A mod type in use that the mission neither places nor lists (FEAT-CTLD-TOOLS-MOD-REQUIREMENT).
+
+    Players without the mod would join and not see the object. No type-to-mod table: placing one object of the
+    type makes the Mission Editor list its mod, whatever identifier it declares. A script's types are reported
+    together and covered by any one of them — one plugin, one mod.
+    """
+    covered = mission.placed | mission.required
+    declared = {name for name in catalog.get("modTypes") or [] if isinstance(name, str)} - stock
+    used = {name for name in _iter_used_types(catalog) if isinstance(name, str)}
+    for name in sorted((used & declared) - covered):
+        out.append(
+            Finding(WARNING, "settings.modTypes", "validate.mod.not_required", {"type": name}, setting="modTypes")
+        )
+    for script, types in mission.scripts:
+        mods = [name for name in types if name not in stock]
+        if mods and covered.isdisjoint(mods):
+            params = {"script": script, "types": ", ".join(mods)}
+            out.append(Finding(WARNING, script, "validate.mod.script_not_required", params, setting=""))
+
+
 def validate(
     catalog: Catalog,
     schema: Schema,
     types: Collection[str] | None = None,
     default: Catalog | None = None,
     sounds_available: Collection[str] | None = None,
+    mission: MissionMods | None = None,
 ) -> list[Finding]:
     """Return findings for a complete catalogue against the DCS types + the schema.
 
@@ -422,7 +466,8 @@ def validate(
     `modTypes`**, resolved here so every type-aware rule judges by the same standard — see the
     module docstring for why the union belongs at this level and not inside each rule.
     """
-    resolved: set[str] = set(known_dcs_types()) if types is None else set(types)
+    stock: set[str] = set(known_dcs_types()) if types is None else set(types)
+    resolved = set(stock)
     resolved |= {t for t in (catalog.get("modTypes") or []) if isinstance(t, str)}
     out: list[Finding] = []
     _validate_crates(catalog, resolved, out)
@@ -437,6 +482,8 @@ def validate(
         _validate_completeness(catalog, default, out)
     if sounds_available is not None:
         _validate_custom_sounds(catalog, sounds_available, out)
+    if mission is not None:
+        _validate_mod_requirements(catalog, stock, mission, out)
     return out
 
 

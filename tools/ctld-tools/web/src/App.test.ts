@@ -43,6 +43,7 @@ const SNAP = {
 const DEFAULTS = { values: { numberOfTroops: 10, aaRearmDistance: 300 } }
 
 let findings: unknown[] = []
+let modWarnings: string[] = []
 // The engine loaders the picked mission carries (FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK); none by default.
 let engineLoaders: unknown[] = []
 // The tracked mission's simulated mtime — 200 stands in for "the .miz changed on disk since the
@@ -57,6 +58,7 @@ function jsonResponse(body: unknown, status = 200) {
 
 beforeEach(() => {
   findings = []
+  modWarnings = []
   engineLoaders = []
   missionMtime = 100
   vi.stubGlobal('confirm', vi.fn(() => true))
@@ -109,6 +111,7 @@ beforeEach(() => {
                 triggers: ['configuration', 'engine'],
                 replacedPrevious: false,
                 changedSettings: 3,
+                modWarnings,
               },
         ),
       )
@@ -537,4 +540,34 @@ test('visiting the Zones tab before any mission is tracked never calls the mtime
   expect(screen.getByText('No mission tracked yet')).toBeInTheDocument()
   await new Promise((r) => setTimeout(r, 0))
   expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/mission/mtime'))
+})
+
+// FEAT-CTLD-TOOLS-MOD-REQUIREMENT: a mod type the mission does not require is only ever a warning.
+const validateCalls = () =>
+  vi.mocked(global.fetch).mock.calls.filter(([url]) => String(url).endsWith('/api/validate')).length
+
+test('an install reports the mod warnings of the mission it wrote into', async () => {
+  modWarnings = ["'FG_small_Helipad' comes from a mod this mission does not require"]
+  render(App)
+  await fireEvent.click(await screen.findByRole('button', { name: /Install into mission/ }))
+  expect(await screen.findByText(/Installed into m\.miz/)).toBeInTheDocument()
+  expect(screen.getByText(/'FG_small_Helipad' comes from a mod/)).toBeInTheDocument()
+})
+
+test('choosing a mission validates again, so its mod warnings show', async () => {
+  render(App)
+  await fireEvent.click(await screen.findByRole('button', { name: /Zones/ }))
+  await waitFor(() => expect(validateCalls()).toBeGreaterThan(0))
+  const before = validateCalls()
+  await fireEvent.click(screen.getByRole('button', { name: 'Choose mission to scan…' }))
+  await waitFor(() => expect(validateCalls()).toBeGreaterThan(before))
+})
+
+test('coming back to the window validates again, so a mission saved meanwhile is read', async () => {
+  render(App)
+  await screen.findByRole('button', { name: /Install into mission/ })
+  await waitFor(() => expect(validateCalls()).toBeGreaterThan(0))
+  const before = validateCalls()
+  await fireEvent.focus(window)
+  await waitFor(() => expect(validateCalls()).toBeGreaterThan(before))
 })

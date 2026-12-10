@@ -58,6 +58,12 @@ redefined terms are added here in the same move as the decision that introduces 
 - **Custom beacon sound** — an `.ogg` a MM supplies in place of a default beacon sound. It travels
   **in the mission**, under a reserved name (ADR 0012); the file name it had on the MM's disk is kept
   as a label only. _Avoid_: calling the reserved name a "renaming" — the MM's own file is untouched.
+- **Mod type** — a DCS type name that is not part of the stock game and comes from a mod, declared as
+  such in `modTypes` by the configuration or by a plugin. It is a type name, not the mod's identifier:
+  one mod can provide several types, under identifiers that may differ from them.
+- **Required mod** — a mod the mission lists as needed to play it. The Mission Editor works the list
+  out from the objects placed in the mission, so an object created by a script never adds its mod, and
+  a hand-added entry is lost at the next save.
 - **Config version tag** — a version stamped on the `ctld-config` YAML and its schema. ctld-tools
   compares the version a `user-config` was authored against to the current catalogue; on mismatch it
   warns the MM and surfaces the diffs to review before re-injecting (re-migration is tool-driven; the

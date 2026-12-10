@@ -69,6 +69,8 @@
   let defaults = $state<Record<string, unknown>>({})
   let error = $state<string | null>(null)
   let status = $state<string | null>(null)
+  // The mod warnings of the mission the last install wrote into, shown under its outcome.
+  let installWarnings = $state<string[]>([])
   let findings = $state<Finding[]>([])
   let soundStates = $state<Record<string, SoundState>>({})
 
@@ -339,6 +341,7 @@
       error = null
       dirty = false
       justSaved = true
+      installWarnings = []
       status = t('web.outcome.saved_to', { path })
     } catch (e) {
       error = String(e)
@@ -390,6 +393,7 @@
     // Mission Makers checking in the Mission Editor in the first place. A different wording in
     // config-only mode, since this report never mentions an engine or sounds that weren't
     // touched.
+    installWarnings = r.modWarnings ?? []
     status =
       (installConfigOnly
         ? t('web.outcome.injected_config_only', { miz: r.mission, changed: r.changedSettings })
@@ -406,6 +410,7 @@
       missionZoneNames = zones
       lastScannedMtime = mtime
       error = null
+      await doValidate()
     } catch (e) {
       error = String(e)
     }
@@ -423,6 +428,7 @@
       const zones = await getMissionZones()
       missionZoneNames = zones.zones
       lastScannedMtime = zones.mtime
+      await doValidate()
     } catch {
       /* best-effort: a failed check just skips this tab activation, the manual button still works */
     }
@@ -457,6 +463,9 @@
     revealKey = key
   }
 </script>
+
+<!-- The Mission Maker fixes a mod warning in the Mission Editor: read the mission again when they come back. -->
+<svelte:window onfocus={() => snapshot && doValidate()} />
 
 <header class="bar">
   <div class="brand">
@@ -543,6 +552,9 @@
   <p class="banner error" role="alert">{error}</p>
 {:else if status}
   <p class="banner status">{status}</p>
+  {#each installWarnings as warning (warning)}
+    <p class="banner warn">{warning}</p>
+  {/each}
 {/if}
 
 {#if completion.length}
@@ -971,6 +983,11 @@
     color: var(--ok);
     background: var(--ok-soft);
     border-bottom: 1px solid var(--ok);
+  }
+  .banner.warn {
+    color: var(--warn);
+    background: var(--warn-soft);
+    border-bottom: 1px solid var(--warn);
   }
 
   /* ── body ────────────────────────────────────────────────────── */

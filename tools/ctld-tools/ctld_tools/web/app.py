@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from ctld_tools import resources
 from ctld_tools.catalog import Catalog
+from ctld_tools.mission_mods import MissionMods, scan_mission
 from ctld_tools.validate import has_errors, validate
 from ctld_tools.versiongap import version_gap
 from ctld_tools.web.state import session
@@ -356,11 +357,25 @@ def run_validate() -> dict[str, Any]:
         session.schema,
         default=session.default_catalog(),
         sounds_available=_sounds_available(session.mission_path),
+        mission=_mission_mods(session.mission_path),
     )
     return {
         "hasErrors": has_errors(findings),
-        "findings": [{"severity": f.severity, "where": f.where, "key": f.key, "message": f.message} for f in findings],
+        "findings": [
+            {
+                "severity": f.severity,
+                "where": f.where,
+                "key": f.key if f.setting is None else f.setting,
+                "message": f.message,
+            }
+            for f in findings
+        ],
     }
+
+
+def _mission_mods(path: str | Path | None) -> MissionMods | None:
+    """What the mission says about mods, or None without a readable mission."""
+    return None if path is None else scan_mission(path)
 
 
 def _sounds_available(target: str | Path | None = None) -> set[str]:
@@ -596,6 +611,7 @@ def inject(req: InjectRequest) -> dict[str, Any]:
         session.schema,
         default=session.default_catalog(),
         sounds_available=set(resources.SOUND_SETTINGS) if req.configOnly else _sounds_available(req.miz),
+        mission=_mission_mods(req.miz),
     )
     if has_errors(findings):
         raise HTTPException(status_code=422, detail="fix validation errors before injecting")
@@ -625,6 +641,7 @@ def inject(req: InjectRequest) -> dict[str, Any]:
         "replacedPrevious": report.replaced_previous,
         "changedSettings": changed,
         "sounds": report.sounds,
+        "modWarnings": [f.message for f in findings if f.key.startswith("validate.mod.")],
     }
 
 

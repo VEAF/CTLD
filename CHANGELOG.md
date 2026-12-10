@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — ctld-tools warns when a mission does not require a mod it uses (FEAT-CTLD-TOOLS-MOD-REQUIREMENT)
+
+- The Mission Editor lists a mod as required only when one of its objects is placed in the mission, so a mod object created by a script was invisible to players without the mod, with nothing to warn the Mission Maker. ctld-tools now warns about each mod type the configuration uses (declared in `modTypes`), and each script the mission loads that declares `modTypes`, when the mission neither places such an object nor lists the mod; it says to place one in the Mission Editor.
+- The warning shows in the validation panel when a mission is known, and under the result of an install. It never blocks, and `requiredModules` is never written. The web app validates again when a mission is chosen and when its window gets the focus back.
+
 ### Changed — every link to the animated parachute's mod leads to its own page (DOC-PARASIM-HOME)
 
 - ParaSimNative now lives in the maintainer's workshop and is published in the showcase. The README, the pilot, mission-maker and developer pages (English and French) and the description of `parachuteDescentRateTroops` send a reader to the mod's page there, with its installation steps and its latest download, instead of the old ParaSim repository's releases.

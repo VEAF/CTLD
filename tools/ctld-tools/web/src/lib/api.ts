@@ -157,6 +157,8 @@ export type InstallResult = {
   replacedPrevious: boolean
   changedSettings: number
   sounds: InstalledSound[]
+  /** Mod types in use that the mission written into does not require (warnings, never blocking). */
+  modWarnings?: string[]
 }
 
 export type InstalledSound = {
