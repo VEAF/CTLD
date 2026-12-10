@@ -1,6 +1,6 @@
 # FEAT-CTLD-TOOLS-MOD-REQUIREMENT — ctld-tools warns when a mission does not require a mod it uses
 
-Status: done
+Status: merged (PR #367)
 
 ## Problem Statement
 
