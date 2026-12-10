@@ -259,3 +259,9 @@ def test_the_engine_ctld_tools_installs_declares_no_mod_type(tmp_path):
     miz = tmp_path / "installed.miz"
     install(MIZ, "ctld = ctld or {}\n", miz)
     assert scan_mission(miz).scripts == ()
+
+
+def test_the_same_script_loaded_twice_is_reported_once(tmp_path):
+    """Two identical findings would collide in the web app's keyed lists."""
+    miz = _build_miz(tmp_path / "m.miz", inline_scripts=(PLUGIN, PLUGIN))
+    assert len(_mod_findings(Catalog.load(resources.default_catalog_path()), miz)) == 1

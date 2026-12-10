@@ -442,7 +442,8 @@ def _validate_mod_requirements(catalog: Catalog, stock: set[str], mission: Missi
         out.append(
             Finding(WARNING, "settings.modTypes", "validate.mod.not_required", {"type": name}, setting="modTypes")
         )
-    for script, types in mission.scripts:
+    # A script loaded twice is one thing to fix, and the web app keys its lists on the finding's text.
+    for script, types in dict.fromkeys(mission.scripts):
         mods = [name for name in types if name not in stock]
         if mods and covered.isdisjoint(mods):
             params = {"script": script, "types": ", ".join(mods)}
