@@ -97,6 +97,8 @@
   "validate.crate.weight_collision": "weight_kg {weight} collides with an existing crate — must be unique",
   "validate.field.not_integer": "'{field}' = {value} must be a whole number",
   "validate.mixedset.dangling_weight": "mixedSet references weight {weight} but no crate in the section has it",
+  "validate.mod.not_required": "'{type}' comes from a mod this mission does not require, so players without the mod will not see it: place one '{type}' object in the Mission Editor and save the mission.",
+  "validate.mod.script_not_required": "The script '{script}' uses a mod this mission does not require ({types}), so players without the mod will not see its objects: place one of them in the Mission Editor and save the mission.",
   "validate.parameter.missing": "setting '{name}' is absent — a complete config must carry every setting. A list may be removed by omitting it; a setting may not, because the engine needs a value.",
   "validate.setting.bad_choice": "setting '{name}' = {value} is not one of: {choices}",
   "validate.setting.not_integer": "setting '{name}' = {value} must be a whole number",
