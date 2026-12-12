@@ -1176,6 +1176,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mods-the-mission-does-not-require" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mods que la mission n'exige pas
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2009,6 +2020,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mods-the-mission-does-not-require" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mods que la mission n'exige pas
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2086,6 +2108,40 @@ ne les signale pas :</p>
 <p>Tous les <em>autres</em> types restent vérifiés, donc une vraie faute de frappe est toujours détectée. (Les
 scènes déclarent leurs propres types mod dans <code>modTypes</code> sur le modèle de scène — voir
 <a href="../scenes-fob/">Scènes &amp; FOB</a>.)</p>
+<h2 id="mods-the-mission-does-not-require">Mods que la mission n'exige pas<a class="headerlink" href="#mods-the-mission-does-not-require" title="Permanent link">&para;</a></h2>
+<p>L'éditeur de mission déduit les mods exigés par une mission (<code>requiredModules</code>) des objets <strong>posés</strong> dans celle-ci.
+Un objet créé par un script — une caisse déballée, le FARP d'un plugin — n'ajoute rien : la mission ne dit jamais
+qu'elle a besoin du mod, et un joueur qui ne l'a pas ne voit pas l'objet.</p>
+<p>Quand ctld-tools connaît une mission, il signale chaque type de mod utilisé que la mission ne pose ni ne liste :</p>
+<table>
+<thead>
+<tr>
+<th>Quels types</th>
+<th>Ce qui fait disparaître l'avertissement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>un type de votre configuration déclaré dans <code>modTypes</code></td>
+<td>un objet de ce type posé dans la mission</td>
+</tr>
+<tr>
+<td>les <code>modTypes</code> d'un script chargé par la mission (<code>DO SCRIPT</code>, <code>DO SCRIPT FILE</code>), comme un plugin CTLD</td>
+<td>un objet de <strong>l'un</strong> des types du script</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Que faire :</strong> dans l'éditeur de mission, posez un objet du type n'importe où (hors de vue convient), enregistrez
+la mission et revenez dans ctld-tools : il la relit. Une entrée de <code>requiredModules</code> portant exactement le nom du
+type compte aussi. ctld-tools n'écrit jamais cette liste — l'éditeur effacerait l'entrée à l'enregistrement suivant.</p>
+<p>L'avertissement apparaît dans le panneau de validation dès qu'une mission est ouverte ou choisie pour les zones, et
+sous le compte rendu d'une installation dans un <code>.miz</code>. Il ne bloque jamais l'installation.</p>
+<div class="admonition note">
+<p class="admonition-title">Ce que le contrôle ne voit pas</p>
+<p>Un script chargé depuis le disque par votre propre déclencheur de développement n'est pas lu. Un script qui a
+besoin de deux mods différents est couvert dès que l'un de ses types l'est. Le refus par DCS d'un joueur sans un
+mod gratuit listé n'a pas été testé.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Votre responsabilité</p>
 <p>La validation confirme qu'un <em>nom</em> de type est connu ; elle ne peut pas confirmer que chaque client

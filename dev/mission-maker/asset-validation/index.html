@@ -1176,6 +1176,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mods-the-mission-does-not-require" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mods the mission does not require
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2009,6 +2020,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mods-the-mission-does-not-require" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mods the mission does not require
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2083,6 +2105,40 @@ setting (in <code>ctld-tools</code>, an editable list of DCS type names), so the
 </code></pre></div>
 <p>Every <em>other</em> type is still checked, so a real typo is still caught. (Scenes declare their own mod
 types in <code>modTypes</code> on the scene model — see <a href="../scenes-fob/">Scenes &amp; FOB</a>.)</p>
+<h2 id="mods-the-mission-does-not-require">Mods the mission does not require<a class="headerlink" href="#mods-the-mission-does-not-require" title="Permanent link">&para;</a></h2>
+<p>The Mission Editor works out the mods a mission requires (<code>requiredModules</code>) from the objects <strong>placed</strong> in it. An
+object a script creates — a crate you unpack, a plugin's FARP — adds nothing, so the mission never says it needs
+the mod, and a player without it does not see the object.</p>
+<p>When ctld-tools knows a mission, it warns about each mod type in use that the mission neither places nor lists:</p>
+<table>
+<thead>
+<tr>
+<th>Which types</th>
+<th>What clears the warning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a type of your configuration that you declared in <code>modTypes</code></td>
+<td>an object of that type placed in the mission</td>
+</tr>
+<tr>
+<td>the <code>modTypes</code> of a script the mission loads (<code>DO SCRIPT</code>, <code>DO SCRIPT FILE</code>), such as a CTLD plugin</td>
+<td>an object of <strong>one</strong> of the script's types</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What to do:</strong> in the Mission Editor, place one object of the type anywhere (out of sight is fine), save the
+mission, and come back to ctld-tools: it reads the mission again. A <code>requiredModules</code> entry named exactly like the
+type also counts. ctld-tools never writes that list — the Mission Editor would erase the entry at its next save.</p>
+<p>The warning shows in the validation panel once a mission is open or chosen for zones, and under the result of an
+install into a <code>.miz</code>. It never blocks the install.</p>
+<div class="admonition note">
+<p class="admonition-title">What the check cannot see</p>
+<p>A script your own development trigger loads from disk is not read. A script that needs two different mods is
+covered as soon as one of its types is. Whether DCS turns away a player lacking a listed free mod has not been
+tested.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Your responsibility</p>
 <p>The validation confirms a type <em>name</em> is known; it cannot confirm that every client actually has
