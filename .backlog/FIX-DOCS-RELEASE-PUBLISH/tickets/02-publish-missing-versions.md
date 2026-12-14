@@ -1,6 +1,6 @@
 # 02 — Publish the missing release pages and fix the ParaSim link on the site
 
-Status: done (2026-12-14, closed in PR #NN) · HITL (one confirmation from the user before starting: it rewrites the public site) · Blocked by: 01 merged · Stories: 1–5
+Status: done (2026-12-14, closed in PR #371) · HITL (one confirmation from the user before starting: it rewrites the public site) · Blocked by: 01 merged · Stories: 1–5
 
 ## What to build
 
