@@ -112,3 +112,10 @@ operations or push without an explicit go.
    git tag published-vx.y.z
    git push origin published-vx.y.z   # ← triggers .github/workflows/release.yml
    ```
+
+7. **Check the documentation went online** (after the tag push): the tag also triggers
+   `.github/workflows/docs.yml`. Check that its run on the tag succeeded
+   (`gh run list --workflow docs.yml --branch published-vx.y.z`) and that
+   `https://veaf.github.io/CTLD/x.y.z/` answers (wait a minute for GitHub Pages). Either failing means
+   the release notes and the ctld-tools help panel link to a 404: report it to the user. From 2.1.0 to
+   2.2.1 this run failed on every stable tag and nobody saw it (FIX-DOCS-RELEASE-PUBLISH).
