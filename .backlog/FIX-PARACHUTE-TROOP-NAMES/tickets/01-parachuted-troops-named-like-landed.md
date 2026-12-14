@@ -1,6 +1,6 @@
 # 01 — Parachuted troops are named like landed troops
 
-Status: done (PR pending) · AFK · Blocked by: none · Stories: 1–11
+Status: merged (PR #373) · AFK · Blocked by: none · Stories: 1–11
 
 ## What to build
 
@@ -18,4 +18,4 @@ Both parachute paths, virtual and animated (ParaSimNative), name the dropped gro
 - [x] Developer troops page, EN + FR: landed and parachuted troops share the names `TroopGrp_<sanitised template>-<id>` (group) and `<ROLE>-<id>` (unit).
 - [x] CHANGELOG `[Unreleased]`: **Changed** entry with the new names and a warning for scripts or tools matching the old parachute names.
 - [x] Rebuild (`merge_CTLD.ps1`), `busted tests/ci/` (both file orders) and luacheck clean.
-- [ ] PR description says "Fixes #363"; the lot's index line in `.backlog/README.md` set to `merged (PR #NN)` in the PR.
+- [x] PR description says "Fixes #363"; the lot's index line in `.backlog/README.md` set to `merged (PR #NN)` in the PR.

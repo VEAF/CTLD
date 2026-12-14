@@ -1,6 +1,6 @@
 # 02 — Live check in DCS: parachuted troops carry the landed troops' names
 
-Status: done (2026-12-14, PR pending) · AFK · Blocked by: 01 · Stories: 12
+Status: merged (PR #373; live check 2026-12-14) · AFK · Blocked by: 01 · Stories: 12
 
 ## What to build
 

@@ -1,6 +1,6 @@
 # FIX-PARACHUTE-TROOP-NAMES — parachuted troops are named like landed troops
 
-Status: ready
+Status: merged (PR #373)
 
 Reported in GitHub issue #363 (2026-12-09, by veaf-Sharko, against `published-v2.2.1`), confirmed in the source on
 `develop` (8378da7) on 2026-12-14. Grill done 2026-12-14.
