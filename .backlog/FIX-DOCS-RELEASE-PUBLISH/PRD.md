@@ -1,6 +1,6 @@
 # FIX-DOCS-RELEASE-PUBLISH — every stable release publishes its documentation again
 
-Status: ready
+Status: merged (PR #370; site operations done 2026-12-14)
 
 Found on 2026-12-13 while checking the ParaSimNative download link of release 2.2.1.
 
