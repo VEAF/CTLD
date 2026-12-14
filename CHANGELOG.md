@@ -8,6 +8,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — each troop template chooses what its dropped group does (FEAT-TROOP-DROP-ORDER)
+
+- A troop template (`loadableGroups` entry) takes a `dropOrder`: `zoneThenEnemyThenWander` (the default, today's behaviour: the waypoint zone it lands in, else the nearest enemy within `maximumSearchDistance`, else a random walk within `maximumMoveDistance`), `zoneOnly` (the nearest waypoint zone of its side, wherever it lands) or `enemyOnly` (the nearest enemy within `maximumSearchDistance`). With nothing that fits, the group stays where it was dropped. A template without it behaves as before.
+- It applies however the group reaches the ground: unloaded, fast-roped, parachuted (virtual or with ParaSimNative), dropped by an AI transport, spawned by a script, and after an extraction the group keeps its template's order. ctld-tools reports an unknown value; CTLD warns once and applies the default.
+
+### Changed — the hidden template task is replaced by the drop order (FEAT-TROOP-DROP-ORDER)
+
+- The template task `specificParams.task`, which no setting, tool or page exposed, is gone. CTLD still reads it, and its names in `dropOrder`, as aliases: `gotoNearestWPZ` = `zoneOnly`, `AttackNearestEnemyOnLos` = `enemyOnly`. `AttackNearestEnemyOnLos` no longer needs a line of sight and now targets enemy ground groups only, as the default order does.
+
 ### Changed — parachuted troops are named like landed troops (FIX-PARACHUTE-TROOP-NAMES, #363)
 
 - Reported in issue #363: troops dropped by parachute were named after their raw template name (`2x - Standard Groups-<id>`, units `2x - Standard Groups-<id>-<n>`), while the same troops unloaded on the ground are named `TroopGrp_<sanitised template>-<id>` with units `<ROLE>-<id>`. A tool that recognises CTLD troops by name, such as a server's stats collector, missed the parachuted ones.

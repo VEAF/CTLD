@@ -553,3 +553,37 @@ def test_the_real_catalogue_names_no_unknown_type():
     c = Catalog.load(src / "CTLD_config.yaml")
     s = Schema.load(src / "CTLD_config_schema.yaml")
     assert _unknown_types(validate(c, s)) == []
+
+
+# FEAT-TROOP-DROP-ORDER: a troop template's drop order is one of three values (or an old alias CTLD still reads).
+DROP_ORDERS = """\
+mm_facing:
+  loadableGroups:
+  - name: Default
+    inf: 2
+  - name: Zone
+    inf: 2
+    dropOrder: zoneOnly
+  - name: Old name
+    inf: 2
+    dropOrder: AttackNearestEnemyOnLos
+  - name: Typo
+    inf: 2
+    dropOrder: attackEverything
+"""
+
+
+def test_an_unknown_drop_order_is_a_warning():
+    findings = [f for f in validate(cat(DROP_ORDERS), EMPTY, TYPES) if f.key == "validate.field.bad_drop_order"]
+    assert len(findings) == 1
+    assert findings[0].severity == WARNING
+    assert findings[0].where == "loadableGroups[Typo]"
+    assert findings[0].params["value"] == "attackEverything"
+    assert "zoneThenEnemyThenWander" in findings[0].params["choices"]
+
+
+def test_the_drop_order_finding_is_translated():
+    findings = [f for f in validate(cat(DROP_ORDERS), EMPTY, TYPES) if f.key == "validate.field.bad_drop_order"]
+    with language("fr"):
+        text = findings[0].message
+    assert "attackEverything" in text and "validate.field" not in text

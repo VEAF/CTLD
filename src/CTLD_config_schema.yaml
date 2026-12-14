@@ -947,6 +947,12 @@ tableFields:
     jtac:
       en: Number of JTAC soldiers
       fr: Nombre de soldats JTAC
+    # FEAT-TROOP-DROP-ORDER. Absent = zoneThenEnemyThenWander. CTLD also reads the old template task names
+    # gotoNearestWPZ (= zoneOnly) and AttackNearestEnemyOnLos (= enemyOnly).
+    dropOrder:
+      en: "What the group does on its own once dropped (landed, fast-roped, parachuted, by an AI transport or a script). zoneThenEnemyThenWander (the default): the waypoint zone it lands in, else the nearest enemy within the search distance, else a random walk. zoneOnly: the nearest waypoint zone of its side, wherever it lands. enemyOnly: the nearest enemy within the search distance. With nothing that fits, it stays where it was dropped."
+      fr: "Ce que fait le groupe de lui-même une fois déposé (posé, en fast-rope, parachuté, par un transport IA ou un script). zoneThenEnemyThenWander (par défaut) : la zone de waypoint où il arrive, sinon l'ennemi le plus proche dans la distance de recherche, sinon une marche au hasard. zoneOnly : la zone de waypoint de son camp la plus proche, où qu'il arrive. enemyOnly : l'ennemi le plus proche dans la distance de recherche. Si rien ne convient, il reste où il a été déposé."
+      choices: [zoneThenEnemyThenWander, zoneOnly, enemyOnly]
   capabilitiesByType:
     cratesEnabled:
       en: Allow this aircraft to carry and drop crates

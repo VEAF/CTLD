@@ -82,8 +82,9 @@ waypoint zones act on every drop, parachute included, and points to the drop ord
 ## Implementation Decisions
 
 - **Catalogue**: a new optional field `dropOrder` on each `loadableGroups` entry, with the closed set
-  `zoneThenEnemyThenWander | zoneOnly | enemyOnly`. Absent means `zoneThenEnemyThenWander`. Adding a field to a list
-  entry raises `configVersion` (2.7.0 → 2.8.0) and adds the catalogue shape file for the new version (CLAUDE.md).
+  `zoneThenEnemyThenWander | zoneOnly | enemyOnly`. Absent means `zoneThenEnemyThenWander`. Planned: raise
+  `configVersion` (2.7.0 → 2.8.0) with a new catalogue shape. Done instead (ticket 01): no increment, since the field
+  stays out of the default catalogue (absent = default) and the shape does not track list-entry fields.
 - **Schema**: the table field declares its choices and, for each value, a label and a description (EN + FR). This
   per-value metadata is a new, reusable capability of the schema's table fields.
 - **ctld-tools**: the troop templates table gets a `dropOrder` column, a select showing the labels; the select's

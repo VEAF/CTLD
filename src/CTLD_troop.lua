@@ -62,7 +62,7 @@ function CTLDTroopGroup:init(data)
     self.loadTime    = timer.getAbsTime()
     self._aliveUnits    = data._aliveUnits    or {}  -- map[unitName] = dcsUnit (DCS Unit reference)
     self._jtacUnits     = data._jtacUnits     or {}  -- map[unitName] = true
-    self.specificParams = data.specificParams or {}   -- { task = "gotoNearestWPZ" | "AttackNearestEnemyOnLos" }
+    self.dropOrder      = data.dropOrder              -- FEAT-TROOP-DROP-ORDER: the template's, kept aboard
     self.skill          = data.skill                  -- FEAT-TROOP-SKILL: kept by an extracted group
 end
 
@@ -526,6 +526,7 @@ function CTLDTroopManager:createLoadableGroup(config)
         inf      = inf,  mg = mg,  at = at,  aa = aa,  mortar = mortar,  jtac = jtac,
         side     = config.side,
         custom   = true,
+        dropOrder = config.dropOrder,   -- FEAT-TROOP-DROP-ORDER
         disabled = false,
     }
     table.insert(self._templates, tmpl)
@@ -736,7 +737,7 @@ end
 --- A dropped group acts on its own, as in CTLD v1: it goes for the nearest enemy within `searchDistance`, and with
 -- none in range walks to a random point within `maximumMoveDistance` of where it was dropped. Both distances at 0
 -- (or no enemy and no move distance) give no order: the group stays where it was dropped. The caller has already
--- left the groups a template task or a waypoint zone orders.
+-- left the groups a waypoint zone orders.
 -- @param grpName      string  the DCS group's name
 -- @param dropPt       vec3    where it was dropped
 -- @param coalitionId  number
@@ -788,22 +789,62 @@ function CTLDTroopManager:_giveRoute(grpName, fromPt, destPt)
     return true
 end
 
---- The whole routing of a dropped group, in its order of priority: a template task, then a waypoint zone (it marches
--- to the zone's centre), then the default (nearest enemy, else a random walk). Used by every drop path that does
--- not route by itself (the parachute landing, the vehicle unload, the scripted spawns).
+-- FEAT-TROOP-DROP-ORDER: what a template's dropped group does on its own. The names of the template task this
+-- replaces (`specificParams.task`, never exposed) are aliases; its line-of-sight search is not kept.
+CTLDTroopManager.DROP_ORDERS = { zoneThenEnemyThenWander = true, zoneOnly = true, enemyOnly = true }
+local _DROP_ORDER_ALIASES   = { gotoNearestWPZ = "zoneOnly", AttackNearestEnemyOnLos = "enemyOnly" }
+local _DEFAULT_DROP_ORDER   = "zoneThenEnemyThenWander"
+
+--- The drop order of a troop template, resolved once per template: its `dropOrder`, else the old
+-- `specificParams.task`, aliases mapped; absent or unknown gives the default (an unknown value warns once).
+-- @param tmpl table|nil  the troop template
+-- @return string
+function CTLDTroopManager:_dropOrderOf(tmpl)
+    if not tmpl then return _DEFAULT_DROP_ORDER end
+    if tmpl._dropOrder then return tmpl._dropOrder end
+    local raw = tmpl.dropOrder
+    if raw == nil and type(tmpl.specificParams) == "table" then raw = tmpl.specificParams.task end
+    local order = _DROP_ORDER_ALIASES[raw] or raw
+    if order ~= nil and not CTLDTroopManager.DROP_ORDERS[order] then
+        ctld.utils.log("WARN", "troop template '%s': unknown dropOrder '%s' (zoneThenEnemyThenWander, zoneOnly or "
+            .. "enemyOnly), zoneThenEnemyThenWander applies", tostring(tmpl.name), tostring(raw))
+        order = nil
+    end
+    tmpl._dropOrder = order or _DEFAULT_DROP_ORDER
+    return tmpl._dropOrder
+end
+
+--- The whole routing of a dropped group, by its drop order. The default, `zoneThenEnemyThenWander`: the waypoint
+-- zone it was dropped in (it marches to the zone's centre), else the nearest enemy, else a random walk (ADR 0029).
+-- `zoneOnly`: the nearest waypoint zone of its side, wherever it was dropped. `enemyOnly`: the nearest enemy within
+-- the search distance. With nothing that fits, the group stays where it was dropped. Every drop path goes through
+-- here (ground unload, fast-rope, both troop parachutes, AI transports, vehicle unload, scripted spawns).
 -- @param grpName        string
 -- @param pt             vec3    where it was dropped
 -- @param coalitionId    number
--- @param specificParams table|nil  the troop template's params (nil for a vehicle)
+-- @param dropOrder      string|nil  the troop template's drop order (nil for a vehicle: the default)
 -- @param searchDistance number|nil  enemy search distance (nil: maximumSearchDistance)
-function CTLDTroopManager:_orderDropped(grpName, pt, coalitionId, specificParams, searchDistance)
-    if specificParams and specificParams.task then
-        self:_assignPostSpawnTask(grpName, pt, coalitionId, specificParams)
+function CTLDTroopManager:_orderDropped(grpName, pt, coalitionId, dropOrder, searchDistance)
+    local zm = CTLDZoneManager.getInstance()
+    if dropOrder == "zoneOnly" then
+        local zone = zm:getNearestWaypointZone(pt, coalitionId)
+        if zone and self:_scheduleRoute(grpName, pt, zone:getCenter()) then
+            ctld.utils.log("INFO", "dropped group '%s' (zoneOnly) ordered to waypoint zone '%s'", grpName,
+                tostring(zone.zoneName))
+        end
         return
     end
-    local wpzZone = CTLDZoneManager.getInstance():getWaypointZoneAt(pt, coalitionId)
+    if dropOrder == "enemyOnly" then
+        local dest = self:_nearestEnemyPoint(pt, coalitionId, searchDistance or ctld.gs("maximumSearchDistance"))
+        if dest then self:_scheduleRoute(grpName, pt, dest) end
+        return
+    end
+    local wpzZone = zm:getWaypointZoneAt(pt, coalitionId)
     if wpzZone then
-        self:_scheduleRoute(grpName, pt, wpzZone:getCenter())
+        if self:_scheduleRoute(grpName, pt, wpzZone:getCenter()) then
+            ctld.utils.log("INFO", "dropped group '%s' ordered to march to the centre of waypoint zone '%s'", grpName,
+                tostring(wpzZone.zoneName))
+        end
         return
     end
     self:_orderDroppedGroup(grpName, pt, coalitionId, searchDistance)
@@ -1062,7 +1103,7 @@ function CTLDTroopManager:embarkFromTroopZone(unit, zone, template)
         state          = CTLDTroopGroup.STATE.TRZ_LOADED,
         _aliveUnits    = _aliveUnits,
         _jtacUnits     = _jtacUnits,
-        specificParams = template.specificParams or {},
+        dropOrder      = self:_dropOrderOf(template),
     })
     troopGroup.dcsGroup = nil
     if not self._inTransit[unitName] then self._inTransit[unitName] = {} end
@@ -1174,7 +1215,7 @@ function CTLDTroopManager:disembark(unit)
             name           = group.templateName,
             weight         = group.weight,
             total          = group.unitTotal,
-            specificParams = group.specificParams,
+            dropOrder      = group.dropOrder,
         }
         self._groupSkills[dcsGroup:getName()] = skill
 
@@ -1190,27 +1231,8 @@ function CTLDTroopManager:disembark(unit)
 
         local grpName = dcsGroup:getName()
 
-        -- WPZ check: if deploy point is inside a waypoint zone, march troops to zone center.
-        -- Skip when specificParams.task overrides routing (Feature I takes priority).
-        local _hasPostTask = group.specificParams and group.specificParams.task
-        local wpzZone = (not _hasPostTask) and
-            CTLDZoneManager.getInstance():getWaypointZoneAt(pt, group.coalitionId)
-        if wpzZone then
-            -- The route goes through the one place where every CTLD route goes (ADR 0031), 2 s after the spawn.
-            if self:_scheduleRoute(grpName, pt, wpzZone:getCenter()) then
-                ctld.utils.log("INFO",
-                    "deploy: WPZ '%s' — group '%s' ordered to march to zone center",
-                    wpzZone.zoneName, grpName)
-            end
-        end
-
-        -- Feature I: specificParams.task post-spawn route assignment
-        self:_assignPostSpawnTask(grpName, pt, group.coalitionId, group.specificParams)
-
-        -- Neither a template task nor a waypoint zone: the group acts on its own, as in v1 (ADR 0029).
-        if not wpzZone and not _hasPostTask then
-            self:_orderDroppedGroup(grpName, pt, group.coalitionId)
-        end
+        -- The template's drop order: a waypoint zone, an enemy, a random walk (FEAT-TROOP-DROP-ORDER, ADR 0029).
+        self:_orderDropped(grpName, pt, group.coalitionId, group.dropOrder)
     end
 
     table.remove(list, 1)
@@ -1403,7 +1425,7 @@ function CTLDTroopManager:embarkFromField(unit)
         state          = CTLDTroopGroup.STATE.FIELD_LOADED,
         _aliveUnits    = _aliveUnits,
         _jtacUnits     = _jtacUnits,
-        specificParams = stored.specificParams or {},
+        dropOrder      = stored.dropOrder,
         skill          = skill,
     })
     table.insert(self._inTransit[unitName], extractedGroup)
@@ -1904,89 +1926,6 @@ function CTLDTroopManager:_menuCheckCargo(unit)
 end
 
 -- ============================================================
--- Feature I — Post-spawn task assignment
--- ============================================================
-
---- Assign a post-spawn route/task to a ground group based on specificParams.task.
--- Scheduled 2 s after spawn (DCS group controller needs one frame to initialise).
---
--- Supported tasks:
---   "gotoNearestWPZ"                — march toward center of nearest active WPZ for the coalition
---   "AttackNearestEnemyOnLos"        — advance toward nearest enemy unit with LOS (world.searchObjects)
---
--- No task is assigned if specificParams.task is nil, or if no suitable target is found.
---
--- @param grpName       string   DCS group name (after spawn)
--- @param spawnPt       Vec3     world position where the group was spawned
--- @param coalitionId   number   coalition.side.*
--- @param specificParams table   template specificParams table (may be nil or empty)
-function CTLDTroopManager:_assignPostSpawnTask(grpName, spawnPt, coalitionId, specificParams)
-    local task = specificParams and specificParams.task
-    if not task then return end
-
-    ctld.scheduler.schedule(function(arg)
-        local grp = Group.getByName(arg.grpName)
-        if not grp or not grp:isExist() then return end
-
-        local destPt = nil  -- Vec3 destination, set by each branch
-
-        if arg.task == "gotoNearestWPZ" then
-            local wpzZone = CTLDZoneManager.getInstance():getNearestWaypointZone(
-                arg.spawnPt, arg.coalitionId)
-            if wpzZone then
-                destPt = wpzZone:getCenter()
-                ctld.utils.log("INFO",
-                    "_assignPostSpawnTask: '%s' gotoNearestWPZ → '%s'",
-                    arg.grpName, wpzZone.zoneName)
-            end
-
-        elseif arg.task == "AttackNearestEnemyOnLos" then
-            local enemyCoa = (arg.coalitionId == coalition.side.RED)
-                             and coalition.side.BLUE or coalition.side.RED
-            local offsetA  = { x = arg.spawnPt.x, y = arg.spawnPt.y + 2, z = arg.spawnPt.z }
-            local bestDist = math.huge
-            local bestPos  = nil
-
-            world.searchObjects(
-                Object.Category.UNIT,
-                { id = world.VolumeType.SPHERE,
-                  params = { point = arg.spawnPt, radius = ctld.gs("maximumSearchDistance") } },
-                function(unit, _)
-                    if not unit:isExist() or unit:getLife() <= 1 then return true end
-                    if unit:getCoalition() ~= enemyCoa then return true end
-                    local uPos    = unit:getPoint()
-                    local offsetB = { x = uPos.x, y = uPos.y + 2, z = uPos.z }
-                    if not land.isVisible(offsetA, offsetB) then return true end
-                    local dist = ctld.utils.getDistance(
-                        "CTLDTroopManager._assignPostSpawnTask", arg.spawnPt, uPos)
-                    if dist < bestDist then
-                        bestDist = dist
-                        bestPos  = uPos
-                    end
-                    return true
-                end
-            )
-
-            if bestPos then
-                destPt = bestPos
-                ctld.utils.log("INFO",
-                    "_assignPostSpawnTask: '%s' AttackNearestEnemyOnLos → (%.1f, %.1f)",
-                    arg.grpName, bestPos.x, bestPos.z)
-            else
-                ctld.utils.log("WARN",
-                    "_assignPostSpawnTask: '%s' AttackNearestEnemyOnLos → no target in LOS (radius=%.0f)",
-                    arg.grpName, ctld.gs("maximumSearchDistance"))
-            end
-        end
-
-        if not destPt then return end  -- no valid target found
-
-        CTLDTroopManager.getInstance():_giveRoute(arg.grpName, arg.spawnPt, destPt)
-    end, { grpName = grpName, spawnPt = spawnPt, coalitionId = coalitionId, task = task },
-         timer.getTime() + 2)
-end
-
--- ============================================================
 -- Feature A — Virtual parachute
 -- ============================================================
 
@@ -2023,7 +1962,7 @@ function CTLDTroopManager:_onAnimatedParachuteLanded(drop, result)
         name           = troopGroup.templateName,
         weight         = troopGroup.weight,
         total          = troopGroup.unitTotal,
-        specificParams = troopGroup.specificParams,
+        dropOrder      = troopGroup.dropOrder,
     }
     self._groupSkills[drop.groupName] = drop.skill
     local positions = {}
@@ -2038,9 +1977,9 @@ function CTLDTroopManager:_onAnimatedParachuteLanded(drop, result)
             end
         end
     end
-    -- A template task (Feature I), a waypoint zone, or the default behaviour of a dropped group (ADR 0029)
+    -- The template's drop order (FEAT-TROOP-DROP-ORDER)
     if positions[1] then
-        self:_orderDropped(drop.groupName, positions[1], drop.coalition, troopGroup.specificParams)
+        self:_orderDropped(drop.groupName, positions[1], drop.coalition, troopGroup.dropOrder)
     end
     EventDispatcher.getInstance():publish("OnTroopsParachuteLanded", {
         troops        = troopGroup,
@@ -2300,7 +2239,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
                 name           = _troopGroup.templateName,
                 weight         = _troopGroup.weight,
                 total          = _troopGroup.unitTotal,
-                specificParams = _troopGroup.specificParams,
+                dropOrder      = _troopGroup.dropOrder,
             }
             self._groupSkills[_groupName] = skill
             -- Register any JTAC units with CTLDJTACManager.
@@ -2322,10 +2261,10 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
                 end
             end
 
-            -- A template task (Feature I), a waypoint zone, or the default behaviour of a dropped group (ADR 0029)
+            -- The template's drop order (FEAT-TROOP-DROP-ORDER)
             local _landPt = _landPositions and _landPositions[1]
             if _landPt then
-                self:_orderDropped(_groupName, _landPt, _coalition, _troopGroup.specificParams)
+                self:_orderDropped(_groupName, _landPt, _coalition, _troopGroup.dropOrder)
             end
         end
 
@@ -2764,7 +2703,7 @@ function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchD
     self._groupSkills[dcsGroup:getName()] = skill
     ctld.utils.log("INFO", "CTLDTroopManager:spawnGroupAtPoint — '%s' spawned (%s, %d units)",
         dcsGroup:getName(), side, tmpl.total)
-    self:_orderDropped(dcsGroup:getName(), point, coalitionId, tmpl.specificParams, searchDistance)
+    self:_orderDropped(dcsGroup:getName(), point, coalitionId, self:_dropOrderOf(tmpl), searchDistance)
     return true
 end
 
@@ -2813,6 +2752,7 @@ function CTLDTroopManager:preLoadTransport(unitName, number, troops)
         state        = CTLDTroopGroup.STATE.TRZ_LOADED,
         _aliveUnits  = _aliveUnits,
         _jtacUnits   = _jtacUnits,
+        dropOrder    = self:_dropOrderOf(tmpl),
     }) }
     self:_updateWeight(unitName)
     ctld.utils.log("INFO", "CTLDTroopManager:preLoadTransport — '%s' loaded [%s]", unitName, tmpl.name)

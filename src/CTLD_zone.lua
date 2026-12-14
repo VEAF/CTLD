@@ -1532,7 +1532,7 @@ end
 
 --- Return the nearest active WPZ zone for the given coalition, or nil.
 -- Unlike getWaypointZoneAt, does not require the point to be inside the zone.
--- Used by Feature I (_assignPostSpawnTask / "gotoNearestWPZ").
+-- Used by the `zoneOnly` drop order of a troop template (FEAT-TROOP-DROP-ORDER).
 -- @param point     vec3
 -- @param coalition number  (coalition.side.* — 0 = accept all)
 -- @return CTLDTroopZone or nil

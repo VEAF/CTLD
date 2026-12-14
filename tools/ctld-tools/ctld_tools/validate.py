@@ -7,6 +7,7 @@ Checks the whole `Catalog`:
   - every AA `mixedSet` weight resolves to a crate in its section (the invariant the
     runtime injection loop used to guarantee — now static data),
   - settings with a schema `choices` enum hold an allowed value,
+  - a troop template's `dropOrder` is a known drop order (or an alias CTLD still reads),
   - every *parameter* is present (ADR 0011 Addendum 1) — see `_validate_completeness`,
   - with a mission known, no mod type is used that the mission does not require — see
     `_validate_mod_requirements`.
@@ -202,6 +203,29 @@ def _validate_choices(catalog: Catalog, schema: Schema, out: list[Finding]) -> N
                     {"name": key, "value": value, "choices": ", ".join(map(str, choices))},
                 )
             )
+
+
+# FEAT-TROOP-DROP-ORDER: a troop template's drop order. The old template task names are aliases CTLD still reads.
+_DROP_ORDERS = ("zoneThenEnemyThenWander", "zoneOnly", "enemyOnly")
+_DROP_ORDER_ALIASES = ("gotoNearestWPZ", "AttackNearestEnemyOnLos")
+
+
+def _validate_drop_orders(catalog: Catalog, out: list[Finding]) -> None:
+    """An unknown `dropOrder` on a troop template: CTLD warns and applies the default, so a `WARNING`."""
+    for entry in catalog.get("loadableGroups") or []:
+        if not isinstance(entry, dict):
+            continue
+        value = entry.get("dropOrder")
+        if value is None or value in _DROP_ORDERS or value in _DROP_ORDER_ALIASES:
+            continue
+        out.append(
+            Finding(
+                WARNING,
+                f"loadableGroups[{entry.get('name', '?')}]",
+                "validate.field.bad_drop_order",
+                {"value": value, "choices": ", ".join(_DROP_ORDERS)},
+            )
+        )
 
 
 def _validate_completeness(catalog: Catalog, default: Catalog, out: list[Finding]) -> None:
@@ -476,6 +500,7 @@ def validate(
     _validate_config_types(catalog, resolved, out)
     _validate_vehicle_stock_keys(catalog, resolved, out)
     _validate_choices(catalog, schema, out)
+    _validate_drop_orders(catalog, out)
     _validate_ai_zones(catalog, out)
     _validate_integer_fields(catalog, schema, out)
     _validate_crate_spawn_plans(catalog, out)
