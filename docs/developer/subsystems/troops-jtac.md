@@ -90,6 +90,11 @@ The transitions actually driven by the current code:
 - On **field pickup** (`embarkFromField()`) the nearest friendly dropped group is turned back into a
   `FIELD_LOADED` `CTLDTroopGroup` and its DCS group is destroyed.
 
+**Names.** Landed and parachuted troops (virtual or animated) share the same names: the DCS group is
+`TroopGrp_<sanitised template name>-<id>` and each unit `<ROLE>-<id>` (`INF`, `MG`, `JTAC`, `MORTAR`, `SVNT`…),
+one unique id each, so two groups of the same template never collide. CTLD reads only the `JTAC` and `SVNT` unit
+prefixes.
+
 **Note — declared-but-unassigned states.** `DEPLOYED_EXZ` and `RETURNED_TO_TRZ` are declared in the
 `STATE` table but the current paths do not assign them. An objective-zone drop reuses `DEPLOYED`
 (via `group:deploy(nil)` — no DCS group, the extract zone's `objectiveFlag` is simply incremented by

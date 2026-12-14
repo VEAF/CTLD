@@ -574,6 +574,103 @@ describe("parachuteTroops — unique group/unit names (FIX-PARACHUTE-GROUP-NAME-
             end
         end)
 
+        -- Issue #363: a parachuted group carries the names of the same group unloaded on the ground.
+        describe("the landed troops' names (#363)", function()
+
+            local function escape(s) return (s:gsub("%p", "%%%0")) end
+
+            -- The names a landed group of this template gets: group prefix, then each unit's prefix in order.
+            local function landedPrefixes(tmpl)
+                local desc = CTLDObjectRegistry.get(tmpl._dbKey)
+                local units = {}
+                for i, uDesc in ipairs(desc.units) do units[i] = uDesc.namePrefix end
+                return desc.namePrefix, units
+            end
+
+            it("names the group TroopGrp_<sanitised template>-<id>, like a landed group", function()
+                local tmpl = registerTemplate({ name = "P363 Mix - Names", inf = 1, mortar = 1, jtac = 1 })
+                spawnedGroups = {}
+                tm._inTransit["UH-1H-1"] = { loadedGroup(tmpl, 2) }
+                tm:parachuteTroops(mockTransport, { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 })
+                local groupPrefix = landedPrefixes(tmpl)
+                assert.equals("TroopGrp_P363_Mix___Names", groupPrefix)
+                assert.is_not_nil(spawnedNames()[1]:match("^" .. escape(groupPrefix) .. "%-%d+$"), spawnedNames()[1])
+            end)
+
+            it("names each unit <ROLE>-<id> in the order of a landed group, every name unique", function()
+                local tmpl = registerTemplate({ name = "P363 Roles", inf = 1, mortar = 1, jtac = 1 })
+                local _, rolePrefixes = landedPrefixes(tmpl)
+                assert.same({ "INF", "MORTAR", "SVNT", "JTAC" }, rolePrefixes)
+                spawnedGroups = {}
+                tm._inTransit["UH-1H-1"] = { loadedGroup(tmpl, 2), loadedGroup(tmpl, 2) }
+                tm:parachuteTroops(mockTransport, { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 })
+                tm:parachuteTroops(mockTransport, { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 })
+                local seen = {}
+                for _, g in pairs(spawnedGroups) do
+                    assert.equals(#rolePrefixes, #g.units)
+                    for i, u in ipairs(g.units) do
+                        assert.is_not_nil(u.name:match("^" .. rolePrefixes[i] .. "%-%d+$"), u.name)
+                        assert.is_nil(seen[u.name])
+                        seen[u.name] = true
+                    end
+                end
+            end)
+
+            it("names the units of an unknown template as infantry", function()
+                spawnedGroups = {}
+                tm._inTransit["UH-1H-1"] = { makeGroup("Unknown Template") }
+                tm:parachuteTroops(mockTransport, { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 })
+                local g = spawnedGroups[spawnedNames()[1]]
+                assert.is_not_nil(g.name:match("^TroopGrp_Unknown_Template%-%d+$"), g.name)
+                for _, u in ipairs(g.units) do
+                    assert.is_not_nil(u.name:match("^INF%-%d+$"), u.name)
+                end
+            end)
+
+            it("is picked up again with its JTAC and without counting its servant", function()
+                local tmpl = registerTemplate({ name = "P363 Pickup", inf = 2, mortar = 1, jtac = 1 })
+                spawnedGroups = {}
+                tm._inTransit["UH-1H-1"] = { loadedGroup(tmpl, 2) }
+                tm:parachuteTroops(mockTransport, { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 })
+                local name = spawnedNames()[1]
+                local g = spawnedGroups[name]
+                local function unitOf(u)
+                    return {
+                        getName = function() return u.name end, getTypeName = function() return u.type end,
+                        isExist = function() return true end, getCountry = function() return 2 end,
+                        getPoint = function() return { x = 5, y = 10, z = 5 } end,
+                    }
+                end
+                Group.getByName = function(n)
+                    if n ~= name then return nil end
+                    local units = {}
+                    for i, u in ipairs(g.units) do units[i] = unitOf(u) end
+                    return {
+                        getName = function() return name end, isExist = function() return true end,
+                        getUnits = function() return units end, getUnit = function(_, i) return units[i] end,
+                        destroy = function() g.alive = false end,
+                    }
+                end
+                local helo = {
+                    getName = function() return "UH-1H-1" end, getCoalition = function() return 2 end,
+                    getTypeName = function() return "UH-1H" end, inAir = function() return false end,
+                    getPoint = function() return { x = 0, y = 10, z = 0 } end,
+                    getVelocity = function() return { x = 0, y = 0, z = 0 } end,
+                    getGroup = function() return { getID = function() return 9901 end } end,
+                    isExist = function() return true end,
+                }
+                tm._inTransit["UH-1H-1"] = nil
+                assert.is_true(tm:embarkFromField(helo))
+                local picked = tm._inTransit["UH-1H-1"][1]
+                assert.equals("P363 Pickup", picked.templateName)
+                assert.equals(4, picked.unitTotal)                     -- 2 inf, mortar, JTAC; the servant not counted
+                local jtacs = {}
+                for n in pairs(picked._jtacUnits) do jtacs[#jtacs + 1] = n end
+                assert.equals(1, #jtacs)
+                assert.is_not_nil(jtacs[1]:match("^JTAC%-%d+$"), jtacs[1])
+            end)
+        end)
+
     end)
 
     describe("spawn failure (coalition.addGroup raises)", function()

@@ -90,6 +90,11 @@ Les transitions réellement pilotées par le code actuel :
 - Lors d'un **field pickup** (`embarkFromField()`), le groupe ami dropped le plus proche est retransformé en
   `CTLDTroopGroup` `FIELD_LOADED` et son DCS group est détruit.
 
+**Noms.** Les troupes débarquées et parachutées (virtuel ou animé) portent les mêmes noms : le groupe DCS s'appelle
+`TroopGrp_<nom du modèle nettoyé>-<id>` et chaque unité `<RÔLE>-<id>` (`INF`, `MG`, `JTAC`, `MORTAR`, `SVNT`…),
+avec un id unique chacun, si bien que deux groupes du même modèle n'entrent jamais en collision. CTLD ne lit que les
+préfixes d'unité `JTAC` et `SVNT`.
+
 **Note — états déclarés mais non assignés.** `DEPLOYED_EXZ` et `RETURNED_TO_TRZ` sont déclarés dans la
 table `STATE`, mais les chemins actuels ne les assignent pas. Un drop en objective zone réutilise `DEPLOYED`
 (via `group:deploy(nil)` — pas de DCS group, l'`objectiveFlag` de l'extract zone est simplement incrémenté de

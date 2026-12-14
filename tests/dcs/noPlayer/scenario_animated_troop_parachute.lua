@@ -180,6 +180,29 @@ end
 local function onLanded(p) table.insert(landed, p) end
 ed:subscribe("OnTroopsParachuteLanded", onLanded)
 
+-- Issue #363: a parachuted group is named like the same group unloaded on the ground — the group
+-- "<registry name prefix>-<id>" (TroopGrp_ATP_Mix-<id>), each unit "<its role prefix>-<id>", in the template's order.
+local function landedNamesProblems(groupName, units)
+    local desc, bad = CTLDObjectRegistry.get(tmpl._dbKey), {}
+    if not tostring(groupName):match("^" .. desc.namePrefix:gsub("%p", "%%%0") .. "%-%d+$") then
+        bad[#bad + 1] = "group " .. tostring(groupName)
+    end
+    -- A group on the march has its mortar carried by its servant (ADR 0031): the mortar is then out of the group.
+    local marching = tm._marches[groupName] ~= nil
+    if #units ~= #desc.units and not marching then bad[#bad + 1] = #units .. " units for " .. #desc.units end
+    local j = 1
+    for _, u in ipairs(units) do
+        while desc.units[j] and not tostring(u.name):match("^" .. desc.units[j].namePrefix .. "%-%d+$")
+              and marching and desc.units[j].namePrefix == "MORTAR" do
+            j = j + 1                                                  -- the carried mortar
+        end
+        local role = desc.units[j] and desc.units[j].namePrefix or "?"
+        if not tostring(u.name):match("^" .. role .. "%-%d+$") then bad[#bad + 1] = tostring(u.name) .. " (" .. role .. ")" end
+        j = j + 1
+    end
+    return bad
+end
+
 local created = {}   -- group names the scenario made on the ground
 local function nameOf(pl)
     local ok, n = pcall(function() return pl.spawnedGroup:getName() end)
@@ -348,6 +371,13 @@ local function checkLandings()
         local orderedIt = false
         for _, o in ipairs(ordered) do if o.group == gA.name then orderedIt = true end end
         check("A.11 the group got its order", orderedIt, "_orderDropped not called")
+        local badA = landedNamesProblems(gA.name, gA.units)
+        check("A.12 the group and its units carry the landed troops' names (#363)", #badA == 0, table.concat(badA, ", "))
+        log("A names: %s = %s", gA.name, (function()
+            local t = {}
+            for _, u in ipairs(gA.units) do t[#t + 1] = u.name end
+            return table.concat(t, ", ")
+        end)())
     end
     local virtualDrops = (staged("B") and 1 or 0) + (staged("C") and 1 or 0)
     if virtualDrops > 0 then
@@ -358,6 +388,14 @@ local function checkLandings()
         local name = nameOf(pl)
         if name and not (gA and name == gA.name) then
             created[#created + 1] = name
+            local vUnits = {}
+            for _, u in ipairs(pl.spawnedGroup:getUnits() or {}) do vUnits[#vUnits + 1] = { name = u:getName() } end
+            local badV = landedNamesProblems(name, vUnits)
+            check("BC.4 the virtual group " .. name .. " carries the landed troops' names (#363)", #badV == 0,
+                table.concat(badV, ", "))
+            local vNames = {}
+            for _, u in ipairs(vUnits) do vNames[#vNames + 1] = u.name end
+            log("virtual names: %s = %s", name, table.concat(vNames, ", "))
             local u1 = pl.spawnedGroup:getUnit(1)
             if u1 then
                 local p1 = u1:getPoint()
