@@ -27,7 +27,7 @@ CtldScene (one instance per active deployment)
   ├── _onComplete  : callback fired after the last step (or model.onComplete)
   ├── _aborted     : true once abort() is called
   ├── _coalitionId / _countryId       : snapshot at init
-  └── _refX / _refZ / _refAlt / _refHdgRad / _magDecDeg : position + heading snapshot
+  └── _refX / _refZ / _refAlt / _refHdgRad : position + heading snapshot
 
 CTLDSceneManager (singleton, via getInstance())
   ├── _models[modelName] : registered model tables
@@ -44,6 +44,9 @@ unit (`unit:getPoint()` and `ctld.utils.getHeadingInRadians`). Every subsequent 
 relative to that snapshot, so the scene deploys coherently even if the unit moves or leaves. A
 step's `func` may overwrite `_refX` / `_refZ` / `_refAlt` on `ctx.scene` before later spawn steps
 run.
+
+The reference heading is read in the map's frame, the frame DCS places objects in: an object of a
+step faces the reference heading plus the step's relative heading, with no north correction.
 
 ## Step execution
 

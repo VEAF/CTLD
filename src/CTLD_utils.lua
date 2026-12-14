@@ -86,32 +86,30 @@ end
 --------------------------------------------------------------------------------------------------------
 -- Calculates the absolute coordinates (x, y, heading, altitude) of a target point
 -- based on a reference point and a relative offset, respecting the DCS coordinate system
--- (X=North, Y=East) and magnetic declination.
+-- (X=North, Y=East). Headings are in the map's frame, the frame DCS places objects in: no north correction.
 ---------------------------------------------------------------------------------------------
 -- @param refX X coordinate (North) of the reference point.
 -- @param refY Y coordinate (East) of the reference point.
--- @param refHeading True/Geographic Heading of the reference unit in degrees.
+-- @param refHeading Map-frame heading of the reference unit in radians.
 -- @param refAltitude Altitude of the reference unit.
 -- @param offsetAngleInDegrees Angle of the offset relative to the reference heading (0 = directly ahead).
 -- @param offsetDistance Distance of the offset.
--- @param offsetHeading True/Geographic Heading for the final point.
+-- @param offsetHeading Heading of the final point, relative to the reference heading.
 -- @param offsetAltitude Altitude difference to add to the reference altitude.
--- @param magneticDeclinationInDegrees Magnetic Declination (subtract from True Heading to get Magnetic Heading).
 --
 -- @return x Absolute X coordinate (North) of the target point.
 -- @return y Absolute Y coordinate (East) of the target point.
--- @return magneticHeadingInDegrees Magnetic Heading of the target point in degrees.
+-- @return headingInDegrees Map-frame heading of the target point in degrees (0–360).
 -- @return altitude Absolute altitude of the target point.
 ---
 function ctld.utils.getRelativeCoords(
     refX, refY, refHeading, refAltitude,
     offsetAngleInDegrees, offsetDistanceInMeters,
-    offsetHeadingInDegrees, offsetAltitudeInMeters,
-    magneticDeclinationInDegrees
+    offsetHeadingInDegrees, offsetAltitudeInMeters
 )
     -------------------------------------------------------------------------
     -- 1. Convert reference heading (radians → degrees)
-    --    refHeading is a DCS true heading in radians, clockwise, 0 = North.
+    --    refHeading is a DCS map-frame heading in radians, clockwise, 0 = grid North.
     -------------------------------------------------------------------------
     local refHeadingDeg = math.deg(refHeading)
 
@@ -136,26 +134,22 @@ function ctld.utils.getRelativeCoords(
     local newY = refY + dy
 
     -------------------------------------------------------------------------
-    -- 4. Compute the object's final magnetic heading.
+    -- 4. Compute the object's final heading.
     --
-    --    refHeadingDeg            = reference TRUE heading
+    --    refHeadingDeg            = reference heading (map frame)
     --    + offsetHeadingInDegrees = rotation relative to the reference
-    --    - magneticDeclination    = convert true → magnetic
     -------------------------------------------------------------------------
-    local magneticHeadingDeg =
-        refHeadingDeg +
-        offsetHeadingInDegrees -
-        magneticDeclinationInDegrees
+    local headingDeg = refHeadingDeg + offsetHeadingInDegrees
 
     -- Normalize to 0–360°
-    magneticHeadingDeg = (magneticHeadingDeg % 360 + 360) % 360
+    headingDeg = (headingDeg % 360 + 360) % 360
 
     -------------------------------------------------------------------------
     -- 5. Compute altitude
     -------------------------------------------------------------------------
     local newAltitude = refAltitude + offsetAltitudeInMeters
 
-    return newX, newY, magneticHeadingDeg, newAltitude
+    return newX, newY, headingDeg, newAltitude
 end
 
 --------------------------------------------------------------------------------------------------------
@@ -292,7 +286,7 @@ function ctld.utils.getNorthCorrectionInRadians(caller, vec2OrVec3Point) --gets 
         end
         local lat, lon = coord.LOtoLL(point)
         local north_posit = coord.LLtoLO(lat + 1, lon)
-        return math.atan(north_posit.z - point.z, north_posit.x - point.x)
+        return math.atan2(north_posit.z - point.z, north_posit.x - point.x)
     end
 end
 

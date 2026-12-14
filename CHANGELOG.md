@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — the objects of a scene face the way their layout says (FIX-SCENE-NORTH-CORRECTION, #369)
+
+- Reported in issue #369: the north correction called `math.atan` with two arguments, which DCS's Lua 5.1 ignores, so it returned up to about 90° instead of a few degrees, and every scene subtracted it from the heading of each object it placed. The tents, crates and other objects of a FARP, a FOB, a countryside FARP, FARP Alpha, a mine field and a Fat Cow's dressing were turned by up to about 90°, by an amount that changed with the map and the place. Their positions were right.
+- The correction now uses `math.atan2`, and scenes no longer apply it: the scene's reference heading is already in the map's frame, the frame DCS places objects in, so each object faces the reference heading plus its step's heading. No layout changed.
+
 ### Added — ctld-tools warns when a mission does not require a mod it uses (FEAT-CTLD-TOOLS-MOD-REQUIREMENT)
 
 - The Mission Editor lists a mod as required only when one of its objects is placed in the mission, so a mod object created by a script was invisible to players without the mod, with nothing to warn the Mission Maker. ctld-tools now warns about each mod type the configuration uses (declared in `modTypes`), and each script the mission loads that declares `modTypes`, when the mission neither places such an object nor lists the mod; it says to place one in the Mission Editor.

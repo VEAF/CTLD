@@ -71,12 +71,9 @@ function CtldScene:init(unit, model, params, onComplete)
     self._refX      = pt.x          -- world North axis
     self._refZ      = pt.z          -- world East axis
     self._refAlt    = pt.y          -- altitude (metres)
+    -- Map-frame heading, the frame DCS places objects in: an object faces this heading plus its step's
+    -- relative heading, with no north correction (issue #369).
     self._refHdgRad = ctld.utils.getHeadingInRadians("CtldScene", unit, true)
-
-    -- Magnetic declination is constant for the whole scene (computed once at reference point).
-    self._magDecDeg = math.deg(
-        ctld.utils.getNorthCorrectionInRadians("CtldScene", { x = self._refX, y = self._refZ })
-    )
 end
 
 -- Schedules the first step.
@@ -168,8 +165,7 @@ function CtldScene:_runNextStep()
                 step.polar.angle    or 0,
                 step.polar.distance or 0,
                 step.relativeHeadingInDegrees or 0,
-                step.relativeAltitudeInMeters or 0,
-                self._magDecDeg
+                step.relativeAltitudeInMeters or 0
             )
             spawnedObj = CTLDObjectRegistry.spawnObject(
                 step.registryKey, coalitionId, countryId,

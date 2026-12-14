@@ -75,7 +75,7 @@ fatCowScene.steps = {
             local sc = ctx.scene
             for i, d in ipairs(fatCowScene.DRESSING) do
                 local x, z, hdgDeg = ctld.utils.getRelativeCoords(sc._refX, sc._refZ, sc._refHdgRad, sc._refAlt,
-                    d.angle, d.distance, d.heading, 0, sc._magDecDeg)
+                    d.angle, d.distance, d.heading, 0)
                 local ok, obj = pcall(coalition.addStaticObject, sc._countryId, {
                     name = string.format("CTLD_FatCow_%s_%s_%d", d.tag, sc._name, i),
                     type = d.type, shape_name = d.shape_name, category = "Cargos",

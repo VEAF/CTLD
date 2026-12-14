@@ -29,7 +29,7 @@ CtldScene (une instance par déploiement actif)
   ├── _onComplete  : callback fired after the last step (or model.onComplete)
   ├── _aborted     : true once abort() is called
   ├── _coalitionId / _countryId       : snapshot at init
-  └── _refX / _refZ / _refAlt / _refHdgRad / _magDecDeg : position + heading snapshot
+  └── _refX / _refZ / _refAlt / _refHdgRad : position + heading snapshot
 
 CTLDSceneManager (singleton, via getInstance())
   ├── _models[modelName] : registered model tables
@@ -46,6 +46,10 @@ l'unité de déclenchement (`unit:getPoint()` et `ctld.utils.getHeadingInRadians
 ultérieure est positionnée relativement à cet instantané, si bien que la scène se déploie de manière
 cohérente même si l'unité bouge ou quitte les lieux. La `func` d'une étape peut écraser `_refX` /
 `_refZ` / `_refAlt` sur `ctx.scene` avant l'exécution des étapes de spawn suivantes.
+
+Le cap de référence est lu dans le repère de la carte, celui dans lequel DCS place les objets : un
+objet d'une étape fait face au cap de référence plus le cap relatif de l'étape, sans correction de
+nord.
 
 ## Exécution des étapes { #step-execution }
 
