@@ -2167,7 +2167,7 @@ is intentionally empty — there is no hard-coded model list.</p>
   ├── _onComplete  : callback fired after the last step (or model.onComplete)
   ├── _aborted     : true once abort() is called
   ├── _coalitionId / _countryId       : snapshot at init
-  └── _refX / _refZ / _refAlt / _refHdgRad / _magDecDeg : position + heading snapshot
+  └── _refX / _refZ / _refAlt / _refHdgRad : position + heading snapshot
 
 CTLDSceneManager (singleton, via getInstance())
   ├── _models[modelName] : registered model tables
@@ -2182,6 +2182,8 @@ unit (<code>unit:getPoint()</code> and <code>ctld.utils.getHeadingInRadians</cod
 relative to that snapshot, so the scene deploys coherently even if the unit moves or leaves. A
 step's <code>func</code> may overwrite <code>_refX</code> / <code>_refZ</code> / <code>_refAlt</code> on <code>ctx.scene</code> before later spawn steps
 run.</p>
+<p>The reference heading is read in the map's frame, the frame DCS places objects in: an object of a
+step faces the reference heading plus the step's relative heading, with no north correction.</p>
 <h2 id="step-execution">Step execution<a class="headerlink" href="#step-execution" title="Permanent link">&para;</a></h2>
 <p>The step machine is driven by <code>timer.scheduleFunction</code>. <code>CtldScene:_execute()</code> schedules the first
 step after <code>steps[1].delayAfterPreviousStep</code> seconds; <code>_runNextStep()</code> then executes the current

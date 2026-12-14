@@ -2169,7 +2169,7 @@ modèles codée en dur.</p>
   ├── _onComplete  : callback fired after the last step (or model.onComplete)
   ├── _aborted     : true once abort() is called
   ├── _coalitionId / _countryId       : snapshot at init
-  └── _refX / _refZ / _refAlt / _refHdgRad / _magDecDeg : position + heading snapshot
+  └── _refX / _refZ / _refAlt / _refHdgRad : position + heading snapshot
 
 CTLDSceneManager (singleton, via getInstance())
   ├── _models[modelName] : registered model tables
@@ -2184,6 +2184,9 @@ l'unité de déclenchement (<code>unit:getPoint()</code> et <code>ctld.utils.get
 ultérieure est positionnée relativement à cet instantané, si bien que la scène se déploie de manière
 cohérente même si l'unité bouge ou quitte les lieux. La <code>func</code> d'une étape peut écraser <code>_refX</code> /
 <code>_refZ</code> / <code>_refAlt</code> sur <code>ctx.scene</code> avant l'exécution des étapes de spawn suivantes.</p>
+<p>Le cap de référence est lu dans le repère de la carte, celui dans lequel DCS place les objets : un
+objet d'une étape fait face au cap de référence plus le cap relatif de l'étape, sans correction de
+nord.</p>
 <h2 id="step-execution">Exécution des étapes<a class="headerlink" href="#step-execution" title="Permanent link">&para;</a></h2>
 <p>La machine à étapes est pilotée par <code>timer.scheduleFunction</code>. <code>CtldScene:_execute()</code> planifie la
 première étape après <code>steps[1].delayAfterPreviousStep</code> secondes ; <code>_runNextStep()</code> exécute alors
