@@ -2429,6 +2429,10 @@ porter plusieurs groupes) ou, une fois au sol, sous forme de nom dans <code>CTLD
 <li>Lors d'un <strong>field pickup</strong> (<code>embarkFromField()</code>), le groupe ami dropped le plus proche est retransformé en
   <code>CTLDTroopGroup</code> <code>FIELD_LOADED</code> et son DCS group est détruit.</li>
 </ul>
+<p><strong>Noms.</strong> Les troupes débarquées et parachutées (virtuel ou animé) portent les mêmes noms : le groupe DCS s'appelle
+<code>TroopGrp_&lt;nom du modèle nettoyé&gt;-&lt;id&gt;</code> et chaque unité <code>&lt;RÔLE&gt;-&lt;id&gt;</code> (<code>INF</code>, <code>MG</code>, <code>JTAC</code>, <code>MORTAR</code>, <code>SVNT</code>…),
+avec un id unique chacun, si bien que deux groupes du même modèle n'entrent jamais en collision. CTLD ne lit que les
+préfixes d'unité <code>JTAC</code> et <code>SVNT</code>.</p>
 <p><strong>Note — états déclarés mais non assignés.</strong> <code>DEPLOYED_EXZ</code> et <code>RETURNED_TO_TRZ</code> sont déclarés dans la
 table <code>STATE</code>, mais les chemins actuels ne les assignent pas. Un drop en objective zone réutilise <code>DEPLOYED</code>
 (via <code>group:deploy(nil)</code> — pas de DCS group, l'<code>objectiveFlag</code> de l'extract zone est simplement incrémenté de
