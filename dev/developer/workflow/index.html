@@ -2364,6 +2364,9 @@ it walks through:</p>
 <li><strong>Stable</strong> (<code>x.y.z</code>) → a normal release; <code>## [Unreleased]</code> is frozen to <code>## [x.y.z] — date</code>, and
   <code>published-latest</code> is advanced to it — a permanent "last stable <code>CTLD.lua</code>" download pointer.</li>
 </ul>
+<p>The documentation site follows the same rule (<code>.github/workflows/docs.yml</code>): a push to <code>develop</code>
+publishes <code>/dev/</code>; a stable tag publishes <code>/&lt;version&gt;/</code>, points <code>latest</code> at it and makes it the site
+root; a pre-release tag publishes its own <code>/&lt;version&gt;/</code> only; <code>master</code> publishes nothing.</p>
 <h2 id="dev-builds">Dev builds<a class="headerlink" href="#dev-builds" title="Permanent link">&para;</a></h2>
 <p>A release is the only thing a Mission Maker is told to download — but between two releases there
 has to be <em>something</em> to hand a tester. Every merge into <code>develop</code> therefore runs

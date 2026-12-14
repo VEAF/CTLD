@@ -2374,6 +2374,9 @@ et les commandes de tag finales. Les étapes qu'il déroule :</p>
   <code>published-latest</code> est avancé jusqu'à elle — un pointeur de téléchargement permanent vers la
   « dernière stable ».</li>
 </ul>
+<p>Le site de documentation suit la même règle (<code>.github/workflows/docs.yml</code>) : un push sur <code>develop</code>
+publie <code>/dev/</code> ; un tag stable publie <code>/&lt;version&gt;/</code>, y fait pointer <code>latest</code> et en fait la racine du
+site ; un tag de pre-release publie seulement son propre <code>/&lt;version&gt;/</code> ; <code>master</code> ne publie rien.</p>
 <h2 id="dev-builds">Builds de développement<a class="headerlink" href="#dev-builds" title="Permanent link">&para;</a></h2>
 <p>Une release reste la seule chose qu'on demande à un concepteur de mission de télécharger — mais
 entre deux releases, il faut bien <em>quelque chose</em> à donner à un testeur. Chaque fusion dans
