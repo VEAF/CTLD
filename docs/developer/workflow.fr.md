@@ -127,6 +127,10 @@ Deux canaux, choisis par la chaîne de version :
   `published-latest` est avancé jusqu'à elle — un pointeur de téléchargement permanent vers la
   « dernière stable ».
 
+Le site de documentation suit la même règle (`.github/workflows/docs.yml`) : un push sur `develop`
+publie `/dev/` ; un tag stable publie `/<version>/`, y fait pointer `latest` et en fait la racine du
+site ; un tag de pre-release publie seulement son propre `/<version>/` ; `master` ne publie rien.
+
 ## Builds de développement { #dev-builds }
 
 Une release reste la seule chose qu'on demande à un concepteur de mission de télécharger — mais

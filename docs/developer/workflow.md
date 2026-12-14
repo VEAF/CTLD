@@ -117,6 +117,10 @@ Two channels, selected by the version string:
 - **Stable** (`x.y.z`) → a normal release; `## [Unreleased]` is frozen to `## [x.y.z] — date`, and
   `published-latest` is advanced to it — a permanent "last stable `CTLD.lua`" download pointer.
 
+The documentation site follows the same rule (`.github/workflows/docs.yml`): a push to `develop`
+publishes `/dev/`; a stable tag publishes `/<version>/`, points `latest` at it and makes it the site
+root; a pre-release tag publishes its own `/<version>/` only; `master` publishes nothing.
+
 ## Dev builds
 
 A release is the only thing a Mission Maker is told to download — but between two releases there
