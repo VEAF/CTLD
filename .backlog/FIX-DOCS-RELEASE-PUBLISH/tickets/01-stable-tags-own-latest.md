@@ -1,6 +1,6 @@
 # 01 — Stable tags own `latest` and the site root
 
-Status: ready · AFK · Blocked by: none · Stories: 1–3, 6–10
+Status: merged (PR #370) · AFK · Blocked by: none · Stories: 1–3, 6–10
 
 ## What to build
 
