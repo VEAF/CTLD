@@ -265,6 +265,11 @@ local function _sanitizeKey(name)
     return (name:gsub("[^%w]", "_"))
 end
 
+-- The name prefix of a troop group, landed or parachuted (issue #363): "TroopGrp_<sanitised template name>".
+local function _troopGroupPrefix(templateName)
+    return "TroopGrp_" .. _sanitizeKey(templateName)
+end
+
 -- Populates self._templates from config and registers each standard template.
 -- Mutates source objects (adds _dbKey, total, hasJtac, custom, disabled) — consistent with legacy.
 function CTLDTroopManager:_registerTemplates()
@@ -377,7 +382,7 @@ function CTLDTroopManager:_registerOneTemplate(tmpl)
 
     CTLDObjectRegistry._db[key] = {
         groupType  = "GROUND",
-        namePrefix = "TroopGrp_" .. _sanitizeKey(tmpl.name),
+        namePrefix = _troopGroupPrefix(tmpl.name),
         task       = "Ground Nothing",
         category   = Unit.Category.GROUND_UNIT,
         formation  = { type = "circle" },
@@ -2068,8 +2073,7 @@ function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, g
     local units, jtacNames, slot = {}, {}, 0
     local skill = troopGroup.skill or self:_troopSkill()   -- handed per unit to ParaSimNative; Random passed as is
     for i, spec in ipairs(unitSpecs) do
-        local prefix = spec.svnt and "SVNT-" or (spec.jtac and "JTAC-" or "")
-        local name   = prefix .. groupName .. "-" .. i
+        local name   = spec.name
         units[i] = { type = spec.type, name = name, skill = skill, besidePrevious = spec.svnt or nil }
         if not spec.svnt then
             slot = slot + 1
@@ -2152,7 +2156,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
     local template    = troopGroup.templateKey and CTLDObjectRegistry._db[troopGroup.templateKey]
     local unitCount   = troopGroup.unitTotal or 1
     local coalitionId = troopGroup.coalitionId or playerObj.coalition or 2
-    local unitSpecs   = {}   -- { type, svnt }
+    local unitSpecs   = {}   -- { type, svnt, role }
     if template and template.units then
         local logical, keepServant = 0, false
         for _, uDesc in ipairs(template.units) do
@@ -2173,21 +2177,23 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
                     uType = "Soldier AK"
                 end
                 table.insert(unitSpecs, { type = uType, svnt = uDesc.svntOf and true or false,
-                                          jtac = uDesc.namePrefix == "JTAC" })
+                                          role = uDesc.namePrefix })
             end
         end
     else
         ctld.utils.log("WARN", "parachuteTroops: template '%s' not found, landing %d 'Soldier AK'",
             tostring(troopGroup.templateKey), unitCount)
-        for _ = 1, unitCount do table.insert(unitSpecs, { type = "Soldier AK", svnt = false }) end
+        for _ = 1, unitCount do table.insert(unitSpecs, { type = "Soldier AK", svnt = false, role = "INF" }) end
     end
 
-    -- Unique DCS group name: two groups loaded from the same template must not collide
-    -- (coalition.addGroup destroys/replaces an existing group spawned under the same
-    -- name) — FIX-PARACHUTE-GROUP-NAME-COLLISION. Units are named after the resolved
-    -- group name, matching standard DCS Mission Editor naming (GroupName-N). A servant and a JTAC keep
-    -- the "SVNT" / "JTAC" prefix a field pickup recognises them by (_isServantUnitName, BUG-03/05).
-    local groupName = troopGroup.templateName .. "-" .. ctld.utils.getNextUniqId()
+    -- Named like the same group unloaded on the ground (issue #363): the group "TroopGrp_<sanitised template>-<id>",
+    -- each unit "<ROLE>-<id>". The unique ids keep two groups of the same template from colliding
+    -- (coalition.addGroup replaces a group spawned under the same name — FIX-PARACHUTE-GROUP-NAME-COLLISION), and
+    -- a servant and a JTAC keep the "SVNT" / "JTAC" prefix a field pickup recognises them by (BUG-03/05).
+    local groupName = _troopGroupPrefix(troopGroup.templateName) .. "-" .. ctld.utils.getNextUniqId()
+    for _, spec in ipairs(unitSpecs) do
+        spec.name = spec.role .. "-" .. ctld.utils.getNextUniqId()
+    end
 
     -- The animated troop parachute when the ParaSimNative mod can take it (ADR 0030); else the virtual one below.
     if self:_parachuteAnimated(transport, playerObj, troopGroup, groupName, unitSpecs, altAGL) then return end
@@ -2208,10 +2214,9 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
             slotToPos[#slotToPos + 1] = i
         end
         table.insert(landPositions, landPos)
-        local prefix = spec.svnt and "SVNT-" or (spec.jtac and "JTAC-" or "")
         unitDefs[i] = {
             type    = spec.type,
-            name    = prefix .. groupName .. "-" .. i,
+            name    = spec.name,
             x       = landPos.x,
             y       = landPos.z,   -- DCS ground group: position.y = world Z axis
             heading = math.random(0, 360) * math.pi / 180,

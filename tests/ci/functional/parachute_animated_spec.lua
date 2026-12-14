@@ -165,7 +165,7 @@ describe("animated troop parachute (ParaSimNative)", function()
             assert.equals(1, #paraSim.calls)
             local call = paraSim.calls[1]
             assert.equals(AIRCRAFT, call.aircraft)
-            assert.is_not_nil(call.group.name:match("^PSN Mix%-"))
+            assert.is_not_nil(call.group.name:match("^TroopGrp_PSN_Mix%-%d+$"), call.group.name)  -- as landed (#363)
             assert.equals(2, call.group.countryId)
             local u = call.group.units                                         -- inf, inf, mortar, servant, JTAC
             assert.equals(5, #u)
@@ -174,6 +174,9 @@ describe("animated troop parachute (ParaSimNative)", function()
                 assert.is_string(unit.name)
             end
             assert.equals("2B11 mortar", u[3].type)
+            for i, role in ipairs({ "INF", "INF", "MORTAR", "SVNT", "JTAC" }) do               -- as landed (#363)
+                assert.is_not_nil(u[i].name:match("^" .. role .. "%-%d+$"), u[i].name)
+            end
             assert.is_not_nil(u[4].name:match("^SVNT%-"))
             assert.is_true(u[4].besidePrevious)
             assert.is_not_nil(u[5].name:match("^JTAC%-"))

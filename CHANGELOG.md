@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed — parachuted troops are named like landed troops (FIX-PARACHUTE-TROOP-NAMES, #363)
+
+- Reported in issue #363: troops dropped by parachute were named after their raw template name (`2x - Standard Groups-<id>`, units `2x - Standard Groups-<id>-<n>`), while the same troops unloaded on the ground are named `TroopGrp_<sanitised template>-<id>` with units `<ROLE>-<id>`. A tool that recognises CTLD troops by name, such as a server's stats collector, missed the parachuted ones.
+- Both troop parachutes, virtual and animated (ParaSimNative), now give the landed names: the group `TroopGrp_<sanitised template>-<id>`, each unit `<ROLE>-<id>` (`INF`, `MG`, `JTAC`, `MORTAR`, `SVNT`…). A script or tool that matched the old parachute names must be adapted.
+
 ### Fixed — the objects of a scene face the way their layout says (FIX-SCENE-NORTH-CORRECTION, #369)
 
 - Reported in issue #369: the north correction called `math.atan` with two arguments, which DCS's Lua 5.1 ignores, so it returned up to about 90° instead of a few degrees, and every scene subtracted it from the heading of each object it placed. The tents, crates and other objects of a FARP, a FOB, a countryside FARP, FARP Alpha, a mine field and a Fat Cow's dressing were turned by up to about 90°, by an amount that changed with the map and the place. Their positions were right.
