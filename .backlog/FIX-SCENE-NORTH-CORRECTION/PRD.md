@@ -1,6 +1,6 @@
 # FIX-SCENE-NORTH-CORRECTION — scene objects face the heading their step asks for
 
-Status: ready
+Status: merged (PR #372)
 
 Reported in GitHub issue #369 (2026-12-11, by veaf-Sharko, against `published-v2.2.1`), confirmed in the source on
 `develop` (82f26a2) on 2026-12-14. Grill done 2026-12-14.

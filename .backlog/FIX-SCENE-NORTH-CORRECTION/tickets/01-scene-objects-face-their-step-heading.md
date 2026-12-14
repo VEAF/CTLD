@@ -1,6 +1,6 @@
 # 01 — Scene objects face the heading their step asks for
 
-Status: done (PR pending) · AFK · Blocked by: none · Stories: 1–10
+Status: merged (PR #372) · AFK · Blocked by: none · Stories: 1–10
 
 ## What to build
 
@@ -17,4 +17,4 @@ The north correction returns the real angle between grid north and true north (`
 - [x] Developer scenes page, EN + FR: an object's heading is the reference heading plus the step's relative heading, with no north correction; the snapshot line no longer lists `_magDecDeg`.
 - [x] CHANGELOG `[Unreleased]`: **Fixed** entry (scene objects turned by up to about 90°), re-creating the section if needed.
 - [x] Rebuild (`merge_CTLD.ps1`), `busted tests/ci/` and luacheck clean.
-- [ ] PR description says "Fixes #369"; the lot's index line in `.backlog/README.md` set to `merged (PR #NN)` in the PR.
+- [x] PR description says "Fixes #369"; the lot's index line in `.backlog/README.md` set to `merged (PR #NN)` in the PR.

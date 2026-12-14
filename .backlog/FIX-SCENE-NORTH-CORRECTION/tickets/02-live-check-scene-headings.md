@@ -1,6 +1,6 @@
 # 02 — Live check in DCS: each scene object has its expected heading
 
-Status: done (2026-12-14, PR pending) · AFK · Blocked by: 01 · Stories: 11
+Status: merged (PR #372; live check 2026-12-14) · AFK · Blocked by: 01 · Stories: 11
 
 ## What to build
 
