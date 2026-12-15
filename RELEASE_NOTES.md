@@ -1,4 +1,4 @@
-# CTLD 2.2.1
+# CTLD 2.2.2
 
 ## Installation
 
@@ -9,27 +9,28 @@
 **Windows blocks it on the first run?** The tool is not code-signed, so SmartScreen stops it: click **More info** → **Run anyway**.
 If the file came through a browser you may also need right-click → **Properties** → tick **Unblock** → **OK**.
 
-Prefer doing it by hand? The files are attached to this release too — see the [documentation](https://veaf.github.io/CTLD/2.2.1/mission-maker/).
+Prefer doing it by hand? The files are attached to this release too — see the [documentation](https://veaf.github.io/CTLD/2.2.2/mission-maker/).
 
 ---
 
-CTLD 2.2.1 fixes the Fat Cow's FARP and the JTAC menus.
-Nothing changes in your configuration: install this release over 2.2.0.
+CTLD 2.2.2 fixes the troop menu, the way a scene's objects face, and the names of parachuted troops.
+Nothing changes in your configuration: install this release over 2.2.1.
 
 ## What changes in game
 
-- **An enemy soldier near a Fat Cow's FARP no longer stops its ground crew.** One enemy ground unit within 1.5 km — even a downed pilot waiting for a CSAR — made DCS treat the FARP as contested, and the ground crew stopped answering. The FARP now keeps its side and serves.
-- **A JTAC's target can be chosen from the F10 menu again**, as in CTLD v1. Each JTAC's menu gets **Target Selection**: one entry per enemy type the JTAC sees, plus `Reset TGT Selection` and `Refresh Target List`. The JTAC lases the chosen unit as soon as it sees it, and goes back to its own choice once that unit is destroyed.
-- **`Request 9-Line` shows a sheet** to the group that asked: the JTAC's frequency, the target type, the laser code and the target position. On a server running SRS, the JTAC also reads it on its radio, without the coordinates.
-- **`JTAC Status` shows each JTAC's frequency again.**
+- **The troop menu follows the troop zones under a helicopter already on the ground.** The pilot who built a FOB and stayed landed in it had no « Load from » entry until they took off and landed again. And when a mission gave an airfield's troop zone to the other side, a helicopter already on the ground kept the old menu. The menu is now rebuilt as soon as a troop zone appears, goes, is turned off or on. A FARP's troop zone gets the same refresh.
+- **The objects of a scene face the way their layout says.** The tents, crates and other objects of a FARP, a FOB, a countryside FARP, FARP Alpha, a mine field and a Fat Cow's dressing were turned by up to about 90°, by an amount that changed with the map and the place. Their positions were already right.
+- **Parachuted troops are named like landed troops:** the group `TroopGrp_<template>-<id>`, each unit `<ROLE>-<id>`. A tool that recognises CTLD troops by name, such as a server's stats collector, now sees them too.
 
-## For pilots
+## For Mission Makers
 
-- **The ground crew does not answer?** The Fat Cow pilot page now says to check the cockpit first: intercom on in the UH-1H, radio selector on **GRND CREW** in the Ka-50. This is true on any FARP.
+- **A script or tool that matched the old names of parachuted troops** (`2x - Standard Groups-<id>`) must be adapted to the new ones.
+- **ctld-tools warns when the mission does not require a mod it uses.** A mod object created by a script is invisible to players without the mod, and the Mission Editor lists the mod as required only when one of its objects is placed. ctld-tools now says so, and tells you to place one such object in the Mission Editor. It never blocks.
+- **The animated parachute's mod (ParaSimNative)** now has its own page; every link of the documentation leads to it, with its installation steps and its latest download.
 
-See the [documentation](https://veaf.github.io/CTLD/2.2.1/) for pilots and Mission Makers, and `CHANGELOG.md` for the full list.
+See the [documentation](https://veaf.github.io/CTLD/2.2.2/) for pilots and Mission Makers, and `CHANGELOG.md` for the full list.
 
 ---
 
 CTLD is the work of FullGas and Zip, of the VEAF.
-Thanks to the players of the VEAF Campagne server, whose reports of a silent Fat Cow ground crew and of a JTAC drone that could not be steered led to these fixes.
+Thanks to the players of the VEAF Campagne server, whose reports of troops that could not be boarded at a FOB led to the troop menu fix, and to the authors of issues #363 and #369.
