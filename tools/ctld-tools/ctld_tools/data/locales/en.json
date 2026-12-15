@@ -163,6 +163,7 @@
   "web.field.cratesRequired": "Crates required",
   "web.field.dcsZoneName": "DCS trigger zone",
   "web.field.desc": "Display name",
+  "web.field.dropOrder": "Drop order",
   "web.field.groupSize": "Group size",
   "web.field.iconId": "Map icon ID",
   "web.field.inf": "Infantry",

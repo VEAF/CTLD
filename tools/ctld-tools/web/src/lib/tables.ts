@@ -11,6 +11,11 @@ export interface Field {
   type: EditorType
   tip?: string | null
   choices?: string[]
+  /** Per value of `choices`: a readable label and a description (FEAT-TROOP-DROP-ORDER). */
+  choiceLabels?: Record<string, string>
+  choiceTips?: Record<string, string>
+  /** The value an absent entry means: shown, never written. */
+  default?: string
 }
 
 // Fields with a translated heading (`web.field.<name>`); anything else falls back to a label
@@ -26,6 +31,7 @@ const LABELLED_FIELDS = new Set([
   'dcsZoneName',
   'coalition',
   'cargoType',
+  'dropOrder',
   'aiDropMode',
   'aa',
   'at',
@@ -75,6 +81,8 @@ export const TROOP_FIELDS: Omit<Field, 'tip'>[] = [
   { name: 'aa', type: 'integer' },
   { name: 'mortar', type: 'integer' },
   { name: 'jtac', type: 'integer' },
+  // FEAT-TROOP-DROP-ORDER: a closed set; its values, labels and descriptions come from the schema.
+  { name: 'dropOrder', type: 'string' },
 ]
 
 // Merge a field spec with the schema metadata for a table (schema.tableFields[table]): the
@@ -84,6 +92,9 @@ export function withTips(fields: Omit<Field, 'tip'>[], meta: Record<string, Tabl
     ...f,
     tip: meta?.[f.name]?.tip ?? null,
     choices: f.choices ?? meta?.[f.name]?.choices ?? undefined,
+    choiceLabels: f.choiceLabels ?? meta?.[f.name]?.choiceLabels ?? undefined,
+    choiceTips: f.choiceTips ?? meta?.[f.name]?.choiceTips ?? undefined,
+    default: f.default ?? meta?.[f.name]?.default ?? undefined,
   }))
 }
 

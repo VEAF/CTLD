@@ -62,3 +62,70 @@ test('add and remove emit the new list', async () => {
   await fireEvent.click(screen.getAllByTitle('Remove this row')[0])
   expect(last(onchange)).toHaveLength(1)
 })
+
+// FEAT-TROOP-DROP-ORDER: a closed set whose values carry a readable label and a description.
+const DROP_ORDER: Field = {
+  name: 'dropOrder',
+  type: 'string',
+  tip: 'What the group does once dropped: three values.',
+  choices: ['zoneThenEnemyThenWander', 'zoneOnly', 'enemyOnly'],
+  choiceLabels: { zoneThenEnemyThenWander: 'Zone, then enemy, then wander', zoneOnly: 'Nearest zone only', enemyOnly: 'Nearest enemy only' },
+  choiceTips: { zoneThenEnemyThenWander: 'The default sequence.', zoneOnly: 'The nearest zone.', enemyOnly: 'The nearest enemy.' },
+  default: 'zoneThenEnemyThenWander',
+}
+
+function dropOrderSetup(value?: string) {
+  const onchange = vi.fn()
+  render(RecordListEditor, {
+    records: [value === undefined ? { name: 'G' } : { name: 'G', dropOrder: value }],
+    fields: [{ name: 'name', type: 'string' }, DROP_ORDER],
+    blank: () => ({ name: '' }),
+    onchange,
+  })
+  return { onchange, select: screen.getByRole('combobox') as HTMLSelectElement }
+}
+
+test('a closed set shows readable labels, never the technical names', () => {
+  dropOrderSetup('zoneOnly')
+  const options = screen.getAllByRole('option').map((o) => o.textContent)
+  expect(options).toEqual(['Zone, then enemy, then wander', 'Nearest zone only', 'Nearest enemy only'])
+})
+
+test('each option carries the description of its value', () => {
+  dropOrderSetup('zoneOnly')
+  expect(screen.getByRole('option', { name: 'Nearest enemy only' })).toHaveAttribute('title', 'The nearest enemy.')
+})
+
+test('the list tells what the selected value does', () => {
+  const { select } = dropOrderSetup('zoneOnly')
+  expect(select).toHaveAttribute('title', 'The nearest zone.')
+})
+
+test('the column header sums the values up', () => {
+  dropOrderSetup('zoneOnly')
+  expect(screen.getByRole('columnheader', { name: 'Drop order' })).toHaveAttribute('title', DROP_ORDER.tip)
+})
+
+test('an absent value shows the default, without writing it', () => {
+  const { select, onchange } = dropOrderSetup()
+  expect(select.value).toBe('zoneThenEnemyThenWander')
+  expect(select).toHaveAttribute('title', 'The default sequence.')
+  expect(onchange).not.toHaveBeenCalled()
+})
+
+test('choosing a label stores the technical value', async () => {
+  const { select, onchange } = dropOrderSetup('zoneOnly')
+  await fireEvent.change(select, { target: { value: 'enemyOnly' } })
+  expect(last(onchange)[0].dropOrder).toBe('enemyOnly')
+})
+
+test('a closed set without per-value metadata keeps showing its raw values', () => {
+  render(RecordListEditor, {
+    records: [{ spawnAs: 'AIR' }],
+    fields: [{ name: 'spawnAs', type: 'string', choices: ['GROUND', 'AIR'] }],
+    blank: () => ({}),
+    onchange: vi.fn(),
+  })
+  expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['GROUND', 'AIR'])
+  expect(screen.getByRole('combobox')).not.toHaveAttribute('title')
+})

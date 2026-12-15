@@ -73,6 +73,29 @@ def test_schema_endpoint_exposes_table_fields():
     assert crates["desc"]["choices"] is None  # free text stays free
 
 
+def test_schema_endpoint_exposes_the_drop_order_values_with_labels_and_tips():
+    """FEAT-TROOP-DROP-ORDER: each value of a closed set can carry its own label and description, in the UI's
+    language, and the field its default (what an absent value means)."""
+    for lang in ("en", "fr"):
+        field = client.get(f"/api/schema?lang={lang}").json()["tableFields"]["loadableGroups"]["dropOrder"]
+        assert field["choices"] == ["zoneThenEnemyThenWander", "zoneOnly", "enemyOnly"]
+        assert field["default"] == "zoneThenEnemyThenWander"
+        assert set(field["choiceLabels"]) == set(field["choices"])
+        assert set(field["choiceTips"]) == set(field["choices"])
+        assert all(field["choiceLabels"][c] != c for c in field["choices"])  # readable, not technical
+    en = client.get("/api/schema?lang=en").json()["tableFields"]["loadableGroups"]["dropOrder"]
+    fr = client.get("/api/schema?lang=fr").json()["tableFields"]["loadableGroups"]["dropOrder"]
+    assert en["choiceLabels"]["zoneOnly"] != fr["choiceLabels"]["zoneOnly"]
+    assert en["choiceTips"]["enemyOnly"] != fr["choiceTips"]["enemyOnly"]
+
+
+def test_a_closed_set_without_per_value_metadata_has_none():
+    crates = client.get("/api/schema?lang=en").json()["tableFields"]["spawnableCrates"]
+    assert crates["spawnAs"]["choiceLabels"] is None
+    assert crates["spawnAs"]["choiceTips"] is None
+    assert crates["spawnAs"]["default"] is None
+
+
 def test_resources_frozen_path(monkeypatch, tmp_path):
     import sys
 

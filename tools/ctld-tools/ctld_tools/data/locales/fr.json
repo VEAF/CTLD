@@ -163,6 +163,7 @@
   "web.field.cratesRequired": "Caisses nécessaires",
   "web.field.dcsZoneName": "Zone de déclenchement DCS",
   "web.field.desc": "Nom affiché",
+  "web.field.dropOrder": "Ordre de dépôt",
   "web.field.groupSize": "Taille du groupe",
   "web.field.iconId": "ID d'icône carte",
   "web.field.inf": "Infanterie",
