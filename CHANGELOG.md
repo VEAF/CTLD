@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [2.2.2] — 2026-12-15
 
 ### Fixed — a troop zone that appears, goes or changes sides refreshes the grounded players' troop menu (FIX-TROOP-ZONE-UPDATED-EVENT)
 
