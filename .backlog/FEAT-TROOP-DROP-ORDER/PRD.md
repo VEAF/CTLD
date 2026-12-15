@@ -1,6 +1,6 @@
 # FEAT-TROOP-DROP-ORDER — choose, per troop template, what its dropped group does
 
-Status: ready
+Status: merged (PR #378)
 
 Grill done 2026-12-14, after checking the waypoint zones and the hidden template task in the code (roadmap entry
 "Dropped groups — follow a route drawn in the Mission Editor on a template group", PR #374). Includes the waypoint
