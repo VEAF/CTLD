@@ -1,6 +1,6 @@
 # FIX-TROOP-ZONE-UPDATED-EVENT — a troop zone that changes refreshes the grounded players' troop menu
 
-Status: 🔄 in-progress
+Status: ✅ done
 
 Reported from VMCT (lot CHORE-CAMPAIGN-FOLLOWUPS-2026-12-14, tickets 03 and 04, measured 2026-12-15 on CTLD 2.2.1).
 
