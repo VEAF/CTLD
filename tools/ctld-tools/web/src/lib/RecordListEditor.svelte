@@ -56,8 +56,9 @@
         {#each fields as f (f.name)}
           <td>
             {#if f.choices}
-              <select value={String(rec[f.name] ?? '')} onchange={(e) => setField(i, f, e.currentTarget.value)}>
-                {#each f.choices as c (c)}<option value={c}>{c}</option>{/each}
+              {@const current = String(rec[f.name] ?? f.default ?? '')}
+              <select class:labelled={!!f.choiceLabels} value={current} title={f.choiceTips?.[current]} onchange={(e) => setField(i, f, e.currentTarget.value)}>
+                {#each f.choices as c (c)}<option value={c} title={f.choiceTips?.[c]}>{f.choiceLabels?.[c] ?? c}</option>{/each}
               </select>
             {:else if f.type === 'boolean'}
               <input type="checkbox" checked={rec[f.name] === true} onchange={(e) => setField(i, f, e.currentTarget.checked)} />
@@ -104,6 +105,10 @@
   .records select {
     width: 100%;
     min-width: 4.5rem;
+  }
+  /* Readable labels (FEAT-TROOP-DROP-ORDER) are longer than a raw value: the list takes the width of the longest. */
+  .records select.labelled {
+    width: auto;
   }
   .add {
     margin-top: 0.6rem;

@@ -213,15 +213,15 @@ def test_specificparams_is_gone_from_the_crate_schema(schema):
     assert not [f for f in schema["tableFields"]["spawnableCrates"] if f.startswith("specificParams")]
 
 
-def test_the_troop_path_keeps_specificparams(catalogue):
-    """`specificParams.task` on loadableGroups is Feature I — a different feature sharing the name.
+def test_the_troop_path_still_reads_the_old_template_task(catalogue):
+    """`specificParams.task` on loadableGroups was a different feature sharing the name (the template task).
 
-    Only the crate block was retired. This guards the boundary: nothing here should have reached
-    CTLD_troop.lua.
+    Only the crate block was retired by FEAT-JTAC-DRONE-GLOBALS. FEAT-TROOP-DROP-ORDER replaced the template task
+    with `dropOrder`, and CTLD still reads the old `specificParams.task` as an alias of it.
     """
     troop_lua = (SRC / "CTLD_troop.lua").read_text(encoding="utf-8")
-    assert "_assignPostSpawnTask" in troop_lua
-    assert "specificParams" in troop_lua
+    assert "tmpl.specificParams.task" in troop_lua
+    assert "tmpl.dropOrder" in troop_lua
 
 
 def test_spawn_and_orbit_read_the_same_altitude_setting():

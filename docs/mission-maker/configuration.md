@@ -152,8 +152,8 @@ used, defaults that moved — without ever merging anything behind your back.
 #### A dropped group on the march
 
 Some unit types never follow a route in DCS: the `2B11 mortar` cannot move, and a unit of the DCS `JTAC` type does not
-follow one either. When CTLD sends a dropped group on a march — the order above, a waypoint zone, or a task of its
-template — it takes them along ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)):
+follow one either. When CTLD sends a dropped group on a march — whatever its template's
+[drop order](#the-drop-order-of-a-troop-template) sends it to — it takes them along ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)):
 
 - **the mortar is carried by its servant**: it leaves the field when the group sets off, still counts as a troop (a
   pilot who extracts the group on its way takes it aboard), and comes back beside its servant where the group arrives
@@ -186,6 +186,36 @@ Instead of (or in addition to) listing a group in `extractableGroups`, you can s
 `EXTR_<name>` in the Mission Editor — no config entry needed. Both ways register the same group
 only once if you happen to use both. A group must exist when the mission starts; one spawned or
 activated later is not picked up.
+
+#### The drop order of a troop template
+
+Each troop template (an entry of `loadableGroups`) can say what its group does on its own once dropped, whatever the
+way it reaches the ground: unloaded or fast-roped by a pilot, parachuted (virtual or animated), dropped by an AI
+transport, or spawned by a script. A group a pilot extracts and drops again keeps its template's order.
+
+| `dropOrder` | What the group does | With nothing that fits |
+|---|---|---|
+| `zoneThenEnemyThenWander` (default) | Marches to the centre of the [waypoint zone](zones.md#waypoint-zones-wpz) it lands in; outside any zone, to the nearest enemy ground group within `maximumSearchDistance`; with none in range, walks to a random point within `maximumMoveDistance` of where it was dropped | Stays where it was dropped when both distances are `0` |
+| `zoneOnly` | Marches to the centre of the nearest waypoint zone of its side, even when it lands outside every zone; it ignores enemies on its way | Stays where it was dropped (no waypoint zone) |
+| `enemyOnly` | Marches to the nearest enemy ground group within `maximumSearchDistance`, even when it lands in a waypoint zone | Stays where it was dropped (no enemy in range): no random walk |
+
+The point CTLD checks against the waypoint zones depends on how the group reaches the ground: for a parachuted group,
+it is where its first soldier lands (see [what a dropped group does by default](zones.md#what-a-dropped-group-does-by-default)).
+
+A template without `dropOrder` gets the default, CTLD's behaviour before this setting existed. In ctld-tools, the
+troop groups table has a **Drop order** column: its list shows readable labels, and each value has a tooltip saying
+what the group does. In a hand-written configuration:
+
+```yaml
+loadableGroups:
+- name: Assault Squad
+  inf: 6
+  mg: 2
+  dropOrder: enemyOnly
+```
+
+An unknown value is reported by ctld-tools, and CTLD logs a warning and applies the default. The names of the older
+template task, `gotoNearestWPZ` and `AttackNearestEnemyOnLos`, are still read, as `zoneOnly` and `enemyOnly`.
 
 ### Infantry weight simulation
 
@@ -252,7 +282,7 @@ dedicated server, or the single-player PC.
 - **What changes.** The soldiers jump one after the other from the aircraft, under their final unit names, and the
   group is recreated under its own name where they landed, with its real unit types (a mortar's servant beside its
   mortar). CTLD then does what it did before: the group is a dropped group, its JTAC lases, it gets its order
-  (template task, waypoint zone, or the nearest enemy).
+  (its template's [drop order](#the-drop-order-of-a-troop-template)).
 - **The fallback.** Without the mod, with a version older than 0.3, or when the mod reports that it is not ready
   (for example after a DCS update), CTLD keeps its virtual troops parachute, unchanged. The CTLD log says why, once
   per mission: `animated troop parachute not used (…): virtual troops parachute`.

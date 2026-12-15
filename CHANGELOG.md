@@ -6,6 +6,22 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added — each troop template chooses what its dropped group does (FEAT-TROOP-DROP-ORDER)
+
+- A troop template (`loadableGroups` entry) takes a `dropOrder`: `zoneThenEnemyThenWander` (the default, today's behaviour: the waypoint zone it lands in, else the nearest enemy within `maximumSearchDistance`, else a random walk within `maximumMoveDistance`), `zoneOnly` (the nearest waypoint zone of its side, wherever it lands) or `enemyOnly` (the nearest enemy within `maximumSearchDistance`). With nothing that fits, the group stays where it was dropped. A template without it behaves as before.
+- It applies however the group reaches the ground: unloaded, fast-roped, parachuted (virtual or with ParaSimNative), dropped by an AI transport, spawned by a script, and after an extraction the group keeps its template's order. ctld-tools reports an unknown value; CTLD warns once and applies the default.
+- ctld-tools shows it in the troop groups table as a **Drop order** column: the list shows readable labels (English and French), each value and the selected one carry a tooltip saying what the group does and what happens when nothing fits, and the column heading sums the three up. A template without it shows the default.
+
+### Fixed — the waypoint zones page mentions parachuted troops (FEAT-TROOP-DROP-ORDER)
+
+- The mission-maker zones page (English and French) said waypoint zones act on troops unloaded on the ground or fast-roped. They act on every drop: parachuted troops (virtual or animated), AI transports and scripted spawns too. The page now says so, which point is checked on each kind of drop (for a parachuted group, where its first soldier lands), the sequence a dropped group follows by default with its settings and fallbacks, and how a template's drop order changes it.
+
+### Changed — the hidden template task is replaced by the drop order (FEAT-TROOP-DROP-ORDER)
+
+- The template task `specificParams.task`, which no setting, tool or page exposed, is gone. CTLD still reads it, and its names in `dropOrder`, as aliases: `gotoNearestWPZ` = `zoneOnly`, `AttackNearestEnemyOnLos` = `enemyOnly`. `AttackNearestEnemyOnLos` no longer needs a line of sight and now targets enemy ground groups only, as the default order does.
+
 ## [2.2.2] — 2026-12-15
 
 ### Fixed — a troop zone that appears, goes or changes sides refreshes the grounded players' troop menu (FIX-TROOP-ZONE-UPDATED-EVENT)

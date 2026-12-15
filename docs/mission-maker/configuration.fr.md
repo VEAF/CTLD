@@ -158,8 +158,8 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 #### Un groupe déposé en marche { #a-dropped-group-on-the-march }
 
 Certains types d'unités ne suivent jamais une route dans DCS : le `2B11 mortar` ne peut pas bouger, et une unité du
-type DCS `JTAC` n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — l'ordre ci-dessus, une zone de
-waypoint, ou une tâche de son modèle —, il les emmène ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)) :
+type DCS `JTAC` n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — là où l'envoie
+l'[ordre de dépôt](#the-drop-order-of-a-troop-template) de son modèle —, il les emmène ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)) :
 
 - **le mortier est porté par son servant** : il quitte le terrain quand le groupe part, compte toujours comme une
   troupe (un pilote qui extrait le groupe en route l'embarque), et revient à côté de son servant là où le groupe
@@ -194,6 +194,39 @@ Au lieu de (ou en plus de) lister un groupe dans `extractableGroups`, vous pouve
 nommer `EXTR_<nom>` dans le Mission Editor — aucune entrée de config nécessaire. Les deux voies
 n'enregistrent le même groupe qu'une seule fois si vous utilisez les deux. Un groupe doit exister
 au démarrage de la mission ; un groupe spawné ou activé plus tard n'est pas détecté.
+
+#### L'ordre de dépôt d'un modèle de troupes { #the-drop-order-of-a-troop-template }
+
+Chaque modèle de troupes (une entrée de `loadableGroups`) peut dire ce que fait son groupe de lui-même une fois déposé,
+quelle que soit la façon dont il arrive au sol : posé ou en fast-rope par un pilote, parachuté (virtuel ou animé),
+déposé par un transport IA, ou créé par un script. Un groupe qu'un pilote extrait puis dépose à nouveau garde l'ordre
+de son modèle.
+
+| `dropOrder` | Ce que fait le groupe | Si rien ne convient |
+|---|---|---|
+| `zoneThenEnemyThenWander` (défaut) | Marche vers le centre de la [zone de waypoint](zones.md#waypoint-zones-wpz) où il arrive ; hors de toute zone, vers le groupe terrestre ennemi le plus proche dans `maximumSearchDistance` ; s'il n'y en a aucun, vers un point au hasard à moins de `maximumMoveDistance` de là où il a été déposé | Reste où il a été déposé si les deux distances valent `0` |
+| `zoneOnly` | Marche vers le centre de la zone de waypoint de son camp la plus proche, même s'il arrive hors de toute zone ; il ignore les ennemis en chemin | Reste où il a été déposé (aucune zone de waypoint) |
+| `enemyOnly` | Marche vers le groupe terrestre ennemi le plus proche dans `maximumSearchDistance`, même s'il arrive dans une zone de waypoint | Reste où il a été déposé (aucun ennemi à portée) : pas de marche au hasard |
+
+Le point que CTLD compare aux zones de waypoint dépend de la façon dont le groupe arrive au sol : pour un groupe
+parachuté, c'est le point d'atterrissage de son premier soldat (voir
+[ce que fait un groupe déposé par défaut](zones.md#what-a-dropped-group-does-by-default)).
+
+Un modèle sans `dropOrder` reçoit le défaut, le comportement de CTLD avant ce réglage. Dans ctld-tools, le tableau des
+groupes de troupes a une colonne **Ordre de dépôt** : sa liste affiche des libellés lisibles, et chaque valeur a une
+infobulle qui dit ce que fait le groupe. Dans une configuration écrite à la main :
+
+```yaml
+loadableGroups:
+- name: Assault Squad
+  inf: 6
+  mg: 2
+  dropOrder: enemyOnly
+```
+
+Une valeur inconnue est signalée par ctld-tools, et CTLD écrit un avertissement dans son log et applique le défaut.
+Les noms de l'ancienne tâche de modèle, `gotoNearestWPZ` et `AttackNearestEnemyOnLos`, sont toujours lus, comme
+`zoneOnly` et `enemyOnly`.
 
 ### Simulation du poids de l'infanterie { #infantry-weight-simulation }
 
@@ -261,7 +294,7 @@ le serveur dédié, ou le PC en solo.
 - **Ce qui change.** Les soldats sautent l'un après l'autre de l'appareil, sous leurs noms d'unité définitifs, et le
   groupe est recréé sous son propre nom là où ils se sont posés, avec ses vrais types d'unités (le servant d'un
   mortier à côté de son mortier). CTLD fait ensuite ce qu'il faisait avant : le groupe est un groupe déposé, son
-  JTAC pointe au laser, il reçoit son ordre (tâche du modèle, zone de waypoint, ou l'ennemi le plus proche).
+  JTAC pointe au laser, il reçoit son ordre (l'[ordre de dépôt](#the-drop-order-of-a-troop-template) de son modèle).
 - **Le repli.** Sans le mod, avec une version antérieure à 0.3, ou quand le mod signale qu'il n'est pas prêt (par
   exemple après une mise à jour de DCS), CTLD garde son parachutage virtuel des troupes, inchangé. Le log de CTLD
   dit pourquoi, une fois par mission : `animated troop parachute not used (…): virtual troops parachute`.

@@ -55,6 +55,11 @@ export interface TableField {
   tip: string | null
   /** From the schema's `choices:`; present only for a closed vocabulary (e.g. spawnAs, aiZones enums). */
   choices?: string[] | null
+  /** Per value of `choices`, a readable label and a description, in the UI's language (schema `choiceMeta:`). */
+  choiceLabels?: Record<string, string> | null
+  choiceTips?: Record<string, string> | null
+  /** The value an absent entry means (schema `default:`). */
+  default?: string | null
 }
 
 export interface SchemaInfo {

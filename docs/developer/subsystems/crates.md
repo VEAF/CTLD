@@ -217,7 +217,7 @@ supplied, the vehicle spawner's load and pack submenus are refreshed.
 | --- | --- |
 | `spawnAs` (string, default `"GROUND"`) | Selects the `addGroup` category or routes to `addStaticObject` |
 | `isJTAC` (boolean) | **Source of truth for the JTAC role.** Adds the orbit route to an air unit definition and triggers `startLase` post-spawn. The unit type name (`unit`) is never used for JTAC detection in the OOP stack. |
-| `specificParams` (table) | **Ignored on a crate.** Drone JTAC orbit geometry comes from the `JTAC_droneAltitude` / `JTAC_droneRadiusNoLase` / `JTAC_droneRadiusOnLase` / `JTAC_droneSpeed` settings. A crate still carrying the field produces a startup `NOTICE` naming the crates concerned. (Unrelated to `specificParams.task` on `loadableGroups` templates, which is live — see [Troop + JTAC lifecycle](troops-jtac.md).) |
+| `specificParams` (table) | **Ignored on a crate.** Drone JTAC orbit geometry comes from the `JTAC_droneAltitude` / `JTAC_droneRadiusNoLase` / `JTAC_droneRadiusOnLase` / `JTAC_droneSpeed` settings. A crate still carrying the field produces a startup `NOTICE` naming the crates concerned. (Unrelated to `specificParams.task` on `loadableGroups` templates, still read as an alias of their drop order — see [Troop + JTAC lifecycle](troops-jtac.md#the-drop-order-of-a-dropped-group).) |
 | `cratesRequired` (number) | Guards unpack — the count must be met before the pipeline runs |
 | `showSets` (boolean, default `true`) | When `false`, suppresses the auto-generated "All crates" `singleTypeSet` entry even if `enableAllCrates` is on |
 

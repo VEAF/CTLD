@@ -131,9 +131,11 @@ describe("A dropped group acts on its own (issue #309)", function()
         end
 
         local zm = CTLDZoneManager.getInstance()
-        zmSaved = { isUnitInZone = zm.isUnitInZone, getWaypointZoneAt = zm.getWaypointZoneAt }
-        zm.isUnitInZone      = function() return nil end
-        zm.getWaypointZoneAt = function() return nil end
+        zmSaved = { isUnitInZone = zm.isUnitInZone, getWaypointZoneAt = zm.getWaypointZoneAt,
+                    getNearestWaypointZone = zm.getNearestWaypointZone }
+        zm.isUnitInZone           = function() return nil end
+        zm.getWaypointZoneAt      = function() return nil end
+        zm.getNearestWaypointZone = function() return nil end
         tm._isInAir = function() return false end
     end)
 
@@ -147,6 +149,7 @@ describe("A dropped group acts on its own (issue #309)", function()
         _G.AI = origAI
         local zm = CTLDZoneManager.getInstance()
         zm.isUnitInZone, zm.getWaypointZoneAt = zmSaved.isUnitInZone, zmSaved.getWaypointZoneAt
+        zm.getNearestWaypointZone = zmSaved.getNearestWaypointZone
     end)
 
     describe("with an enemy in range", function()
@@ -244,13 +247,15 @@ describe("A dropped group acts on its own (issue #309)", function()
             assert.equals(5000, destination(o[1]).x)
         end)
 
-        it("lets a template task keep the routing, with no default order on top", function()
-            -- the task itself looks for its target after a delay; it must be the only thing scheduled
-            enemies = {}
-            local before = #scheduled
-            tm:embarkFromTroopZone(unit, makeZone(), makeTemplate({ specificParams = { task = "gotoNearestWPZ" } }))
-            assert.is_true(tm:disembark(unit))
-            assert.equals(before + 1, #scheduled)
+        it("lets the template's drop order keep the routing, with no default order on top", function()
+            local zm = CTLDZoneManager.getInstance()
+            zm.getWaypointZoneAt = function()
+                return { zoneName = "WPZ_a", getCenter = function() return { x = 5000, y = 0, z = 6000 } end }
+            end
+            enemies = { enemyGroup(1500, 2000) }
+            local o = drop({ dropOrder = "enemyOnly" })
+            assert.equals(1, #o)
+            assert.equals(1500, destination(o[1]).x)
         end)
 
         it("gives no order when the troops go into an extraction zone (no group is spawned)", function()
@@ -261,6 +266,190 @@ describe("A dropped group acts on its own (issue #309)", function()
             local o = drop()
             trigger.misc.getUserFlag, trigger.action.setUserFlag = origGet, origSet
             assert.equals(0, #o)
+        end)
+
+    end)
+
+    -- FEAT-TROOP-DROP-ORDER: what a template's dropped group does on its own, chosen per template.
+    describe("the drop order of a troop template", function()
+
+        local LANDED_IN = { zoneName = "WPZ_here", getCenter = function() return { x = 5000, y = 0, z = 6000 } end }
+        local NEAREST   = { zoneName = "WPZ_near", getCenter = function() return { x = 7000, y = 0, z = 8000 } end }
+        local nearestAsked
+
+        local function landsInZone()
+            CTLDZoneManager.getInstance().getWaypointZoneAt = function() return LANDED_IN end
+        end
+
+        before_each(function()
+            nearestAsked = nil
+            CTLDZoneManager.getInstance().getNearestWaypointZone = function(_, pt, coa)
+                nearestAsked = { pt = pt, coa = coa }
+                return NEAREST
+            end
+        end)
+
+        describe("zoneThenEnemyThenWander (the default)", function()
+
+            it("marches to the waypoint zone it lands in", function()
+                landsInZone()
+                enemies = { enemyGroup(1500, 2000) }
+                local o = drop({ dropOrder = "zoneThenEnemyThenWander" })
+                assert.equals(1, #o)
+                assert.equals(5000, destination(o[1]).x)
+            end)
+
+            it("else goes for the nearest enemy, never to the nearest zone", function()
+                enemies = { enemyGroup(1500, 2000) }
+                local o = drop({ dropOrder = "zoneThenEnemyThenWander" })
+                assert.equals(1, #o)
+                assert.equals(1500, destination(o[1]).x)
+            end)
+
+            it("else walks at random", function()
+                randoms = { 300, 0, 0, 0 }
+                local o = drop({ dropOrder = "zoneThenEnemyThenWander" })
+                assert.equals(1300, destination(o[1]).x)
+            end)
+
+        end)
+
+        describe("zoneOnly", function()
+
+            it("marches to the nearest waypoint zone of its side, from outside any zone", function()
+                enemies = { enemyGroup(1500, 2000) }
+                local o = drop({ dropOrder = "zoneOnly" })
+                assert.equals(1, #o)
+                assert.equals(7000, destination(o[1]).x)
+                assert.equals(8000, destination(o[1]).y)
+                assert.equals(coalition.side.BLUE, nearestAsked.coa)
+                assert.equals(DROP.x, nearestAsked.pt.x)
+            end)
+
+            it("stays where it was dropped with no waypoint zone, even with an enemy in range", function()
+                CTLDZoneManager.getInstance().getNearestWaypointZone = function() return nil end
+                enemies = { enemyGroup(1500, 2000) }
+                assert.equals(0, #drop({ dropOrder = "zoneOnly" }))
+            end)
+
+        end)
+
+        describe("enemyOnly", function()
+
+            it("goes for the nearest enemy, even when it lands in a waypoint zone", function()
+                landsInZone()
+                enemies = { enemyGroup(1500, 2000) }
+                local o = drop({ dropOrder = "enemyOnly" })
+                assert.equals(1, #o)
+                assert.equals(1500, destination(o[1]).x)
+            end)
+
+            it("stays where it was dropped with no enemy in range, never walking at random", function()
+                enemies = { enemyGroup(1000 + 4500, 2000) }
+                assert.equals(0, #drop({ dropOrder = "enemyOnly" }))
+            end)
+
+        end)
+
+        describe("the old names of a hand-written configuration", function()
+
+            it("take gotoNearestWPZ as zoneOnly", function()
+                local o = drop({ dropOrder = "gotoNearestWPZ" })
+                assert.equals(7000, destination(o[1]).x)
+            end)
+
+            it("take AttackNearestEnemyOnLos as enemyOnly, with no line of sight needed", function()
+                landsInZone()
+                enemies = { enemyGroup(1500, 2000) }
+                local o = drop({ dropOrder = "AttackNearestEnemyOnLos" })
+                assert.equals(1500, destination(o[1]).x)
+            end)
+
+            it("still read the old template task, specificParams.task", function()
+                local o = drop({ specificParams = { task = "gotoNearestWPZ" } })
+                assert.equals(7000, destination(o[1]).x)
+            end)
+
+        end)
+
+        it("warns once for an unknown value and applies the default", function()
+            local origLog, warns = ctld.utils.log, 0
+            ctld.utils.log = function(level, fmt, ...)
+                if level == "WARN" and tostring(fmt):find("dropOrder", 1, true) then warns = warns + 1 end
+            end
+            local tmpl = makeTemplate({ dropOrder = "attackEverything" })
+            landsInZone()
+            for _ = 1, 2 do
+                tm:embarkFromTroopZone(unit, makeZone(), tmpl)
+                assert.is_true(tm:disembark(unit))
+            end
+            ctld.utils.log = origLog
+            for _, s in ipairs(scheduled) do s.fn(s.arg) end
+            assert.equals(1, warns)
+            assert.equals(2, #orders)
+            assert.equals(5000, destination(orders[1]).x)
+        end)
+
+        describe("on every drop path", function()
+
+            it("after a fast-rope drop", function()
+                tm._isInAir        = function() return true end
+                tm._safeToFastRope = function() return true end
+                local o = drop({ dropOrder = "zoneOnly" })
+                assert.equals(7000, destination(o[1]).x)
+            end)
+
+            it("after the drop of an AI transport (Unload All)", function()
+                tm:embarkFromTroopZone(unit, makeZone(), makeTemplate({ dropOrder = "zoneOnly" }))
+                assert.is_true(tm:disembarkAll(unit))
+                for _, s in ipairs(scheduled) do s.fn(s.arg) end
+                assert.equals(7000, destination(orders[1]).x)
+            end)
+
+            it("for a group spawned by a script from its template", function()
+                tm._templates = { makeTemplate({ dropOrder = "zoneOnly", side = coalition.side.BLUE }) }
+                enemies = { enemyGroup(1500, 2000) }
+                assert.is_true(tm:spawnGroupAtPoint("blue", 4, { x = 1000, y = 5, z = 2000 }, 0))
+                for _, s in ipairs(scheduled) do s.fn(s.arg) end
+                assert.equals(1, #orders)
+                assert.equals(7000, destination(orders[1]).x)
+            end)
+
+            it("for a group extracted then dropped again: it keeps its template's drop order", function()
+                drop({ dropOrder = "zoneOnly" })
+                -- the dropped group, now with one soldier standing beside the helicopter
+                local soldier = { getName = function() return "INF-1" end, isExist = function() return true end,
+                                  getPoint = function() return { x = 1005, y = 5, z = 2000 } end,
+                                  getCountry = function() return 2 end, getTypeName = function() return "Soldier M4" end,
+                                  getLife = function() return 1 end, destroy = function() end }
+                local prev = Group.getByName
+                Group.getByName = function(n)
+                    if n == "MockDropped" then
+                        return { isExist = function() return true end, getName = function() return n end,
+                                 getUnits = function() return { soldier } end,
+                                 getUnit = function() return soldier end, destroy = function() end,
+                                 getController = function()
+                                     return { setOption = function() end,
+                                              setTask = function(_, t) orders[#orders + 1] = t end }
+                                 end }
+                    end
+                    return prev(n)
+                end
+                local gs = ctld.gs
+                ctld.gs = function(k)
+                    if k == "maxExtractDistance" then return 200 end
+                    return gs(k)
+                end
+                assert.is_true(tm:embarkFromField(unit))
+                ctld.gs = gs
+                orders, scheduled = {}, {}
+                assert.is_true(tm:disembark(unit))
+                for _, s in ipairs(scheduled) do s.fn(s.arg) end
+                Group.getByName = prev
+                assert.equals(1, #orders)
+                assert.equals(7000, destination(orders[1]).x)
+            end)
+
         end)
 
     end)
@@ -353,12 +542,21 @@ describe("A dropped group acts on its own (issue #309)", function()
             assert.equals(0, #jump())
         end)
 
-        it("keep following their template task, with no default order on top", function()
-            jumpers.specificParams = { task = "gotoNearestWPZ" }
+        it("follow their template's drop order, with no default order on top", function()
+            jumpers.dropOrder = "zoneOnly"
+            CTLDZoneManager.getInstance().getNearestWaypointZone = function()
+                return { zoneName = "WPZ_far", getCenter = function() return { x = 7000, y = 0, z = 8000 } end }
+            end
             enemies = { enemyGroup(1700, 2000) }
-            local before = #scheduled
-            tm:parachuteTroops(transport, { unitName = "UH-1H-1", groupId = 9901, groupName = "G", coalition = 2 })
-            assert.equals(before + 1, #scheduled)         -- the task's own timer, nothing else
+            local o = jump()
+            assert.equals(1, #o)
+            assert.equals(7000, destination(o[1]).x)
+        end)
+
+        it("stay where they land when their drop order finds nothing", function()
+            jumpers.dropOrder = "zoneOnly"
+            enemies = { enemyGroup(1700, 2000) }
+            assert.equals(0, #jump())
         end)
 
     end)

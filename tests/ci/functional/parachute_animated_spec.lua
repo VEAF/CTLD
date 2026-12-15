@@ -139,7 +139,9 @@ describe("animated troop parachute (ParaSimNative)", function()
         saved.lase = jm.startLaseTroopUnit
         jm.startLaseTroopUnit = function(_, unitName) table.insert(lased, unitName) end
         saved.orderDropped = tm._orderDropped
-        tm._orderDropped = function(_, grpName, pt) table.insert(ordered, { group = grpName, point = pt }) end
+        tm._orderDropped = function(_, grpName, pt, _coalition, dropOrder)
+            table.insert(ordered, { group = grpName, point = pt, dropOrder = dropOrder })
+        end
         local ed = EventDispatcher.getInstance()
         ed:subscribe("OnTroopsDeployed", function(p) table.insert(deployed, p) end)
         ed:subscribe("OnTroopsParachuteLanded", function(p) table.insert(landed, p) end)
@@ -236,6 +238,16 @@ describe("animated troop parachute (ParaSimNative)", function()
             assert.equals(1, #landed)
             assert.equals(result.group, landed[1].spawnedGroup)
             assert.equals(2, #landed[1].positions)
+        end)
+
+        it("orders the landed group by its template's drop order (FEAT-TROOP-DROP-ORDER)", function()
+            local tmpl = template({ name = "PSN Order", inf = 2 })
+            load(tmpl)
+            tm._inTransit[PLAYER.unitName][1].dropOrder = "enemyOnly"
+            drop()
+            signal(paraSim.calls[1])
+            assert.equals(1, #ordered)
+            assert.equals("enemyOnly", ordered[1].dropOrder)
         end)
 
         it("lases only with a JTAC the boarded group still has, as the virtual parachute does", function()

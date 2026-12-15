@@ -177,15 +177,31 @@ def get_schema(lang: str | None = None) -> dict[str, Any]:
         }
         for k in schema.keys()
     }
+
     # A table field carries its help text and, when the value set is closed, its `choices`.
     # The vocabulary lives in the schema so a Mission Maker editing the YAML by hand reads the
     # same list the app offers — a literal in a Svelte component would help neither them nor a
     # reviewer checking the UI against the engine.
+    # A value of a closed set can also carry its own label and description (`choiceMeta`), and the field the
+    # value an absent entry means (`default`) — FEAT-TROOP-DROP-ORDER.
+    def _per_choice(meta: dict | None, part: str) -> dict | None:
+        per = (meta or {}).get("choiceMeta")
+        if not isinstance(per, dict):
+            return None
+        return {
+            choice: (m.get(part) or {}).get(language) or (m.get(part) or {}).get("en")
+            for choice, m in per.items()
+            if isinstance(m, dict)
+        }
+
     tables = {
         table: {
             field: {
                 "tip": (meta or {}).get(language) or (meta or {}).get("en"),
                 "choices": (meta or {}).get("choices"),
+                "choiceLabels": _per_choice(meta, "label"),
+                "choiceTips": _per_choice(meta, "description"),
+                "default": (meta or {}).get("default"),
             }
             for field, meta in fields.items()
         }

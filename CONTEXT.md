@@ -91,6 +91,10 @@ redefined terms are added here in the same move as the decision that introduces 
   within `maximumSearchDistance`, and with none in range wanders within `maximumMoveDistance` of where
   it was dropped (CTLD v1 behaviour, restored in CTLD 2). A waypoint zone, or a task the troop template
   declares, orders it otherwise. Setting both distances to 0 leaves it where it was dropped.
+- **Drop order** — what a troop template's dropped group does on its own, chosen per template:
+  **zone, then enemy, then wander** (the default: the waypoint zone it lands in, else the nearest enemy, else a random
+  walk), **nearest zone only** (the nearest waypoint zone of its side, wherever it lands), or **nearest enemy only**.
+  With nothing that fits, the group stays where it was dropped.
 - **Virtual troops parachute** — CTLD's own troop parachute: the group leaves the hold, nothing is
   visible during the descent, and the group appears on the ground at computed landing points once the
   descent time has run out. It is the fallback whenever the **animated troop parachute** cannot be used.

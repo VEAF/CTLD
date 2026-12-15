@@ -947,6 +947,29 @@ tableFields:
     jtac:
       en: Number of JTAC soldiers
       fr: Nombre de soldats JTAC
+    # FEAT-TROOP-DROP-ORDER. Absent = zoneThenEnemyThenWander. CTLD also reads the old template task names
+    # gotoNearestWPZ (= zoneOnly) and AttackNearestEnemyOnLos (= enemyOnly).
+    dropOrder:
+      en: "What the group does on its own once dropped (landed, fast-roped, parachuted, by an AI transport or a script). zoneThenEnemyThenWander (the default): the waypoint zone it lands in, else the nearest enemy within the search distance, else a random walk. zoneOnly: the nearest waypoint zone of its side, wherever it lands. enemyOnly: the nearest enemy within the search distance. With nothing that fits, it stays where it was dropped."
+      fr: "Ce que fait le groupe de lui-même une fois déposé (posé, en fast-rope, parachuté, par un transport IA ou un script). zoneThenEnemyThenWander (par défaut) : la zone de waypoint où il arrive, sinon l'ennemi le plus proche dans la distance de recherche, sinon une marche au hasard. zoneOnly : la zone de waypoint de son camp la plus proche, où qu'il arrive. enemyOnly : l'ennemi le plus proche dans la distance de recherche. Si rien ne convient, il reste où il a été déposé."
+      choices: [zoneThenEnemyThenWander, zoneOnly, enemyOnly]
+      default: zoneThenEnemyThenWander
+      choiceMeta:
+        zoneThenEnemyThenWander:
+          label: {en: "Zone, then enemy, then wander", fr: "Zone, puis ennemi, puis au hasard"}
+          description:
+            en: "The default. Marches to the centre of the waypoint zone it lands in; outside any zone, to the nearest enemy ground group within the search distance; with none in range, walks to a random point within the move distance. Stays where it was dropped when both distances are 0."
+            fr: "Le défaut. Marche vers le centre de la zone de waypoint où il arrive ; hors de toute zone, vers le groupe terrestre ennemi le plus proche dans la distance de recherche ; s'il n'y en a aucun, vers un point au hasard dans la distance de déplacement. Reste où il a été déposé si les deux distances valent 0."
+        zoneOnly:
+          label: {en: Nearest zone only, fr: Zone la plus proche seulement}
+          description:
+            en: "Marches to the centre of the nearest waypoint zone of its side, even when it lands outside every zone. Ignores enemies on the way there. With no waypoint zone, stays where it was dropped."
+            fr: "Marche vers le centre de la zone de waypoint de son camp la plus proche, même s'il arrive hors de toute zone. Ignore les ennemis pour s'y rendre. Sans zone de waypoint, reste où il a été déposé."
+        enemyOnly:
+          label: {en: Nearest enemy only, fr: Ennemi le plus proche seulement}
+          description:
+            en: "Marches to the nearest enemy ground group within the search distance, even when it lands in a waypoint zone. With no enemy in range, stays where it was dropped: no random walk."
+            fr: "Marche vers le groupe terrestre ennemi le plus proche dans la distance de recherche, même s'il arrive dans une zone de waypoint. Sans ennemi à portée, reste où il a été déposé : pas de marche au hasard."
   capabilitiesByType:
     cratesEnabled:
       en: Allow this aircraft to carry and drop crates

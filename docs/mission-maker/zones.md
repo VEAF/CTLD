@@ -203,9 +203,36 @@ yet (e.g. it doesn't exist before the mission starts and nothing lets you rename
 
 ## Waypoint zones (WPZ)
 
-When troops are deployed (fast-rope or ground drop) at a point that falls **inside** an active
-WPZ, they automatically march toward the **centre** of that zone instead of searching for the
-nearest enemy.
+When troops are dropped at a point that falls **inside** an active WPZ of their side (or of every
+side), they automatically march toward the **centre** of that zone instead of searching for the
+nearest enemy. This holds however they reach the ground; what changes is the point CTLD checks:
+
+| How the troops reach the ground | The point checked |
+| --- | --- |
+| Unloaded or fast-roped by a pilot, dropped by an AI transport | Where the transport is at the drop |
+| **Parachuted** (virtual or animated) | Where the group's **first soldier** lands, which is the group's position once it is on the ground |
+| Spawned by a script | The point given to the script (the trigger zone's centre for `spawnGroupAtTrigger`) |
+
+A parachuted stick spreads out along the pass: when its first soldier lands outside the zone, the
+group does not go to the zone, even if other soldiers land inside it.
+
+### What a dropped group does by default
+
+The default [drop order](configuration.md#the-drop-order-of-a-troop-template) of a troop template,
+`zoneThenEnemyThenWander`, takes the first of these that applies:
+
+1. **The waypoint zone** the point is in: the group marches to its centre.
+2. Otherwise, **the nearest enemy ground group** within `maximumSearchDistance` (default `4000` m; a
+   scripted spawn can give its own distance; `0` looks for none): the group marches to it. No line of
+   sight is needed.
+3. Otherwise, **a random walk**: the group marches to a random point near where it was dropped, at
+   most `maximumMoveDistance` (default `2000` m) away north–south and east–west.
+4. With `maximumMoveDistance` at `0` too, the group **stays where it was dropped**.
+
+The group gets its route about 2 s after it appears. A template can change this sequence: with
+`zoneOnly`, its group marches to the nearest WPZ of its side even when it lands outside every zone,
+and stays put with no WPZ; with `enemyOnly`, it ignores WPZs, goes for the nearest enemy, and stays put
+with none in range (no random walk). Both distances are [settings](configuration.md).
 
 **Schema:** `WPZ_<name>_[R|B|N]`
 

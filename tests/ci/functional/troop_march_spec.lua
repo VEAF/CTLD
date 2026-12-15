@@ -403,12 +403,12 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         for _, u in ipairs(spawns[1].data.units) do assert.equals("Good", u.skill, u.name) end
     end)
 
-    it("works for every route CTLD gives: the template task too", function()
+    it("works for every route CTLD gives: a template's drop order too", function()
         mortarTeam("Team")
-        tm:_assignPostSpawnTask("Team", { x = 0, y = 0, z = 0 }, BLUE, { task = "gotoNearestWPZ" })
         CTLDZoneManager.getInstance().getNearestWaypointZone = function()
             return { zoneName = "WPZ_test", getCenter = function() return DEST end }
         end
+        tm:_orderDropped("Team", { x = 0, y = 0, z = 0 }, BLUE, "zoneOnly")
         runUntil(2)
         assert.is_nil(unit("Team-1"))
         assert.equals(1, #orders)
