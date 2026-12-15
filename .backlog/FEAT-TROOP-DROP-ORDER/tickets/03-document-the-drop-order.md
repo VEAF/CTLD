@@ -28,6 +28,12 @@ The documentation, EN + FR, matches the game:
 - `docs/assets/troops_transport_flows.svg` (shown on the pilot troop transport pages): its "Feature I" note, in French
   in an English diagram, is now an English drop order note.
 
+- At the user's request after the live check (2026-12-15): the zones page (EN + FR) says which point is checked
+  against the waypoint zones on each kind of drop — for a parachuted group, where its first soldier lands (the group's
+  position; the behaviour is kept) — and gives the default sequence with its settings and fallbacks in a new
+  subsection, "What a dropped group does by default"; the configuration page links to it. The doc comment of
+  `spawnGroupAtPoint` no longer mentions the template task.
+
 ## Result (2026-12-15)
 
 - `mkdocs build --strict` (docs/requirements.txt, Python 3.14, temporary venv): exit 0, no warning but mkdocs-material's

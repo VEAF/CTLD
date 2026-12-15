@@ -2671,7 +2671,7 @@ end
 
 --- Spawn a deployable troop group at a Vec3 point (MM DO SCRIPT).
 -- The closest template by unit count is used; group is registered as droppable. It is a dropped group: it acts on
--- its own (a template task, a waypoint zone, else the nearest enemy or a random walk).
+-- its own (its template's drop order).
 -- @param side    string         "red" | "blue"
 -- @param number  number|table   troop count or composition table
 -- @param point   table          vec3 {x, y, z}

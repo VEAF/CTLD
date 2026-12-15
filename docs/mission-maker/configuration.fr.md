@@ -208,6 +208,10 @@ de son modèle.
 | `zoneOnly` | Marche vers le centre de la zone de waypoint de son camp la plus proche, même s'il arrive hors de toute zone ; il ignore les ennemis en chemin | Reste où il a été déposé (aucune zone de waypoint) |
 | `enemyOnly` | Marche vers le groupe terrestre ennemi le plus proche dans `maximumSearchDistance`, même s'il arrive dans une zone de waypoint | Reste où il a été déposé (aucun ennemi à portée) : pas de marche au hasard |
 
+Le point que CTLD compare aux zones de waypoint dépend de la façon dont le groupe arrive au sol : pour un groupe
+parachuté, c'est le point d'atterrissage de son premier soldat (voir
+[ce que fait un groupe déposé par défaut](zones.md#what-a-dropped-group-does-by-default)).
+
 Un modèle sans `dropOrder` reçoit le défaut, le comportement de CTLD avant ce réglage. Dans ctld-tools, le tableau des
 groupes de troupes a une colonne **Ordre de dépôt** : sa liste affiche des libellés lisibles, et chaque valeur a une
 infobulle qui dit ce que fait le groupe. Dans une configuration écrite à la main :

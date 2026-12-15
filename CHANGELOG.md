@@ -16,7 +16,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed — the waypoint zones page mentions parachuted troops (FEAT-TROOP-DROP-ORDER)
 
-- The mission-maker zones page (English and French) said waypoint zones act on troops unloaded on the ground or fast-roped. They act on every drop: parachuted troops (virtual or animated), AI transports and scripted spawns too. The page now says so, and how a template's drop order changes it.
+- The mission-maker zones page (English and French) said waypoint zones act on troops unloaded on the ground or fast-roped. They act on every drop: parachuted troops (virtual or animated), AI transports and scripted spawns too. The page now says so, which point is checked on each kind of drop (for a parachuted group, where its first soldier lands), the sequence a dropped group follows by default with its settings and fallbacks, and how a template's drop order changes it.
 
 ### Changed — the hidden template task is replaced by the drop order (FEAT-TROOP-DROP-ORDER)
 

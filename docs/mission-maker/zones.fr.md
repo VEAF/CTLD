@@ -211,15 +211,39 @@ mission et rien ne permet de le renommer une fois apparu).
 
 ## Zones de waypoint (WPZ) { #waypoint-zones-wpz }
 
-Quand des troupes sont déposées en un point qui tombe **à l'intérieur** d'une WPZ active — posées ou
-en fast-rope par un pilote, **parachutées** (virtuel ou animé), déposées par un transport IA, ou créées
-par un script —, elles marchent automatiquement vers le **centre** de cette zone au lieu de chercher
-l'ennemi le plus proche.
+Quand des troupes sont déposées en un point qui tombe **à l'intérieur** d'une WPZ active de leur camp
+(ou de tous les camps), elles marchent automatiquement vers le **centre** de cette zone au lieu de
+chercher l'ennemi le plus proche. C'est vrai quelle que soit la façon dont elles arrivent au sol ; ce
+qui change, c'est le point que CTLD vérifie :
 
-C'est l'[ordre de dépôt](configuration.md#the-drop-order-of-a-troop-template) par défaut d'un modèle
-de troupes. Un modèle peut le changer : avec `zoneOnly`, son groupe marche vers la WPZ de son camp la
-plus proche même s'il arrive hors de toute zone ; avec `enemyOnly`, il ignore les WPZ et va vers
-l'ennemi le plus proche.
+| Comment les troupes arrivent au sol | Le point vérifié |
+| --- | --- |
+| Posées ou en fast-rope par un pilote, déposées par un transport IA | La position du transport au moment de la dépose |
+| **Parachutées** (virtuel ou animé) | Le point d'atterrissage du **premier soldat** du groupe, qui est la position du groupe une fois au sol |
+| Créées par un script | Le point donné au script (le centre de la trigger zone pour `spawnGroupAtTrigger`) |
+
+Un stick parachuté s'étale le long de la passe : quand son premier soldat atterrit hors de la zone, le
+groupe ne va pas vers la zone, même si d'autres soldats atterrissent dedans.
+
+### Ce que fait un groupe déposé par défaut { #what-a-dropped-group-does-by-default }
+
+L'[ordre de dépôt](configuration.md#the-drop-order-of-a-troop-template) par défaut d'un modèle de
+troupes, `zoneThenEnemyThenWander`, prend le premier de ces cas qui s'applique :
+
+1. **La zone de waypoint** où se trouve le point : le groupe marche vers son centre.
+2. Sinon, **le groupe terrestre ennemi le plus proche** dans `maximumSearchDistance` (`4000` m par
+   défaut ; une création par script peut donner sa propre distance ; `0` n'en cherche aucun) : le
+   groupe marche vers lui. Aucune ligne de vue n'est nécessaire.
+3. Sinon, **une marche au hasard** : le groupe marche vers un point au hasard près de l'endroit où il a
+   été déposé, à au plus `maximumMoveDistance` (`2000` m par défaut) dans l'axe nord–sud et dans l'axe
+   est–ouest.
+4. Si `maximumMoveDistance` vaut aussi `0`, le groupe **reste où il a été déposé**.
+
+Le groupe reçoit sa route environ 2 s après son apparition. Un modèle peut changer cet enchaînement :
+avec `zoneOnly`, son groupe marche vers la WPZ de son camp la plus proche même s'il arrive hors de
+toute zone, et reste sur place s'il n'y a aucune WPZ ; avec `enemyOnly`, il ignore les WPZ, va vers
+l'ennemi le plus proche, et reste sur place s'il n'y en a aucun à portée (pas de marche au hasard).
+Les deux distances sont des [réglages](configuration.md).
 
 **Schéma :** `WPZ_<name>_[R|B|N]`
 

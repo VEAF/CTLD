@@ -199,6 +199,9 @@ transport, or spawned by a script. A group a pilot extracts and drops again keep
 | `zoneOnly` | Marches to the centre of the nearest waypoint zone of its side, even when it lands outside every zone; it ignores enemies on its way | Stays where it was dropped (no waypoint zone) |
 | `enemyOnly` | Marches to the nearest enemy ground group within `maximumSearchDistance`, even when it lands in a waypoint zone | Stays where it was dropped (no enemy in range): no random walk |
 
+The point CTLD checks against the waypoint zones depends on how the group reaches the ground: for a parachuted group,
+it is where its first soldier lands (see [what a dropped group does by default](zones.md#what-a-dropped-group-does-by-default)).
+
 A template without `dropOrder` gets the default, CTLD's behaviour before this setting existed. In ctld-tools, the
 troop groups table has a **Drop order** column: its list shows readable labels, and each value has a tooltip saying
 what the group does. In a hand-written configuration:
