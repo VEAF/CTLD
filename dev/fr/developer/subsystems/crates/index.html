@@ -2476,7 +2476,7 @@ est fourni, les sous-menus load et pack du spawner de véhicules sont rafraîchi
 </tr>
 <tr>
 <td><code>specificParams</code> (table)</td>
-<td><strong>Ignoré sur une crate.</strong> La géométrie d'orbite des JTAC drones vient des réglages <code>JTAC_droneAltitude</code> / <code>JTAC_droneRadiusNoLase</code> / <code>JTAC_droneRadiusOnLase</code> / <code>JTAC_droneSpeed</code>. Une crate portant encore ce champ produit un <code>NOTICE</code> au démarrage nommant les crates concernées. (Sans rapport avec <code>specificParams.task</code> sur les templates <code>loadableGroups</code>, qui est bien actif — voir <a href="../troops-jtac/">Cycle de vie troupes + JTAC</a>.)</td>
+<td><strong>Ignoré sur une crate.</strong> La géométrie d'orbite des JTAC drones vient des réglages <code>JTAC_droneAltitude</code> / <code>JTAC_droneRadiusNoLase</code> / <code>JTAC_droneRadiusOnLase</code> / <code>JTAC_droneSpeed</code>. Une crate portant encore ce champ produit un <code>NOTICE</code> au démarrage nommant les crates concernées. (Sans rapport avec <code>specificParams.task</code> sur les templates <code>loadableGroups</code>, toujours lu comme un alias de leur ordre de dépôt — voir <a href="../troops-jtac/#the-drop-order-of-a-dropped-group">Cycle de vie troupes + JTAC</a>.)</td>
 </tr>
 <tr>
 <td><code>cratesRequired</code> (number)</td>

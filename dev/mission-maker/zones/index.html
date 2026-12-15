@@ -1111,6 +1111,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Waypoint zones (WPZ)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-dropped-group-does-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a dropped group does by default
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2355,6 +2372,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Waypoint zones (WPZ)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-dropped-group-does-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a dropped group does by default
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2931,9 +2965,49 @@ object). Only reach for the script above when the object genuinely has no name o
 yet (e.g. it doesn't exist before the mission starts and nothing lets you rename it once it does).</p>
 <hr />
 <h2 id="waypoint-zones-wpz">Waypoint zones (WPZ)<a class="headerlink" href="#waypoint-zones-wpz" title="Permanent link">&para;</a></h2>
-<p>When troops are deployed (fast-rope or ground drop) at a point that falls <strong>inside</strong> an active
-WPZ, they automatically march toward the <strong>centre</strong> of that zone instead of searching for the
-nearest enemy.</p>
+<p>When troops are dropped at a point that falls <strong>inside</strong> an active WPZ of their side (or of every
+side), they automatically march toward the <strong>centre</strong> of that zone instead of searching for the
+nearest enemy. This holds however they reach the ground; what changes is the point CTLD checks:</p>
+<table>
+<thead>
+<tr>
+<th>How the troops reach the ground</th>
+<th>The point checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unloaded or fast-roped by a pilot, dropped by an AI transport</td>
+<td>Where the transport is at the drop</td>
+</tr>
+<tr>
+<td><strong>Parachuted</strong> (virtual or animated)</td>
+<td>Where the group's <strong>first soldier</strong> lands, which is the group's position once it is on the ground</td>
+</tr>
+<tr>
+<td>Spawned by a script</td>
+<td>The point given to the script (the trigger zone's centre for <code>spawnGroupAtTrigger</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>A parachuted stick spreads out along the pass: when its first soldier lands outside the zone, the
+group does not go to the zone, even if other soldiers land inside it.</p>
+<h3 id="what-a-dropped-group-does-by-default">What a dropped group does by default<a class="headerlink" href="#what-a-dropped-group-does-by-default" title="Permanent link">&para;</a></h3>
+<p>The default <a href="../configuration/#the-drop-order-of-a-troop-template">drop order</a> of a troop template,
+<code>zoneThenEnemyThenWander</code>, takes the first of these that applies:</p>
+<ol>
+<li><strong>The waypoint zone</strong> the point is in: the group marches to its centre.</li>
+<li>Otherwise, <strong>the nearest enemy ground group</strong> within <code>maximumSearchDistance</code> (default <code>4000</code> m; a
+   scripted spawn can give its own distance; <code>0</code> looks for none): the group marches to it. No line of
+   sight is needed.</li>
+<li>Otherwise, <strong>a random walk</strong>: the group marches to a random point near where it was dropped, at
+   most <code>maximumMoveDistance</code> (default <code>2000</code> m) away north–south and east–west.</li>
+<li>With <code>maximumMoveDistance</code> at <code>0</code> too, the group <strong>stays where it was dropped</strong>.</li>
+</ol>
+<p>The group gets its route about 2 s after it appears. A template can change this sequence: with
+<code>zoneOnly</code>, its group marches to the nearest WPZ of its side even when it lands outside every zone,
+and stays put with no WPZ; with <code>enemyOnly</code>, it ignores WPZs, goes for the nearest enemy, and stays put
+with none in range (no random walk). Both distances are <a href="../configuration/">settings</a>.</p>
 <p><strong>Schema:</strong> <code>WPZ_&lt;name&gt;_[R|B|N]</code></p>
 <table>
 <thead>

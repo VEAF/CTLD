@@ -3178,8 +3178,8 @@ pour chaque chemin).</p>
 </code></pre></div>
 <p>Le filtrage par coalition suit partout la même règle : une zone correspond quand
 <code>coalition == 0</code> (l'appelant accepte tout), ou <code>zone.coalition == 0</code> (la zone sert tout le
-monde), ou les deux camps sont égaux. <code>getNearestWaypointZone</code> sous-tend la Feature I
-(<code>gotoNearestWPZ</code>), et les getters de pickup/dropoff IA sous-tendent la boucle de transport IA
+monde), ou les deux camps sont égaux. <code>getNearestWaypointZone</code> sous-tend l'ordre de dépôt
+<code>zoneOnly</code> d'un modèle de troupes, et les getters de pickup/dropoff IA sous-tendent la boucle de transport IA
 (<code>_checkAIStatus</code>).</p>
 <h2 id="query-api-logistic-zones">API de requête — logistic zones<a class="headerlink" href="#query-api-logistic-zones" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">zm</span><span class="p">:</span><span class="nf">getLogisticZone</span><span class="p">(</span><span class="nv">name</span><span class="p">)</span><span class="w">                             </span><span class="c1">-- → CTLDLogisticZone | nil  (name = clé de registre)</span>

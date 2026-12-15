@@ -1589,6 +1589,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-drop-order-of-a-dropped-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The drop order of a dropped group
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-dropped-group-on-the-march-immobile-types" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2202,6 +2213,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-drop-order-of-a-dropped-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The drop order of a dropped group
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-dropped-group-on-the-march-immobile-types" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2600,9 +2622,48 @@ is delayed +1 s and simply re-polls.</p>
 <p>The <strong>deregister-before-destroy</strong> ordering in <code>embarkFromField()</code> is the key correctness invariant:
 <code>group:destroy()</code> fires <code>S_EVENT_DEAD</code> for each JTAC unit, and without prior deregistration that
 event would falsely trigger <code>killJTAC()</code> on a JTAC that is actually being recovered, not killed.</p>
+<h2 id="the-drop-order-of-a-dropped-group">The drop order of a dropped group<a class="headerlink" href="#the-drop-order-of-a-dropped-group" title="Permanent link">&para;</a></h2>
+<p>What a dropped group does on its own is its template's <strong>drop order</strong> (<code>dropOrder</code> on a <code>loadableGroups</code> entry,
+FEAT-TROOP-DROP-ORDER). <code>_dropOrderOf(tmpl)</code> resolves it once per template and caches it in <code>tmpl._dropOrder</code>: the
+template's <code>dropOrder</code>, else the old template task <code>specificParams.task</code>, the old names mapped
+(<code>gotoNearestWPZ</code> → <code>zoneOnly</code>, <code>AttackNearestEnemyOnLos</code> → <code>enemyOnly</code>); absent or unknown gives
+<code>zoneThenEnemyThenWander</code>, an unknown value with one <code>WARN</code>. The resolved order rides on the <code>CTLDTroopGroup</code>
+(<code>dropOrder</code>) from boarding (<code>embarkFromTroopZone</code>, <code>preLoadTransport</code>), is kept in <code>_droppedTemplates[groupName]</code> once
+dropped, and is restored by <code>embarkFromField</code> (an extracted group keeps its order).</p>
+<p>Every drop path routes through <code>_orderDropped(grpName, point, coalitionId, dropOrder, searchDistance)</code>: <code>disembark</code>
+(ground unload, fast-rope, AI transports), both troop parachutes (on landing, or at ParaSimNative's signal), the scripted
+spawns (<code>spawnGroupAt*</code>, with their own search distance) and the vehicle unload (<code>dropOrder</code> nil: the default).</p>
+<table>
+<thead>
+<tr>
+<th>Drop order</th>
+<th>Destination</th>
+<th>Nothing fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zoneThenEnemyThenWander</code></td>
+<td><code>getWaypointZoneAt(point)</code> centre, else <code>_orderDroppedGroup()</code> (ADR 0029: <code>_nearestEnemyPoint()</code>, else a random point within <code>maximumMoveDistance</code>)</td>
+<td>no order when both distances are 0</td>
+</tr>
+<tr>
+<td><code>zoneOnly</code></td>
+<td><code>getNearestWaypointZone(point, coalition)</code> centre</td>
+<td>no order</td>
+</tr>
+<tr>
+<td><code>enemyOnly</code></td>
+<td><code>_nearestEnemyPoint()</code> within the search distance</td>
+<td>no order</td>
+</tr>
+</tbody>
+</table>
+<p>The route is given 2 s later by <code>_scheduleRoute()</code>, like every CTLD route. The template task this replaces
+(<code>_assignPostSpawnTask</code>, with a line-of-sight search over every enemy unit) is gone.</p>
 <h2 id="a-dropped-group-on-the-march-immobile-types">A dropped group on the march (immobile types)<a class="headerlink" href="#a-dropped-group-on-the-march-immobile-types" title="Permanent link">&para;</a></h2>
-<p>Every route CTLD gives a dropped group — the default order of ADR 0029, a waypoint zone (shared routing or the
-helicopter unload), a template task — goes through <code>_giveRoute()</code>
+<p>Every route CTLD gives a dropped group — whatever its <a href="#the-drop-order-of-a-dropped-group">drop order</a> sends it to
+(shared routing or the helicopter unload) — goes through <code>_giveRoute()</code>
 (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>).
 Before the route, <code>_startMarch()</code> looks for units of an <strong>immobile type</strong> (the constant list: <code>2B11 mortar</code>, <code>JTAC</code>):</p>
 <ul>

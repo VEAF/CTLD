@@ -1111,6 +1111,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Zones de waypoint (WPZ)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-dropped-group-does-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ce que fait un groupe déposé par défaut
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2355,6 +2372,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Zones de waypoint (WPZ)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-dropped-group-does-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ce que fait un groupe déposé par défaut
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2939,9 +2973,52 @@ l'objet n'a vraiment pas encore de nom à donner (ex. il n'existe pas avant le d
 mission et rien ne permet de le renommer une fois apparu).</p>
 <hr />
 <h2 id="waypoint-zones-wpz">Zones de waypoint (WPZ)<a class="headerlink" href="#waypoint-zones-wpz" title="Permanent link">&para;</a></h2>
-<p>Quand des troupes sont déployées (fast-rope ou dépose au sol) en un point qui tombe <strong>à
-l'intérieur</strong> d'une WPZ active, elles marchent automatiquement vers le <strong>centre</strong> de cette zone au
-lieu de chercher l'ennemi le plus proche.</p>
+<p>Quand des troupes sont déposées en un point qui tombe <strong>à l'intérieur</strong> d'une WPZ active de leur camp
+(ou de tous les camps), elles marchent automatiquement vers le <strong>centre</strong> de cette zone au lieu de
+chercher l'ennemi le plus proche. C'est vrai quelle que soit la façon dont elles arrivent au sol ; ce
+qui change, c'est le point que CTLD vérifie :</p>
+<table>
+<thead>
+<tr>
+<th>Comment les troupes arrivent au sol</th>
+<th>Le point vérifié</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Posées ou en fast-rope par un pilote, déposées par un transport IA</td>
+<td>La position du transport au moment de la dépose</td>
+</tr>
+<tr>
+<td><strong>Parachutées</strong> (virtuel ou animé)</td>
+<td>Le point d'atterrissage du <strong>premier soldat</strong> du groupe, qui est la position du groupe une fois au sol</td>
+</tr>
+<tr>
+<td>Créées par un script</td>
+<td>Le point donné au script (le centre de la trigger zone pour <code>spawnGroupAtTrigger</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Un stick parachuté s'étale le long de la passe : quand son premier soldat atterrit hors de la zone, le
+groupe ne va pas vers la zone, même si d'autres soldats atterrissent dedans.</p>
+<h3 id="what-a-dropped-group-does-by-default">Ce que fait un groupe déposé par défaut<a class="headerlink" href="#what-a-dropped-group-does-by-default" title="Permanent link">&para;</a></h3>
+<p>L'<a href="../configuration/#the-drop-order-of-a-troop-template">ordre de dépôt</a> par défaut d'un modèle de
+troupes, <code>zoneThenEnemyThenWander</code>, prend le premier de ces cas qui s'applique :</p>
+<ol>
+<li><strong>La zone de waypoint</strong> où se trouve le point : le groupe marche vers son centre.</li>
+<li>Sinon, <strong>le groupe terrestre ennemi le plus proche</strong> dans <code>maximumSearchDistance</code> (<code>4000</code> m par
+   défaut ; une création par script peut donner sa propre distance ; <code>0</code> n'en cherche aucun) : le
+   groupe marche vers lui. Aucune ligne de vue n'est nécessaire.</li>
+<li>Sinon, <strong>une marche au hasard</strong> : le groupe marche vers un point au hasard près de l'endroit où il a
+   été déposé, à au plus <code>maximumMoveDistance</code> (<code>2000</code> m par défaut) dans l'axe nord–sud et dans l'axe
+   est–ouest.</li>
+<li>Si <code>maximumMoveDistance</code> vaut aussi <code>0</code>, le groupe <strong>reste où il a été déposé</strong>.</li>
+</ol>
+<p>Le groupe reçoit sa route environ 2 s après son apparition. Un modèle peut changer cet enchaînement :
+avec <code>zoneOnly</code>, son groupe marche vers la WPZ de son camp la plus proche même s'il arrive hors de
+toute zone, et reste sur place s'il n'y a aucune WPZ ; avec <code>enemyOnly</code>, il ignore les WPZ, va vers
+l'ennemi le plus proche, et reste sur place s'il n'y en a aucun à portée (pas de marche au hasard).
+Les deux distances sont des <a href="../configuration/">réglages</a>.</p>
 <p><strong>Schéma :</strong> <code>WPZ_&lt;name&gt;_[R|B|N]</code></p>
 <table>
 <thead>

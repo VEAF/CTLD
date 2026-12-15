@@ -1062,6 +1062,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Troops">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-drop-order-of-a-troop-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L'ordre de dépôt d'un modèle de troupes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2357,6 +2374,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Troops">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-drop-order-of-a-troop-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L'ordre de dépôt d'un modèle de troupes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2865,8 +2899,8 @@ un instantané produit par l'outil est donc toujours complet.</p>
 </table>
 <h4 id="a-dropped-group-on-the-march">Un groupe déposé en marche<a class="headerlink" href="#a-dropped-group-on-the-march" title="Permanent link">&para;</a></h4>
 <p>Certains types d'unités ne suivent jamais une route dans DCS : le <code>2B11 mortar</code> ne peut pas bouger, et une unité du
-type DCS <code>JTAC</code> n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — l'ordre ci-dessus, une zone de
-waypoint, ou une tâche de son modèle —, il les emmène (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>) :</p>
+type DCS <code>JTAC</code> n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — là où l'envoie
+l'<a href="#the-drop-order-of-a-troop-template">ordre de dépôt</a> de son modèle —, il les emmène (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>) :</p>
 <ul>
 <li><strong>le mortier est porté par son servant</strong> : il quitte le terrain quand le groupe part, compte toujours comme une
   troupe (un pilote qui extrait le groupe en route l'embarque), et revient à côté de son servant là où le groupe
@@ -2940,6 +2974,52 @@ trouve. Limites :</p>
 nommer <code>EXTR_&lt;nom&gt;</code> dans le Mission Editor — aucune entrée de config nécessaire. Les deux voies
 n'enregistrent le même groupe qu'une seule fois si vous utilisez les deux. Un groupe doit exister
 au démarrage de la mission ; un groupe spawné ou activé plus tard n'est pas détecté.</p>
+<h4 id="the-drop-order-of-a-troop-template">L'ordre de dépôt d'un modèle de troupes<a class="headerlink" href="#the-drop-order-of-a-troop-template" title="Permanent link">&para;</a></h4>
+<p>Chaque modèle de troupes (une entrée de <code>loadableGroups</code>) peut dire ce que fait son groupe de lui-même une fois déposé,
+quelle que soit la façon dont il arrive au sol : posé ou en fast-rope par un pilote, parachuté (virtuel ou animé),
+déposé par un transport IA, ou créé par un script. Un groupe qu'un pilote extrait puis dépose à nouveau garde l'ordre
+de son modèle.</p>
+<table>
+<thead>
+<tr>
+<th><code>dropOrder</code></th>
+<th>Ce que fait le groupe</th>
+<th>Si rien ne convient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zoneThenEnemyThenWander</code> (défaut)</td>
+<td>Marche vers le centre de la <a href="../zones/#waypoint-zones-wpz">zone de waypoint</a> où il arrive ; hors de toute zone, vers le groupe terrestre ennemi le plus proche dans <code>maximumSearchDistance</code> ; s'il n'y en a aucun, vers un point au hasard à moins de <code>maximumMoveDistance</code> de là où il a été déposé</td>
+<td>Reste où il a été déposé si les deux distances valent <code>0</code></td>
+</tr>
+<tr>
+<td><code>zoneOnly</code></td>
+<td>Marche vers le centre de la zone de waypoint de son camp la plus proche, même s'il arrive hors de toute zone ; il ignore les ennemis en chemin</td>
+<td>Reste où il a été déposé (aucune zone de waypoint)</td>
+</tr>
+<tr>
+<td><code>enemyOnly</code></td>
+<td>Marche vers le groupe terrestre ennemi le plus proche dans <code>maximumSearchDistance</code>, même s'il arrive dans une zone de waypoint</td>
+<td>Reste où il a été déposé (aucun ennemi à portée) : pas de marche au hasard</td>
+</tr>
+</tbody>
+</table>
+<p>Le point que CTLD compare aux zones de waypoint dépend de la façon dont le groupe arrive au sol : pour un groupe
+parachuté, c'est le point d'atterrissage de son premier soldat (voir
+<a href="../zones/#what-a-dropped-group-does-by-default">ce que fait un groupe déposé par défaut</a>).</p>
+<p>Un modèle sans <code>dropOrder</code> reçoit le défaut, le comportement de CTLD avant ce réglage. Dans ctld-tools, le tableau des
+groupes de troupes a une colonne <strong>Ordre de dépôt</strong> : sa liste affiche des libellés lisibles, et chaque valeur a une
+infobulle qui dit ce que fait le groupe. Dans une configuration écrite à la main :</p>
+<div class="highlight"><pre><span></span><code><span class="nt">loadableGroups</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Assault Squad</span>
+<span class="w">  </span><span class="nt">inf</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">6</span>
+<span class="w">  </span><span class="nt">mg</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">dropOrder</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">enemyOnly</span>
+</code></pre></div>
+<p>Une valeur inconnue est signalée par ctld-tools, et CTLD écrit un avertissement dans son log et applique le défaut.
+Les noms de l'ancienne tâche de modèle, <code>gotoNearestWPZ</code> et <code>AttackNearestEnemyOnLos</code>, sont toujours lus, comme
+<code>zoneOnly</code> et <code>enemyOnly</code>.</p>
 <h3 id="infantry-weight-simulation">Simulation du poids de l'infanterie<a class="headerlink" href="#infantry-weight-simulation" title="Permanent link">&para;</a></h3>
 <p>CTLD estime le poids de chaque groupe de troops pour vérifier s'il tient dans un transport (voir
 <code>capabilitiesByType[type].maxTroopsOnboard</code> et les poids de véhicules). Chaque soldat pèse un
@@ -3133,7 +3213,7 @@ le serveur dédié, ou le PC en solo.</p>
 <li><strong>Ce qui change.</strong> Les soldats sautent l'un après l'autre de l'appareil, sous leurs noms d'unité définitifs, et le
   groupe est recréé sous son propre nom là où ils se sont posés, avec ses vrais types d'unités (le servant d'un
   mortier à côté de son mortier). CTLD fait ensuite ce qu'il faisait avant : le groupe est un groupe déposé, son
-  JTAC pointe au laser, il reçoit son ordre (tâche du modèle, zone de waypoint, ou l'ennemi le plus proche).</li>
+  JTAC pointe au laser, il reçoit son ordre (l'<a href="#the-drop-order-of-a-troop-template">ordre de dépôt</a> de son modèle).</li>
 <li><strong>Le repli.</strong> Sans le mod, avec une version antérieure à 0.3, ou quand le mod signale qu'il n'est pas prêt (par
   exemple après une mise à jour de DCS), CTLD garde son parachutage virtuel des troupes, inchangé. Le log de CTLD
   dit pourquoi, une fois par mission : <code>animated troop parachute not used (…): virtual troops parachute</code>.</li>

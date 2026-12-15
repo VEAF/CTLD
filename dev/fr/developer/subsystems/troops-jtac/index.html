@@ -1589,6 +1589,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-drop-order-of-a-dropped-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L'ordre de dépôt d'un groupe déposé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-dropped-group-on-the-march-immobile-types" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2202,6 +2213,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-drop-order-of-a-dropped-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L'ordre de dépôt d'un groupe déposé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-dropped-group-on-the-march-immobile-types" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2600,9 +2622,50 @@ est décalé de +1 s et se contente de re-sonder.</p>
 <p>L'ordonnancement <strong>deregister-before-destroy</strong> dans <code>embarkFromField()</code> est l'invariant de correction clé :
 <code>group:destroy()</code> déclenche <code>S_EVENT_DEAD</code> pour chaque unité JTAC, et sans deregister préalable cet
 événement déclencherait à tort <code>killJTAC()</code> sur un JTAC qui est en réalité récupéré, pas tué.</p>
+<h2 id="the-drop-order-of-a-dropped-group">L'ordre de dépôt d'un groupe déposé<a class="headerlink" href="#the-drop-order-of-a-dropped-group" title="Permanent link">&para;</a></h2>
+<p>Ce que fait un groupe déposé de lui-même est l'<strong>ordre de dépôt</strong> de son modèle (<code>dropOrder</code> sur une entrée de
+<code>loadableGroups</code>, FEAT-TROOP-DROP-ORDER). <code>_dropOrderOf(tmpl)</code> le résout une fois par modèle et le garde dans
+<code>tmpl._dropOrder</code> : le <code>dropOrder</code> du modèle, sinon l'ancienne tâche de modèle <code>specificParams.task</code>, les anciens noms
+traduits (<code>gotoNearestWPZ</code> → <code>zoneOnly</code>, <code>AttackNearestEnemyOnLos</code> → <code>enemyOnly</code>) ; absent ou inconnu, il donne
+<code>zoneThenEnemyThenWander</code>, une valeur inconnue avec un seul <code>WARN</code>. L'ordre résolu voyage sur le <code>CTLDTroopGroup</code>
+(<code>dropOrder</code>) dès l'embarquement (<code>embarkFromTroopZone</code>, <code>preLoadTransport</code>), est gardé dans
+<code>_droppedTemplates[groupName]</code> une fois le groupe déposé, et rendu par <code>embarkFromField</code> (un groupe extrait garde son
+ordre).</p>
+<p>Tous les chemins de dépôt passent par <code>_orderDropped(grpName, point, coalitionId, dropOrder, searchDistance)</code> :
+<code>disembark</code> (dépose au sol, fast-rope, transports IA), les deux parachutages de troupes (à l'atterrissage, ou au signal
+de ParaSimNative), les créations par script (<code>spawnGroupAt*</code>, avec leur propre distance de recherche) et le déchargement
+d'un véhicule (<code>dropOrder</code> nil : le défaut).</p>
+<table>
+<thead>
+<tr>
+<th>Ordre de dépôt</th>
+<th>Destination</th>
+<th>Rien ne convient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zoneThenEnemyThenWander</code></td>
+<td>centre de <code>getWaypointZoneAt(point)</code>, sinon <code>_orderDroppedGroup()</code> (ADR 0029 : <code>_nearestEnemyPoint()</code>, sinon un point au hasard dans <code>maximumMoveDistance</code>)</td>
+<td>aucun ordre si les deux distances valent 0</td>
+</tr>
+<tr>
+<td><code>zoneOnly</code></td>
+<td>centre de <code>getNearestWaypointZone(point, coalition)</code></td>
+<td>aucun ordre</td>
+</tr>
+<tr>
+<td><code>enemyOnly</code></td>
+<td><code>_nearestEnemyPoint()</code> dans la distance de recherche</td>
+<td>aucun ordre</td>
+</tr>
+</tbody>
+</table>
+<p>La route est donnée 2 s plus tard par <code>_scheduleRoute()</code>, comme toute route de CTLD. La tâche de modèle que l'ordre
+remplace (<code>_assignPostSpawnTask</code>, avec une recherche en ligne de vue sur toutes les unités ennemies) n'existe plus.</p>
 <h2 id="a-dropped-group-on-the-march-immobile-types">Un groupe déposé en marche (types immobiles)<a class="headerlink" href="#a-dropped-group-on-the-march-immobile-types" title="Permanent link">&para;</a></h2>
-<p>Toute route que CTLD donne à un groupe déposé — l'ordre par défaut de l'ADR 0029, une zone de waypoint (routage
-commun ou déchargement d'hélicoptère), une tâche de modèle — passe par <code>_giveRoute()</code>
+<p>Toute route que CTLD donne à un groupe déposé — là où l'envoie son <a href="#the-drop-order-of-a-dropped-group">ordre de dépôt</a>
+(routage commun ou déchargement d'hélicoptère) — passe par <code>_giveRoute()</code>
 (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>).
 Avant la route, <code>_startMarch()</code> cherche les unités d'un <strong>type immobile</strong> (la liste constante : <code>2B11 mortar</code>, <code>JTAC</code>) :</p>
 <ul>
