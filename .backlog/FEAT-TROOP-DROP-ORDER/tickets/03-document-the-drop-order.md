@@ -1,6 +1,6 @@
 # 03 — Document the drop order and the waypoint zones on every drop
 
-Status: ready · AFK · Blocked by: 01 · Stories: 14–16
+Status: done · AFK · Blocked by: 01 · Stories: 14–16
 
 ## What to build
 
@@ -15,7 +15,21 @@ The documentation, EN + FR, matches the game:
 
 ## Acceptance criteria
 
-- [ ] The three pages above updated, EN and FR, with no FR/EN mixing within a sentence.
-- [ ] The zones page no longer says waypoint zones act only on a ground drop or a fast-rope.
-- [ ] `mkdocs build --strict` (or the CI docs build) passes.
-- [ ] CHANGELOG `[Unreleased]`: **Fixed** entry — the zones page now mentions the parachute.
+- [x] The three pages above updated, EN and FR, with no FR/EN mixing within a sentence.
+- [x] The zones page no longer says waypoint zones act only on a ground drop or a fast-rope.
+- [x] `mkdocs build --strict` (or the CI docs build) passes.
+- [x] CHANGELOG `[Unreleased]`: **Fixed** entry — the zones page now mentions the parachute.
+
+## Also updated
+
+- Mission-maker configuration page: "A dropped group on the march" and the animated parachute section pointed at the
+  old template task; they now point at the drop order.
+- Developer zones and crates pages (EN + FR): the mentions of the old template task (`Feature I`, "which is live").
+- `docs/assets/troops_transport_flows.svg` (shown on the pilot troop transport pages): its "Feature I" note, in French
+  in an English diagram, is now an English drop order note.
+
+## Result (2026-12-15)
+
+- `mkdocs build --strict` (docs/requirements.txt, Python 3.14, temporary venv): exit 0, no warning but mkdocs-material's
+  end-of-life notice. The new anchors exist in both languages: `#the-drop-order-of-a-troop-template` (mission-maker
+  configuration) and `#the-drop-order-of-a-dropped-group` (developer troops); the FR zones page links to the first.

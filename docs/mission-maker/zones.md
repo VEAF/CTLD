@@ -203,9 +203,13 @@ yet (e.g. it doesn't exist before the mission starts and nothing lets you rename
 
 ## Waypoint zones (WPZ)
 
-When troops are deployed (fast-rope or ground drop) at a point that falls **inside** an active
-WPZ, they automatically march toward the **centre** of that zone instead of searching for the
-nearest enemy.
+When troops are dropped at a point that falls **inside** an active WPZ — unloaded or fast-roped by a
+pilot, **parachuted** (virtual or animated), dropped by an AI transport, or spawned by a script — they
+automatically march toward the **centre** of that zone instead of searching for the nearest enemy.
+
+This is the default [drop order](configuration.md#the-drop-order-of-a-troop-template) of a troop
+template. A template can change it: with `zoneOnly`, its group marches to the nearest WPZ of its side
+even when it lands outside every zone; with `enemyOnly`, it ignores WPZs and goes for the nearest enemy.
 
 **Schema:** `WPZ_<name>_[R|B|N]`
 

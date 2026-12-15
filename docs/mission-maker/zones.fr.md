@@ -211,9 +211,15 @@ mission et rien ne permet de le renommer une fois apparu).
 
 ## Zones de waypoint (WPZ) { #waypoint-zones-wpz }
 
-Quand des troupes sont déployées (fast-rope ou dépose au sol) en un point qui tombe **à
-l'intérieur** d'une WPZ active, elles marchent automatiquement vers le **centre** de cette zone au
-lieu de chercher l'ennemi le plus proche.
+Quand des troupes sont déposées en un point qui tombe **à l'intérieur** d'une WPZ active — posées ou
+en fast-rope par un pilote, **parachutées** (virtuel ou animé), déposées par un transport IA, ou créées
+par un script —, elles marchent automatiquement vers le **centre** de cette zone au lieu de chercher
+l'ennemi le plus proche.
+
+C'est l'[ordre de dépôt](configuration.md#the-drop-order-of-a-troop-template) par défaut d'un modèle
+de troupes. Un modèle peut le changer : avec `zoneOnly`, son groupe marche vers la WPZ de son camp la
+plus proche même s'il arrive hors de toute zone ; avec `enemyOnly`, il ignore les WPZ et va vers
+l'ennemi le plus proche.
 
 **Schéma :** `WPZ_<name>_[R|B|N]`
 

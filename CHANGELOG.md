@@ -14,6 +14,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - It applies however the group reaches the ground: unloaded, fast-roped, parachuted (virtual or with ParaSimNative), dropped by an AI transport, spawned by a script, and after an extraction the group keeps its template's order. ctld-tools reports an unknown value; CTLD warns once and applies the default.
 - ctld-tools shows it in the troop groups table as a **Drop order** column: the list shows readable labels (English and French), each value and the selected one carry a tooltip saying what the group does and what happens when nothing fits, and the column heading sums the three up. A template without it shows the default.
 
+### Fixed — the waypoint zones page mentions parachuted troops (FEAT-TROOP-DROP-ORDER)
+
+- The mission-maker zones page (English and French) said waypoint zones act on troops unloaded on the ground or fast-roped. They act on every drop: parachuted troops (virtual or animated), AI transports and scripted spawns too. The page now says so, and how a template's drop order changes it.
+
 ### Changed — the hidden template task is replaced by the drop order (FEAT-TROOP-DROP-ORDER)
 
 - The template task `specificParams.task`, which no setting, tool or page exposed, is gone. CTLD still reads it, and its names in `dropOrder`, as aliases: `gotoNearestWPZ` = `zoneOnly`, `AttackNearestEnemyOnLos` = `enemyOnly`. `AttackNearestEnemyOnLos` no longer needs a line of sight and now targets enemy ground groups only, as the default order does.

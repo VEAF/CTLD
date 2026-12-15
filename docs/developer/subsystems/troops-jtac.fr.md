@@ -175,10 +175,35 @@ L'ordonnancement **deregister-before-destroy** dans `embarkFromField()` est l'in
 `group:destroy()` déclenche `S_EVENT_DEAD` pour chaque unité JTAC, et sans deregister préalable cet
 événement déclencherait à tort `killJTAC()` sur un JTAC qui est en réalité récupéré, pas tué.
 
+## L'ordre de dépôt d'un groupe déposé { #the-drop-order-of-a-dropped-group }
+
+Ce que fait un groupe déposé de lui-même est l'**ordre de dépôt** de son modèle (`dropOrder` sur une entrée de
+`loadableGroups`, FEAT-TROOP-DROP-ORDER). `_dropOrderOf(tmpl)` le résout une fois par modèle et le garde dans
+`tmpl._dropOrder` : le `dropOrder` du modèle, sinon l'ancienne tâche de modèle `specificParams.task`, les anciens noms
+traduits (`gotoNearestWPZ` → `zoneOnly`, `AttackNearestEnemyOnLos` → `enemyOnly`) ; absent ou inconnu, il donne
+`zoneThenEnemyThenWander`, une valeur inconnue avec un seul `WARN`. L'ordre résolu voyage sur le `CTLDTroopGroup`
+(`dropOrder`) dès l'embarquement (`embarkFromTroopZone`, `preLoadTransport`), est gardé dans
+`_droppedTemplates[groupName]` une fois le groupe déposé, et rendu par `embarkFromField` (un groupe extrait garde son
+ordre).
+
+Tous les chemins de dépôt passent par `_orderDropped(grpName, point, coalitionId, dropOrder, searchDistance)` :
+`disembark` (dépose au sol, fast-rope, transports IA), les deux parachutages de troupes (à l'atterrissage, ou au signal
+de ParaSimNative), les créations par script (`spawnGroupAt*`, avec leur propre distance de recherche) et le déchargement
+d'un véhicule (`dropOrder` nil : le défaut).
+
+| Ordre de dépôt | Destination | Rien ne convient |
+|---|---|---|
+| `zoneThenEnemyThenWander` | centre de `getWaypointZoneAt(point)`, sinon `_orderDroppedGroup()` (ADR 0029 : `_nearestEnemyPoint()`, sinon un point au hasard dans `maximumMoveDistance`) | aucun ordre si les deux distances valent 0 |
+| `zoneOnly` | centre de `getNearestWaypointZone(point, coalition)` | aucun ordre |
+| `enemyOnly` | `_nearestEnemyPoint()` dans la distance de recherche | aucun ordre |
+
+La route est donnée 2 s plus tard par `_scheduleRoute()`, comme toute route de CTLD. La tâche de modèle que l'ordre
+remplace (`_assignPostSpawnTask`, avec une recherche en ligne de vue sur toutes les unités ennemies) n'existe plus.
+
 ## Un groupe déposé en marche (types immobiles) { #a-dropped-group-on-the-march-immobile-types }
 
-Toute route que CTLD donne à un groupe déposé — l'ordre par défaut de l'ADR 0029, une zone de waypoint (routage
-commun ou déchargement d'hélicoptère), une tâche de modèle — passe par `_giveRoute()`
+Toute route que CTLD donne à un groupe déposé — là où l'envoie son [ordre de dépôt](#the-drop-order-of-a-dropped-group)
+(routage commun ou déchargement d'hélicoptère) — passe par `_giveRoute()`
 ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)).
 Avant la route, `_startMarch()` cherche les unités d'un **type immobile** (la liste constante : `2B11 mortar`, `JTAC`) :
 

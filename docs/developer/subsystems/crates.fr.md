@@ -233,7 +233,7 @@ est fourni, les sous-menus load et pack du spawner de véhicules sont rafraîchi
 | --- | --- |
 | `spawnAs` (string, défaut `"GROUND"`) | Sélectionne la catégorie `addGroup` ou route vers `addStaticObject` |
 | `isJTAC` (boolean) | **Source de vérité pour le rôle JTAC.** Ajoute la route d'orbit à une définition d'unité aérienne et déclenche `startLase` en post-spawn. Le nom de type d'unité (`unit`) n'est jamais utilisé pour la détection JTAC dans la stack OOP. |
-| `specificParams` (table) | **Ignoré sur une crate.** La géométrie d'orbite des JTAC drones vient des réglages `JTAC_droneAltitude` / `JTAC_droneRadiusNoLase` / `JTAC_droneRadiusOnLase` / `JTAC_droneSpeed`. Une crate portant encore ce champ produit un `NOTICE` au démarrage nommant les crates concernées. (Sans rapport avec `specificParams.task` sur les templates `loadableGroups`, qui est bien actif — voir [Cycle de vie troupes + JTAC](troops-jtac.md).) |
+| `specificParams` (table) | **Ignoré sur une crate.** La géométrie d'orbite des JTAC drones vient des réglages `JTAC_droneAltitude` / `JTAC_droneRadiusNoLase` / `JTAC_droneRadiusOnLase` / `JTAC_droneSpeed`. Une crate portant encore ce champ produit un `NOTICE` au démarrage nommant les crates concernées. (Sans rapport avec `specificParams.task` sur les templates `loadableGroups`, toujours lu comme un alias de leur ordre de dépôt — voir [Cycle de vie troupes + JTAC](troops-jtac.md#the-drop-order-of-a-dropped-group).) |
 | `cratesRequired` (number) | Conditionne le unpack — le compte doit être atteint avant que le pipeline ne s'exécute |
 | `showSets` (boolean, défaut `true`) | Lorsque `false`, supprime l'entrée `singleTypeSet` « All crates » auto-générée même si `enableAllCrates` est activé |
 
