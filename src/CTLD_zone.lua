@@ -1379,15 +1379,19 @@ function CTLDZoneManager:registerFOBAsTroopZone(fobName, point, radius, coalitio
     })
     self._troopZones[fobName] = zone
     ctld.utils.log("INFO", "CTLDZoneManager: FOB troop zone '%s' r=%dm", fobName, radius or 150)
+    -- a grounded player standing in it (the pilot who built the FOB) gets its « Load from » entry now
+    self:_publishTroopZoneUpdated({ { name = fobName, coalition = zone.coalition } }, {})
     return true
 end
 
 --- Unregister a troop zone by name (no-op if not present).
 -- @param name string
 function CTLDZoneManager:unregisterTroopZone(name)
-    if self._troopZones[name] then
+    local zone = self._troopZones[name]
+    if zone then
         self._troopZones[name] = nil
         ctld.utils.log("INFO", "CTLDZoneManager: troop zone '%s' unregistered", name)
+        self:_publishTroopZoneUpdated({}, { { name = name, coalition = zone.coalition, reason = "removed" } })
     end
 end
 
@@ -1674,7 +1678,14 @@ end
 function CTLDZoneManager:setTroopZoneActive(zoneName, active)
     local zone = self._troopZones[zoneName]
     if zone then
-        if active then zone:activate() else zone:deactivate() end
+        if active then
+            zone:activate()
+            self:_publishTroopZoneUpdated({ { name = zoneName, coalition = zone.coalition } }, {})
+        else
+            zone:deactivate()
+            self:_publishTroopZoneUpdated({},
+                { { name = zoneName, coalition = zone.coalition, reason = "deactivated" } })
+        end
     end
 end
 

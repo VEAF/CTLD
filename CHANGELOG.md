@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — a troop zone that appears, goes or changes sides refreshes the grounded players' troop menu (FIX-TROOP-ZONE-UPDATED-EVENT)
+
+- Reported from VMCT: the pilot who built a FOB and stayed landed in it got no « Load from » entry for it until they took off and landed again, and a helicopter on the ground at an airfield whose troop zone a mission moved to the other side kept the old menu.
+- `registerFOBAsTroopZone`, `unregisterTroopZone` and `setTroopZoneActive` now publish `OnTroopZoneUpdated`, as their logistic counterparts publish `OnLogisticZoneUpdated`; the troop menu of every grounded player is rebuilt from the zones as they stand. A FARP's troop zone gets the same refresh.
+
 ### Changed — parachuted troops are named like landed troops (FIX-PARACHUTE-TROOP-NAMES, #363)
 
 - Reported in issue #363: troops dropped by parachute were named after their raw template name (`2x - Standard Groups-<id>`, units `2x - Standard Groups-<id>-<n>`), while the same troops unloaded on the ground are named `TroopGrp_<sanitised template>-<id>` with units `<ROLE>-<id>`. A tool that recognises CTLD troops by name, such as a server's stats collector, missed the parachuted ones.
