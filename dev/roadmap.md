@@ -154,30 +154,14 @@ besoin se présente.
 ## Besoins non couverts par l'API de mission
 
 Registre des besoins de CTLD que l'API de script de mission de DCS ne permet pas de satisfaire, chacun avec son cas
-concret et son contournement éventuel. Il sert à décider, le jour venu, s'il faut un mod d'accès au moteur (un hook qui
-charge un module natif et expose des fonctions à la mission, sur le modèle de ParaSimNative), et quoi y mettre. Idée
-discutée le 2026-12-01 : **pas de mod tant qu'il n'y a pas deux ou trois besoins sans contournement acceptable.**
-S'il voit le jour : un projet à part, un contrat versionné, un adaptateur côté CTLD (comme `CTLDParaSim`), activation
-automatique et repli, CTLD restant complet sans lui. Risques à peser : la fragilité aux mises à jour de DCS (fonctions
-internes), la licence d'ED et la règle « rien de décompilé dans un dépôt », la confiance demandée aux administrateurs
-de serveurs.
+concret et son contournement éventuel.
 
 - **Lire la compétence (skill) d'une unité vivante.** Cas : la reconstruction d'un groupe en marche (ADR 0031,
   `FEAT-IMMOBILE-TYPES-MARCH`) ne peut pas recopier la compétence. **Couvert pour les groupes de CTLD par
   `FEAT-TROOP-SKILL`** : toute troupe que CTLD crée reçoit le réglage `troopSkill` (ou le niveau fixé par
   `setTroopSkill`), CTLD mémorise le niveau de chaque groupe à son apparition et le réutilise à la reconstruction et
-  après une extraction. La fonction moteur ne reste utile que pour un groupe créé par un autre script.
+  après une extraction. Reste non couvert : un groupe créé par un autre script.
   L'API n'offre aucun getter (`Unit`, `Group`, `Controller`) ; `env.mission` ne connaît que les unités de l'éditeur.
-  - **Enquête côté moteur (réponse du 2026-12-01, `C:\tmp\note-unit-skill-runtime-answer.md`, hors dépôt) :** le
-    moteur garde une compétence par unité et l'expose par une méthode virtuelle `getSkill()`, présente pour les
-    véhicules, l'infanterie, les avions et les hélicoptères ; un module natif peut l'appeler en lecture seule (noms
-    exportés, emplacement retrouvé au démarrage, auto-contrôle contre `env.mission`). Elle renvoie le **niveau
-    résolu** (Excellent, High, Good, Average, Cadet, Player). Une fonction d'accès dédiée est proposée dans le projet
-    du mod d'accès au moteur, **pas commencée**. Vérifié en solo ; **serveur dédié non vérifié**.
-  - **Rappel :** une unité créée **sans** compétence n'a pas un niveau « par défaut » : DCS **tire un niveau au hasard
-    par unité**, une fois, à l'apparition (c'était le cas des troupes parachutées avant `FEAT-TROOP-SKILL` ; `Random`
-    le demande désormais explicitement). Avec `Random`, une reconstruction refait un tirage (même distribution, pas le
-    même tirage) ; seul le niveau exact demanderait la fonction moteur.
 
 ## Groupes déposés — reprendre la marche après un arrêt
 
