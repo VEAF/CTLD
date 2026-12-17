@@ -1,6 +1,6 @@
 # DOC-ROADMAP-ENGLISH — the roadmap and the lot index in English only
 
-Status: ready
+Status: done
 
 Grill done 2026-12-17, after the user read the roadmap and noticed it mixes two languages.
 
@@ -11,7 +11,10 @@ Grill done 2026-12-17, after the user read the roadmap and noticed it mixes two 
 - The roadmap of future ideas mixes languages: its introduction and its older entries are in French, its latest
   entries in English. It also holds HTML comments, in French, that point to the archived lot that took over an idea.
 - The lot index holds four French descriptions, all on archived lots: BUILD-DICT-AI-TRANSLATE, BUILD-DICT-AUTOSYNC,
-  FIX-I18N-HARDCODED and STARTUP-REPORT-INFO-LEVEL.
+  FIX-I18N-HARDCODED and STARTUP-REPORT-INFO-LEVEL. Found while implementing (scope widened with the user's
+  agreement, 2026-12-17): two more, TUI-EDIT-MODE-UX and UX-FASTROPE-INFLIGHT; and eight English descriptions that
+  quote the French title of a roadmap entry, such as "Lien générique zone ↔ objet de référence". One description
+  (FIX-PRELOAD-AND-INSTALL-DOCS) quotes the French words of a person ("pour une coalition sans unité").
 - The changelog holds one old French paragraph (the startup report's INFO level and an ADR 0010 amendment), in a
   release already published.
 - No other internal file holds French: the other `dev/` pages, `CONTEXT.md` and the ADRs are in English.
@@ -52,7 +55,11 @@ The user keeps reading these files in French: Claude translates them on the fly 
 - A faithful translation: the same facts, figures, names, dates and code spans; no rewording beyond what the language
   needs; no reordering, merging or pruning of entries.
 - Headings keep their number and order; links and code spans keep their targets and text.
-- Translate the four French descriptions of the lot index; the rest of each line (lot name, status, link) unchanged.
+- Translate the six French descriptions of the lot index; the rest of each line (lot name, status, link) unchanged.
+- Translate the quoted French roadmap titles in the index into English; the quote of the translated roadmap entry
+  matches its new English title.
+- Keep a person's quoted words as they are (FIX-PRELOAD-AND-INSTALL-DOCS): they are verbatim and the story that follows
+  depends on them.
 - The changelog's French paragraph, part of a published release, is left as it is.
 - No CI guard: telling languages apart reliably would give false alarms on names, code and quotes, for files that
   change rarely; the rule is already written in `CLAUDE.md`.

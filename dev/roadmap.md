@@ -1,175 +1,175 @@
 # Roadmap — CTLD
 
-Registre d'idées futures non encore formalisées en lots backlog. Format minimal : titre + contexte.
-Avant toute création de lot, vérifier si l'idée est déjà ici et formaliser depuis l'entrée existante.
-Chemin vers la formalisation : `grill-with-docs` → `to-prd` → `to-issues`.
+Register of future ideas not yet formalised as backlog lots. Minimal format: title + context.
+Before creating any lot, check whether the idea is already here and formalise it from the existing entry.
+Path to formalisation: `grill-with-docs` → `to-prd` → `to-issues`.
 
 ---
 
-## AA System → Scenes — Remplacer CTLDCrateAssemblyManager par des scènes
+## AA System → Scenes — Replace CTLDCrateAssemblyManager with scenes
 
-Contexte: analyser si la mécanique AA system (`CTLD_aasystem.lua` / `CTLDCrateAssemblyManager`)
-peut être remplacée par des scènes pilotées par `CTLDSceneManager`. Les scènes gèrent déjà le
-spawn ; la question porte sur la mécanique d'*assembly* (construction progressive depuis des
-caisses) : absorbable par les scènes, ou couche séparée inévitable ?
+Context: analyse whether the AA system mechanism (`CTLD_aasystem.lua` / `CTLDCrateAssemblyManager`)
+can be replaced by scenes driven by `CTLDSceneManager`. Scenes already handle the
+spawn; the question is about the *assembly* mechanism (progressive build from
+crates): can scenes absorb it, or is a separate layer unavoidable?
 
-<!-- ctld-tools — dépréciation du companion asset-check : traité par le lot
-     `.backlog/archive/REFACTOR-REMOVE-ASSET-CHECK-COMPANION.md` — validation de ctld-tools étendue, companion retiré,
-     additif à l'ADR 0007. -->
+<!-- ctld-tools — deprecation of the asset-check companion: handled by the lot
+     `.backlog/archive/REFACTOR-REMOVE-ASSET-CHECK-COMPANION.md` — ctld-tools validation extended, companion removed,
+     addendum to ADR 0007. -->
 
-## ctld-tools — générer les tableaux de config de la doc depuis le schéma
+## ctld-tools — generate the docs' config tables from the schema
 
-Les **descriptions** des settings (EN+FR) vivent désormais dans `src/CTLD_config_schema.yaml`
-(seedées depuis `configuration(.fr).md`, lot CTLD-TOOLS-TUI-POLISH) et sont affichées + cherchables
-dans la TUI. Il reste une **duplication** : les tableaux de settings de `docs/mission-maker/
-configuration.md` / `.fr.md` répètent ces descriptions. Candidat lot : **générer** ces tableaux depuis
-le schéma (le schéma est la source de vérité) pour supprimer la double maintenance.
+The settings **descriptions** (EN+FR) now live in `src/CTLD_config_schema.yaml`
+(seeded from `configuration(.fr).md`, lot CTLD-TOOLS-TUI-POLISH) and are displayed + searchable
+in the TUI. A **duplication** remains: the settings tables of `docs/mission-maker/
+configuration.md` / `.fr.md` repeat these descriptions. Candidate lot: **generate** these tables from
+the schema (the schema is the source of truth) to remove the double maintenance.
 
-<!-- ctld-tools — descriptions manquantes pour une trentaine de réglages : formalisé en lot
-     `.backlog/archive/DOC-SETTING-DESCRIPTIONS.md` — les 31 réglages décrits (EN + FR), test garde-fou. -->
+<!-- ctld-tools — missing descriptions for about thirty settings: formalised as lot
+     `.backlog/archive/DOC-SETTING-DESCRIPTIONS.md` — the 31 settings described (EN + FR), guard test. -->
 
-<!-- Balises — le calque de la carte n'est proposé par aucun menu : traité par le lot
-     `.backlog/archive/REFACTOR-REMOVE-BEACON-LAYER.md` — calque, ses cinq réglages et son événement retirés. -->
+<!-- Beacons — the map layer is offered by no menu: handled by the lot
+     `.backlog/archive/REFACTOR-REMOVE-BEACON-LAYER.md` — layer, its five settings and its event removed. -->
 
-## Lien générique zone ↔ objet de référence (owner-triggered)
+## Generic zone ↔ reference object link (owner-triggered)
 
-Idée écartée comme prématurée, à reconsidérer : le registre générique `linkZonesToOwner` /
-`unlinkOwner` n'est PAS construit. `FEAT-FARP-TROOP-PICKUP` a confirmé que le FARP (le seul second
-candidat « propriétaire composite » envisagé) n'en a pas besoin (Airbase binaire, pas un jugement
-composite comme le FOB) — il ne reste qu'un seul consommateur réel (le FOB), ce qui rend le registre
-générique prématuré (CLAUDE.md, pas d'abstraction spéculative). À reconsidérer si un vrai deuxième
-propriétaire composite apparaît un jour.
+Idea set aside as premature, to reconsider: the generic `linkZonesToOwner` /
+`unlinkOwner` registry is NOT built. `FEAT-FARP-TROOP-PICKUP` confirmed that the FARP (the only second
+"composite owner" candidate considered) does not need it (binary Airbase, not a composite
+judgment like the FOB) — only one real consumer remains (the FOB), which makes the generic registry
+premature (CLAUDE.md, no speculative abstraction). To reconsider if a real second
+composite owner ever appears.
 
-## Cargo natif — adopter les objets que CTLD ne suit pas
+## Native cargo — adopt the objects CTLD does not track
 
-Le lot `FIX-NATIVE-CARRY-DETECTION` ignore (trace debug) tout objet de la liste de cargo à bord qui n'est pas un
-véhicule ou une caisse suivi : cargo créé par la tablette de loadmaster, caisses d'éditeur de type inconnu
-(`ammo_cargo` posé dans l'éditeur). Idée : les adopter comme caisses génériques CTLD, pour qu'elles
-bénéficient du suivi (déballage, menus). À cadrer : quel descripteur, quelle coalition, quel poids.
-Voisine de l'issue [#332](https://github.com/VEAF/CTLD/issues/332) (lot `FIX-NATIVE-GROUND-UNLOAD-LOST`), qui
-concerne des caisses que CTLD suit et perdait au déchargement, pas du cargo étranger. Le rattachement d'une caisse à
-un objet DCS retrouvé par son nom, ajouté par ce lot, pourrait servir ici aussi.
+The lot `FIX-NATIVE-CARRY-DETECTION` ignores (debug trace) any object of the on-board cargo list that is not a
+tracked vehicle or crate: cargo created by the loadmaster tablet, editor crates of an unknown type
+(`ammo_cargo` placed in the editor). Idea: adopt them as generic CTLD crates, so that they
+get the tracking (unpacking, menus). To scope: which descriptor, which coalition, which weight.
+Close to issue [#332](https://github.com/VEAF/CTLD/issues/332) (lot `FIX-NATIVE-GROUND-UNLOAD-LOST`), which
+concerns crates that CTLD tracks and lost on unloading, not foreign cargo. Linking a crate to
+a DCS object found again by its name, added by that lot, could serve here too.
 
-## Cargo natif — étendre `convertNativeLoadToCTLD` aux véhicules
+## Native cargo — extend `convertNativeLoadToCTLD` to vehicles
 
-La conversion d'un chargement natif en chargement CTLD (UH-1H, CH-47Fbl1 par défaut) ne s'applique qu'aux
-caisses. Pour les types dont l'interface cargo DCS accepterait un véhicule entier, la même conversion
-donnerait accès au parachute virtuel et aux menus de CTLD. Non applicable au Mi-8MT, dont l'interface cargo
-DCS n'accepte que des caisses (constaté en jeu).
+The conversion of a native load into a CTLD load (UH-1H, CH-47Fbl1 by default) only applies to
+crates. For types whose DCS cargo interface would accept a whole vehicle, the same conversion
+would give access to the virtual parachute and to CTLD's menus. Not applicable to the Mi-8MT, whose DCS cargo
+interface accepts only crates (seen in game).
 
-## Cargo natif — limite de poids des véhicules appliquée pour l'IA seulement
+## Native cargo — vehicle weight limit applied to AI only
 
-`maxVehicleWeight` n'est appliqué qu'au chargement automatique par l'IA ; un chargement natif par un joueur
-n'est limité que par DCS. Idée : une limite manuelle configurable, si le besoin se confirme.
+`maxVehicleWeight` is only applied to automatic loading by AI; a native load by a player
+is limited by DCS only. Idea: a configurable manual limit, if the need is confirmed.
 
-## Véhicule `WAITING` dont l'unité a disparu reste suivi
+## `WAITING` vehicle whose unit has disappeared stays tracked
 
-Constaté en jeu le 2026-10-01 : `veh_15`, demandé par Request Equipment, est resté en état `WAITING` dans
-`CTLDVehicleSpawner` sans unité vivante (`isExist() == false`), sans événement `OnVehicleDead`. Cause non
-établie (hors du lot natif : il n'a jamais été chargé). À reproduire et à traiter.
+Seen in game on 2026-10-01: `veh_15`, requested through Request Equipment, stayed in `WAITING` state in
+`CTLDVehicleSpawner` without a living unit (`isExist() == false`), without an `OnVehicleDead` event. Cause not
+established (outside the native lot: it was never loaded). To reproduce and fix.
 
-## Cargo natif — types non vérifiés en jeu
+## Native cargo — types not checked in game
 
-Le CH-47F et le Mi-24P n'ont pas été vérifiés en jeu (modules non possédés) : lecture de la liste de cargo
-à bord, chargement et libération. Le défaut `canTransportWholeVehicle: true` du CH-47F n'est couvert que par
-busted. Le lot `FEAT-NATIVE-CRATE-SPAWN-NEAR` y ajoute les valeurs `crateSpawnDistance` du CH-47F (3,7 m) et du
-Mi-24P (5,1 m), déduites de leur coque de collision seule.
+The CH-47F and the Mi-24P have not been checked in game (modules not owned): reading the on-board cargo
+list, loading and release. The CH-47F's `canTransportWholeVehicle: true` default is only covered by
+busted. The lot `FEAT-NATIVE-CRATE-SPAWN-NEAR` adds the `crateSpawnDistance` values of the CH-47F (3.7 m) and of the
+Mi-24P (5.1 m), deduced from their collision hull alone.
 
-Le risque d'un objet de caisse recréé par DCS sous une nouvelle identité est traité par le lot
-`FIX-NATIVE-GROUND-UNLOAD-LOST` (#332) : une caisse dont l'objet a disparu est retrouvée par son nom, ou signalée
-dans le journal après 10 s. Mesuré en solo sur le C-130J-30 le 2026-11-30 : jamais observé (15 caisses chargées,
-un vol, déchargement au sol, sortie du slot), mais les CH-47F et Mi-24P restent à vérifier.
+The risk of a crate object recreated by DCS under a new identity is handled by the lot
+`FIX-NATIVE-GROUND-UNLOAD-LOST` (#332): a crate whose object has disappeared is found again by its name, or reported
+in the log after 10 s. Measured solo on the C-130J-30 on 2026-11-30: never observed (15 crates loaded,
+one flight, ground unloading, leaving the slot), but the CH-47F and Mi-24P remain to be checked.
 
-## Cargo natif — contrôle de position au sol d'une caisse encore listée
+## Native cargo — ground position check of a crate still listed
 
-Idée de l'utilisateur (grill de #332, 2026-11-30), non retenue faute de cas observé : si DCS gardait dans la liste
-de bord une caisse déjà sortie, comparer sa place dans le repère de l'avion à celle de son chargement, **avion au sol
-seulement** (en vol, une extraction par gravité fait rouler les caisses vers l'arrière alors qu'elles sont encore à
-bord). Chiffres mesurés : DCS range les caisses du C-130J-30 par paires, à 1,5 m d'écart, à partir de 9 m vers
-l'avant de l'origine de l'avion, au plancher (y = -3) ; la place ne varie pas d'un demi-mètre pendant un vol. Aucune
-caisse n'est restée listée après sa sortie. Demanderait un additif à l'ADR 0022 (contrôle par-dessus la liste, pas de
-boîte par type) et une décision sur une caisse que DCS tient encore (le déballage laisserait une entrée fantôme dans
-la tablette). À reprendre si le cas est observé.
+The user's idea (grill of #332, 2026-11-30), not kept for lack of an observed case: if DCS kept in the on-board list
+a crate already out, compare its place in the aircraft's frame with its place when loaded, **aircraft on the ground
+only** (in flight, a gravity extraction rolls the crates backwards while they are still on
+board). Measured figures: DCS stows the C-130J-30's crates in pairs, 1.5 m apart, starting 9 m forward
+of the aircraft's origin, on the floor (y = -3); the place does not vary by half a metre during a flight. No
+crate stayed listed after leaving. Would need an addendum to ADR 0022 (a check on top of the list, no
+box per type) and a decision on a crate DCS still holds (unpacking would leave a ghost entry in
+the tablet). To revisit if the case is observed.
 
-## Cargo natif — portée de chargement et point de mesure de DCS
+## Native cargo — DCS's loading range and measuring point
 
-Constaté en jeu le 2026-10-01 (lot `FEAT-NATIVE-CRATE-SPAWN-NEAR`) : une caisse à environ 8 m du Mi-8MT se charge
-par l'interface cargo native, une à 23 m est refusée pour son éloignement. La limite exacte et le point depuis
-lequel DCS mesure (centre de l'appareil ou coque) n'ont pas été établis ; la valeur déclarée étant la distance de
-dégagement de coque, la plus proche possible, cette borne ne la change pas. Ce qui limite réellement un
-chargement, c'est la capacité de la soute (Mi-8MT trois caisses, UH-1H une), pas le poids (DCS n'applique pas le
-plafond affiché) ni la distance. À mesurer si un besoin d'éloigner les caisses apparaît.
+Seen in game on 2026-10-01 (lot `FEAT-NATIVE-CRATE-SPAWN-NEAR`): a crate about 8 m from the Mi-8MT loads
+through the native cargo interface, one at 23 m is refused for its distance. The exact limit and the point from
+which DCS measures (aircraft centre or hull) have not been established; as the declared value is the hull
+clearance distance, the closest possible, this bound does not change it. What really limits a
+load is the hold's capacity (Mi-8MT three crates, UH-1H one), not the weight (DCS does not apply the
+displayed ceiling) nor the distance. To measure if a need to move the crates further away appears.
 
-## ctld-tools — la complétion ne couvre que les tables clé → entrée
+## ctld-tools — completion covers only key → entry tables
 
-Le lot `FEAT-CTLD-TOOLS-CONFIG-COMPLETION` (PR #222) complète les champs scalaires manquants des entrées d'une
-table identifiée par clé (`capabilitiesByType`, `spawnableCratesModels`) quand la configuration est plus ancienne
-que le catalogue. Les listes d'enregistrements (`loadableGroups`, `spawnableCrates`, `aiZones`…), dont les entrées
-n'ont pas de clé stable, ne sont pas complétées : un champ ajouté à ces enregistrements ne serait pas propagé aux
-configurations existantes. À cadrer le jour où le catalogue gagne un tel champ : quelle identité d'entrée (nom,
+The lot `FEAT-CTLD-TOOLS-CONFIG-COMPLETION` (PR #222) completes the missing scalar fields of the entries of a
+table identified by key (`capabilitiesByType`, `spawnableCratesModels`) when the configuration is older
+than the catalogue. Record lists (`loadableGroups`, `spawnableCrates`, `aiZones`…), whose entries
+have no stable key, are not completed: a field added to these records would not be propagated to
+existing configurations. To scope the day the catalogue gains such a field: which entry identity (name,
 `unit`…).
 
-<!-- ctld-tools — « Configuration seule » oubliée sur une mission à moteur de dev : formalisé en lot
-     `.backlog/archive/FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK.md` — détection des chargeurs `CTLD.lua` de la mission, avertissement
-     avant d'écrire dans les deux sens. -->
+<!-- ctld-tools — "Configuration only" forgotten on a mission with a dev engine: formalised as lot
+     `.backlog/archive/FEAT-CTLD-TOOLS-ENGINE-LOADER-CHECK.md` — detection of the mission's `CTLD.lua` loaders, warning
+     before writing in both directions. -->
 
-<!-- ctld-tools — les tests lisent la copie de travail de la mission partagée : formalisé en lot
-     `.backlog/archive/FIX-TEST-SHARED-STATE.md` — copie figée de la mission pour les tests de ctld-tools, test garde-fou. -->
+<!-- ctld-tools — the tests read the working copy of the shared mission: formalised as lot
+     `.backlog/archive/FIX-TEST-SHARED-STATE.md` — frozen copy of the mission for the ctld-tools tests, guard test. -->
 
-## Fat Cow — Mi-8 piloté en « petite cow » (lot 3, optionnel)
+## Fat Cow — player-flown Mi-8 as a "small cow" (lot 3, optional)
 
-Le Mi-8MTV2 pilotable comme cow : 13 000 kg max, 8 866 kg à vide, 1 929 kg de carburant, soit 2 591 kg de charge utile à 80 % de carburant.
-Assez pour un ou deux hélicos (par exemple 1 400 kg de carburant et 20 Vikhr) : fidèle au réel, où le Mi-8 ravitailleur emporte des réservoirs de convoyage d'environ 900 L.
-Demande un réservoir plus petit que celui de 800 gal du CH-47 et son entrée dans `fatCowTypes` / `capabilitiesByType`.
+The Mi-8MTV2 flyable as a cow: 13,000 kg max, 8,866 kg empty, 1,929 kg of fuel, i.e. 2,591 kg of payload at 80% fuel.
+Enough for one or two helicopters (for example 1,400 kg of fuel and 20 Vikhr): true to life, where the tanker Mi-8 carries ferry tanks of about 900 L.
+Needs a tank smaller than the CH-47's 800 gal one, and its entry in `fatCowTypes` / `capabilitiesByType`.
 
-<!-- Scènes — le bouton « Pack » est offert avant la fin de la pose de la FARP : formalisé en lot
-     `.backlog/archive/FIX-FARP-PACK-DURING-LAYOUT.md` — pack refusé pendant la pose, avec le temps restant. -->
+<!-- Scenes — the "Pack" button is offered before the FARP's layout is finished: formalised as lot
+     `.backlog/archive/FIX-FARP-PACK-DURING-LAYOUT.md` — pack refused during the layout, with the time left. -->
 
-## Parachutage — transports IA : embarquer des groupes, les larguer sur un point, puis les envoyer sur un objectif
+## Paradrop — AI transports: board groups, drop them on a point, then send them to an objective
 
-Aujourd'hui, seul un pilote parachute des troupes (menu **Parachute Troops**). Un transport IA ne parachute jamais :
-le mode `aiDropMode` d'une zone IA ne sert qu'au dépôt après atterrissage.
+Today, only a pilot paradrops troops (**Parachute Troops** menu). An AI transport never paradrops:
+the `aiDropMode` of an AI zone only serves the drop after landing.
 
-L'idée, demandée le 2026-11-30 pendant le grill de l'intégration de ParaSimNative :
+The idea, asked for on 2026-11-30 during the grill of the ParaSimNative integration:
 
-- faire **embarquer un ou plusieurs groupes** sur un transport IA ;
-- lui **assigner un point de parachutage**, où il larguera ces groupes en vol ;
-- assigner à chaque groupe un **point de ciblage**, qu'il rejoindra une fois reconstruit au sol.
+- have **one or more groups board** an AI transport;
+- **assign it a drop point**, where it will drop these groups in flight;
+- assign each group a **target point**, which it will reach once rebuilt on the ground.
 
-À cadrer : la forme de l'appel (fonction de script de mission, réglage d'une zone IA, ou les deux), l'ordre de
-priorité avec l'ordre de groupe déposé (ADR 0029) et les zones de waypoint, le comportement sans ParaSimNative
-(parachutage virtuel de CTLD), et ce que devient un groupe dont le transport est abattu avant le largage.
+To scope: the form of the call (mission script function, AI zone setting, or both), the priority
+order with the dropped group's order (ADR 0029) and the waypoint zones, the behaviour without ParaSimNative
+(CTLD's virtual paradrop), and what becomes of a group whose transport is shot down before the drop.
 
-<!-- Groupes déposés — le mortier et le JTAC ne suivent pas la route de leur groupe : formalisé en lot
-     `.backlog/archive/FEAT-IMMOBILE-TYPES-MARCH.md` (ADR 0031) — mortier porté par son servant, JTAC immobile sous un remplaçant
-     du même nom, groupe reconstruit là où il arrive ou s'arrête. -->
+<!-- Dropped groups — the mortar and the JTAC do not follow their group's route: formalised as lot
+     `.backlog/archive/FEAT-IMMOBILE-TYPES-MARCH.md` (ADR 0031) — mortar carried by its servant, JTAC immobile under a stand-in
+     of the same name, group rebuilt where it arrives or stops. -->
 
-## Groupes déposés — liste des types immobiles configurable
+## Dropped groups — configurable list of immobile types
 
-Le lot `FEAT-IMMOBILE-TYPES-MARCH` (ADR 0031) tient la liste des types qui ne suivent pas une route (`2B11 mortar`,
-`JTAC`) dans le code. Si un créateur de mission utilise un type de mod qui a le même défaut, la liste pourrait devenir
-un réglage du catalogue (incrément de `configVersion` et forme de catalogue, selon `CLAUDE.md`). À faire le jour où le
-besoin se présente.
+The lot `FEAT-IMMOBILE-TYPES-MARCH` (ADR 0031) keeps the list of types that do not follow a route (`2B11 mortar`,
+`JTAC`) in the code. If a mission maker uses a mod type with the same flaw, the list could become
+a catalogue setting (`configVersion` increment and catalogue shape, per `CLAUDE.md`). To do the day the
+need arises.
 
-## Besoins non couverts par l'API de mission
+## Needs not covered by the mission API
 
-Registre des besoins de CTLD que l'API de script de mission de DCS ne permet pas de satisfaire, chacun avec son cas
-concret et son contournement éventuel.
+Register of CTLD's needs that DCS's mission scripting API cannot meet, each with its concrete
+case and its possible workaround.
 
-- **Lire la compétence (skill) d'une unité vivante.** Cas : la reconstruction d'un groupe en marche (ADR 0031,
-  `FEAT-IMMOBILE-TYPES-MARCH`) ne peut pas recopier la compétence. **Couvert pour les groupes de CTLD par
-  `FEAT-TROOP-SKILL`** : toute troupe que CTLD crée reçoit le réglage `troopSkill` (ou le niveau fixé par
-  `setTroopSkill`), CTLD mémorise le niveau de chaque groupe à son apparition et le réutilise à la reconstruction et
-  après une extraction. Reste non couvert : un groupe créé par un autre script.
-  L'API n'offre aucun getter (`Unit`, `Group`, `Controller`) ; `env.mission` ne connaît que les unités de l'éditeur.
+- **Read the skill of a living unit.** Case: rebuilding a marching group (ADR 0031,
+  `FEAT-IMMOBILE-TYPES-MARCH`) cannot copy the skill. **Covered for CTLD's groups by
+  `FEAT-TROOP-SKILL`**: every troop CTLD creates gets the `troopSkill` setting (or the level set by
+  `setTroopSkill`), CTLD remembers each group's level when it appears and reuses it on rebuilding and
+  after an extraction. Still not covered: a group created by another script.
+  The API offers no getter (`Unit`, `Group`, `Controller`); `env.mission` knows only the editor's units.
 
-## Groupes déposés — reprendre la marche après un arrêt
+## Dropped groups — resume the march after a stop
 
-Avec l'ADR 0031, un groupe qui s'arrête en route (un combat, un JTAC qui lase, un obstacle) est reconstruit sur place,
-avec son mortier, et sa marche s'arrête là : il ne repart pas vers son objectif après le combat. Le reprendre
-demanderait de retirer à nouveau le mortier puis de le remettre au prochain arrêt, à chaque arrêt. Écarté pour
-l'instant (plus fragile, gain discutable) ; à reprendre si des équipages le demandent. Un ordre de tir donné aux
-mortiers (CTLD n'en donne aucun aujourd'hui) reste aussi à définir.
+With ADR 0031, a group that stops on its way (a fight, a lasing JTAC, an obstacle) is rebuilt on the spot,
+with its mortar, and its march ends there: it does not set off again towards its objective after the fight. Resuming it
+would require removing the mortar again and putting it back at the next stop, at every stop. Set aside for
+now (more fragile, debatable gain); to revisit if crews ask for it. A fire order given to the
+mortars (CTLD gives none today) also remains to be defined.
 
 ## Dropped groups — follow a route drawn in the Mission Editor on a template group
 
