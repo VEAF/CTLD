@@ -2,6 +2,8 @@
   // Editor for spawnableCrates: { section → [crate entry, …] }. Owns a local editable
   // copy and emits the whole structure on every change (single-user, coarse-grained PUT).
   import type { TableField } from './api'
+  import { isFolded } from './fold.svelte'
+  import FoldToggle from './FoldToggle.svelte'
   import { plural, t } from './i18n.svelte'
   import { DCS_TYPES_LIST, fieldLabel } from './tables'
 
@@ -109,6 +111,7 @@
 {#each sections as section (section)}
   <fieldset class="section">
     <legend>
+      <FoldToggle id={`crates:${section}`} name={section} />
       {section}
       <label class="hide" title={t('web.table.hide_on_f10_tip')}>
         <input
@@ -127,44 +130,46 @@
           onclick={() => emptySection(section)}>✕</button>
       {/if}
     </legend>
-    {#each model[section] as crate, i (i)}
-      <div class="crate">
-        {#if crate.mixedSet}
-          <span class="badge">{t('web.table.mixed_set')}</span>
-          <label>{fieldLabel('desc')}<input value={String(crate.desc ?? '')} onchange={(e) => setField(section, i, 'desc', e.currentTarget.value)} /></label>
-          <label title={tip('side')}>{fieldLabel('side')}
-            <select class="side" class:red={crate.side === 1} class:blue={crate.side === 2} value={crate.side === undefined ? '' : String(crate.side)} onchange={(e) => setField(section, i, 'side', e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value))}>
-              <option value="">{t('web.table.side_both')}</option>
-              <option value="1">RED</option>
-              <option value="2">BLUE</option>
-            </select>
-          </label>
-          <span class="mixed">{t('web.table.component_weights', { weights: (crate.mixedSet as unknown[]).join(', ') })}</span>
-        {:else}
-          <label title={tip('desc')}>{fieldLabel('desc')}<input value={String(crate.desc ?? '')} onchange={(e) => setField(section, i, 'desc', e.currentTarget.value)} /></label>
-          <label title={tip('unit')}>{fieldLabel('unit')}<input class="combo" list={DCS_TYPES_LIST} value={String(crate.unit ?? '')} onchange={(e) => setField(section, i, 'unit', e.currentTarget.value)} /></label>
-          <label title={tip('weight_kg')}>{fieldLabel('weight')}<input type="number" step="0.01" value={crate.weight as number} onchange={(e) => setField(section, i, 'weight', num(e.currentTarget.value))} /></label>
-          <label title={tip('cratesRequired')}>{fieldLabel('cratesRequired')}<input type="number" step="1" value={crate.cratesRequired as number} onchange={(e) => setField(section, i, 'cratesRequired', numInt(e.currentTarget.value))} /></label>
-          <label title={tip('side')}>{fieldLabel('side')}
-            <select class="side" class:red={crate.side === 1} class:blue={crate.side === 2} value={crate.side === undefined ? '' : String(crate.side)} onchange={(e) => setField(section, i, 'side', e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value))}>
-              <option value="">{t('web.table.side_both')}</option>
-              <option value="1">RED</option>
-              <option value="2">BLUE</option>
-            </select>
-          </label>
-          <label title={tip('spawnAs')}>{fieldLabel('spawnAs')}
-            <select value={displayedSpawnAs(crate)} onchange={(e) => setSpawnAs(section, i, e.currentTarget.value, crate.unit)}>
-              {#each spawnChoices as choice (choice)}<option value={choice}>{choice}</option>{/each}
-            </select>
-          </label>
-          <label class="flag" title={tip('isJTAC')}>{fieldLabel('isJTAC')}
-            <input type="checkbox" checked={crate.isJTAC === true} onchange={(e) => setField(section, i, 'isJTAC', e.currentTarget.checked || undefined)} />
-          </label>
-        {/if}
-        {@render removeButton(section, i, String(crate.desc || t('web.table.this_crate')))}
-      </div>
-    {/each}
-    <button class="add" onclick={() => addCrate(section)}>{t('web.table.add_crate')}</button>
+    <div class="sbody" hidden={isFolded(`crates:${section}`)}>
+      {#each model[section] as crate, i (i)}
+        <div class="crate">
+          {#if crate.mixedSet}
+            <span class="badge">{t('web.table.mixed_set')}</span>
+            <label>{fieldLabel('desc')}<input value={String(crate.desc ?? '')} onchange={(e) => setField(section, i, 'desc', e.currentTarget.value)} /></label>
+            <label title={tip('side')}>{fieldLabel('side')}
+              <select class="side" class:red={crate.side === 1} class:blue={crate.side === 2} value={crate.side === undefined ? '' : String(crate.side)} onchange={(e) => setField(section, i, 'side', e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value))}>
+                <option value="">{t('web.table.side_both')}</option>
+                <option value="1">RED</option>
+                <option value="2">BLUE</option>
+              </select>
+            </label>
+            <span class="mixed">{t('web.table.component_weights', { weights: (crate.mixedSet as unknown[]).join(', ') })}</span>
+          {:else}
+            <label title={tip('desc')}>{fieldLabel('desc')}<input value={String(crate.desc ?? '')} onchange={(e) => setField(section, i, 'desc', e.currentTarget.value)} /></label>
+            <label title={tip('unit')}>{fieldLabel('unit')}<input class="combo" list={DCS_TYPES_LIST} value={String(crate.unit ?? '')} onchange={(e) => setField(section, i, 'unit', e.currentTarget.value)} /></label>
+            <label title={tip('weight_kg')}>{fieldLabel('weight')}<input type="number" step="0.01" value={crate.weight as number} onchange={(e) => setField(section, i, 'weight', num(e.currentTarget.value))} /></label>
+            <label title={tip('cratesRequired')}>{fieldLabel('cratesRequired')}<input type="number" step="1" value={crate.cratesRequired as number} onchange={(e) => setField(section, i, 'cratesRequired', numInt(e.currentTarget.value))} /></label>
+            <label title={tip('side')}>{fieldLabel('side')}
+              <select class="side" class:red={crate.side === 1} class:blue={crate.side === 2} value={crate.side === undefined ? '' : String(crate.side)} onchange={(e) => setField(section, i, 'side', e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value))}>
+                <option value="">{t('web.table.side_both')}</option>
+                <option value="1">RED</option>
+                <option value="2">BLUE</option>
+              </select>
+            </label>
+            <label title={tip('spawnAs')}>{fieldLabel('spawnAs')}
+              <select value={displayedSpawnAs(crate)} onchange={(e) => setSpawnAs(section, i, e.currentTarget.value, crate.unit)}>
+                {#each spawnChoices as choice (choice)}<option value={choice}>{choice}</option>{/each}
+              </select>
+            </label>
+            <label class="flag" title={tip('isJTAC')}>{fieldLabel('isJTAC')}
+              <input type="checkbox" checked={crate.isJTAC === true} onchange={(e) => setField(section, i, 'isJTAC', e.currentTarget.checked || undefined)} />
+            </label>
+          {/if}
+          {@render removeButton(section, i, String(crate.desc || t('web.table.this_crate')))}
+        </div>
+      {/each}
+      <button class="add" onclick={() => addCrate(section)}>{t('web.table.add_crate')}</button>
+    </div>
   </fieldset>
 {/each}
 

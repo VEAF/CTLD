@@ -54,6 +54,8 @@ export const EN_STRINGS: Record<string, string> = {
   'web.section.advanced_hint.one': '{n} advanced setting',
   'web.section.advanced_hint.many': '{n} advanced settings',
   'web.section.data': 'Mission data',
+  'web.fold.fold': 'Fold {name}',
+  'web.fold.unfold': 'Unfold {name}',
   'web.badge.changed': 'changed',
 
   // ── validation ──────────────────────────────────────────────────

@@ -184,6 +184,8 @@
   "web.field.vehicleTypes": "Vehicle types",
   "web.field.weight": "Weight (kg)",
   "web.field.zoneName": "DCS zone name",
+  "web.fold.fold": "Fold {name}",
+  "web.fold.unfold": "Unfold {name}",
   "web.gap.added.many": "{n} settings new in this CTLD version",
   "web.gap.added.one": "{n} setting new in this CTLD version",
   "web.gap.body": "Your file targets CTLD {from_version}; this build ships {to_version}. Nothing has been merged — your settings are untouched. Review what changed, then carry on editing.",

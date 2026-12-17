@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, test, vi } from 'vitest'
 import CratesEditor from './CratesEditor.svelte'
+import { reloadFolds } from './fold.svelte'
 
 function setup() {
   const onchange = vi.fn()
@@ -218,4 +219,25 @@ test('cancelling the confirmation keeps every crate', async () => {
   expect(onchange).not.toHaveBeenCalled()
   expect(screen.getByDisplayValue('Predator')).toBeInTheDocument()
   vi.unstubAllGlobals()
+})
+
+// -- Folding a crate section (FEAT-CRATE-SECTION-VISIBILITY ticket 03) --
+
+test('a section folds to its title line and unfolds again, its controls still on the title', async () => {
+  localStorage.clear()
+  reloadFolds()
+  const { onchange } = renderSections()
+  const fold = screen.getByRole('button', { name: 'Fold Support' })
+  expect(fold).toHaveAttribute('aria-expanded', 'true')
+  await fireEvent.click(fold)
+  expect(screen.getByDisplayValue('Ammo')).not.toBeVisible()
+  expect(screen.getByDisplayValue('Predator')).toBeVisible()
+  // The title keeps its controls while folded.
+  expect(hideBox('Support')).toBeVisible()
+  const unfold = screen.getByRole('button', { name: 'Unfold Support' })
+  expect(unfold).toHaveAttribute('aria-expanded', 'false')
+  await fireEvent.click(unfold)
+  expect(screen.getByDisplayValue('Ammo')).toBeVisible()
+  // Folding is not an edit.
+  expect(onchange).not.toHaveBeenCalled()
 })

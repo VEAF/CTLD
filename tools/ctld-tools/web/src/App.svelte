@@ -33,6 +33,8 @@
   import AircraftEditor from './lib/AircraftEditor.svelte'
   import BrandMark from './lib/BrandMark.svelte'
   import CratesEditor from './lib/CratesEditor.svelte'
+  import FoldToggle from './lib/FoldToggle.svelte'
+  import { isFolded } from './lib/fold.svelte'
   import HelpPanel from './lib/HelpPanel.svelte'
   import AiZonesEditor from './lib/AiZonesEditor.svelte'
   import CrateModelsEditor from './lib/CrateModelsEditor.svelte'
@@ -684,11 +686,13 @@
         {#each current.data as key (key)}
           <section class="datacard">
             <h4>
+              <FoldToggle id={`panel:${key}`} name={labelOf(key)} />
               {labelOf(key)}
               <code class="rawkey">{key}</code>
               {#if changedKeys.has(key)}<span class="cbadge">{t('web.badge.changed')}</span>{/if}
             </h4>
-            <div class="dcbody">
+            <!-- Folding hides the body rather than unmounting it, so an editor keeps its state. -->
+            <div class="dcbody" hidden={isFolded(`panel:${key}`)}>
               {#key key}
                 {#if key === 'spawnableCrates'}
                   <CratesEditor

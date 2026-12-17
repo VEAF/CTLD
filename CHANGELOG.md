@@ -12,6 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Requested in issue #380: a single-player mission offering one or two vehicles still showed every crate section (SAM short, mid and long range, Drone…) in the pilots' Request Equipment menu. The new catalogue setting `hiddenCrateSections` (catalogue 2.8.0, empty by default) lists the sections left out of that menu. The crates of a hidden section stay valid everywhere else: unpacking, AA systems, scripts, preloaded crates. The Request JTAC Equipment menu is unchanged. A name that matches no section is ignored, with one line in `dcs.log`.
 - ctld-tools: each section of the crate catalogue editor has a **Hide on F10 menu** box, which writes that list (it is not offered as a list to type, so it cannot name a section that does not exist), and a red cross that removes every crate of the section after one confirmation; the section stays, empty, with its add-crate button.
+- ctld-tools: an arrow on the title of every Mission data panel and every crate section folds it to its title line. The browser remembers what is folded; nothing is folded at first, and folding never changes the configuration.
 
 ### Changed — a crate section with nothing to request is no longer shown (FEAT-CRATE-SECTION-VISIBILITY)
 

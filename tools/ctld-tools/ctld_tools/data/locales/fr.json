@@ -184,6 +184,8 @@
   "web.field.vehicleTypes": "Types de véhicules",
   "web.field.weight": "Poids (kg)",
   "web.field.zoneName": "Nom de zone DCS",
+  "web.fold.fold": "Replier {name}",
+  "web.fold.unfold": "Déplier {name}",
   "web.gap.added.many": "{n} réglages nouveaux dans cette version de CTLD",
   "web.gap.added.one": "{n} réglage nouveau dans cette version de CTLD",
   "web.gap.body": "Votre fichier cible CTLD {from_version} ; cette version livre {to_version}. Rien n'a été fusionné — vos réglages sont intacts. Vérifiez ce qui a changé, puis continuez votre édition.",
