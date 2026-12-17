@@ -125,6 +125,14 @@ Needs a tank smaller than the CH-47's 800 gal one, and its entry in `fatCowTypes
 <!-- Scenes — the "Pack" button is offered before the FARP's layout is finished: formalised as lot
      `.backlog/archive/FIX-FARP-PACK-DURING-LAYOUT.md` — pack refused during the layout, with the time left. -->
 
+## Dropped groups — gather a scattered paratroop group before it marches
+
+A paratroop group is rebuilt with each soldier where he landed, so after a long drop its soldiers can be spread over
+a wide area. Such a group may not start the march CTLD orders after the landing (drop order, waypoint zone, or the
+target of FEAT-AI-PARADROP). Idea: route the group first through a rally point inside its own spread, then to its
+destination. To scope: where the rally point is taken, which orders use it (every order given after a paradrop, or a
+distance threshold), and how a live test measures every soldier, not the leader only.
+
 <!-- Paradrop — AI transports: board groups, drop them on a point, then send them to an objective: formalised as lot
      `.backlog/FEAT-AI-PARADROP/` — script boarding with a drop plan, drop points triggered by waypoint actions, a target
      zone per group, start check of the routes. Building plans from a zone naming convention is left to a later lot. -->
