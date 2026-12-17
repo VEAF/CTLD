@@ -236,3 +236,17 @@ def test_spawn_and_orbit_read_the_same_altitude_setting():
 def test_the_orbit_no_longer_threads_a_per_crate_params_table():
     jtac_lua = (SRC / "CTLD_jtac.lua").read_text(encoding="utf-8")
     assert "orbitParams" not in jtac_lua
+
+
+# ── hiddenCrateSections: every hidden name is a section of the shipped catalogue ──
+
+
+def test_every_hidden_crate_section_exists_in_the_catalogue(catalogue):
+    """FEAT-CRATE-SECTION-VISIBILITY. A mission maker cannot create, rename or remove a crate section,
+    so only a program change can orphan a hidden name: that change must fix the list in the same PR.
+    """
+    hidden = catalogue.get("hiddenCrateSections")
+    assert isinstance(hidden, list), "hiddenCrateSections must be a list in the shipped catalogue"
+    sections = set(catalogue["spawnableCrates"])
+    orphans = [name for name in hidden if name not in sections]
+    assert orphans == [], f"hiddenCrateSections names no crate section: {orphans}"

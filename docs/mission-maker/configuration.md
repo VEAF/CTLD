@@ -125,6 +125,7 @@ used, defaults that moved — without ever merging anything behind your back.
 |---|---|---|
 | `enableCrates` | `true` | Master switch for crate spawning and unpacking |
 | `enableAllCrates` | `true` | Show the "All crates" shortcut entries in the Request Equipment menus. Set `false` to keep only individual crate entries |
+| `hiddenCrateSections` | `[]` | Crate catalogue sections left out of the pilots' Request Equipment menu, e.g. `[SAM mid range, SAM long range]`. Ticked in ctld-tools with **Hide on F10 menu** on each section. The crates of a hidden section stay valid everywhere else (unpacking, AA systems, scripts). A name that matches no section is ignored, with one line in `dcs.log` — see [Hiding a section](crates-catalogue.md#hiding-a-section) |
 | `slingLoad` | `false` | Use DCS sling-load physics instead of the virtual hover system |
 | `enableHoverSlingload` | `true` | Allow crate loading by hovering above it. If `false`, crates load only via the F10 menu (`loadCrateFromMenu`) |
 | `hoverTime` | `10` | How long (seconds) a pilot must hold a hover above a crate, within `maxDistanceFromCrate` and between `minimumHoverHeight` and `maximumHoverHeight`, to hook it. Hover pickup only (`enableHoverSlingload`) |

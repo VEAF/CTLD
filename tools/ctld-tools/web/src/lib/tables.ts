@@ -67,6 +67,18 @@ export function fieldLabel(field: string): string {
  */
 export const DCS_TYPES_LIST = 'dcs-types'
 
+/**
+ * The `<datalist>` of the aircraft types only (planes and helicopters), for the "add an aircraft
+ * type" picker (FEAT-CRATE-SECTION-VISIBILITY). Mounted beside DCS_TYPES_LIST, which keeps every
+ * type for the other fields; a mod aircraft is still typed freely.
+ */
+export const DCS_AIRCRAFT_LIST = 'dcs-aircraft'
+
+/** The types that spawn as an aeroplane or a helicopter, from /api/dcs-types' `spawnAs`. */
+export function aircraftTypes(types: string[], spawnAs: Record<string, string>): string[] {
+  return types.filter((type) => spawnAs[type] === 'AIRPLANE' || spawnAs[type] === 'HELICOPTER')
+}
+
 // Every count in a troop group is a number, `jtac` included — the catalogue ships `jtac: 1` and
 // `jtac: 2`. Typing it `boolean` (as this did) rendered a checkbox that was unchecked for any numeric
 // value, so "JTAC Group" and "JTAC Group 2" looked identical and "Single JTAC" looked empty; worse,

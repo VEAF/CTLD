@@ -91,6 +91,21 @@ Catalogue entries — **crates**, **troop groups**, **aircraft capabilities** (p
 from the DCS list), **zones**, transport pilot names, vehicle weights — are edited as tables, at the
 bottom of the family they belong to.
 
+- **Folding.** The arrow on the title of each table, and of each section of the crate catalogue, folds
+  it to that title line; click it again to unfold. The browser remembers what you folded; it is never
+  written to your configuration.
+- **Crate sections.** Next to each section title of the crate catalogue, **Hide on F10 menu** leaves
+  that section out of the pilots' Request Equipment menu, and the red cross removes every crate of
+  the section after one confirmation (the section stays, empty) — see
+  [Hiding a section](crates-catalogue.md#hiding-a-section).
+- **Aircraft types.** The list offered when you add an aircraft type holds the planes and helicopters
+  of the DCS version the tool knows. Fields that take a vehicle or object type (crates, whole vehicles,
+  AI zone stocks) offer every DCS type.
+- **A mod aircraft** is not in the list. Declare its exact DCS type name in the **mod types** list
+  (`modTypes`) so the validation accepts it, then type that same name in the add-an-aircraft-type field
+  and click **+ Add aircraft**. Place one of these aircraft in the mission too, so that DCS loads the
+  mod — see [Validating your config](asset-validation.md).
+
 ### Beacon sounds
 
 The two beacon sounds — the audible one and the silent one FC3 aircraft use — are the one place

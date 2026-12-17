@@ -155,4 +155,4 @@ Originally created by Ciribob, maintained by Zip and the [VEAF Team](https://www
 
 Open-source and free (use, modify, fork, even commercial profit). Credit is appreciated.
 Reach out to [Zip on Discord](https://discordapp.com/users/421317390807203850) to participate.
-[Buy me a coffee](https://coff.ee/veaf_zip) if you'd like to support the work.
+[Buy me a coffee](https://buymeacoffee.com/veaf_zip) if you'd like to support the work.

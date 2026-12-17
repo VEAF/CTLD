@@ -54,6 +54,8 @@ export const EN_STRINGS: Record<string, string> = {
   'web.section.advanced_hint.one': '{n} advanced setting',
   'web.section.advanced_hint.many': '{n} advanced settings',
   'web.section.data': 'Mission data',
+  'web.fold.fold': 'Fold {name}',
+  'web.fold.unfold': 'Unfold {name}',
   'web.badge.changed': 'changed',
 
   // ── validation ──────────────────────────────────────────────────
@@ -184,6 +186,12 @@ export const EN_STRINGS: Record<string, string> = {
   'web.table.add': '+ Add',
   'web.table.add_row': '+ Add row',
   'web.table.add_crate': '+ Add crate',
+  'web.table.hide_on_f10': 'Hide on F10 menu',
+  'web.table.hide_section_on_f10': 'Hide {section} on F10 menu',
+  'web.table.hide_on_f10_tip': "Leave this section out of the pilots' Request Equipment menu. Its crates stay valid everywhere else (unpacking, AA systems, scripts).",
+  'web.table.empty_section': 'Remove every crate of {section}',
+  'web.table.empty_section_confirm.one': '{n} crate of section {section} will be removed. The section stays, empty.',
+  'web.table.empty_section_confirm.many': 'The {n} crates of section {section} will be removed. The section stays, empty.',
   'web.table.add_aircraft': '+ Add aircraft',
   'web.table.add_vehicle': '+ Add vehicle',
   'web.table.add_aircraft_placeholder': 'Add an aircraft type…',

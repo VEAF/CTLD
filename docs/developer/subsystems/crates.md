@@ -244,7 +244,15 @@ player's `capabilitiesByType[typeName].cratesEnabled`. The dynamic submenus are 
 
 - `refreshRequestEquipmentSection` renders each category's `singleCrates` (each immediately followed
   by its `singleTypeSet` when visible) then its `mixedSets`, with per-player coalition/JTAC filtering
-  and a stable order counter.
+  and a stable order counter. A category gets a submenu only when it is not in `hiddenCrateSections`
+  and offers this player at least one entry (an empty category, one holding only the other
+  coalition's crates, or only JTAC crates while `JTAC_dropEnabled` is off, gets none). The hidden set,
+  `self._hiddenSections`, is built by `_processSpawnableCrates` and read by this menu only: hidden
+  crates stay in `_weightIndex`, so unpacking, AA systems and scripts still resolve them. A hidden
+  name that matches no category is logged once (`WARNING`) and ignored. ctld-tools writes the list
+  from its section boxes only, and the CI test `test_every_hidden_crate_section_exists_in_the_catalogue`
+  fails when the shipped list names a section the catalogue no longer has — a change that renames or
+  removes a section must fix the list.
 - `refreshLoadCrateSection` groups crates within 50 m by descriptor type with a count; loading picks
   the nearest matching crate and enforces the transport's `maxCratesOnboard`.
 - `refreshUnpackSection` lists assembleable sets (count ≥ `cratesRequired`) within 300 m, delegating

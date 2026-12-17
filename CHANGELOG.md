@@ -8,6 +8,25 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — hide crate sections from the Request Equipment menu (FEAT-CRATE-SECTION-VISIBILITY, #380)
+
+- Requested in issue #380: a single-player mission offering one or two vehicles still showed every crate section (SAM short, mid and long range, Drone…) in the pilots' Request Equipment menu. The new catalogue setting `hiddenCrateSections` (catalogue 2.8.0, empty by default) lists the sections left out of that menu. The crates of a hidden section stay valid everywhere else: unpacking, AA systems, scripts, preloaded crates. The Request JTAC Equipment menu is unchanged. A name that matches no section is ignored, with one line in `dcs.log`.
+- ctld-tools: each section of the crate catalogue editor has a **Hide on F10 menu** box, which writes that list (it is not offered as a list to type, so it cannot name a section that does not exist), and a red cross that removes every crate of the section after one confirmation; the section stays, empty, with its add-crate button.
+- ctld-tools: an arrow on the title of every Mission data panel and every crate section folds it to its title line. The browser remembers what is folded; nothing is folded at first, and folding never changes the configuration.
+
+### Changed — a crate section with nothing to request is no longer shown (FEAT-CRATE-SECTION-VISIBILITY)
+
+- The Request Equipment menu used to show every section of the crate catalogue, even one that offered the pilot nothing: an empty section, one holding only the other coalition's crates, or one holding only JTAC crates while JTAC drops are off (`JTAC_dropEnabled`). Those empty submenus are gone.
+
+### Changed — ctld-tools offers only aircraft when adding an aircraft type, and knows DCS 2.9.33's types (FEAT-CRATE-SECTION-VISIBILITY)
+
+- The "add an aircraft type" list offered every DCS type: vehicles, ships, statics… It now offers planes and helicopters only. Every other DCS-type field (crate unit, whole vehicles an aircraft carries, AI zone stocks…) keeps the full list, and validation still knows every type. A mod aircraft is still typed by hand, once declared as a mod type.
+- The DCS type data comes from a newer datamine (DCS 2.9.33.31054, was 2.9.26.23111): 32 more types, such as the F-100D, the F-104G and new `CHAP_` vehicles; none removed and none moved to another category.
+
+### Fixed — the README's donation link (FEAT-CRATE-SECTION-VISIBILITY, #380)
+
+- Reported in issue #380: the README's "Buy me a coffee" link (`coff.ee/veaf_zip`) answered with a server error. It now points to `buymeacoffee.com/veaf_zip`.
+
 ### Added — each troop template chooses what its dropped group does (FEAT-TROOP-DROP-ORDER)
 
 - A troop template (`loadableGroups` entry) takes a `dropOrder`: `zoneThenEnemyThenWander` (the default, today's behaviour: the waypoint zone it lands in, else the nearest enemy within `maximumSearchDistance`, else a random walk within `maximumMoveDistance`), `zoneOnly` (the nearest waypoint zone of its side, wherever it lands) or `enemyOnly` (the nearest enemy within `maximumSearchDistance`). With nothing that fits, the group stays where it was dropped. A template without it behaves as before.

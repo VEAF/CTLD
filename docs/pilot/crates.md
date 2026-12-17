@@ -9,6 +9,10 @@ Everything lives under **F10 → CTLD → Crate Commands**. What you can pick up
 assemble comes from the crate catalogue your mission maker configured — see
 [Crate catalogue](../mission-maker/crates-catalogue.md).
 
+To request a crate, land in a friendly logistics zone and open **F10 → CTLD → Request Equipment →
+[logistics zone] → [section]**. The menu shows only the sections that have something for you: a
+section your mission maker hid, or one holding nothing for your coalition, does not appear.
+
 ## Menu visibility — ground vs airborne
 
 The **Crate Commands** submenu is context-sensitive: entries appear or disappear

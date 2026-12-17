@@ -10,6 +10,11 @@ Tout se trouve sous **F10 → CTLD → Crate Commands**. Ce que vous pouvez rama
 assembler provient du crate catalogue configuré par votre mission maker — voir
 [Crate catalogue](../mission-maker/crates-catalogue.md).
 
+Pour demander une caisse, posez-vous dans une zone logistique amie et ouvrez **F10 → CTLD →
+Request Equipment → [zone logistique] → [section]**. Le menu ne montre que les sections qui ont
+quelque chose pour vous : une section que votre mission maker a masquée, ou qui ne contient rien
+pour votre coalition, n'y apparaît pas.
+
 ## Visibilité du menu — au sol ou en vol { #menu-visibility-ground-vs-airborne }
 
 Le sous-menu **Crate Commands** est contextuel : les entrées apparaissent ou disparaissent

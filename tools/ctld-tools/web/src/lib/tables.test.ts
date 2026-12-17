@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { TROOP_FIELDS, withTips } from './tables'
+import { aircraftTypes, TROOP_FIELDS, withTips } from './tables'
+
+describe('aircraftTypes', () => {
+  // FEAT-CRATE-SECTION-VISIBILITY: the aircraft picker offers planes and helicopters only.
+  it('keeps the types that spawn as an aeroplane or a helicopter, in order', () => {
+    const spawnAs = { 'BMP-2': 'GROUND', 'FA-18C_hornet': 'AIRPLANE', 'UH-1H': 'HELICOPTER', Hummer: 'GROUND' }
+    expect(aircraftTypes(['BMP-2', 'FA-18C_hornet', 'Hummer', 'UH-1H'], spawnAs)).toEqual(['FA-18C_hornet', 'UH-1H'])
+  })
+
+  it('leaves out a type it knows nothing about', () => {
+    expect(aircraftTypes(['Mystery'], {})).toEqual([])
+  })
+})
 
 describe('TROOP_FIELDS', () => {
   it('types every troop count as an integer', () => {

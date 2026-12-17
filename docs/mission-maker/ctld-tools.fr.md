@@ -101,6 +101,21 @@ Les entrées de catalogue — **caisses**, **groupes de troupes**, **capacités 
 type d'aéronef dans la liste DCS), **zones**, noms des pilotes de transport, poids des véhicules —
 s'éditent sous forme de tableaux, en bas de la famille à laquelle elles appartiennent.
 
+- **Replier.** La flèche sur le titre de chaque tableau, et de chaque section du catalogue de caisses,
+  le replie sur cette ligne de titre ; un nouveau clic le déplie. Le navigateur retient ce que vous avez
+  replié ; rien n'en est écrit dans votre configuration.
+- **Sections de caisses.** À côté du titre de chaque section du catalogue de caisses, **Masquer du menu
+  F10** retire cette section du menu Request Equipment des pilotes, et la croix rouge retire toutes les
+  caisses de la section après une confirmation (la section reste, vide) — voir
+  [Masquer une section](crates-catalogue.md#hiding-a-section).
+- **Types d'appareils.** La liste proposée quand vous ajoutez un type d'appareil contient les avions et
+  hélicoptères de la version de DCS que l'outil connaît. Les champs qui attendent un type de véhicule ou
+  d'objet (caisses, véhicules entiers, stocks des zones IA) proposent tous les types DCS.
+- **Un appareil de mod** n'est pas dans la liste. Déclarez son nom de type DCS exact dans la liste des
+  **types de mod** (`modTypes`) pour que la validation l'accepte, puis tapez ce même nom dans le champ
+  d'ajout d'un type d'appareil et cliquez sur **+ Ajouter un appareil**. Placez aussi un de ces appareils
+  dans la mission, pour que DCS charge le mod — voir [Valider votre config](asset-validation.md).
+
 ### Sons des balises { #beacon-sounds }
 
 Les deux sons de balise — l'audible et le silencieux réservé aux appareils FC3 — sont le seul

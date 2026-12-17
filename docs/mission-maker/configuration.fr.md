@@ -131,6 +131,7 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 |---|---|---|
 | `enableCrates` | `true` | Interrupteur maître pour le spawn et le déballage des crate |
 | `enableAllCrates` | `true` | Affiche les entrées raccourci « All crates » dans les menus Request Equipment. Mettre à `false` pour ne conserver que les entrées de crate individuelles |
+| `hiddenCrateSections` | `[]` | Sections du catalogue de caisses absentes du menu Request Equipment des pilotes, par exemple `[SAM mid range, SAM long range]`. Se coche dans ctld-tools avec **Masquer du menu F10** sur chaque section. Les caisses d'une section masquée restent valables partout ailleurs (déballage, systèmes AA, scripts). Un nom qui ne correspond à aucune section est ignoré, avec une ligne dans `dcs.log` — voir [Masquer une section](crates-catalogue.md#hiding-a-section) |
 | `slingLoad` | `false` | Utilise la physique sling-load de DCS au lieu du système virtuel de hover |
 | `enableHoverSlingload` | `true` | Autorise le chargement de crate en hover au-dessus. Si `false`, les crate ne se chargent que via le menu F10 (`loadCrateFromMenu`) |
 | `hoverTime` | `10` | Durée (secondes) pendant laquelle un pilote doit tenir le stationnaire au-dessus d'une caisse, à moins de `maxDistanceFromCrate` et entre `minimumHoverHeight` et `maximumHoverHeight`, pour l'accrocher. Chargement en stationnaire seulement (`enableHoverSlingload`) |

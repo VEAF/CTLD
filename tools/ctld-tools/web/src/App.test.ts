@@ -76,7 +76,10 @@ beforeEach(() => {
       )
     }
     if (url.endsWith('/api/defaults')) return Promise.resolve(jsonResponse(DEFAULTS))
-    if (url.endsWith('/api/dcs-types')) return Promise.resolve(jsonResponse({ types: ['Ka-50', 'UH-1H'] }))
+    if (url.endsWith('/api/dcs-types'))
+      return Promise.resolve(
+        jsonResponse({ types: ['BMP-2', 'Ka-50', 'UH-1H'], spawnAs: { 'BMP-2': 'GROUND', 'Ka-50': 'HELICOPTER', 'UH-1H': 'HELICOPTER' } }),
+      )
     if (url.endsWith('/api/catalog/load-default')) return Promise.resolve(jsonResponse(SNAP))
     if (url.endsWith('/api/catalog/load')) return Promise.resolve(jsonResponse(SNAP))
     if (url.endsWith('/api/catalog/save')) return Promise.resolve(jsonResponse({ saved: '/out.yaml' }))
@@ -570,4 +573,33 @@ test('coming back to the window validates again, so a mission saved meanwhile is
   const before = validateCalls()
   await fireEvent.focus(window)
   await waitFor(() => expect(validateCalls()).toBeGreaterThan(before))
+})
+
+test('a Mission data panel folds to its title line, keeps its label and raw key, and remembers it', async () => {
+  localStorage.removeItem('ctld-tools.folded')
+  const { container, unmount } = render(App)
+  await fireEvent.click(await screen.findByRole('button', { name: /Crates/ }))
+  const card = await waitFor(() => {
+    const el = [...container.querySelectorAll('.datacard')].find((c) => c.textContent?.includes('spawnableCrates'))
+    expect(el).toBeTruthy()
+    return el as HTMLElement
+  })
+  const toggle = card.querySelector('h4 button.fold') as HTMLButtonElement
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await fireEvent.click(toggle)
+  expect(card.querySelector('.dcbody')).not.toBeVisible()
+  expect(card.querySelector('h4')).toHaveTextContent('spawnableCrates')
+  expect(JSON.parse(localStorage.getItem('ctld-tools.folded')!)).toContain('panel:spawnableCrates')
+  // Folding is not an edit: nothing was sent to the configuration.
+  const puts = (global.fetch as ReturnType<typeof vi.fn>).mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === 'PUT')
+  expect(puts).toHaveLength(0)
+  unmount()
+  localStorage.removeItem('ctld-tools.folded')
+})
+
+test('the aircraft type list holds aircraft only, the shared DCS type list keeps every type', async () => {
+  const { container } = render(App)
+  const options = (id: string) => [...container.querySelectorAll(`datalist#${id} option`)].map((o) => o.getAttribute('value'))
+  await waitFor(() => expect(options('dcs-types')).toEqual(['BMP-2', 'Ka-50', 'UH-1H']))
+  expect(options('dcs-aircraft')).toEqual(['Ka-50', 'UH-1H'])
 })

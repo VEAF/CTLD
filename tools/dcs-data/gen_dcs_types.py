@@ -27,7 +27,7 @@ import tempfile
 from pathlib import Path
 
 DATAMINE_REPO = "https://github.com/Quaggles/dcs-lua-datamine.git"
-DATAMINE_REF = "dc7d15e8e34150441b109346eea4ca18eb0104a7"  # pinned; bump to refresh
+DATAMINE_REF = "583a4df0a806220679a60a4d2b669e9f805cc8ee"  # pinned; bump to refresh
 UNITS_PATH = "_G/db/Units"
 
 _REF_RE = re.compile(r"^[0-9A-Za-z._/-]+$")

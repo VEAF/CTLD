@@ -14,6 +14,17 @@ function setup() {
 
 const last = (m: ReturnType<typeof vi.fn>) => m.mock.calls.at(-1)![0] as Record<string, Record<string, unknown>>
 
+test('the add-a-type picker offers aircraft only, the vehicle lists keep every type', () => {
+  render(AircraftEditor, {
+    capabilities: { 'CH-47Fbl1': { cratesEnabled: true, loadableVehiclesBLUE: ['Hummer'], loadableVehiclesRED: [] } },
+    fields: {},
+    onchange: vi.fn(),
+  })
+  // FEAT-CRATE-SECTION-VISIBILITY: planes and helicopters only; a mod aircraft is still typed freely.
+  expect(screen.getByPlaceholderText('Add an aircraft type…')).toHaveAttribute('list', 'dcs-aircraft')
+  expect(screen.getByDisplayValue('Hummer')).toHaveAttribute('list', 'dcs-types')
+})
+
 test('lists existing aircraft types', () => {
   setup()
   expect(screen.getByText('UH-1H')).toBeInTheDocument()

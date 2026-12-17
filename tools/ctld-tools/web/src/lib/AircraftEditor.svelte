@@ -4,7 +4,7 @@
   import StringListEditor from './StringListEditor.svelte'
   import type { TableField } from './api'
   import { t } from './i18n.svelte'
-  import { AIRCRAFT_BOOLS, AIRCRAFT_NUMS, blankAircraft, CRATE_SPAWN_SECTORS, DCS_TYPES_LIST, fieldLabel } from './tables'
+  import { AIRCRAFT_BOOLS, AIRCRAFT_NUMS, blankAircraft, CRATE_SPAWN_SECTORS, DCS_AIRCRAFT_LIST, DCS_TYPES_LIST, fieldLabel } from './tables'
 
   type Rec = Record<string, unknown>
 
@@ -62,7 +62,7 @@
 
 <div class="add-type">
   <!-- The DCS type list is mounted once by App.svelte, so it is available on every family. -->
-  <input class="combo" list={DCS_TYPES_LIST} placeholder={t('web.table.add_aircraft_placeholder')} bind:value={newType} />
+  <input class="combo" list={DCS_AIRCRAFT_LIST} placeholder={t('web.table.add_aircraft_placeholder')} bind:value={newType} />
   <button onclick={addType} disabled={!newType.trim()}>{t('web.table.add_aircraft')}</button>
 </div>
 

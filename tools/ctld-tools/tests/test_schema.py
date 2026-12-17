@@ -86,6 +86,14 @@ def test_original_name_labels_are_schema_only_and_hidden():
     assert s.hidden("radioSound") is False
 
 
+def test_hidden_crate_sections_is_written_by_the_crates_editor_only():
+    """FEAT-CRATE-SECTION-VISIBILITY: ticked on each section of the crate catalogue editor, never a
+    free list of its own, where a typed name could name no section."""
+    s = sch()
+    assert s.hidden("hiddenCrateSections") is True
+    assert Catalog.load(CONFIG_YAML).get("hiddenCrateSections") == []
+
+
 def test_every_schema_key_is_a_real_setting():
     """No orphan schema entries: each maps to a setting present in the catalogue."""
     s = sch()
