@@ -205,3 +205,12 @@ Request Equipment menu through the catalogue setting `hiddenCrateSections`, fixe
 script could want to open a section later (a SAM section unlocked by an objective, a drone section after a briefing).
 To scope: the function (by section name, per coalition or for both), the refresh of the Request Equipment menu of
 every grounded transport, and whether the state survives a mission restart (today the setting is read once, at start).
+
+## ctld-tools — empty a Mission data list in one click
+
+Asked on 2026-12-17 while checking FEAT-CRATE-SECTION-VISIBILITY, which added a red cross that empties one crate
+section after one confirmation. The other Mission data lists (logistic units, troop zones, waypoint zones, AI transport
+zones, and the other list panels) still remove their entries one by one. Idea: the same red cross on each list panel's
+title, with the same confirmation ("the N entries of X will be removed"); the panel stays, empty, with its add button.
+To scope: which panels get it (plain lists only, or also maps such as the aircraft capabilities), and whether an
+emptied list that the engine needs (for example no logistic unit at all) deserves a warning.
