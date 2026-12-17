@@ -125,20 +125,9 @@ Needs a tank smaller than the CH-47's 800 gal one, and its entry in `fatCowTypes
 <!-- Scenes — the "Pack" button is offered before the FARP's layout is finished: formalised as lot
      `.backlog/archive/FIX-FARP-PACK-DURING-LAYOUT.md` — pack refused during the layout, with the time left. -->
 
-## Paradrop — AI transports: board groups, drop them on a point, then send them to an objective
-
-Today, only a pilot paradrops troops (**Parachute Troops** menu). An AI transport never paradrops:
-the `aiDropMode` of an AI zone only serves the drop after landing.
-
-The idea, asked for on 2026-11-30 during the grill of the ParaSimNative integration:
-
-- have **one or more groups board** an AI transport;
-- **assign it a drop point**, where it will drop these groups in flight;
-- assign each group a **target point**, which it will reach once rebuilt on the ground.
-
-To scope: the form of the call (mission script function, AI zone setting, or both), the priority
-order with the dropped group's order (ADR 0029) and the waypoint zones, the behaviour without ParaSimNative
-(CTLD's virtual paradrop), and what becomes of a group whose transport is shot down before the drop.
+<!-- Paradrop — AI transports: board groups, drop them on a point, then send them to an objective: formalised as lot
+     `.backlog/FEAT-AI-PARADROP/` — script boarding with a drop plan, drop points triggered by waypoint actions, a target
+     zone per group, start check of the routes. Building plans from a zone naming convention is left to a later lot. -->
 
 <!-- Dropped groups — the mortar and the JTAC do not follow their group's route: formalised as lot
      `.backlog/archive/FEAT-IMMOBILE-TYPES-MARCH.md` (ADR 0031) — mortar carried by its servant, JTAC immobile under a stand-in
