@@ -1,6 +1,6 @@
 # FEAT-CRATE-SECTION-VISIBILITY — hide crate sections from the F10 menu, and lighter editing in ctld-tools
 
-Status: ready
+Status: done
 
 Grill done 2026-12-17, from GitHub issue VEAF/CTLD#380 (a mission maker building a single-player mission who only
 needs one or two vehicle crates and wants the other crate sections out of the F10 CTLD menu; the same issue reports
