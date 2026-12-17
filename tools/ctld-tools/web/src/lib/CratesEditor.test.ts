@@ -157,3 +157,65 @@ test('unticking isJTAC removes the key rather than writing false', async () => {
   await fireEvent.click(screen.getByLabelText(/JTAC/i))
   expect(onchange.mock.lastCall![0].Support[0].isJTAC).toBeUndefined()
 })
+
+// -- Hide on F10 menu + empty the section (FEAT-CRATE-SECTION-VISIBILITY ticket 02) --
+// A section stays in the catalogue either way: hiding only leaves it out of the pilots' Request
+// Equipment menu (hiddenCrateSections), emptying removes its crates and keeps the section.
+
+function renderSections(hidden: string[] = []) {
+  const onchange = vi.fn()
+  const onhiddenchange = vi.fn()
+  const crates = {
+    Support: [
+      { desc: 'Ammo', unit: 'Ural-375', weight: 1001.01, cratesRequired: 1 },
+      { desc: 'Fuel', unit: 'M978 HEMTT Tanker', weight: 1001.02, cratesRequired: 1 },
+    ],
+    Drone: [{ desc: 'Predator', unit: 'RQ-1A Predator', weight: 1002.01, cratesRequired: 1 }],
+  }
+  render(CratesEditor, { crates, fields: {}, hidden, onchange, onhiddenchange })
+  return { onchange, onhiddenchange }
+}
+
+const hideBox = (section: string) => screen.getByRole('checkbox', { name: `Hide ${section} on F10 menu` }) as HTMLInputElement
+
+test('each section offers a Hide on F10 menu box reflecting the loaded list', () => {
+  renderSections(['Drone'])
+  expect(hideBox('Drone').checked).toBe(true)
+  expect(hideBox('Support').checked).toBe(false)
+})
+
+test('ticking the box adds the section to the hidden list, unticking removes it', async () => {
+  const { onhiddenchange, onchange } = renderSections(['Drone'])
+  await fireEvent.click(hideBox('Support'))
+  expect(onhiddenchange.mock.lastCall![0]).toEqual(['Drone', 'Support'])
+  await fireEvent.click(hideBox('Drone'))
+  expect(onhiddenchange.mock.lastCall![0]).toEqual(['Support'])
+  // Hiding never touches the crates themselves.
+  expect(onchange).not.toHaveBeenCalled()
+})
+
+test('emptying a section asks once, naming it and its crate count, then keeps it empty', async () => {
+  const confirmSpy = vi.fn((_message?: string) => true)
+  vi.stubGlobal('confirm', confirmSpy)
+  const { onchange } = renderSections()
+  await fireEvent.click(screen.getByRole('button', { name: 'Remove every crate of Support' }))
+  expect(confirmSpy).toHaveBeenCalledTimes(1)
+  expect(confirmSpy.mock.calls[0][0]).toBe('The 2 crates of section Support will be removed. The section stays, empty.')
+  const value = onchange.mock.lastCall![0] as Record<string, unknown[]>
+  expect(value.Support).toEqual([])
+  expect(value.Drone).toHaveLength(1)
+  // The section is still there, with its add button and without an empty-section control.
+  expect(screen.getByText('Support')).toBeInTheDocument()
+  expect(screen.getAllByText('+ Add crate')).toHaveLength(2)
+  expect(screen.queryByRole('button', { name: 'Remove every crate of Support' })).toBeNull()
+  vi.unstubAllGlobals()
+})
+
+test('cancelling the confirmation keeps every crate', async () => {
+  vi.stubGlobal('confirm', vi.fn(() => false))
+  const { onchange } = renderSections()
+  await fireEvent.click(screen.getByRole('button', { name: 'Remove every crate of Drone' }))
+  expect(onchange).not.toHaveBeenCalled()
+  expect(screen.getByDisplayValue('Predator')).toBeInTheDocument()
+  vi.unstubAllGlobals()
+})

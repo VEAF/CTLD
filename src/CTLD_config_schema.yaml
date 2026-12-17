@@ -9,7 +9,8 @@
 #                 (`sound` = the default/custom beacon-sound picker). Declared here rather than
 #                 keyed off setting names inside a component, per FEAT-EDITOR-COVERAGE.
 #   hidden:       true = written by the tool beside another setting, never listed as a setting
-#                 of its own (the *OriginalName labels — see ADR 0012)
+#                 of its own (the *OriginalName labels — see ADR 0012; hiddenCrateSections, ticked
+#                 on each section of the crate catalogue editor)
 #   label:        { en, fr } short display name, shown instead of the raw config key
 #   unit:         unit symbol shown next to a numeric value ("m", "s", "min", "m/s", "kg").
 #                 Not translated — symbols are language-independent. Each one was traced to
@@ -139,7 +140,7 @@ enableAllCrates:
     fr: Affiche les entrées raccourci « All crates » dans les menus Request Equipment. Mettre à false pour ne conserver que les entrées de crate individuelles
 hiddenCrateSections:
   group: crates
-  standard: true
+  hidden: true
   label: {en: Crate sections hidden from the F10 menu, fr: Sections de caisses masquées du menu F10}
   description:
     en: 'Names of crate catalogue sections left out of the pilots'' Request Equipment menu (tick "Hide on F10 menu" on a section in ctld-tools). The crates of a hidden section stay valid everywhere else (unpacking, AA systems, scripts). A section with nothing a pilot can request is never shown. Example — [SAM mid range, SAM long range].'

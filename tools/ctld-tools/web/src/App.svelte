@@ -695,7 +695,9 @@
                     crates={snapshot.values.spawnableCrates as Record<string, Record<string, unknown>[]>}
                     fields={schema?.tableFields?.spawnableCrates ?? {}}
                     {spawnAsByType}
+                    hidden={(snapshot.values.hiddenCrateSections as string[] | undefined) ?? []}
                     onchange={(v) => saveData('spawnableCrates', v)}
+                    onhiddenchange={(v) => saveData('hiddenCrateSections', v)}
                   />
                 {:else if key === 'loadableGroups'}
                   <RecordListEditor
