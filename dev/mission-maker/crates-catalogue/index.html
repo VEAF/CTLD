@@ -1121,6 +1121,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#hiding-a-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hiding a section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#crate-system-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2210,6 +2221,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#hiding-a-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hiding a section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#crate-system-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2513,6 +2535,28 @@ aircraft. A model without <code>size</code> gets no row: its crates keep the old
 </tr>
 </tbody>
 </table>
+<h3 id="hiding-a-section">Hiding a section<a class="headerlink" href="#hiding-a-section" title="Permanent link">&para;</a></h3>
+<p>A mission that offers only a few vehicles does not need every section in the pilots' Request
+Equipment menu. List the sections to leave out in <code>hiddenCrateSections</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">mm_facing</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">hiddenCrateSections</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SAM mid range</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SAM long range</span>
+</code></pre></div>
+<p>In <code>ctld-tools</code>, tick <strong>Hide on F10 menu</strong> next to the section's title instead; the tool writes the
+list for you.</p>
+<ul>
+<li>Hiding only removes the section's submenu from Request Equipment. Its crates stay valid everywhere
+  else: unpacking, AA systems, scripts, crates preloaded by a mission. The <strong>Request JTAC Equipment</strong>
+  menu does not change; it follows <code>JTAC_dropEnabled</code>.</li>
+<li>A section with nothing the pilot can request is never shown, hidden or not: an empty section, one
+  holding only the other coalition's crates, or one holding only JTAC crates while JTAC drops are off.</li>
+<li>A name that matches no section is ignored, with one line in <code>dcs.log</code>.</li>
+</ul>
+<p>To remove the crates themselves, use the red cross next to a section's title in <code>ctld-tools</code>: after
+one confirmation it removes every crate of the section. The section stays, empty, with its
+<strong>+ Add crate</strong> button. Emptying a <code>SAM</code> section makes its AA systems impossible to request, as
+removing any crate does.</p>
 <h3 id="crate-system-settings">Crate system settings<a class="headerlink" href="#crate-system-settings" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2532,6 +2576,11 @@ aircraft. A model without <code>size</code> gets no row: its crates keep the old
 <td><code>enableAllCrates</code></td>
 <td><code>true</code></td>
 <td>Generate the "All crates" shortcut entries.</td>
+</tr>
+<tr>
+<td><code>hiddenCrateSections</code></td>
+<td><code>[]</code></td>
+<td>Sections left out of the Request Equipment menu (see <a href="#hiding-a-section">above</a>).</td>
 </tr>
 <tr>
 <td><code>maximumDistanceLogistic</code></td>

@@ -2516,7 +2516,15 @@ player's <code>capabilitiesByType[typeName].cratesEnabled</code>. The dynamic su
 <ul>
 <li><code>refreshRequestEquipmentSection</code> renders each category's <code>singleCrates</code> (each immediately followed
   by its <code>singleTypeSet</code> when visible) then its <code>mixedSets</code>, with per-player coalition/JTAC filtering
-  and a stable order counter.</li>
+  and a stable order counter. A category gets a submenu only when it is not in <code>hiddenCrateSections</code>
+  and offers this player at least one entry (an empty category, one holding only the other
+  coalition's crates, or only JTAC crates while <code>JTAC_dropEnabled</code> is off, gets none). The hidden set,
+  <code>self._hiddenSections</code>, is built by <code>_processSpawnableCrates</code> and read by this menu only: hidden
+  crates stay in <code>_weightIndex</code>, so unpacking, AA systems and scripts still resolve them. A hidden
+  name that matches no category is logged once (<code>WARNING</code>) and ignored. ctld-tools writes the list
+  from its section boxes only, and the CI test <code>test_every_hidden_crate_section_exists_in_the_catalogue</code>
+  fails when the shipped list names a section the catalogue no longer has — a change that renames or
+  removes a section must fix the list.</li>
 <li><code>refreshLoadCrateSection</code> groups crates within 50 m by descriptor type with a count; loading picks
   the nearest matching crate and enforces the transport's <code>maxCratesOnboard</code>.</li>
 <li><code>refreshUnpackSection</code> lists assembleable sets (count ≥ <code>cratesRequired</code>) within 300 m, delegating

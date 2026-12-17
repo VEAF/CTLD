@@ -1121,6 +1121,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#hiding-a-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Masquer une section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#crate-system-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2210,6 +2221,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#hiding-a-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Masquer une section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#crate-system-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2516,6 +2538,29 @@ côté d'un appareil à cargo natif. Un modèle sans <code>size</code> n'a pas d
 </tr>
 </tbody>
 </table>
+<h3 id="hiding-a-section">Masquer une section<a class="headerlink" href="#hiding-a-section" title="Permanent link">&para;</a></h3>
+<p>Une mission qui n'offre que quelques véhicules n'a pas besoin de toutes les sections dans le menu
+Request Equipment des pilotes. Listez les sections à retirer dans <code>hiddenCrateSections</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="nt">mm_facing</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">hiddenCrateSections</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SAM mid range</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SAM long range</span>
+</code></pre></div>
+<p>Dans <code>ctld-tools</code>, cochez plutôt <strong>Masquer du menu F10</strong> à côté du titre de la section ; l'outil écrit
+la liste pour vous.</p>
+<ul>
+<li>Masquer retire seulement le sous-menu de la section de Request Equipment. Ses caisses restent
+  valables partout ailleurs : déballage, systèmes AA, scripts, caisses préchargées par une mission. Le
+  menu <strong>Request JTAC Equipment</strong> ne change pas ; il suit <code>JTAC_dropEnabled</code>.</li>
+<li>Une section sans rien que le pilote puisse demander n'est jamais affichée, masquée ou non : une
+  section vide, une section qui ne contient que des caisses de l'autre coalition, ou une section qui ne
+  contient que des caisses JTAC quand les largages JTAC sont désactivés.</li>
+<li>Un nom qui ne correspond à aucune section est ignoré, avec une ligne dans <code>dcs.log</code>.</li>
+</ul>
+<p>Pour retirer les caisses elles-mêmes, utilisez la croix rouge à côté du titre d'une section dans
+<code>ctld-tools</code> : après une confirmation, elle retire toutes les caisses de la section. La section reste,
+vide, avec son bouton <strong>+ Ajouter une caisse</strong>. Vider une section <code>SAM</code> rend ses systèmes AA impossibles
+à demander, comme le fait le retrait de n'importe quelle caisse.</p>
 <h3 id="crate-system-settings">Réglages du système de crates<a class="headerlink" href="#crate-system-settings" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2535,6 +2580,11 @@ côté d'un appareil à cargo natif. Un modèle sans <code>size</code> n'a pas d
 <td><code>enableAllCrates</code></td>
 <td><code>true</code></td>
 <td>Génère les entrées de raccourci « All crates ».</td>
+</tr>
+<tr>
+<td><code>hiddenCrateSections</code></td>
+<td><code>[]</code></td>
+<td>Sections retirées du menu Request Equipment (voir <a href="#hiding-a-section">plus haut</a>).</td>
 </tr>
 <tr>
 <td><code>maximumDistanceLogistic</code></td>

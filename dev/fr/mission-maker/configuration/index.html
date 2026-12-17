@@ -2794,6 +2794,11 @@ un instantané produit par l'outil est donc toujours complet.</p>
 <td>Affiche les entrées raccourci « All crates » dans les menus Request Equipment. Mettre à <code>false</code> pour ne conserver que les entrées de crate individuelles</td>
 </tr>
 <tr>
+<td><code>hiddenCrateSections</code></td>
+<td><code>[]</code></td>
+<td>Sections du catalogue de caisses absentes du menu Request Equipment des pilotes, par exemple <code>[SAM mid range, SAM long range]</code>. Se coche dans ctld-tools avec <strong>Masquer du menu F10</strong> sur chaque section. Les caisses d'une section masquée restent valables partout ailleurs (déballage, systèmes AA, scripts). Un nom qui ne correspond à aucune section est ignoré, avec une ligne dans <code>dcs.log</code> — voir <a href="../crates-catalogue/#hiding-a-section">Masquer une section</a></td>
+</tr>
+<tr>
 <td><code>slingLoad</code></td>
 <td><code>false</code></td>
 <td>Utilise la physique sling-load de DCS au lieu du système virtuel de hover</td>

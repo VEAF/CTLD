@@ -2788,6 +2788,11 @@ snapshot produced by the tool is always complete.</p>
 <td>Show the "All crates" shortcut entries in the Request Equipment menus. Set <code>false</code> to keep only individual crate entries</td>
 </tr>
 <tr>
+<td><code>hiddenCrateSections</code></td>
+<td><code>[]</code></td>
+<td>Crate catalogue sections left out of the pilots' Request Equipment menu, e.g. <code>[SAM mid range, SAM long range]</code>. Ticked in ctld-tools with <strong>Hide on F10 menu</strong> on each section. The crates of a hidden section stay valid everywhere else (unpacking, AA systems, scripts). A name that matches no section is ignored, with one line in <code>dcs.log</code> — see <a href="../crates-catalogue/#hiding-a-section">Hiding a section</a></td>
+</tr>
+<tr>
 <td><code>slingLoad</code></td>
 <td><code>false</code></td>
 <td>Use DCS sling-load physics instead of the virtual hover system</td>
