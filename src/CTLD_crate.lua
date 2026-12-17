@@ -548,6 +548,19 @@ function CTLDCrateManager:_processSpawnableCrates()
         }
     end
 
+    -- FEAT-CRATE-SECTION-VISIBILITY: the crate sections kept out of the Request Equipment menu. Only the menu
+    -- reads this set; the crates stay in _weightIndex, so unpacking, AA systems and scripts still find them.
+    -- ctld-tools cannot create, rename or remove a section and a CI guard checks the shipped list, so a name
+    -- matching no section only comes from a hand-written configuration: ignored, logged once here.
+    self._hiddenSections = {}
+    for _, name in ipairs(ctld.gs("hiddenCrateSections") or {}) do
+        if spawnableCrates[name] ~= nil then
+            self._hiddenSections[name] = true
+        else
+            ctld.utils.log("WARNING", "hiddenCrateSections: '%s' is not a crate section, ignored", tostring(name))
+        end
+    end
+
     -- One message, not one per crate.
     if #staleSpecificParams > 0 and ctld.startupReport then
         table.sort(staleSpecificParams)
@@ -3219,10 +3232,33 @@ function CTLDCrateManager:refreshRequestEquipmentSection(playerObj)
         end
     end
 
+    -- FEAT-CRATE-SECTION-VISIBILITY: a section gets a submenu only when it is not hidden and offers this player
+    -- at least one entry (an empty section, the other coalition's crates only, or JTAC crates only while JTAC
+    -- drops are off would otherwise give an empty submenu).
+    local hiddenSections = self._hiddenSections or {}
+    local function offered(c)
+        return ((c.side == nil) or (c.side == playerObj.coalition)) and (not _crateIsJTAC(c) or jtacOk)
+    end
+    local function sectionOffersSomething(data)
+        for _, entry in ipairs(data.singleCrates) do
+            if offered(entry.singleCrate) then return true end
+        end
+        if showSets then
+            for _, ms in ipairs(data.mixedSets) do
+                if offered(ms) then return true end
+            end
+        end
+        return false
+    end
+    local shownSections = {}
+    for category, data in pairs(processed) do
+        if not hiddenSections[category] and sectionOffersSomething(data) then shownSections[category] = data end
+    end
+
     for _, lgz in ipairs(lgZones) do
         local lgzName = lgz:registryKey()   -- label and callback key: the full name, never the short one
         menu:addSubMenu({ root, spawnSub }, lgzName)
-        for category, data in pairs(processed) do
+        for category, data in pairs(shownSections) do
             menu:addSubMenu({ root, spawnSub, lgzName }, category)
             local crateOrder = 0
 

@@ -8,6 +8,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added — hide crate sections from the Request Equipment menu (FEAT-CRATE-SECTION-VISIBILITY, #380)
+
+- Requested in issue #380: a single-player mission offering one or two vehicles still showed every crate section (SAM short, mid and long range, Drone…) in the pilots' Request Equipment menu. The new catalogue setting `hiddenCrateSections` (catalogue 2.8.0, empty by default) lists the sections left out of that menu. The crates of a hidden section stay valid everywhere else: unpacking, AA systems, scripts, preloaded crates. The Request JTAC Equipment menu is unchanged. A name that matches no section is ignored, with one line in `dcs.log`.
+
+### Changed — a crate section with nothing to request is no longer shown (FEAT-CRATE-SECTION-VISIBILITY)
+
+- The Request Equipment menu used to show every section of the crate catalogue, even one that offered the pilot nothing: an empty section, one holding only the other coalition's crates, or one holding only JTAC crates while JTAC drops are off (`JTAC_dropEnabled`). Those empty submenus are gone.
+
 ### Added — each troop template chooses what its dropped group does (FEAT-TROOP-DROP-ORDER)
 
 - A troop template (`loadableGroups` entry) takes a `dropOrder`: `zoneThenEnemyThenWander` (the default, today's behaviour: the waypoint zone it lands in, else the nearest enemy within `maximumSearchDistance`, else a random walk within `maximumMoveDistance`), `zoneOnly` (the nearest waypoint zone of its side, wherever it lands) or `enemyOnly` (the nearest enemy within `maximumSearchDistance`). With nothing that fits, the group stays where it was dropped. A template without it behaves as before.

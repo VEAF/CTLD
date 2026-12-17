@@ -137,6 +137,13 @@ enableAllCrates:
   description:
     en: Show the "All crates" shortcut entries in the Request Equipment menus. Set false to keep only individual crate entries
     fr: Affiche les entrées raccourci « All crates » dans les menus Request Equipment. Mettre à false pour ne conserver que les entrées de crate individuelles
+hiddenCrateSections:
+  group: crates
+  standard: true
+  label: {en: Crate sections hidden from the F10 menu, fr: Sections de caisses masquées du menu F10}
+  description:
+    en: 'Names of crate catalogue sections left out of the pilots'' Request Equipment menu (tick "Hide on F10 menu" on a section in ctld-tools). The crates of a hidden section stay valid everywhere else (unpacking, AA systems, scripts). A section with nothing a pilot can request is never shown. Example — [SAM mid range, SAM long range].'
+    fr: 'Noms des sections du catalogue de caisses absentes du menu Request Equipment des pilotes (cocher « Masquer du menu F10 » sur une section dans ctld-tools). Les caisses d''une section masquée restent valables partout ailleurs (déballage, systèmes AA, scripts). Une section sans rien de commandable par un pilote n''est jamais affichée. Exemple — [SAM mid range, SAM long range].'
 loadCrateFromMenu:
   group: crates
   standard: true

@@ -126,6 +126,11 @@ describe("CTLDConfig", function()
             assert.equals("Excellent", cfg:getSetting("troopSkill"))
         end)
 
+        -- FEAT-CRATE-SECTION-VISIBILITY: nothing hidden by default, so the menu is unchanged.
+        it("hiddenCrateSections defaults to an empty list", function()
+            assert.same({}, cfg:getSetting("hiddenCrateSections"))
+        end)
+
         it("JTAC_maxDistance defaults to 10000", function()
             assert.equals(10000, cfg:getSetting("JTAC_maxDistance"))
         end)

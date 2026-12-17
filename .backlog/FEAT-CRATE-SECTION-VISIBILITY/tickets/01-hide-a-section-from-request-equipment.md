@@ -1,6 +1,6 @@
 # 01 — Hide a crate section from the F10 Request Equipment menu
 
-Status: ready · AFK · Blocked by: none · Stories: 1–8, 25–27
+Status: done · AFK · Blocked by: none · Stories: 1–8, 25–27
 
 ## What to build
 
@@ -17,18 +17,25 @@ every name in the shipped catalogue's list is a section of its crate catalogue.
 
 ## Acceptance criteria
 
-- [ ] busted first, red for the right reason, on the F10 entries CTLD builds for a player (prior art: the existing
+- [x] busted first, red for the right reason, on the F10 entries CTLD builds for a player (prior art: the existing
   Request Equipment menu specs):
-  - [ ] a hidden section has no submenu, the other sections are unchanged;
-  - [ ] an empty section, a section with only the other coalition's crates, a JTAC-only section with JTAC drops off:
+  - [x] a hidden section has no submenu, the other sections are unchanged;
+  - [x] an empty section, a section with only the other coalition's crates, a JTAC-only section with JTAC drops off:
     no submenu;
-  - [ ] an unknown hidden name: ignored, logged once;
-  - [ ] no setting: the same sections as today (minus empty submenus);
-  - [ ] a hidden section's crate is still found by its weight.
-- [ ] Catalogue: `hiddenCrateSections: []` in the default catalogue; `configVersion` 2.7.0 → 2.8.0;
+  - [x] an unknown hidden name: ignored, logged once;
+  - [x] no setting: the same sections as today (minus empty submenus);
+  - [x] a hidden section's crate is still found by its weight.
+- [x] Catalogue: `hiddenCrateSections: []` in the default catalogue; `configVersion` 2.7.0 → 2.8.0;
   `tests/ci/data/catalogue_shapes/2.8.0.json` (ctld-tools `shape`); schema entry (group, description EN + FR).
-- [ ] CI guard: every name in the shipped catalogue's `hiddenCrateSections` is a section of its `spawnableCrates`.
-- [ ] CHANGELOG `[Unreleased]`: **Added** (`hiddenCrateSections`), **Changed** (empty Request Equipment submenus no
+- [x] CI guard: every name in the shipped catalogue's `hiddenCrateSections` is a section of its `spawnableCrates`.
+- [x] CHANGELOG `[Unreleased]`: **Added** (`hiddenCrateSections`), **Changed** (empty Request Equipment submenus no
   longer shown).
-- [ ] Rebuild (`merge_CTLD.ps1`), `busted tests/ci/` (both file orders), luacheck clean on the changed files; ctld-tools
+- [x] Rebuild (`merge_CTLD.ps1`), `busted tests/ci/` (both file orders), luacheck clean on the changed files; ctld-tools
   pytest, `ruff check` + `ruff format --check` clean.
+
+## Result (2026-12-17)
+
+- busted: 2221 passing, in forward and reverse file order; the new spec (7 tests) was red first for the right reasons
+  (hidden and empty sections shown, unknown name not logged).
+- ctld-tools: 496 passed; ruff check and ruff format --check clean. The CI guard lives in `test_catalogue_truth.py`.
+- luacheck `src/CTLD_crate.lua`: 0 warnings. Build OK, no BOM.
