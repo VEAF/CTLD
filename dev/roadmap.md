@@ -197,3 +197,11 @@ CTLD's own order is given 2 s after the landing: a script that routes the group 
 
 Context: [VEAF/CTLD_plugins#30](https://github.com/VEAF/CTLD_plugins/issues/30). A packed Metal FARP leaves its pad.
 Idea: give the `FG_small_Helipad` model an argument that hides it, and set that argument when the pad is packed.
+
+## Crate sections — hide or show a section from a mission script
+
+Noted on 2026-12-17 with FEAT-CRATE-SECTION-VISIBILITY (GitHub issue #380), which hides crate sections from the
+Request Equipment menu through the catalogue setting `hiddenCrateSections`, fixed for the whole mission. A mission
+script could want to open a section later (a SAM section unlocked by an objective, a drone section after a briefing).
+To scope: the function (by section name, per coalition or for both), the refresh of the Request Equipment menu of
+every grounded transport, and whether the state survives a mission restart (today the setting is read once, at start).

@@ -85,12 +85,41 @@ côté d'un appareil à cargo natif. Un modèle sans `size` n'a pas de rangée :
 | `SAM long range` | Crates de systèmes AA *auto-injectés* : Patriot (BLUE), S-300 (RED) |
 | `Drone` | MQ-9 Reaper JTAC (BLUE), RQ-1A Predator JTAC (RED) |
 
+### Masquer une section { #hiding-a-section }
+
+Une mission qui n'offre que quelques véhicules n'a pas besoin de toutes les sections dans le menu
+Request Equipment des pilotes. Listez les sections à retirer dans `hiddenCrateSections` :
+
+```yaml
+mm_facing:
+  hiddenCrateSections:
+  - SAM mid range
+  - SAM long range
+```
+
+Dans `ctld-tools`, cochez plutôt **Masquer du menu F10** à côté du titre de la section ; l'outil écrit
+la liste pour vous.
+
+- Masquer retire seulement le sous-menu de la section de Request Equipment. Ses caisses restent
+  valables partout ailleurs : déballage, systèmes AA, scripts, caisses préchargées par une mission. Le
+  menu **Request JTAC Equipment** ne change pas ; il suit `JTAC_dropEnabled`.
+- Une section sans rien que le pilote puisse demander n'est jamais affichée, masquée ou non : une
+  section vide, une section qui ne contient que des caisses de l'autre coalition, ou une section qui ne
+  contient que des caisses JTAC quand les largages JTAC sont désactivés.
+- Un nom qui ne correspond à aucune section est ignoré, avec une ligne dans `dcs.log`.
+
+Pour retirer les caisses elles-mêmes, utilisez la croix rouge à côté du titre d'une section dans
+`ctld-tools` : après une confirmation, elle retire toutes les caisses de la section. La section reste,
+vide, avec son bouton **+ Ajouter une caisse**. Vider une section `SAM` rend ses systèmes AA impossibles
+à demander, comme le fait le retrait de n'importe quelle caisse.
+
 ### Réglages du système de crates { #crate-system-settings }
 
 | Paramètre | Défaut | Description |
 |---|---|---|
 | `enableCrates` | `true` | Interrupteur maître du système de crates. |
 | `enableAllCrates` | `true` | Génère les entrées de raccourci « All crates ». |
+| `hiddenCrateSections` | `[]` | Sections retirées du menu Request Equipment (voir [plus haut](#hiding-a-section)). |
 | `maximumDistanceLogistic` | `200` | Distance max (m) à une unité de logistique pour spawn/chargement. |
 | `loadCrateFromMenu` | `true` | Autorise le chargement d'un crate depuis le menu F10 (en plus du ramassage en hover). |
 | `enableHoverSlingload` | `true` | Autorise le ramassage de crate en hover. |

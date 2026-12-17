@@ -1,6 +1,6 @@
 # 05 — Document the lot
 
-Status: ready · AFK · Blocked by: 01, 02, 03, 04 · Stories: 22, 27, 28
+Status: done · AFK · Blocked by: 01, 02, 03, 04 · Stories: 22, 27, 28
 
 ## What to build
 
@@ -17,6 +17,15 @@ EN + FR for every published page:
 
 ## Acceptance criteria
 
-- [ ] Pages above updated, EN and FR say the same thing, no FR/EN mixing within a sentence.
-- [ ] `mkdocs build --strict` clean.
-- [ ] CHANGELOG `[Unreleased]` **Fixed**: the README donation link.
+- [x] Pages above updated, EN and FR say the same thing, no FR/EN mixing within a sentence.
+- [x] `mkdocs build --strict` clean.
+- [x] CHANGELOG `[Unreleased]` **Fixed**: the README donation link.
+
+## Result (2026-12-17)
+
+- Pages updated, EN and FR: mission-maker crate catalogue (new "Hiding a section" part and settings row),
+  configuration settings table, ctld-tools page (folding, crate sections, aircraft list, mod aircraft); pilot crates
+  page (Request Equipment shows only the sections available); developer crates subsystem page (menu skip rules, hidden
+  set, CI guard). `tools/dcs-data/README.md` names the new pin and the second generated file.
+- README donation link, roadmap entry for a runtime hide or show function, CHANGELOG Fixed line.
+- `mkdocs build --strict`: clean.

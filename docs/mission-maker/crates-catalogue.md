@@ -82,12 +82,40 @@ aircraft. A model without `size` gets no row: its crates keep the older rule, sp
 | `SAM long range` | *Auto-injected* AA system crates: Patriot (BLUE), S-300 (RED) |
 | `Drone` | MQ-9 Reaper JTAC (BLUE), RQ-1A Predator JTAC (RED) |
 
+### Hiding a section { #hiding-a-section }
+
+A mission that offers only a few vehicles does not need every section in the pilots' Request
+Equipment menu. List the sections to leave out in `hiddenCrateSections`:
+
+```yaml
+mm_facing:
+  hiddenCrateSections:
+  - SAM mid range
+  - SAM long range
+```
+
+In `ctld-tools`, tick **Hide on F10 menu** next to the section's title instead; the tool writes the
+list for you.
+
+- Hiding only removes the section's submenu from Request Equipment. Its crates stay valid everywhere
+  else: unpacking, AA systems, scripts, crates preloaded by a mission. The **Request JTAC Equipment**
+  menu does not change; it follows `JTAC_dropEnabled`.
+- A section with nothing the pilot can request is never shown, hidden or not: an empty section, one
+  holding only the other coalition's crates, or one holding only JTAC crates while JTAC drops are off.
+- A name that matches no section is ignored, with one line in `dcs.log`.
+
+To remove the crates themselves, use the red cross next to a section's title in `ctld-tools`: after
+one confirmation it removes every crate of the section. The section stays, empty, with its
+**+ Add crate** button. Emptying a `SAM` section makes its AA systems impossible to request, as
+removing any crate does.
+
 ### Crate system settings
 
 | Parameter | Default | Description |
 |---|---|---|
 | `enableCrates` | `true` | Master switch for the crate system. |
 | `enableAllCrates` | `true` | Generate the "All crates" shortcut entries. |
+| `hiddenCrateSections` | `[]` | Sections left out of the Request Equipment menu (see [above](#hiding-a-section)). |
 | `maximumDistanceLogistic` | `200` | Max distance (m) from a logistics unit to spawn/load. |
 | `loadCrateFromMenu` | `true` | Allow loading a crate from the F10 menu (in addition to hover pickup). |
 | `enableHoverSlingload` | `true` | Allow hover-based crate pickup. |

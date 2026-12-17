@@ -261,7 +261,17 @@ dynamiques sont reconstruits à la demande :
 
 - `refreshRequestEquipmentSection` rend les `singleCrates` de chaque catégorie (chacune suivie
   immédiatement de son `singleTypeSet` lorsqu'il est visible) puis ses `mixedSets`, avec un
-  filtrage coalition/JTAC par joueur et un compteur d'ordre stable.
+  filtrage coalition/JTAC par joueur et un compteur d'ordre stable. Une catégorie n'obtient un
+  sous-menu que si elle n'est pas dans `hiddenCrateSections` et offre au moins une entrée à ce joueur
+  (une catégorie vide, ou qui ne contient que des caisses de l'autre coalition, ou que des caisses JTAC
+  quand `JTAC_dropEnabled` est désactivé, n'en a pas). L'ensemble masqué, `self._hiddenSections`, est
+  construit par `_processSpawnableCrates` et lu par ce menu seulement : les caisses masquées restent
+  dans `_weightIndex`, donc le déballage, les systèmes AA et les scripts les retrouvent. Un nom masqué
+  qui ne correspond à aucune catégorie est journalisé une fois (`WARNING`) et ignoré. ctld-tools écrit
+  la liste depuis ses cases de section seulement, et le test CI
+  `test_every_hidden_crate_section_exists_in_the_catalogue` échoue quand la liste livrée nomme une
+  section que le catalogue n'a plus : un changement qui renomme ou retire une section doit corriger la
+  liste.
 - `refreshLoadCrateSection` regroupe les crates situées à moins de 50 m par type de descripteur
   avec un compte ; le load choisit la crate correspondante la plus proche et applique le
   `maxCratesOnboard` du transport.

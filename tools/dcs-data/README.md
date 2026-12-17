@@ -3,7 +3,10 @@
 `gen_dcs_types.py` produces `tests/data/dcs_types.lua`: the set of known stock DCS
 type names (units + statics + heliports), extracted from
 [`Quaggles/dcs-lua-datamine`](https://github.com/Quaggles/dcs-lua-datamine) pinned at
-`DATAMINE_REF`.
+`DATAMINE_REF` — currently `583a4df` (2026-12-09, DCS 2.9.33.31054, 1175 types). The same run writes
+`tools/ctld-tools/ctld_tools/data/dcs_types.json`, each type mapped to its datamine category; ctld-tools
+uses it to validate a configuration, to resolve `spawnAs: AIR`, and to offer only planes and helicopters
+when an aircraft type is added.
 
 - **Not shipped**: `tests/data/dcs_types.lua` is used only by the offline config linter
   (`tests/ci/unit/config_types_lint_spec.lua`); it is never added to
@@ -18,8 +21,9 @@ type names (units + statics + heliports), extracted from
 python tools/dcs-data/gen_dcs_types.py   # from repo root
 ```
 
-To pick up a newer DCS dump: bump `DATAMINE_REF` in `gen_dcs_types.py`, re-run, commit the
-regenerated `tests/data/dcs_types.lua`.
+To pick up a newer DCS dump: bump `DATAMINE_REF` in `gen_dcs_types.py`, re-run, commit both
+regenerated files. If a type the shipped catalogue uses disappears or changes category, fix the
+catalogue in the same change. The clone needs `git sparse-checkout` (git 2.25 or later).
 
 ## Crate spawn distances (`derive_crate_spawn.py`)
 
