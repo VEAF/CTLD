@@ -76,7 +76,10 @@ beforeEach(() => {
       )
     }
     if (url.endsWith('/api/defaults')) return Promise.resolve(jsonResponse(DEFAULTS))
-    if (url.endsWith('/api/dcs-types')) return Promise.resolve(jsonResponse({ types: ['Ka-50', 'UH-1H'] }))
+    if (url.endsWith('/api/dcs-types'))
+      return Promise.resolve(
+        jsonResponse({ types: ['BMP-2', 'Ka-50', 'UH-1H'], spawnAs: { 'BMP-2': 'GROUND', 'Ka-50': 'HELICOPTER', 'UH-1H': 'HELICOPTER' } }),
+      )
     if (url.endsWith('/api/catalog/load-default')) return Promise.resolve(jsonResponse(SNAP))
     if (url.endsWith('/api/catalog/load')) return Promise.resolve(jsonResponse(SNAP))
     if (url.endsWith('/api/catalog/save')) return Promise.resolve(jsonResponse({ saved: '/out.yaml' }))
@@ -592,4 +595,11 @@ test('a Mission data panel folds to its title line, keeps its label and raw key,
   expect(puts).toHaveLength(0)
   unmount()
   localStorage.removeItem('ctld-tools.folded')
+})
+
+test('the aircraft type list holds aircraft only, the shared DCS type list keeps every type', async () => {
+  const { container } = render(App)
+  const options = (id: string) => [...container.querySelectorAll(`datalist#${id} option`)].map((o) => o.getAttribute('value'))
+  await waitFor(() => expect(options('dcs-types')).toEqual(['BMP-2', 'Ka-50', 'UH-1H']))
+  expect(options('dcs-aircraft')).toEqual(['Ka-50', 'UH-1H'])
 })

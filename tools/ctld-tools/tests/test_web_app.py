@@ -266,6 +266,20 @@ def test_dcs_types_endpoint():
     assert body["types"] == sorted(body["types"])  # sorted for the picker
 
 
+def test_dcs_types_endpoint_tells_aircraft_from_the_rest():
+    """FEAT-CRATE-SECTION-VISIBILITY: the aircraft picker offers only planes and helicopters, read
+    from `spawnAs`; every other type stays in `types` for the other DCS-type fields."""
+    from ctld_tools.datamine import type_category
+
+    body = client.get("/api/dcs-types").json()
+    aircraft = {name for name, how in body["spawnAs"].items() if how in ("AIRPLANE", "HELICOPTER")}
+    assert aircraft == {name for name in body["types"] if type_category(name) in ("Planes", "Helicopters")}
+    assert body["spawnAs"]["UH-1H"] == "HELICOPTER"
+    assert body["spawnAs"]["FA-18C_hornet"] == "AIRPLANE"
+    assert body["spawnAs"]["BMP-2"] == "GROUND"
+    assert "BMP-2" in body["types"] and "BMP-2" not in aircraft
+
+
 def test_load_text_then_get_catalog():
     snap = _load().json()
     assert snap["values"]["numberOfTroops"] == 10

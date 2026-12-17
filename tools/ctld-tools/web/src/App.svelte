@@ -54,7 +54,7 @@
   import { settingLabel } from './lib/labels'
   import { classify, coerce, isChanged, settingKeys, type EditorType, type Family } from './lib/model'
   import { searchSettings } from './lib/search'
-  import { DCS_TYPES_LIST, TROOP_FIELDS, withTips } from './lib/tables'
+  import { aircraftTypes, DCS_AIRCRAFT_LIST, DCS_TYPES_LIST, TROOP_FIELDS, withTips } from './lib/tables'
 
   const LANG_NAMES: Record<string, string> = { en: 'English', fr: 'Français' }
 
@@ -524,6 +524,10 @@
      works everywhere and not only on the Aircraft family where the list used to live. -->
 <datalist id={DCS_TYPES_LIST}>
   {#each dcsTypes as dcsType (dcsType)}<option value={dcsType}></option>{/each}
+</datalist>
+<!-- The aircraft types only, for the "add an aircraft type" picker (FEAT-CRATE-SECTION-VISIBILITY). -->
+<datalist id={DCS_AIRCRAFT_LIST}>
+  {#each aircraftTypes(dcsTypes, spawnAsByType) as dcsType (dcsType)}<option value={dcsType}></option>{/each}
 </datalist>
 
 <div class="flow">
