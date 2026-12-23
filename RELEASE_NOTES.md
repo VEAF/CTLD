@@ -1,4 +1,4 @@
-# CTLD 2.2.2
+# CTLD 2.3.0
 
 ## Installation
 
@@ -9,28 +9,29 @@
 **Windows blocks it on the first run?** The tool is not code-signed, so SmartScreen stops it: click **More info** → **Run anyway**.
 If the file came through a browser you may also need right-click → **Properties** → tick **Unblock** → **OK**.
 
-Prefer doing it by hand? The files are attached to this release too — see the [documentation](https://veaf.github.io/CTLD/2.2.2/mission-maker/).
+Prefer doing it by hand? The files are attached to this release too — see the [documentation](https://veaf.github.io/CTLD/2.3.0/mission-maker/).
 
 ---
 
-CTLD 2.2.2 fixes the troop menu, the way a scene's objects face, and the names of parachuted troops.
-Nothing changes in your configuration: install this release over 2.2.1.
+CTLD 2.3.0 gives Mission Makers more control over the crate menu and over the mission order of troops after landing, and fixes a server freeze.
+Nothing breaks in your configuration: install this release over 2.2.2.
 
 ## What changes in game
 
-- **The troop menu follows the troop zones under a helicopter already on the ground.** The pilot who built a FOB and stayed landed in it had no « Load from » entry until they took off and landed again. And when a mission gave an airfield's troop zone to the other side, a helicopter already on the ground kept the old menu. The menu is now rebuilt as soon as a troop zone appears, goes, is turned off or on. A FARP's troop zone gets the same refresh.
-- **The objects of a scene face the way their layout says.** The tents, crates and other objects of a FARP, a FOB, a countryside FARP, FARP Alpha, a mine field and a Fat Cow's dressing were turned by up to about 90°, by an amount that changed with the map and the place. Their positions were already right.
-- **Parachuted troops are named like landed troops:** the group `TroopGrp_<template>-<id>`, each unit `<ROLE>-<id>`. A tool that recognises CTLD troops by name, such as a server's stats collector, now sees them too.
+- **"Parachute All" no longer freezes the server.** With two or more troop groups aboard, pressing it below the minimum parachute altitude made the mission's scripts retry forever: the mission stopped and the server stopped responding. The pilot now sees the altitude message once, every group stays aboard, and they can climb and press it again.
+- **No more empty crate submenus.** A crate section with nothing to offer the pilot (empty, only the other side's crates, or only JTAC crates while JTAC drops are off) is no longer shown in Request Equipment.
 
 ## For Mission Makers
 
-- **A script or tool that matched the old names of parachuted troops** (`2x - Standard Groups-<id>`) must be adapted to the new ones.
-- **ctld-tools warns when the mission does not require a mod it uses.** A mod object created by a script is invisible to players without the mod, and the Mission Editor lists the mod as required only when one of its objects is placed. ctld-tools now says so, and tells you to place one such object in the Mission Editor. It never blocks.
-- **The animated parachute's mod (ParaSimNative)** now has its own page; every link of the documentation leads to it, with its installation steps and its latest download.
+- **Hide crate sections from the Request Equipment menu.** The new setting `hiddenCrateSections` lists the sections pilots do not see; in ctld-tools, tick **Hide on F10 menu** on a section. Hidden crates still work everywhere else: unpacking, AA systems, scripts, preloaded crates.
+- **Mission order after landing.** Each troop template now has a mission order its group follows once on the ground (the **Mission order after landing** column in ctld-tools): the waypoint zone it lands in, else the nearest enemy, else a short walk (the default, as before), the nearest waypoint zone only, or the nearest enemy only. It applies to every drop: unloaded, fast-roped, parachuted, by an AI transport or by script.
+- **The hidden template task is replaced by this mission order.** Old values are still read: `gotoNearestWPZ` acts as nearest zone only, `AttackNearestEnemyOnLos` as nearest enemy only (it no longer needs a line of sight). A template without either behaves as before.
+- **ctld-tools:** each crate section can be emptied in one click (after a confirmation); every Mission data panel and crate section folds to its title; adding an aircraft type now offers only planes and helicopters; the DCS type list is up to date with DCS 2.9.33.
+- **The waypoint zones page** now says these zones act on parachuted troops, AI transports and scripted spawns too, not only on unloaded troops.
 
-See the [documentation](https://veaf.github.io/CTLD/2.2.2/) for pilots and Mission Makers, and `CHANGELOG.md` for the full list.
+See the [documentation](https://veaf.github.io/CTLD/2.3.0/) for pilots and Mission Makers, and `CHANGELOG.md` for the full list.
 
 ---
 
 CTLD is the work of FullGas and Zip, of the VEAF.
-Thanks to the players of the VEAF Campagne server, whose reports of troops that could not be boarded at a FOB led to the troop menu fix, and to the authors of issues #363 and #369.
+Thanks to thecuriosityrover123 for the crate menu request (issue #380), and to veaf-Sharko for the precise report of the "Parachute All" freeze (issue #385).

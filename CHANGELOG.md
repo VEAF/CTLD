@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [2.3.0] — 2026-12-23
 
 ### Fixed — "Parachute All" below the minimum altitude froze the mission (FIX-PARACHUTE-ALL-LOOP, #385)
 
