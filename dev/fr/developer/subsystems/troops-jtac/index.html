@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
       
     
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1589,10 +1589,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-drop-order-of-a-dropped-group" class="md-nav__link">
+  <a href="#the-mission-order-of-a-dropped-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        L'ordre de dépôt d'un groupe déposé
+        L'ordre de mission d'un groupe déposé
       
     </span>
   </a>
@@ -2213,10 +2213,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-drop-order-of-a-dropped-group" class="md-nav__link">
+  <a href="#the-mission-order-of-a-dropped-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        L'ordre de dépôt d'un groupe déposé
+        L'ordre de mission d'un groupe déposé
       
     </span>
   </a>
@@ -2622,8 +2622,8 @@ est décalé de +1 s et se contente de re-sonder.</p>
 <p>L'ordonnancement <strong>deregister-before-destroy</strong> dans <code>embarkFromField()</code> est l'invariant de correction clé :
 <code>group:destroy()</code> déclenche <code>S_EVENT_DEAD</code> pour chaque unité JTAC, et sans deregister préalable cet
 événement déclencherait à tort <code>killJTAC()</code> sur un JTAC qui est en réalité récupéré, pas tué.</p>
-<h2 id="the-drop-order-of-a-dropped-group">L'ordre de dépôt d'un groupe déposé<a class="headerlink" href="#the-drop-order-of-a-dropped-group" title="Permanent link">&para;</a></h2>
-<p>Ce que fait un groupe déposé de lui-même est l'<strong>ordre de dépôt</strong> de son modèle (<code>dropOrder</code> sur une entrée de
+<h2 id="the-mission-order-of-a-dropped-group">L'ordre de mission d'un groupe déposé<a class="headerlink" href="#the-mission-order-of-a-dropped-group" title="Permanent link">&para;</a></h2>
+<p>Ce que fait un groupe déposé de lui-même est l'<strong>ordre de mission</strong> de son modèle (<code>dropOrder</code> sur une entrée de
 <code>loadableGroups</code>, FEAT-TROOP-DROP-ORDER). <code>_dropOrderOf(tmpl)</code> le résout une fois par modèle et le garde dans
 <code>tmpl._dropOrder</code> : le <code>dropOrder</code> du modèle, sinon l'ancienne tâche de modèle <code>specificParams.task</code>, les anciens noms
 traduits (<code>gotoNearestWPZ</code> → <code>zoneOnly</code>, <code>AttackNearestEnemyOnLos</code> → <code>enemyOnly</code>) ; absent ou inconnu, il donne
@@ -2638,7 +2638,7 @@ d'un véhicule (<code>dropOrder</code> nil : le défaut).</p>
 <table>
 <thead>
 <tr>
-<th>Ordre de dépôt</th>
+<th>Ordre de mission</th>
 <th>Destination</th>
 <th>Rien ne convient</th>
 </tr>
@@ -2664,7 +2664,7 @@ d'un véhicule (<code>dropOrder</code> nil : le défaut).</p>
 <p>La route est donnée 2 s plus tard par <code>_scheduleRoute()</code>, comme toute route de CTLD. La tâche de modèle que l'ordre
 remplace (<code>_assignPostSpawnTask</code>, avec une recherche en ligne de vue sur toutes les unités ennemies) n'existe plus.</p>
 <h2 id="a-dropped-group-on-the-march-immobile-types">Un groupe déposé en marche (types immobiles)<a class="headerlink" href="#a-dropped-group-on-the-march-immobile-types" title="Permanent link">&para;</a></h2>
-<p>Toute route que CTLD donne à un groupe déposé — là où l'envoie son <a href="#the-drop-order-of-a-dropped-group">ordre de dépôt</a>
+<p>Toute route que CTLD donne à un groupe déposé — là où l'envoie son <a href="#the-mission-order-of-a-dropped-group">ordre de mission</a>
 (routage commun ou déchargement d'hélicoptère) — passe par <code>_giveRoute()</code>
 (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>).
 Avant la route, <code>_startMarch()</code> cherche les unités d'un <strong>type immobile</strong> (la liste constante : <code>2B11 mortar</code>, <code>JTAC</code>) :</p>

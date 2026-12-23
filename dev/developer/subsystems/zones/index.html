@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3185,7 +3185,7 @@ correct (<code>zone_registry_key_roundtrip_spec.lua</code> checks the round trip
 </code></pre></div>
 <p>Coalition filtering everywhere follows the same rule: a zone matches when
 <code>coalition == 0</code> (caller accepts all), or <code>zone.coalition == 0</code> (zone serves all), or the two
-sides are equal. <code>getNearestWaypointZone</code> backs the <code>zoneOnly</code> drop order of a troop template, and the AI
+sides are equal. <code>getNearestWaypointZone</code> backs the <code>zoneOnly</code> mission order of a troop template, and the AI
 pickup/dropoff getters back the AI transport loop (<code>_checkAIStatus</code>).</p>
 <h2 id="query-api-logistic-zones">Query API — logistic zones<a class="headerlink" href="#query-api-logistic-zones" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">zm</span><span class="p">:</span><span class="nf">getLogisticZone</span><span class="p">(</span><span class="nv">name</span><span class="p">)</span><span class="w">                             </span><span class="c1">-- → CTLDLogisticZone | nil  (name = registry key)</span>

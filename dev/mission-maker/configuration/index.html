@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1066,10 +1066,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-drop-order-of-a-troop-template" class="md-nav__link">
+  <a href="#the-mission-order-of-a-troop-template" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The drop order of a troop template
+        The mission order of a troop template
       
     </span>
   </a>
@@ -2378,10 +2378,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-drop-order-of-a-troop-template" class="md-nav__link">
+  <a href="#the-mission-order-of-a-troop-template" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The drop order of a troop template
+        The mission order of a troop template
       
     </span>
   </a>
@@ -2899,7 +2899,7 @@ snapshot produced by the tool is always complete.</p>
 <h4 id="a-dropped-group-on-the-march">A dropped group on the march<a class="headerlink" href="#a-dropped-group-on-the-march" title="Permanent link">&para;</a></h4>
 <p>Some unit types never follow a route in DCS: the <code>2B11 mortar</code> cannot move, and a unit of the DCS <code>JTAC</code> type does not
 follow one either. When CTLD sends a dropped group on a march — whatever its template's
-<a href="#the-drop-order-of-a-troop-template">drop order</a> sends it to — it takes them along (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>):</p>
+<a href="#the-mission-order-of-a-troop-template">mission order</a> sends it to — it takes them along (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>):</p>
 <ul>
 <li><strong>the mortar is carried by its servant</strong>: it leaves the field when the group sets off, still counts as a troop (a
   pilot who extracts the group on its way takes it aboard), and comes back beside its servant where the group arrives
@@ -2971,7 +2971,7 @@ fight, a JTAC lasing a target, an obstacle); the group is then rebuilt where it 
 <code>EXTR_&lt;name&gt;</code> in the Mission Editor — no config entry needed. Both ways register the same group
 only once if you happen to use both. A group must exist when the mission starts; one spawned or
 activated later is not picked up.</p>
-<h4 id="the-drop-order-of-a-troop-template">The drop order of a troop template<a class="headerlink" href="#the-drop-order-of-a-troop-template" title="Permanent link">&para;</a></h4>
+<h4 id="the-mission-order-of-a-troop-template">The mission order of a troop template<a class="headerlink" href="#the-mission-order-of-a-troop-template" title="Permanent link">&para;</a></h4>
 <p>Each troop template (an entry of <code>loadableGroups</code>) can say what its group does on its own once dropped, whatever the
 way it reaches the ground: unloaded or fast-roped by a pilot, parachuted (virtual or animated), dropped by an AI
 transport, or spawned by a script. A group a pilot extracts and drops again keeps its template's order.</p>
@@ -3004,7 +3004,7 @@ transport, or spawned by a script. A group a pilot extracts and drops again keep
 <p>The point CTLD checks against the waypoint zones depends on how the group reaches the ground: for a parachuted group,
 it is where its first soldier lands (see <a href="../zones/#what-a-dropped-group-does-by-default">what a dropped group does by default</a>).</p>
 <p>A template without <code>dropOrder</code> gets the default, CTLD's behaviour before this setting existed. In ctld-tools, the
-troop groups table has a <strong>Drop order</strong> column: its list shows readable labels, and each value has a tooltip saying
+troop groups table has a <strong>Mission order after landing</strong> column: its list shows readable labels, and each value has a tooltip saying
 what the group does. In a hand-written configuration:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">loadableGroups</span><span class="p">:</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Assault Squad</span>
@@ -3206,7 +3206,7 @@ dedicated server, or the single-player PC.</p>
 <li><strong>What changes.</strong> The soldiers jump one after the other from the aircraft, under their final unit names, and the
   group is recreated under its own name where they landed, with its real unit types (a mortar's servant beside its
   mortar). CTLD then does what it did before: the group is a dropped group, its JTAC lases, it gets its order
-  (its template's <a href="#the-drop-order-of-a-troop-template">drop order</a>).</li>
+  (its template's <a href="#the-mission-order-of-a-troop-template">mission order</a>).</li>
 <li><strong>The fallback.</strong> Without the mod, with a version older than 0.3, or when the mod reports that it is not ready
   (for example after a DCS update), CTLD keeps its virtual troops parachute, unchanged. The CTLD log says why, once
   per mission: <code>animated troop parachute not used (…): virtual troops parachute</code>.</li>

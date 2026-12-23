@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1066,10 +1066,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-drop-order-of-a-troop-template" class="md-nav__link">
+  <a href="#the-mission-order-of-a-troop-template" class="md-nav__link">
     <span class="md-ellipsis">
       
-        L'ordre de dépôt d'un modèle de troupes
+        L'ordre de mission d'un modèle de troupes
       
     </span>
   </a>
@@ -2378,10 +2378,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-drop-order-of-a-troop-template" class="md-nav__link">
+  <a href="#the-mission-order-of-a-troop-template" class="md-nav__link">
     <span class="md-ellipsis">
       
-        L'ordre de dépôt d'un modèle de troupes
+        L'ordre de mission d'un modèle de troupes
       
     </span>
   </a>
@@ -2905,7 +2905,7 @@ un instantané produit par l'outil est donc toujours complet.</p>
 <h4 id="a-dropped-group-on-the-march">Un groupe déposé en marche<a class="headerlink" href="#a-dropped-group-on-the-march" title="Permanent link">&para;</a></h4>
 <p>Certains types d'unités ne suivent jamais une route dans DCS : le <code>2B11 mortar</code> ne peut pas bouger, et une unité du
 type DCS <code>JTAC</code> n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — là où l'envoie
-l'<a href="#the-drop-order-of-a-troop-template">ordre de dépôt</a> de son modèle —, il les emmène (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>) :</p>
+l'<a href="#the-mission-order-of-a-troop-template">ordre de mission</a> de son modèle —, il les emmène (<a href="https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md">ADR 0031</a>) :</p>
 <ul>
 <li><strong>le mortier est porté par son servant</strong> : il quitte le terrain quand le groupe part, compte toujours comme une
   troupe (un pilote qui extrait le groupe en route l'embarque), et revient à côté de son servant là où le groupe
@@ -2979,7 +2979,7 @@ trouve. Limites :</p>
 nommer <code>EXTR_&lt;nom&gt;</code> dans le Mission Editor — aucune entrée de config nécessaire. Les deux voies
 n'enregistrent le même groupe qu'une seule fois si vous utilisez les deux. Un groupe doit exister
 au démarrage de la mission ; un groupe spawné ou activé plus tard n'est pas détecté.</p>
-<h4 id="the-drop-order-of-a-troop-template">L'ordre de dépôt d'un modèle de troupes<a class="headerlink" href="#the-drop-order-of-a-troop-template" title="Permanent link">&para;</a></h4>
+<h4 id="the-mission-order-of-a-troop-template">L'ordre de mission d'un modèle de troupes<a class="headerlink" href="#the-mission-order-of-a-troop-template" title="Permanent link">&para;</a></h4>
 <p>Chaque modèle de troupes (une entrée de <code>loadableGroups</code>) peut dire ce que fait son groupe de lui-même une fois déposé,
 quelle que soit la façon dont il arrive au sol : posé ou en fast-rope par un pilote, parachuté (virtuel ou animé),
 déposé par un transport IA, ou créé par un script. Un groupe qu'un pilote extrait puis dépose à nouveau garde l'ordre
@@ -3014,7 +3014,7 @@ de son modèle.</p>
 parachuté, c'est le point d'atterrissage de son premier soldat (voir
 <a href="../zones/#what-a-dropped-group-does-by-default">ce que fait un groupe déposé par défaut</a>).</p>
 <p>Un modèle sans <code>dropOrder</code> reçoit le défaut, le comportement de CTLD avant ce réglage. Dans ctld-tools, le tableau des
-groupes de troupes a une colonne <strong>Ordre de dépôt</strong> : sa liste affiche des libellés lisibles, et chaque valeur a une
+groupes de troupes a une colonne <strong>Ordre de mission après atterrissage</strong> : sa liste affiche des libellés lisibles, et chaque valeur a une
 infobulle qui dit ce que fait le groupe. Dans une configuration écrite à la main :</p>
 <div class="highlight"><pre><span></span><code><span class="nt">loadableGroups</span><span class="p">:</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Assault Squad</span>
@@ -3218,7 +3218,7 @@ le serveur dédié, ou le PC en solo.</p>
 <li><strong>Ce qui change.</strong> Les soldats sautent l'un après l'autre de l'appareil, sous leurs noms d'unité définitifs, et le
   groupe est recréé sous son propre nom là où ils se sont posés, avec ses vrais types d'unités (le servant d'un
   mortier à côté de son mortier). CTLD fait ensuite ce qu'il faisait avant : le groupe est un groupe déposé, son
-  JTAC pointe au laser, il reçoit son ordre (l'<a href="#the-drop-order-of-a-troop-template">ordre de dépôt</a> de son modèle).</li>
+  JTAC pointe au laser, il reçoit son ordre (l'<a href="#the-mission-order-of-a-troop-template">ordre de mission</a> de son modèle).</li>
 <li><strong>Le repli.</strong> Sans le mod, avec une version antérieure à 0.3, ou quand le mod signale qu'il n'est pas prêt (par
   exemple après une mise à jour de DCS), CTLD garde son parachutage virtuel des troupes, inchangé. Le log de CTLD
   dit pourquoi, une fois par mission : <code>animated troop parachute not used (…): virtual troops parachute</code>.</li>
