@@ -160,7 +160,7 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 
 Certains types d'unités ne suivent jamais une route dans DCS : le `2B11 mortar` ne peut pas bouger, et une unité du
 type DCS `JTAC` n'en suit pas non plus. Quand CTLD envoie un groupe déposé en marche — là où l'envoie
-l'[ordre de dépôt](#the-drop-order-of-a-troop-template) de son modèle —, il les emmène ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)) :
+l'[ordre de mission](#the-mission-order-of-a-troop-template) de son modèle —, il les emmène ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)) :
 
 - **le mortier est porté par son servant** : il quitte le terrain quand le groupe part, compte toujours comme une
   troupe (un pilote qui extrait le groupe en route l'embarque), et revient à côté de son servant là où le groupe
@@ -196,7 +196,7 @@ nommer `EXTR_<nom>` dans le Mission Editor — aucune entrée de config nécessa
 n'enregistrent le même groupe qu'une seule fois si vous utilisez les deux. Un groupe doit exister
 au démarrage de la mission ; un groupe spawné ou activé plus tard n'est pas détecté.
 
-#### L'ordre de dépôt d'un modèle de troupes { #the-drop-order-of-a-troop-template }
+#### L'ordre de mission d'un modèle de troupes { #the-mission-order-of-a-troop-template }
 
 Chaque modèle de troupes (une entrée de `loadableGroups`) peut dire ce que fait son groupe de lui-même une fois déposé,
 quelle que soit la façon dont il arrive au sol : posé ou en fast-rope par un pilote, parachuté (virtuel ou animé),
@@ -214,7 +214,7 @@ parachuté, c'est le point d'atterrissage de son premier soldat (voir
 [ce que fait un groupe déposé par défaut](zones.md#what-a-dropped-group-does-by-default)).
 
 Un modèle sans `dropOrder` reçoit le défaut, le comportement de CTLD avant ce réglage. Dans ctld-tools, le tableau des
-groupes de troupes a une colonne **Ordre de dépôt** : sa liste affiche des libellés lisibles, et chaque valeur a une
+groupes de troupes a une colonne **Ordre de mission après atterrissage** : sa liste affiche des libellés lisibles, et chaque valeur a une
 infobulle qui dit ce que fait le groupe. Dans une configuration écrite à la main :
 
 ```yaml
@@ -295,7 +295,7 @@ le serveur dédié, ou le PC en solo.
 - **Ce qui change.** Les soldats sautent l'un après l'autre de l'appareil, sous leurs noms d'unité définitifs, et le
   groupe est recréé sous son propre nom là où ils se sont posés, avec ses vrais types d'unités (le servant d'un
   mortier à côté de son mortier). CTLD fait ensuite ce qu'il faisait avant : le groupe est un groupe déposé, son
-  JTAC pointe au laser, il reçoit son ordre (l'[ordre de dépôt](#the-drop-order-of-a-troop-template) de son modèle).
+  JTAC pointe au laser, il reçoit son ordre (l'[ordre de mission](#the-mission-order-of-a-troop-template) de son modèle).
 - **Le repli.** Sans le mod, avec une version antérieure à 0.3, ou quand le mod signale qu'il n'est pas prêt (par
   exemple après une mise à jour de DCS), CTLD garde son parachutage virtuel des troupes, inchangé. Le log de CTLD
   dit pourquoi, une fois par mission : `animated troop parachute not used (…): virtual troops parachute`.

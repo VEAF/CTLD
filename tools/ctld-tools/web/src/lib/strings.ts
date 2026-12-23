@@ -168,7 +168,7 @@ export const EN_STRINGS: Record<string, string> = {
   'web.field.colour': 'Smoke colour',
   'web.field.cratesRequired': 'Crates required',
   'web.field.desc': 'Display name',
-  'web.field.dropOrder': 'Drop order',
+  'web.field.dropOrder': 'Mission order after landing',
   'web.field.groupSize': 'Group size',
   'web.field.iconId': 'Map icon ID',
   'web.field.inf': 'Infantry',
