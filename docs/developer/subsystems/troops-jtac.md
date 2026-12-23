@@ -175,9 +175,9 @@ The **deregister-before-destroy** ordering in `embarkFromField()` is the key cor
 `group:destroy()` fires `S_EVENT_DEAD` for each JTAC unit, and without prior deregistration that
 event would falsely trigger `killJTAC()` on a JTAC that is actually being recovered, not killed.
 
-## The drop order of a dropped group
+## The mission order of a dropped group
 
-What a dropped group does on its own is its template's **drop order** (`dropOrder` on a `loadableGroups` entry,
+What a dropped group does on its own is its template's **mission order** (`dropOrder` on a `loadableGroups` entry,
 FEAT-TROOP-DROP-ORDER). `_dropOrderOf(tmpl)` resolves it once per template and caches it in `tmpl._dropOrder`: the
 template's `dropOrder`, else the old template task `specificParams.task`, the old names mapped
 (`gotoNearestWPZ` → `zoneOnly`, `AttackNearestEnemyOnLos` → `enemyOnly`); absent or unknown gives
@@ -189,7 +189,7 @@ Every drop path routes through `_orderDropped(grpName, point, coalitionId, dropO
 (ground unload, fast-rope, AI transports), both troop parachutes (on landing, or at ParaSimNative's signal), the scripted
 spawns (`spawnGroupAt*`, with their own search distance) and the vehicle unload (`dropOrder` nil: the default).
 
-| Drop order | Destination | Nothing fits |
+| Mission order | Destination | Nothing fits |
 |---|---|---|
 | `zoneThenEnemyThenWander` | `getWaypointZoneAt(point)` centre, else `_orderDroppedGroup()` (ADR 0029: `_nearestEnemyPoint()`, else a random point within `maximumMoveDistance`) | no order when both distances are 0 |
 | `zoneOnly` | `getNearestWaypointZone(point, coalition)` centre | no order |
@@ -200,7 +200,7 @@ The route is given 2 s later by `_scheduleRoute()`, like every CTLD route. The t
 
 ## A dropped group on the march (immobile types)
 
-Every route CTLD gives a dropped group — whatever its [drop order](#the-drop-order-of-a-dropped-group) sends it to
+Every route CTLD gives a dropped group — whatever its [mission order](#the-mission-order-of-a-dropped-group) sends it to
 (shared routing or the helicopter unload) — goes through `_giveRoute()`
 ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)).
 Before the route, `_startMarch()` looks for units of an **immobile type** (the constant list: `2B11 mortar`, `JTAC`):

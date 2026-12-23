@@ -154,7 +154,7 @@ used, defaults that moved — without ever merging anything behind your back.
 
 Some unit types never follow a route in DCS: the `2B11 mortar` cannot move, and a unit of the DCS `JTAC` type does not
 follow one either. When CTLD sends a dropped group on a march — whatever its template's
-[drop order](#the-drop-order-of-a-troop-template) sends it to — it takes them along ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)):
+[mission order](#the-mission-order-of-a-troop-template) sends it to — it takes them along ([ADR 0031](https://github.com/VEAF/CTLD/blob/develop/dev/adr/0031-immobile-units-are-carried-or-stand-in-during-a-march.md)):
 
 - **the mortar is carried by its servant**: it leaves the field when the group sets off, still counts as a troop (a
   pilot who extracts the group on its way takes it aboard), and comes back beside its servant where the group arrives
@@ -188,7 +188,7 @@ Instead of (or in addition to) listing a group in `extractableGroups`, you can s
 only once if you happen to use both. A group must exist when the mission starts; one spawned or
 activated later is not picked up.
 
-#### The drop order of a troop template
+#### The mission order of a troop template
 
 Each troop template (an entry of `loadableGroups`) can say what its group does on its own once dropped, whatever the
 way it reaches the ground: unloaded or fast-roped by a pilot, parachuted (virtual or animated), dropped by an AI
@@ -204,7 +204,7 @@ The point CTLD checks against the waypoint zones depends on how the group reache
 it is where its first soldier lands (see [what a dropped group does by default](zones.md#what-a-dropped-group-does-by-default)).
 
 A template without `dropOrder` gets the default, CTLD's behaviour before this setting existed. In ctld-tools, the
-troop groups table has a **Drop order** column: its list shows readable labels, and each value has a tooltip saying
+troop groups table has a **Mission order after landing** column: its list shows readable labels, and each value has a tooltip saying
 what the group does. In a hand-written configuration:
 
 ```yaml
@@ -283,7 +283,7 @@ dedicated server, or the single-player PC.
 - **What changes.** The soldiers jump one after the other from the aircraft, under their final unit names, and the
   group is recreated under its own name where they landed, with its real unit types (a mortar's servant beside its
   mortar). CTLD then does what it did before: the group is a dropped group, its JTAC lases, it gets its order
-  (its template's [drop order](#the-drop-order-of-a-troop-template)).
+  (its template's [mission order](#the-mission-order-of-a-troop-template)).
 - **The fallback.** Without the mod, with a version older than 0.3, or when the mod reports that it is not ready
   (for example after a DCS update), CTLD keeps its virtual troops parachute, unchanged. The CTLD log says why, once
   per mission: `animated troop parachute not used (…): virtual troops parachute`.

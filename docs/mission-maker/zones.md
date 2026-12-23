@@ -218,7 +218,7 @@ group does not go to the zone, even if other soldiers land inside it.
 
 ### What a dropped group does by default
 
-The default [drop order](configuration.md#the-drop-order-of-a-troop-template) of a troop template,
+The default [mission order](configuration.md#the-mission-order-of-a-troop-template) of a troop template,
 `zoneThenEnemyThenWander`, takes the first of these that applies:
 
 1. **The waypoint zone** the point is in: the group marches to its centre.

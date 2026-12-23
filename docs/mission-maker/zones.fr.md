@@ -227,7 +227,7 @@ groupe ne va pas vers la zone, même si d'autres soldats atterrissent dedans.
 
 ### Ce que fait un groupe déposé par défaut { #what-a-dropped-group-does-by-default }
 
-L'[ordre de dépôt](configuration.md#the-drop-order-of-a-troop-template) par défaut d'un modèle de
+L'[ordre de mission](configuration.md#the-mission-order-of-a-troop-template) par défaut d'un modèle de
 troupes, `zoneThenEnemyThenWander`, prend le premier de ces cas qui s'applique :
 
 1. **La zone de waypoint** où se trouve le point : le groupe marche vers son centre.

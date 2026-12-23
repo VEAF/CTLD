@@ -353,7 +353,7 @@ zm:getAIDropoffZoneAt(point, coalition)       -- zone AIZ D active au point (le 
 
 Le filtrage par coalition suit partout la même règle : une zone correspond quand
 `coalition == 0` (l'appelant accepte tout), ou `zone.coalition == 0` (la zone sert tout le
-monde), ou les deux camps sont égaux. `getNearestWaypointZone` sous-tend l'ordre de dépôt
+monde), ou les deux camps sont égaux. `getNearestWaypointZone` sous-tend l'ordre de mission
 `zoneOnly` d'un modèle de troupes, et les getters de pickup/dropoff IA sous-tendent la boucle de transport IA
 (`_checkAIStatus`).
 

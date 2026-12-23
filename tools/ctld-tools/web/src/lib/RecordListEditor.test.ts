@@ -103,7 +103,7 @@ test('the list tells what the selected value does', () => {
 
 test('the column header sums the values up', () => {
   dropOrderSetup('zoneOnly')
-  expect(screen.getByRole('columnheader', { name: 'Drop order' })).toHaveAttribute('title', DROP_ORDER.tip)
+  expect(screen.getByRole('columnheader', { name: 'Mission order after landing' })).toHaveAttribute('title', DROP_ORDER.tip)
 })
 
 test('an absent value shows the default, without writing it', () => {

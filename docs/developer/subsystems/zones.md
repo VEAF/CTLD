@@ -357,7 +357,7 @@ zm:getAIDropoffZoneAt(point, coalition)       -- active AIZ D zone at point (sma
 
 Coalition filtering everywhere follows the same rule: a zone matches when
 `coalition == 0` (caller accepts all), or `zone.coalition == 0` (zone serves all), or the two
-sides are equal. `getNearestWaypointZone` backs the `zoneOnly` drop order of a troop template, and the AI
+sides are equal. `getNearestWaypointZone` backs the `zoneOnly` mission order of a troop template, and the AI
 pickup/dropoff getters back the AI transport loop (`_checkAIStatus`).
 
 ## Query API — logistic zones

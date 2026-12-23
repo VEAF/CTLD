@@ -91,7 +91,8 @@ redefined terms are added here in the same move as the decision that introduces 
   within `maximumSearchDistance`, and with none in range wanders within `maximumMoveDistance` of where
   it was dropped (CTLD v1 behaviour, restored in CTLD 2). A waypoint zone, or a task the troop template
   declares, orders it otherwise. Setting both distances to 0 leaves it where it was dropped.
-- **Drop order** — what a troop template's dropped group does on its own, chosen per template:
+- **Mission order (after landing)** — what a troop template's dropped group does on its own once on the ground,
+  chosen per template (configuration key `dropOrder`; not "drop order", which reads as the order to jump):
   **zone, then enemy, then wander** (the default: the waypoint zone it lands in, else the nearest enemy, else a random
   walk), **nearest zone only** (the nearest waypoint zone of its side, wherever it lands), or **nearest enemy only**.
   With nothing that fits, the group stays where it was dropped.
