@@ -1,3 +1,17 @@
+# DOC-ROADMAP-ENGLISH
+
+**Status:** merged (PR #384). Compacted from `DOC-ROADMAP-ENGLISH/` on 2026-12-23; the ticket files live on in git history.
+
+The roadmap and the French lines of this index translated into English, faithfully (same ideas, order, headings and links); the published changelog left as is.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-translate-roadmap-and-index` | done | 01 — Translate the roadmap and the lot index into English |
+
+## PRD
+
 # DOC-ROADMAP-ENGLISH — the roadmap and the lot index in English only
 
 Status: done

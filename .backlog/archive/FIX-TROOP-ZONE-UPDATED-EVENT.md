@@ -1,3 +1,17 @@
+# FIX-TROOP-ZONE-UPDATED-EVENT
+
+**Status:** merged (PR #375). Compacted from `FIX-TROOP-ZONE-UPDATED-EVENT/` on 2026-12-23; the ticket files live on in git history.
+
+Reported from VMCT (2026-12-15): `registerFOBAsTroopZone`, `unregisterTroopZone` and `setTroopZoneActive` publish no `OnTroopZoneUpdated`, so a grounded player's troop menu misses a new FOB and keeps a zone that changed sides. They publish it now.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-publish-troop-zone-updated` | ✅ done | 01 — Publish OnTroopZoneUpdated from the three functions |
+
+## PRD
+
 # FIX-TROOP-ZONE-UPDATED-EVENT — a troop zone that changes refreshes the grounded players' troop menu
 
 Status: ✅ done

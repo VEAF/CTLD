@@ -1,3 +1,17 @@
+# FIX-JTAC-9LINE
+
+**Status:** merged (PR #359). Compacted from `FIX-JTAC-9LINE/` on 2026-12-23; the ticket files live on in git history.
+
+Reported on the VEAF Campagne server (2026-12-07): `Request 9-Line` did nothing and the JTAC frequency was not shown. Shows a sheet to the requester only, reads it on the JTAC radio via SRS, and puts the frequency back in `JTAC Status`.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-9line-sheet` | merged (PR #359) | 01 — 9-line sheet, voice and frequency |
+
+## PRD
+
 # FIX-JTAC-9LINE — `Request 9-Line` shows and speaks a sheet; the JTAC frequency is back
 
 Status: merged (PR #359)

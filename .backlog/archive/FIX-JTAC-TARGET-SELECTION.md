@@ -1,3 +1,17 @@
+# FIX-JTAC-TARGET-SELECTION
+
+**Status:** merged (PR #357). Compacted from `FIX-JTAC-TARGET-SELECTION/` on 2026-12-23; the ticket files live on in git history.
+
+Reported from VMCT (shop JTAC drone, 2026-12-06): a v2 JTAC has no way to choose its target. v1's per-JTAC "Selection" menu was never ported; `selectedTarget` was set by nothing. Restores it (Reset, Refresh, one entry per visible enemy type). The drone is an ordinary CTLD JTAC: no VMCT change.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-target-selection-menu` | merged (PR #357) | 01 — Target selection in the per-JTAC F10 submenu |
+
+## PRD
+
 # FIX-JTAC-TARGET-SELECTION — the pilot chooses the target a JTAC lases
 
 Status: merged (PR #357)
