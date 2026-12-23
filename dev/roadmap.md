@@ -211,3 +211,10 @@ zones, and the other list panels) still remove their entries one by one. Idea: t
 title, with the same confirmation ("the N entries of X will be removed"); the panel stays, empty, with its add button.
 To scope: which panels get it (plain lists only, or also maps such as the aircraft capabilities), and whether an
 emptied list that the engine needs (for example no logistic unit at all) deserves a warning.
+
+## Troops — require the aircraft's doors open to board or disembark
+
+Asked on 2026-12-23: check whether CTLD offers a setting that makes boarding and disembarking troops (F10 orders)
+depend on the aircraft's doors being open, and if not, whether one is wanted. To check first: what the code and the
+catalogue already do with doors (native cargo conversion and parachute fitting read door states on some types), which
+types expose a readable door state, and how an aircraft without one would behave.
