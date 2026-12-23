@@ -186,6 +186,11 @@ describe("animated troop parachute (ParaSimNative)", function()
             assert.is_nil(next(spawned))                                      -- ParaSim creates the group, not CTLD
         end)
 
+        it("reports that the group left the hold (#385)", function()
+            load(template({ name = "PSN Ret", inf = 2 }))
+            assert.is_true(tm:parachuteTroops(mockTransport, PLAYER))
+        end)
+
         it("hands over the same unit types as the virtual troops parachute lands", function()
             local tmpl = template({ name = "PSN Types", inf = 2, mg = 1, at = 1 })
             _G.ParaSimNative = nil
@@ -325,6 +330,12 @@ describe("animated troop parachute (ParaSimNative)", function()
             assert.is_true(droppedVirtually())
             assert.equals(1, infoLines("already exists"))
             assert.is_nil(tm._inTransit[PLAYER.unitName])                       -- dropped virtually, not kept nor lost
+        end)
+
+        it("reports that the group left the hold when it refuses the call (#385)", function()
+            paraSim.refuse = "a group named PSN Refused Ret-1 already exists"
+            load(template({ name = "PSN Refused Ret", inf = 2 }))
+            assert.is_true(tm:parachuteTroops(mockTransport, PLAYER))
         end)
 
         it("when its drop call raises an error, without losing the group", function()
