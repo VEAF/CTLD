@@ -1,3 +1,17 @@
+# FIX-FATCOW-FARP-NO-SERVICE
+
+**Status:** merged (PR #361). Compacted from `FIX-FATCOW-FARP-NO-SERVICE/` on 2026-12-23; the ticket files live on in git history.
+
+Reported on the VEAF Campagne server (2026-12-06): no ground crew answer on a Fat Cow's FARP. Measured in VMCT: an enemy soldier within 1.5 km (a CSAR ejected pilot is enough) makes the FARP contested. The FARP's automatic capture is now off.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-capture-off` | ✅ done | 01 — Turn the automatic capture of the Fat Cow FARP off |
+
+## PRD
+
 # FIX-FATCOW-FARP-NO-SERVICE — an enemy soldier near a Fat Cow's FARP stops its ground crew
 
 Status: merged (PR #361)

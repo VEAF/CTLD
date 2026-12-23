@@ -1,3 +1,18 @@
+# FIX-DOCS-RELEASE-PUBLISH
+
+**Status:** merged (PR #370; site operations done 2026-12-14, closed in PR #371). Compacted from `FIX-DOCS-RELEASE-PUBLISH/` on 2026-12-23; the ticket files live on in git history.
+
+Found 2026-12-13: no stable release since 2.0.0 published its documentation (`master` made `latest` a mike version, and every stable tag's deploy failed), so `/2.2.1/` and ctld-tools' help are 404. Stable tags own `latest` and the site root again, a guard test and a release check, then the four missing versions published once and the ParaSim link fixed on the site.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-stable-tags-own-latest` | merged (PR #370) | 01 — Stable tags own `latest` and the site root |
+| `02-publish-missing-versions` | done (2026-12-14, closed in PR #371) | 02 — Publish the missing release pages and fix the ParaSim link on the site |
+
+## PRD
+
 # FIX-DOCS-RELEASE-PUBLISH — every stable release publishes its documentation again
 
 Status: merged (PR #370; site operations done 2026-12-14)

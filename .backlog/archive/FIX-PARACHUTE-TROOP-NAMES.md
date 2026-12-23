@@ -1,3 +1,18 @@
+# FIX-PARACHUTE-TROOP-NAMES
+
+**Status:** merged (PR #373). Compacted from `FIX-PARACHUTE-TROOP-NAMES/` on 2026-12-23; the ticket files live on in git history.
+
+GitHub issue #363: parachuted troops are named `<template>-<id>` (units `<template>-<id>-<n>`), unlike landed troops (`TroopGrp_<sanitised template>-<id>`, units `<ROLE>-<id>`), so tools that recognise CTLD troops by name miss them. Both parachute paths (virtual and ParaSimNative) now use the landed names. busted + live check.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-parachuted-troops-named-like-landed` | merged (PR #373) | 01 — Parachuted troops are named like landed troops |
+| `02-live-check-parachute-names` | merged (PR #373; live check 2026-12-14) | 02 — Live check in DCS: parachuted troops carry the landed troops' names |
+
+## PRD
+
 # FIX-PARACHUTE-TROOP-NAMES — parachuted troops are named like landed troops
 
 Status: merged (PR #373)

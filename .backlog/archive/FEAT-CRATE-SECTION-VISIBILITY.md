@@ -1,3 +1,22 @@
+# FEAT-CRATE-SECTION-VISIBILITY
+
+**Status:** merged (PR #383). Compacted from `FEAT-CRATE-SECTION-VISIBILITY/` on 2026-12-23; the ticket files live on in git history.
+
+GitHub issue #380: a mission maker can hide crate sections from the F10 Request Equipment menu (`hiddenCrateSections`, ticked in ctld-tools) and empty a section in one click; empty submenus are no longer shown. ctld-tools also folds its Mission data panels and crate sections, offers only aircraft in the aircraft list, and uses the refreshed DCS datamine; README donation link fixed. busted + web tests + live check.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-hide-a-section-from-request-equipment` | done | 01 — Hide a crate section from the F10 Request Equipment menu |
+| `02-hide-and-empty-from-the-crates-editor` | done | 02 — Hide and empty a section from the ctld-tools crates editor |
+| `03-fold-panels-and-sections` | done | 03 — Fold the Mission data panels and the crate sections |
+| `04-refresh-datamine-and-filter-aircraft-list` | done | 04 — Refresh the datamine and offer only aircraft in the aircraft list |
+| `05-document-the-lot` | done | 05 — Document the lot |
+| `06-live-check` | done (issue reply after the merge) | 06 — Live check in DCS and in ctld-tools |
+
+## PRD
+
 # FEAT-CRATE-SECTION-VISIBILITY — hide crate sections from the F10 menu, and lighter editing in ctld-tools
 
 Status: done

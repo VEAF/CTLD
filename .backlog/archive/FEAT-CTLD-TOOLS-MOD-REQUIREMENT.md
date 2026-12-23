@@ -1,3 +1,20 @@
+# FEAT-CTLD-TOOLS-MOD-REQUIREMENT
+
+**Status:** merged (PR #367). Compacted from `FEAT-CTLD-TOOLS-MOD-REQUIREMENT/` on 2026-12-23; the ticket files live on in git history.
+
+ctld-tools warns when the configuration or a script of the mission uses a mod type the mission does not require (`requiredModules`), and says to place one object of it in the Mission Editor. Warns only, never writes the list.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-config-mod-types` | done | 01 — Warn for the configuration's mod types |
+| `02-plugin-scripts` | done | 02 — Warn for the mod types of the mission's plugins |
+| `03-install-and-refresh` | done | 03 — Warning after an install, and re-validation |
+| `04-docs` | done | 04 — Documentation |
+
+## PRD
+
 # FEAT-CTLD-TOOLS-MOD-REQUIREMENT — ctld-tools warns when a mission does not require a mod it uses
 
 Status: merged (PR #367)

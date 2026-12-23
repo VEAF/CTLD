@@ -1,3 +1,20 @@
+# FEAT-TROOP-DROP-ORDER
+
+**Status:** merged (PR #378). Compacted from `FEAT-TROOP-DROP-ORDER/` on 2026-12-23; the ticket files live on in git history.
+
+Each troop template gets a drop order, set in ctld-tools with readable labels and tooltips: zone then enemy then wander (default, today's behaviour), nearest zone only, nearest enemy only. Replaces the hidden template task; the zones page now says waypoint zones act on parachuted troops too. busted + live check.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-template-drop-order-on-every-path` | done | 01 — A troop template carries a drop order, applied on every drop path |
+| `02-ctld-tools-drop-order-column` | done | 02 — ctld-tools: the drop order column, with readable labels and tooltips |
+| `03-document-the-drop-order` | done | 03 — Document the drop order and the waypoint zones on every drop |
+| `04-live-check-drop-order` | done | 04 — Live check of the drop order in DCS |
+
+## PRD
+
 # FEAT-TROOP-DROP-ORDER — choose, per troop template, what its dropped group does
 
 Status: merged (PR #378)

@@ -1,3 +1,18 @@
+# FIX-SCENE-NORTH-CORRECTION
+
+**Status:** merged (PR #372). Compacted from `FIX-SCENE-NORTH-CORRECTION/` on 2026-12-23; the ticket files live on in git history.
+
+GitHub issue #369: `getNorthCorrectionInRadians` calls `math.atan` with two arguments, which Lua 5.1 ignores, so every object of a scene (FARP, FOB, mine field, Fat Cow dressing) is turned by up to about 90°. `math.atan2`, and scenes no longer apply a north correction: each object faces its step's heading. busted + live heading check.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-scene-objects-face-their-step-heading` | merged (PR #372) | 01 — Scene objects face the heading their step asks for |
+| `02-live-check-scene-headings` | merged (PR #372; live check 2026-12-14) | 02 — Live check in DCS: each scene object has its expected heading |
+
+## PRD
+
 # FIX-SCENE-NORTH-CORRECTION — scene objects face the heading their step asks for
 
 Status: merged (PR #372)
