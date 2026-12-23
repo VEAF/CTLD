@@ -255,6 +255,88 @@ describe("F-059/F-060 — parachuteTroops", function()
             assert.is_not_nil(tm._inTransit["UH-1H-1"])
         end)
 
+        it("reports that no group left the hold (#385)", function()
+            assert.is_false(tm:parachuteTroops(mockTransport,
+                { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 }))
+        end)
+
+    end)
+
+    it("reports that a group left the hold after a virtual drop (#385)", function()
+        land.getHeight = function(_) return 10 end
+        tm._inTransit["UH-1H-1"] = { troopGroup }
+        assert.is_true(tm:parachuteTroops(mockTransport,
+            { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 }))
+    end)
+
+    it("reports that no group left the hold with no troops aboard (#385)", function()
+        land.getHeight = function(_) return 10 end
+        assert.is_false(tm:parachuteTroops(mockTransport,
+            { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 }))
+    end)
+
+end)
+
+-- ── FIX-PARACHUTE-ALL-LOOP (#385): "Parachute All" below the minimum altitude ─
+describe("parachuteAll — stops when a group cannot leave the hold (#385)", function()
+
+    local tm, saved, messages, heightCalls
+    local PLAYER = { unitName = "UH-1H-1", groupId = 9902, groupName = "G", coalition = 2 }
+    local mockTransport = {
+        getPoint    = function() return { x=0, y=200, z=0 } end,
+        getVelocity = function() return { x=0, y=0,   z=0 } end,
+        getName     = function() return "MockTransport_385" end,
+    }
+    local HEIGHT_CAP = 20   -- an endless loop would call land.getHeight forever
+
+    local function group(name)
+        return CTLDTroopGroup:new({ templateName = name, unitTotal = 2, weight = 200, coalitionId = 2 })
+    end
+
+    local function groundAt(height)
+        land.getHeight = function(_)
+            heightCalls = heightCalls + 1
+            if heightCalls > HEIGHT_CAP then error("parachuteAll did not stop") end
+            return height
+        end
+    end
+
+    before_each(function()
+        resetAll()
+        saved = { gs = ctld.gs, height = land.getHeight, out = trigger.action.outTextForGroup }
+        ctld.gs = function(k)
+            if k == "parachuteMinAltitudeTroops"  then return 50  end
+            if k == "parachuteDescentRateTroops"  then return 100 end
+            if k == "parachuteInertiaFactor"      then return 0.0 end
+            if k == "parachuteLateralDriftMin"    then return 5   end
+            if k == "parachuteLateralDriftMax"    then return 10  end
+            return saved.gs(k)
+        end
+        messages, heightCalls = {}, 0
+        trigger.action.outTextForGroup = function(_, text) table.insert(messages, text) end
+        tm = CTLDTroopManager.getInstance()
+        tm._inTransit[PLAYER.unitName] = { group("G385-A"), group("G385-B") }
+    end)
+
+    after_each(function()
+        ctld.gs, land.getHeight, trigger.action.outTextForGroup = saved.gs, saved.height, saved.out
+    end)
+
+    it("returns below the minimum altitude, keeps both groups aboard, says it once", function()
+        groundAt(190)                                   -- AGL 10 m < 50 m
+        tm:parachuteAll(mockTransport, PLAYER)
+        assert.equals(2, #tm._inTransit[PLAYER.unitName])
+        local tooLow = 0
+        for _, m in ipairs(messages) do
+            if m:find("Altitude too low", 1, true) then tooLow = tooLow + 1 end
+        end
+        assert.equals(1, tooLow)
+    end)
+
+    it("drops every group above the minimum altitude", function()
+        groundAt(10)                                    -- AGL 190 m > 50 m
+        tm:parachuteAll(mockTransport, PLAYER)
+        assert.is_nil(tm._inTransit[PLAYER.unitName])
     end)
 
 end)

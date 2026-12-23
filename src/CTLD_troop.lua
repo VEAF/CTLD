@@ -2063,6 +2063,7 @@ end
 -- and OnTroopsParachuteLanded after descentTime.
 -- @param transport  Unit    DCS transport unit
 -- @param playerObj  table   CTLDPlayer-like {groupId, unitName}
+-- @return boolean  true when a group left the hold, false otherwise (altitude too low, no troops)
 function CTLDTroopManager:parachuteTroops(transport, playerObj)
     local dropPos     = transport:getPoint()
     local groundUnder = land.getHeight({ x = dropPos.x, y = dropPos.z })
@@ -2073,14 +2074,14 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
         trigger.action.outTextForGroup(playerObj.groupId,
             ctld.tr("Altitude too low for parachute drop. Minimum: %1m AGL (current: %2m AGL)",
                 math.floor(minAlt), math.floor(altAGL)), 10)
-        return
+        return false
     end
 
     local _list = self._inTransit[playerObj.unitName]
     local troopGroup = _list and _list[1]
     if not troopGroup then
         trigger.action.outTextForGroup(playerObj.groupId, ctld.tr("No troops onboard."), 8)
-        return
+        return false
     end
 
     local descentRate = ctld.gs("parachuteDescentRateTroops")
@@ -2135,7 +2136,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
     end
 
     -- The animated troop parachute when the ParaSimNative mod can take it (ADR 0030); else the virtual one below.
-    if self:_parachuteAnimated(transport, playerObj, troopGroup, groupName, unitSpecs, altAGL) then return end
+    if self:_parachuteAnimated(transport, playerObj, troopGroup, groupName, unitSpecs, altAGL) then return true end
 
     -- Compute one landing position per unit; a servant lands 1 m beside its mortar, as on the ground.
     -- slotToPos maps the logical slot (servants not counted, as in the _jtacUnits "_u<idx>" names)
@@ -2280,9 +2281,12 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
             timestamp     = timer.getAbsTime(),
         })
     end, {}, timer.getTime() + descentTime)
+    return true
 end
 
 -- Parachutes all onboard groups in sequence (multi-group "Parachute All").
+-- Stops as soon as a group cannot leave the hold (altitude too low): the simulation does not
+-- advance while this runs, so trying again would loop forever (#385).
 -- @param transport Unit, playerObj table
 function CTLDTroopManager:parachuteAll(transport, playerObj)
     if not self:hasTroops(playerObj.unitName) then
@@ -2290,7 +2294,7 @@ function CTLDTroopManager:parachuteAll(transport, playerObj)
         return
     end
     while self:hasTroops(playerObj.unitName) do
-        self:parachuteTroops(transport, playerObj)
+        if not self:parachuteTroops(transport, playerObj) then break end
     end
 end
 
@@ -2306,7 +2310,7 @@ function CTLDTroopManager:parachuteTroopsIndex(transport, playerObj, idx)
     end
     -- Swap target to front and parachute
     list[1], list[idx] = list[idx], list[1]
-    self:parachuteTroops(transport, playerObj)
+    return self:parachuteTroops(transport, playerObj)
 end
 
 -- ============================================================

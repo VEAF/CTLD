@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — "Parachute All" below the minimum altitude froze the mission (FIX-PARACHUTE-ALL-LOOP, #385)
+
+- Reported in issue #385: with two or more troop groups aboard, "Parachute All" pressed below `parachuteMinAltitudeTroops` tried the drop again and again. The mission's Lua never returned, so the mission stopped and the server stopped responding, whatever the parachute (ParaSimNative, virtual drop, none). It now stops at the first group that cannot leave the hold: the pilot sees the altitude message once, every group stays aboard, and the drop can be pressed again after climbing.
+
 ### Added — hide crate sections from the Request Equipment menu (FEAT-CRATE-SECTION-VISIBILITY, #380)
 
 - Requested in issue #380: a single-player mission offering one or two vehicles still showed every crate section (SAM short, mid and long range, Drone…) in the pilots' Request Equipment menu. The new catalogue setting `hiddenCrateSections` (catalogue 2.8.0, empty by default) lists the sections left out of that menu. The crates of a hidden section stay valid everywhere else: unpacking, AA systems, scripts, preloaded crates. The Request JTAC Equipment menu is unchanged. A name that matches no section is ignored, with one line in `dcs.log`.
