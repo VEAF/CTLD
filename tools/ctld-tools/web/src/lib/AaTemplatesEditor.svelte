@@ -444,7 +444,7 @@
               ></button>
             </legend>
             <label><input type="checkbox" checked={e.noCrate === true} onchange={(ev) => setEl(ei, 'noCrate', ev.currentTarget.checked || undefined)} /> {t('web.aa.no_crate_tick')}</label>
-            <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })} · {t('web.aa.units', { n: e.units.length })}</div>
+            <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })}</div>
             <label title={t('web.aa.role_tip', { datamine: datamineRole(e) })}>
               {t('web.aa.role')}
               <select aria-label={t('web.aa.role_of', { name: e.unit })} value={roleOf(e)} onchange={(ev) => setRole(ei, ev.currentTarget.value as Role)}>
