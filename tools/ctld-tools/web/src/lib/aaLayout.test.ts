@@ -138,3 +138,57 @@ describe('default templates', () => {
       else expect(propose(tpl), name).toEqual(tpl)
   })
 })
+
+describe('spacing across elements', () => {
+  it('an extra unit keeps the minimum spacing from the units of the other elements too', () => {
+    const t: Template = {
+      side: 2, minSpacing: 10, overCrating: 'reinforce',
+      elements: [
+        { unit: 'R', units: [{ angle: 0, distance: 22, heading: 0 }, { angle: 180, distance: 22, heading: 180 }] },
+        { unit: 'C', units: [{ angle: 90, distance: 22, heading: 90 }] },
+      ],
+    } as Template
+    const out = layout(t, 2)
+    let m = Infinity
+    for (let i = 0; i < out.length; i++)
+      for (let j = i + 1; j < out.length; j++)
+        if (out[i].extra || out[j].extra) {
+          const [x1, z1] = toXY(out[i].angle, out[i].distance)
+          const [x2, z2] = toXY(out[j].angle, out[j].distance)
+          m = Math.min(m, Math.hypot(x1 - x2, z1 - z2))
+        }
+    expect(m).toBeGreaterThanOrEqual(10 - 1e-6)
+  })
+})
+
+describe('propose a layout: the other units at the centre (maintainer, 2026-12-27)', () => {
+  const site = (others: number): Template =>
+    ({
+      side: 2, minSpacing: 10,
+      elements: [
+        { unit: 'L', launcher: true, units: [{ angle: 0, distance: 50, heading: 0 }, { angle: 120, distance: 50, heading: 120 }, { angle: 240, distance: 50, heading: 240 }] },
+        { unit: 'R', radar: true, traverse: 360, units: Array.from({ length: others }, () => ({ angle: 0, distance: 50, heading: 0 })) },
+      ],
+    }) as Template
+  it('one unit that is not a launcher goes to the centre', () => {
+    const r = propose(site(1)).elements[1].units[0]
+    expect(r.distance).toBe(0)
+  })
+  it('two keep their places on either side, 22 m out', () => {
+    const us = propose(site(2)).elements[1].units
+    expect(us.map((u) => [u.angle, u.distance])).toEqual([[90, 22], [-90, 22]])
+  })
+  it('three or more share a small circle round the centre, at least the minimum spacing apart, facing outward', () => {
+    const us = propose(site(7)).elements[1].units
+    expect(new Set(us.map((u) => u.distance)).size).toBe(1)
+    for (const u of us) expect(u.heading).toBe(u.angle)
+    let m = Infinity
+    for (let i = 0; i < us.length; i++)
+      for (let j = i + 1; j < us.length; j++) {
+        const [x1, z1] = toXY(us[i].angle, us[i].distance)
+        const [x2, z2] = toXY(us[j].angle, us[j].distance)
+        m = Math.min(m, Math.hypot(x1 - x2, z1 - z2))
+      }
+    expect(m).toBeGreaterThanOrEqual(10)
+  })
+})

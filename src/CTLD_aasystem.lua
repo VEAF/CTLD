@@ -829,36 +829,34 @@ function CTLDCrateAssemblyManager.layout(template, sets)
                 placed[#placed + 1] = { type = part.DCSTypename, angle = a, distance = d, heading = h, extra = j > 0 }
             end
         end
-        -- The drawn units never move; each extra unit steps away from the centre, metre by metre, until it is at
-        -- least minSpacing from every unit already placed (maintainer, 2026-12-26).
-        if s > 1 then
-            local want = template.minSpacing or 10
-            local function gapTo(pu, other)
-                local ap, aq = math.rad(pu.angle), math.rad(other.angle)
-                local dx = pu.distance * math.cos(ap) - other.distance * math.cos(aq)
-                local dz = pu.distance * math.sin(ap) - other.distance * math.sin(aq)
-                return math.sqrt(dx * dx + dz * dz)
-            end
-            local settled = {}
-            for _, pu in ipairs(placed) do
-                if not pu.extra then settled[#settled + 1] = pu end
-            end
-            for _, pu in ipairs(placed) do
-                if pu.extra then
-                    local limit = pu.distance + 1000
-                    local tooClose = true
-                    while tooClose and pu.distance < limit do
-                        tooClose = false
-                        for _, other in ipairs(settled) do
-                            if gapTo(pu, other) < want then tooClose = true break end
-                        end
-                        if tooClose then pu.distance = pu.distance + 1 end
-                    end
-                    settled[#settled + 1] = pu
-                end
-            end
-        end
         for _, pu in ipairs(placed) do out[#out + 1] = pu end
+    end
+    -- The drawn units never move; each extra unit steps away from the centre, metre by metre, until it is at
+    -- least minSpacing from every unit already placed, whatever its element (maintainer, 2026-12-26).
+    local want = template.minSpacing or 10
+    local function gapTo(pu, other)
+        local ap, aq = math.rad(pu.angle), math.rad(other.angle)
+        local dx = pu.distance * math.cos(ap) - other.distance * math.cos(aq)
+        local dz = pu.distance * math.sin(ap) - other.distance * math.sin(aq)
+        return math.sqrt(dx * dx + dz * dz)
+    end
+    local settled = {}
+    for _, pu in ipairs(out) do
+        if not pu.extra then settled[#settled + 1] = pu end
+    end
+    for _, pu in ipairs(out) do
+        if pu.extra then
+            local limit = pu.distance + 1000
+            local tooClose = true
+            while tooClose and pu.distance < limit do
+                tooClose = false
+                for _, other in ipairs(settled) do
+                    if gapTo(pu, other) < want then tooClose = true break end
+                end
+                if tooClose then pu.distance = pu.distance + 1 end
+            end
+            settled[#settled + 1] = pu
+        end
     end
     return out
 end

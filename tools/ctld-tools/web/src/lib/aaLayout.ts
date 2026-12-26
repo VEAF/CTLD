@@ -91,17 +91,16 @@ export function layout(t: Template, sets = 1): Placed[] {
         placed.push({ angle: a, distance: d, heading: h, element: ei, extra: j > 0 })
       })
     }
-    if (s > 1) {
-      const want = t.minSpacing ?? 10
-      const settled = placed.filter((p) => !p.extra)
-      for (const p of placed.filter((q) => q.extra)) {
-        const limit = p.distance + 1000
-        while (p.distance < limit && settled.some((o) => gap(p, o) < want)) p.distance += 1
-        settled.push(p)
-      }
-    }
     out.push(...placed)
   })
+  // Spacing over the whole site: an extra unit also keeps clear of the other elements' units.
+  const want = t.minSpacing ?? 10
+  const settled = out.filter((p) => !p.extra)
+  for (const p of out.filter((q) => q.extra)) {
+    const limit = p.distance + 1000
+    while (p.distance < limit && settled.some((o) => gap(p, o) < want)) p.distance += 1
+    settled.push(p)
+  }
   return out
 }
 
@@ -167,9 +166,17 @@ export function propose(t: Template): Template {
       set(l, a, RING, a)
     })
   }
-  others.forEach((o, i) => {
-    const a = i % 2 ? -90 : 90
-    set(o, a, inner + 8 * Math.floor(i / 2), a)
-  })
+  // The units that are not launchers (radars all round, command posts...): one at the centre, two on either side,
+  // three or more on a small circle round the centre, facing outward (maintainer, 2026-12-27).
+  if (others.length === 1) set(others[0], 0, 0, 0)
+  else if (others.length === 2) others.forEach((o, i) => set(o, i ? -90 : 90, inner, i ? -90 : 90))
+  else {
+    const n = others.length
+    const r = Math.max(inner, (t.minSpacing ?? 10) / (2 * Math.sin(Math.PI / n)) + 1)
+    others.forEach((o, i) => {
+      const a = 90 + (360 * i) / n
+      set(o, a, r, a)
+    })
+  }
   return next
 }

@@ -102,6 +102,16 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         end
     end)
 
+    it("an extra unit keeps the minimum spacing from the units of the other elements too", function()
+        -- Two elements drawn at the same bearing: the extra radar set lands on the command post unless it steps out.
+        local t = template({}, {
+            { DCSTypename = "R", units = { { angle = 0, distance = 22, heading = 0 }, { angle = 180, distance = 22, heading = 180 } } },
+            { DCSTypename = "C", units = { { angle = 90, distance = 22, heading = 90 } } },
+        })
+        local out = M.layout(t, { R = 2, C = 1 })
+        assert.is_true(minSpacing(out) >= 10 - 1e-6)
+    end)
+
     it("opposite keeps the minimum spacing too", function()
         local t = template({ minSpacing = 30 },
             { { DCSTypename = "L", overCrating = "opposite", units = ring(4, 0, 10, 50, true) } })
