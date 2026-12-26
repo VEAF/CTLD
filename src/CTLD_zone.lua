@@ -327,13 +327,17 @@ function CTLDTroopZone:aiPickVehicleEntry()
         local avail = (s == -1) and math.huge or s
         if avail > 0 then
             local isScene    = sm:getModel(typeName) ~= nil
-            local isAASystem = not isScene and (aam:getTemplateByName(typeName) ~= nil)
-            eligible[#eligible + 1] = {
-                type      = typeName,
-                stock     = avail,
-                isScene   = isScene,
-                isAASystem = isAASystem,
-            }
+            local tmpl       = not isScene and aam:getTemplateByName(typeName) or nil
+            local isAASystem = tmpl ~= nil
+            -- FEAT-AA-SYSTEM-TEMPLATES ticket 12: an inactive AA template is never picked.
+            if not (tmpl and tmpl.active == false) then
+                eligible[#eligible + 1] = {
+                    type      = typeName,
+                    stock     = avail,
+                    isScene   = isScene,
+                    isAASystem = isAASystem,
+                }
+            end
         end
     end
     if #eligible == 0 then return nil end

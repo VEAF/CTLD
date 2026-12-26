@@ -87,6 +87,7 @@ function CTLDCrateAssemblyManager.buildTemplates(map)
                 minSpacing       = entry.minSpacing or 10,
                 secondRingRadius = entry.secondRingRadius or 80,
                 clearance        = entry.clearance or 50,
+                active           = entry.active ~= false,
             }
         end
     end
@@ -106,6 +107,22 @@ function CTLDCrateAssemblyManager.buildTemplates(map)
         end
     end
     return out
+end
+
+--- The crate weights of the inactive templates that no active template uses (FEAT-AA-SYSTEM-TEMPLATES ticket 12):
+-- those crates are not offered in Request Equipment.
+-- @return table  weight -> true
+function CTLDCrateAssemblyManager.inactiveWeights()
+    local hidden, used = {}, {}
+    for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
+        for _, p in ipairs(t.parts) do
+            if p.crateWeight then
+                if t.active == false then hidden[p.crateWeight] = true else used[p.crateWeight] = true end
+            end
+        end
+    end
+    for w in pairs(used) do hidden[w] = nil end
+    return hidden
 end
 
 -- The systems whose launcher count the removed aaLaunchers setting used to size (catalogue < 2.9.0).
@@ -301,6 +318,12 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
         return false
     end
 
+    if template.active == false then
+        ctld.utils.log("WARN",
+            "CTLDCrateAssemblyManager:spawnSystemAt: template '%s' is inactive, AI delivery refused", templateName)
+        return false
+    end
+
     -- Check system limit
     local active  = self:countComplete(coa)
     local allowed = self:getAllowedCount(coa)
@@ -373,6 +396,11 @@ function CTLDCrateAssemblyManager:tryUnpackOrRepair(heli, crate, allCrates, radi
     local repairFor = crate.descriptor._repairFor
     local template, isRepair = self:getTemplateForUnit(unitName, repairFor, crate.descriptor.weight)
     if not template then return false end
+    if template.active == false then
+        trigger.action.outTextForGroup(ctld.utils.getGroupId(heli),
+            ctld.tr("%1 is not available in this mission.", template.name), 10)
+        return true
+    end
 
     if isRepair then
         self:_repair(heli, crate, template)

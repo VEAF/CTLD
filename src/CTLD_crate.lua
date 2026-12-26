@@ -471,6 +471,9 @@ function CTLDCrateManager:_processSpawnableCrates()
     -- hand-written YAML meets neither, so the startup report is the only signal its author gets.
     local staleSpecificParams = {}
 
+    local hidden = (CTLDCrateAssemblyManager and CTLDCrateAssemblyManager.inactiveWeights
+        and CTLDCrateAssemblyManager.inactiveWeights()) or {}
+
     for category, entries in pairs(spawnableCrates) do
         local singleCrates  = {}
         local mixedSets     = {}
@@ -488,11 +491,17 @@ function CTLDCrateManager:_processSpawnableCrates()
                     ctld.utils.log("WARN", "CTLDCrateManager: crate weight %s is used by '%s' and by '%s': only the last one can be built",
                         tostring(entry.weight), tostring(taken.desc or taken.unit), tostring(entry.desc or entry.unit))
                 end
-                table.insert(singleCrates, entry)
+                -- FEAT-AA-SYSTEM-TEMPLATES ticket 12: a crate of an inactive AA template stays known (a crate already
+                -- on the ground is refused with a message) but is not offered in Request Equipment.
+                if not hidden[entry.weight] then table.insert(singleCrates, entry) end
                 catWeightIdx[entry.weight]    = entry
                 self._weightIndex[entry.weight] = entry
             elseif entry.mixedSet then
-                table.insert(mixedSets, entry)
+                local anyHidden = false
+                for _, w in ipairs(entry.mixedSet) do
+                    if hidden[w] then anyHidden = true end
+                end
+                if not anyHidden then table.insert(mixedSets, entry) end
             else
                 ctld.logWarning("_processSpawnableCrates: entry in '%s' has neither weight nor mixedSet — skipped", category)
             end

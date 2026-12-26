@@ -41,6 +41,7 @@
   "aaRearmDistance": 300,
   "aaSystemTemplates": {
     "BUK AA System": {
+      "active": true,
       "clearance": 50,
       "elements": [
         {
@@ -101,6 +102,7 @@
       "side": 1
     },
     "HAWK AA System": {
+      "active": true,
       "clearance": 50,
       "elements": [
         {
@@ -202,6 +204,7 @@
       "side": 2
     },
     "KUB AA System": {
+      "active": true,
       "clearance": 50,
       "elements": [
         {
@@ -249,6 +252,7 @@
       "side": 1
     },
     "NASAMS AA System": {
+      "active": true,
       "clearance": 50,
       "elements": [
         {
@@ -309,6 +313,7 @@
       "side": 2
     },
     "Patriot AA System": {
+      "active": true,
       "clearance": 50,
       "elements": [
         {
@@ -412,6 +417,7 @@
       "side": 2
     },
     "S-300 AA System": {
+      "active": true,
       "clearance": 50,
       "elements": [
         {

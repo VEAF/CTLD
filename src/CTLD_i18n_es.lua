@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["es"] = {}
-ctld.i18n["es"].translation_version = "1.47"
+ctld.i18n["es"].translation_version = "1.48"
 
 --- groups names
 ctld.i18n["es"]["Standard Group"] = "Grupo estándar"
@@ -781,3 +781,6 @@ ctld.i18n["es"]["Target: %1."] = "Objetivo: %1."
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
 ctld.i18n["es"]["Main defence axis: %1°"] = "Eje de defensa principal: %1°"
 ctld.i18n["es"]["S-300 Grumble TEL D"] = "S-300 Grumble TEL D - Lanzador"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
+ctld.i18n["es"]["%1 is not available in this mission."] = "%1 no está disponible en esta misión."

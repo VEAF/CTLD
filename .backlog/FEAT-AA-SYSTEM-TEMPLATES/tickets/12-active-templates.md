@@ -1,6 +1,6 @@
 # 12 — Active and inactive templates
 
-Status: ready · AFK · Blocked by: 02 · Stories: added 2026-12-26 (maintainer)
+Status: done (tick UI in 06) · AFK · Blocked by: 02 · Stories: added 2026-12-26 (maintainer)
 
 ## What to build
 
@@ -11,7 +11,14 @@ Status: ready · AFK · Blocked by: 02 · Stories: added 2026-12-26 (maintainer)
 
 ## Acceptance criteria
 
-- [ ] busted first: no Request Equipment entry, no unpack (message), AI delivery refused, for an inactive template;
+- [x] busted first: no Request Equipment entry, no unpack (message), AI delivery refused, for an inactive template;
       an active one unchanged.
 - [ ] pytest / vitest first: the tick saved; the warning for a zone or stock naming an inactive template.
-- [ ] luacheck, ruff check and ruff format --check clean.
+- [x] luacheck, ruff check and ruff format --check clean.
+
+## Notes (2026-12-26)
+
+- Engine done: active field (default true), crates hidden from Request Equipment (still known, so a crate on the
+  ground gets the message), mixed sets naming one hidden, AI stock never picks it, AI delivery refused with a log.
+- ctld-tools: the warning for an AI zone stock naming an inactive template is done; the tick itself comes with the
+  template list of the editor (ticket 06). AI zones name AA systems only through vehicleStock.

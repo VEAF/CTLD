@@ -587,3 +587,15 @@ def test_the_drop_order_finding_is_translated():
     with language("fr"):
         text = findings[0].message
     assert "attackEverything" in text and "validate.field" not in text
+
+
+def test_a_vehicle_stock_naming_an_inactive_aa_template_is_a_warning():
+    # FEAT-AA-SYSTEM-TEMPLATES ticket 12: an inactive template is gone from the mission.
+    aa = (
+        "  spawnableCrates:\n    SAM:\n    - desc: HAWK Repair\n      weight: 1004.06\n      _repairFor: HAWK AA System\n"
+        "  aaSystemTemplates:\n    HAWK AA System:\n      side: 2\n      active: false\n      elements: []\n"
+    )
+    findings = validate(cat(ZONE.format(vtype="Ural-375", skey="'HAWK AA System'") + aa), EMPTY, TYPES)
+    warned = [f for f in findings if f.key == "validate.aizone.vehicle_stock_inactive"]
+    assert [(f.severity, f.params) for f in warned] == [(WARNING, {"name": "depot", "key": "HAWK AA System"})]
+    assert not has_errors(findings)

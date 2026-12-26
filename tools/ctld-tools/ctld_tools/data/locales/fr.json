@@ -80,6 +80,7 @@
   "tui.validation.ok": "OK — aucun problème",
   "validate.aizone.troop_stock_missing": "Zone IA « {name} » : isPickup avec cargo troupes mais troopStock est vide — le ramassage de troupes y est désactivé tant qu'il n'est pas renseigné",
   "validate.aizone.vehicle_stock_absent": "Zone IA « {name} » : isPickup avec cargo véhicule mais vehicleStock n'est pas renseigné — cette zone n'offre qu'un véhicule physiquement placé dans la Mission Editor, pas de stock virtuel",
+  "validate.aizone.vehicle_stock_inactive": "la zone IA « {name} » a en stock {key}, un modèle de système AA inactif : aucun transport IA ne le livrera",
   "validate.aizone.vehicle_stock_unknown": "Zone IA « {name} » : la clé de vehicleStock « {key} » n'est ni un type d'unité DCS connu ni un système AA du catalogue — vérifiez que c'est le nom d'une scène, sinon c'est une faute de frappe",
   "validate.array.not_appendable": "« {setting} » n'est pas un réglage-liste où ajouter",
   "validate.capability.bad_distance": "capabilitiesByType[{type}] : crateSpawnDistance = {value} doit être un nombre de mètres, zéro ou plus",

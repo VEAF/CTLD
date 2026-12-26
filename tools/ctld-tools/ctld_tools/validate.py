@@ -207,10 +207,21 @@ def _validate_vehicle_stock_keys(catalog: Catalog, types: set[str], out: list[Fi
         for _, e in _iter_crates(catalog)
         if isinstance(e, dict) and isinstance(e.get("_repairFor"), str)
     }
+    # FEAT-AA-SYSTEM-TEMPLATES ticket 12: an inactive AA template is gone from the mission.
+    inactive = {
+        name
+        for name, tpl in (catalog.get("aaSystemTemplates") or {}).items()
+        if isinstance(tpl, dict) and tpl.get("active") is False
+    }
     for zone in _iter_ai_zones(catalog):
         if not isinstance(zone, dict) or not isinstance(zone.get("vehicleStock"), dict):
             continue
         for key in zone["vehicleStock"]:
+            if key in inactive:
+                where = f"aiZones[{zone.get('dcsZoneName')}].vehicleStock"
+                params = {"name": zone.get("dcsZoneName"), "key": key}
+                out.append(Finding(WARNING, where, "validate.aizone.vehicle_stock_inactive", params))
+                continue
             if key == "All" or key in types or key in aa_systems:
                 continue
             where = f"aiZones[{zone.get('dcsZoneName')}].vehicleStock"

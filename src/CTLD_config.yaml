@@ -23,6 +23,7 @@ mm_facing:
   aaSystemTemplates:
     HAWK AA System:
       side: 2
+      active: true
       overCrating: densify
       enlargeRing: false
       minSpacing: 10
@@ -87,6 +88,7 @@ mm_facing:
           heading: -36
     NASAMS AA System:
       side: 2
+      active: true
       overCrating: densify
       enlargeRing: false
       minSpacing: 10
@@ -126,6 +128,7 @@ mm_facing:
           heading: -120
     BUK AA System:
       side: 1
+      active: true
       overCrating: densify
       enlargeRing: false
       minSpacing: 10
@@ -165,6 +168,7 @@ mm_facing:
           heading: -120
     KUB AA System:
       side: 1
+      active: true
       overCrating: densify
       enlargeRing: false
       minSpacing: 10
@@ -196,6 +200,7 @@ mm_facing:
           heading: 180
     Patriot AA System:
       side: 2
+      active: true
       overCrating: densify
       enlargeRing: false
       minSpacing: 10
@@ -261,6 +266,7 @@ mm_facing:
           heading: -90
     S-300 AA System:
       side: 1
+      active: true
       overCrating: densify
       enlargeRing: false
       minSpacing: 10
