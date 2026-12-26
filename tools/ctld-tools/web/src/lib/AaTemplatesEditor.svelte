@@ -462,6 +462,7 @@
             <div class="units">
               <button aria-label={t('web.aa.add_unit', { name: e.unit })} onclick={() => addUnit(ei)}>+</button>
               <button aria-label={t('web.aa.remove_unit', { name: e.unit })} onclick={() => removeUnit(ei)}>−</button>
+            <span class="qty" data-testid={`qty-${ei}`}>{t('web.aa.units', { n: e.units.length })}</span>
             </div>
           </fieldset>
         {/each}
@@ -536,6 +537,8 @@
   .addel input, .newtpl input { flex: 1; min-width: 0; }
   .kind { font-size: 16px; line-height: 1.6; }
   .kind.other { color: #c60; }
+  .units { display: flex; align-items: center; gap: 6px; }
+  .qty { font-weight: 600; }
   .trash { background: none; border: none; cursor: pointer; padding: 0 2px; color: #d9302c; vertical-align: middle; }
   .trash:hover { color: #ff4d47; }
   .legend { font-size: 11px; opacity: 0.85; margin-bottom: 6px; border-bottom: 1px solid #8884; padding-bottom: 4px; }

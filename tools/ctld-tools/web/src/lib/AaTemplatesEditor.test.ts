@@ -146,3 +146,12 @@ test('the type picker shows the display name and gives it to the new element', a
   await fireEvent.click(screen.getByText('Add an element'))
   expect(screen.getAllByText('Truck Ural-4320').length).toBeGreaterThan(0)
 })
+
+test('the unit count next to + and - follows the clicks', async () => {
+  setup()
+  expect(screen.getByTestId('qty-0').textContent).toBe('2 unit(s)')
+  await fireEvent.click(screen.getByLabelText('Add a unit of Hawk ln'))
+  expect(screen.getByTestId('qty-0').textContent).toBe('3 unit(s)')
+  await fireEvent.click(screen.getByLabelText('Remove a unit of Hawk ln'))
+  expect(screen.getByTestId('qty-0').textContent).toBe('2 unit(s)')
+})
