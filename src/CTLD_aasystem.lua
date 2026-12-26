@@ -834,6 +834,28 @@ function CTLDCrateAssemblyManager:_buildSpawnArrays(template, systemParts, origi
     return positions, types, headings
 end
 
+--- Compute a site from a template, its centre and its main defence axis.
+-- Each unit of each part is stored as angle, distance and heading relative to the main defence axis
+-- (the polar convention of scene steps): angle 0 is straight along the axis, 90 to its right.
+-- @param template table   template with parts[].units[] = { angle, distance, heading } (degrees, metres)
+-- @param centre   vec3    site centre
+-- @param axis     number  main defence axis, map-frame heading in radians
+-- @return positions[], types[], headings[] (radians, 0 <= h < 2*pi)
+function CTLDCrateAssemblyManager:computeSite(template, centre, axis)
+    local positions, types, headings = {}, {}, {}
+    for _, part in ipairs(template.parts or {}) do
+        for _, u in ipairs(part.units or {}) do
+            local x, z, hdgDeg = ctld.utils.getRelativeCoords(
+                centre.x, centre.z, axis, 0,
+                u.angle or 0, u.distance or 0, u.heading or 0, 0)
+            table.insert(positions, { x = x, y = land.getHeight({ x = x, y = z }), z = z })
+            table.insert(types,     part.DCSTypename)
+            table.insert(headings,  math.rad(hdgDeg % 360))
+        end
+    end
+    return positions, types, headings
+end
+
 --- Spawn a multi-unit ground group via dynAdd.
 -- @param positions array   vec3 per unit
 -- @param types     array   DCS type name per unit
