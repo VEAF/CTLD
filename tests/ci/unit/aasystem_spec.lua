@@ -258,15 +258,29 @@ describe("CTLDCrateAssemblyManager default templates (FEAT-AA-SYSTEM-TEMPLATES)"
         end)
     end
 
-    it("Patriot: the sector-limited radars and launchers face the main defence axis", function()
-        local axis = math.rad(270)
-        local _, types, headings = m:computeSite(byName("Patriot AA System"), centre, axis)
-        for i, t in ipairs(types) do
-            if t == "Patriot str" or t == "Patriot ln" then
-                assert.is_true(math.abs(headings[i] - axis) < 1e-6, t .. " does not face the axis")
+    -- Ticket 08: the default templates reproduce CTLD 2 (element k of N on the arc from 360k/N, its n units
+    -- 360/N/n apart, 50 m from the centre, facing outward), turned by the main defence axis.
+    for _, name in ipairs({ "HAWK AA System", "NASAMS AA System", "BUK AA System",
+                            "KUB AA System", "Patriot AA System", "S-300 AA System" }) do
+        it(name .. ": the CTLD 2 layout turned by the axis", function()
+            local axisDeg = 30
+            local t = byName(name)
+            local pos, _, headings = m:computeSite(t, centre, math.rad(axisDeg))
+            local idx, seg = 0, 360 / #t.parts
+            for k, p in ipairs(t.parts) do
+                local n = #p.units
+                for i = 1, n do
+                    idx = idx + 1
+                    local bearing = (axisDeg + seg * (k - 1) + seg / n * (i - 1)) % 360
+                    local b = math.rad(bearing)
+                    assert.is_true(math.abs(pos[idx].x - (centre.x + 50 * math.cos(b))) < 1e-3, name)
+                    assert.is_true(math.abs(pos[idx].z - (centre.z + 50 * math.sin(b))) < 1e-3, name)
+                    local d = math.abs(math.deg(headings[idx]) - bearing) % 360
+                    assert.is_true(math.min(d, 360 - d) < 1e-3, name .. " heading")
+                end
             end
-        end
-    end)
+        end)
+    end
 
     it("each element carries its traverse (Patriot radar 110, launcher 220)", function()
         local tr = {}

@@ -11,5 +11,5 @@ Status: ready · HITL · Blocked by: 02 · Stories: 23
 
 ## Acceptance criteria
 
-- [ ] Tests pin the default layouts to the CTLD 2 formula.
+- [x] Tests pin the default layouts to the CTLD 2 formula.
 - [ ] The six templates checked by the maintainer, recorded here with the date.

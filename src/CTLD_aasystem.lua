@@ -92,7 +92,7 @@ local _AA_LAUNCHERS_SIZED = {
 }
 
 --- Give the launcher element of the systems aaLaunchers used to size `n` units, in place: spread over the
--- arc of the drawn launchers, at their distance, facing outward when they did, else with their heading.
+-- arc of the drawn launchers with the CTLD 2 spacing, at their distance, facing outward when they did, else with their heading.
 -- @param map table|nil  aaSystemTemplates (template name -> catalogue entry)
 -- @param n   number     launcher count (the snapshot's aaLaunchers)
 function CTLDCrateAssemblyManager.resizeLaunchers(map, n)
@@ -102,13 +102,14 @@ function CTLDCrateAssemblyManager.resizeLaunchers(map, n)
         if _AA_LAUNCHERS_SIZED[name] and type(entry) == "table" then
             for _, el in ipairs(entry.elements or {}) do
                 local drawn = el.launcher and el.units or nil
-                if drawn and #drawn > 0 and #drawn ~= n then
-                    local first, last = drawn[1], drawn[#drawn]
+                if drawn and #drawn > 1 and #drawn ~= n then
+                    -- CTLD 2 spacing: the element's arc split in n equal steps from its first unit.
+                    local m, first, last = #drawn, drawn[1], drawn[#drawn]
+                    local arc = ((last.angle - first.angle) % 360) * m / (m - 1)
                     local outward = (first.heading or 0) == (first.angle or 0)
                     local units = {}
                     for i = 1, n do
-                        local a = (n == 1) and ((first.angle + last.angle) / 2)
-                            or (first.angle + (last.angle - first.angle) * (i - 1) / (n - 1))
+                        local a = first.angle + arc * (i - 1) / n
                         units[i] = { angle = a, distance = first.distance, heading = outward and a or first.heading }
                     end
                     el.units = units

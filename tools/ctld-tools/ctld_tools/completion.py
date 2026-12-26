@@ -67,17 +67,15 @@ def resize_launchers(templates: Any, n: int) -> None:
             continue
         for el in entry.get("elements") or []:
             drawn = el.get("units") if el.get("launcher") else None
-            if not drawn or len(drawn) == n:
+            if not drawn or len(drawn) < 2 or len(drawn) == n:
                 continue
-            first, last = drawn[0], drawn[-1]
+            # CTLD 2 spacing: the element's arc split in n equal steps from its first unit.
+            m, first, last = len(drawn), drawn[0], drawn[-1]
+            arc = ((last["angle"] - first["angle"]) % 360) * m / (m - 1)
             outward = first.get("heading", 0) == first.get("angle", 0)
             units = []
             for i in range(n):
-                if n == 1:
-                    a = (first["angle"] + last["angle"]) / 2
-                else:
-                    a = first["angle"] + (last["angle"] - first["angle"]) * i / (n - 1)
-                a = round(a, 1)
+                a = round(first["angle"] + arc * i / n, 2)
                 units.append({"angle": a, "distance": first["distance"], "heading": a if outward else first["heading"]})
             el["units"] = units
 

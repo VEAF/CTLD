@@ -33,42 +33,42 @@ mm_facing:
         - angle: 0
           distance: 50
           heading: 0
-        - angle: 36
+        - angle: 24
           distance: 50
-          heading: 36
-        - angle: 72
+          heading: 24
+        - angle: 48
           distance: 50
-          heading: 72
+          heading: 48
       - unit: Hawk sr
         desc: HAWK Search Radar
         crateWeight: 1004.02
         traverse: 360
         units:
+        - angle: 72
+          distance: 50
+          heading: 72
         - angle: 108
           distance: 50
           heading: 108
-        - angle: 144
-          distance: 50
-          heading: 144
       - unit: Hawk tr
         desc: HAWK Track Radar
         crateWeight: 1004.03
         traverse: 360
         units:
+        - angle: 144
+          distance: 50
+          heading: 144
         - angle: 180
           distance: 50
           heading: 180
-        - angle: -144
-          distance: 50
-          heading: -144
       - unit: Hawk pcp
         desc: HAWK PCP
         noCrate: true
         traverse: 360
         units:
-        - angle: -108
+        - angle: -144
           distance: 50
-          heading: -108
+          heading: -144
       - unit: Hawk cwar
         desc: HAWK CWAR
         noCrate: true
@@ -92,28 +92,28 @@ mm_facing:
         - angle: 0
           distance: 50
           heading: 0
-        - angle: 72
+        - angle: 40
           distance: 50
-          heading: 72
-        - angle: 144
+          heading: 40
+        - angle: 80
           distance: 50
-          heading: 144
+          heading: 80
       - unit: NASAMS_Radar_MPQ64F1
         desc: NASAMS Search/Track Radar
         crateWeight: 1004.12
         traverse: 360
         units:
-        - angle: -144
+        - angle: 120
           distance: 50
-          heading: -144
+          heading: 120
       - unit: NASAMS_Command_Post
         desc: NASAMS Command Post
         crateWeight: 1004.13
         traverse: 360
         units:
-        - angle: -72
+        - angle: -120
           distance: 50
-          heading: -72
+          heading: -120
     BUK AA System:
       side: 1
       elements:
@@ -126,28 +126,28 @@ mm_facing:
         - angle: 0
           distance: 50
           heading: 0
-        - angle: 72
+        - angle: 40
           distance: 50
-          heading: 72
-        - angle: 144
+          heading: 40
+        - angle: 80
           distance: 50
-          heading: 144
+          heading: 80
       - unit: SA-11 Buk SR 9S18M1
         desc: BUK Search Radar
         crateWeight: 1004.32
         traverse: 360
         units:
-        - angle: -144
+        - angle: 120
           distance: 50
-          heading: -144
+          heading: 120
       - unit: SA-11 Buk CC 9S470M1
         desc: BUK CC Radar
         crateWeight: 1004.33
         traverse: 360
         units:
-        - angle: -72
+        - angle: -120
           distance: 50
-          heading: -72
+          heading: -120
     KUB AA System:
       side: 1
       elements:
@@ -160,20 +160,20 @@ mm_facing:
         - angle: 0
           distance: 50
           heading: 0
-        - angle: 90
+        - angle: 60
           distance: 50
-          heading: 90
-        - angle: 180
+          heading: 60
+        - angle: 120
           distance: 50
-          heading: 180
+          heading: 120
       - unit: Kub 1S91 str
         desc: KUB Radar
         crateWeight: 1004.22
         traverse: 360
         units:
-        - angle: -90
+        - angle: 180
           distance: 50
-          heading: -90
+          heading: 180
     Patriot AA System:
       side: 2
       elements:
@@ -183,57 +183,57 @@ mm_facing:
         launcher: true
         traverse: 220
         units:
-        - angle: -60
+        - angle: 0
           distance: 50
           heading: 0
-        - angle: -46.7
+        - angle: 11.25
           distance: 50
-          heading: 0
-        - angle: -33.3
+          heading: 11.25
+        - angle: 22.5
           distance: 50
-          heading: 0
-        - angle: -20
+          heading: 22.5
+        - angle: 33.75
           distance: 50
-          heading: 0
-        - angle: -6.7
+          heading: 33.75
+        - angle: 45
           distance: 50
-          heading: 0
-        - angle: 6.7
+          heading: 45
+        - angle: 56.25
           distance: 50
-          heading: 0
-        - angle: 20
+          heading: 56.25
+        - angle: 67.5
           distance: 50
-          heading: 0
-        - angle: 33.3
+          heading: 67.5
+        - angle: 78.75
           distance: 50
-          heading: 0
+          heading: 78.75
       - unit: Patriot str
         desc: Patriot Radar
         crateWeight: 1005.02
         traverse: 110
         units:
-        - angle: 46.7
+        - angle: 90
           distance: 50
-          heading: 0
-        - angle: 60
+          heading: 90
+        - angle: 135
           distance: 50
-          heading: 0
+          heading: 135
       - unit: Patriot ECS
         desc: Patriot ECS
         crateWeight: 1005.03
         traverse: 360
         units:
-        - angle: 125
+        - angle: 180
           distance: 50
-          heading: 125
+          heading: 180
       - unit: Patriot AMG
         desc: Patriot AMG (optional)
         noCrate: true
         traverse: 360
         units:
-        - angle: -125
+        - angle: -90
           distance: 50
-          heading: -125
+          heading: -90
     S-300 AA System:
       side: 1
       elements:
@@ -251,44 +251,44 @@ mm_facing:
         noCrate: true
         traverse: 360
         units:
-        - angle: 51.4
+        - angle: 60
           distance: 50
-          heading: 51.4
-        - angle: 102.9
+          heading: 60
+        - angle: 90
           distance: 50
-          heading: 102.9
+          heading: 90
       - unit: S-300PS 40B6M tr
         desc: S-300 Grumble Flap Lid-A TR
         crateWeight: 1005.12
         traverse: 360
         units:
-        - angle: 154.3
+        - angle: 120
           distance: 50
-          heading: 154.3
+          heading: 120
       - unit: S-300PS 40B6MD sr
         desc: S-300 Grumble Clam Shell SR
         crateWeight: 1005.13
         traverse: 360
         units:
-        - angle: -154.3
+        - angle: 180
           distance: 50
-          heading: -154.3
+          heading: 180
       - unit: S-300PS 64H6E sr
         desc: S-300 Grumble Big Bird SR
         crateWeight: 1005.14
         traverse: 360
         units:
-        - angle: -102.9
+        - angle: -120
           distance: 50
-          heading: -102.9
+          heading: -120
       - unit: S-300PS 54K6 cp
         desc: S-300 Grumble C2
         crateWeight: 1005.15
         traverse: 360
         units:
-        - angle: -51.4
+        - angle: -60
           distance: 50
-          heading: -51.4
+          heading: -60
   addPlayerAircraftByType: true
   aiZones: []
   allowRandomAiTeamPickups: false

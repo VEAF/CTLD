@@ -16,7 +16,7 @@ Status: ready · AFK · Blocked by: 07 · Stories: added 2026-12-26 (maintainer)
   template keeps its crate weights when they are free in the mission, else gets new ones in its series (rule and
   limit of ticket 07).
 
-- File format (proposed, to confirm): YAML, one file per template (`<template name>.yaml`), holding the template
+- File format (confirmed by the maintainer, 2026-12-26): YAML, one file per template (`<template name>.yaml`), holding the template
   exactly as an `aaSystemTemplates` entry of the catalogue plus a header: `name`, `formatVersion` (the catalogue
   version it was written against) and `defaultSet` (true / false). A template can thus be copied by hand or by script
   between the library and a mission configuration, and edited in any text editor.
