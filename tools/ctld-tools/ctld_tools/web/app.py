@@ -59,6 +59,11 @@ class LibraryDefaultRequest(BaseModel):
     on: bool
 
 
+class ApplyTemplateRequest(BaseModel):
+    name: str
+    template: dict[str, Any]
+
+
 class AddTemplatesRequest(BaseModel):
     templates: dict[str, dict[str, Any]]
 
@@ -270,10 +275,15 @@ def dcs_types() -> dict[str, Any]:
     engine hands DCS. It is computed here rather than in the frontend so the datamine-category
     mapping exists once, in Python, next to the data it reads.
     """
-    from ctld_tools.datamine import aa_roles, known_dcs_types, spawn_category
+    from ctld_tools.datamine import aa_roles, display_names, known_dcs_types, spawn_category
 
     types = sorted(known_dcs_types())
-    return {"types": types, "spawnAs": {name: spawn_category(name) for name in types}, "aaRoles": aa_roles()}
+    return {
+        "types": types,
+        "spawnAs": {name: spawn_category(name) for name in types},
+        "aaRoles": aa_roles(),
+        "displayNames": display_names(),
+    }
 
 
 @app.post("/api/catalog/load")
@@ -743,6 +753,26 @@ def set_aa_library_default(req: LibraryDefaultRequest) -> dict[str, Any]:
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f"not in the library: {req.name}") from exc
     return _library_state()
+
+
+@app.post("/api/aa/apply")
+def apply_aa_template(req: ApplyTemplateRequest) -> dict[str, Any]:
+    """Apply one template of the editor, creating the crates of its new elements (or of a new template)."""
+    from ctld_tools import aa_library
+
+    try:
+        cat = session.catalog
+    except LookupError as exc:
+        raise HTTPException(status_code=409, detail="no catalogue loaded") from exc
+    try:
+        aa_library.apply_template(cat, req.name, req.template)
+    except aa_library.SeriesFull as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "names": [req.name],
+        "aaSystemTemplates": _plain(cat.get("aaSystemTemplates")),
+        "spawnableCrates": _plain(cat.get("spawnableCrates")),
+    }
 
 
 @app.post("/api/aa/add")

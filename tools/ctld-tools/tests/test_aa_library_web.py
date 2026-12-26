@@ -60,3 +60,4 @@ def test_duplicate_through_the_api_gets_free_weights():
 def test_the_dcs_types_carry_the_air_defence_roles():
     roles = client.get("/api/dcs-types").json()["aaRoles"]
     assert roles["Patriot str"]["traverse"] == 110
+    assert client.get("/api/dcs-types").json()["displayNames"]["Patriot str"] == "SAM Patriot STR"

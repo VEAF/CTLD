@@ -169,6 +169,73 @@ def _section_for(cat: Catalog, unit: str, weight: float | None) -> str:
     return next((n for n in sections if "SAM" in n), next(iter(sections), "SAM"))
 
 
+def _crate_weights(cat: Catalog) -> set[float]:
+    out: set[float] = set()
+    for entries_ in (cat.get("spawnableCrates") or {}).values():
+        for c in entries_ or []:
+            if isinstance(c.get("weight"), (int, float)) and not isinstance(c.get("weight"), bool):
+                out.add(round(float(c["weight"]), 2))
+    return out
+
+
+def _new_series(taken: set[float]) -> float:
+    """A whole series no crate uses yet: the first integer above the AA series of the configuration."""
+    top = max((math.floor(w) for w in taken if w >= 1000), default=1003)
+    return float(top + 1)
+
+
+def apply_template(cat: Catalog, name: str, template: dict) -> None:
+    """Put `template` into the configuration under `name`, creating the crates its elements still lack.
+
+    An element without `noCrate` whose crate weight is missing, or names no crate of the configuration, gets the
+    first free weight of the template's series (a new series for a template that has none) and a crate; a template
+    with crates and no repair crate gets one. The crates go to the section of the template's other crates, else to
+    the first "SAM" section.
+    """
+    tpl = _plain(template)
+    templates = _plain(cat.get("aaSystemTemplates") or {})
+    crates = _plain(cat.get("spawnableCrates") or {})
+    existing = _crate_weights(cat)
+    taken = _taken(cat)
+    side = tpl.get("side")
+    elements = tpl.get("elements") or []
+    known = [
+        round(float(el["crateWeight"]), 2)
+        for el in elements
+        if isinstance(el.get("crateWeight"), (int, float)) and round(float(el["crateWeight"]), 2) in existing
+    ]
+    series = known[0] if known else None
+    section = _section_for(cat, "", series) if series is not None else None
+    if section is None or series is None:
+        section = next((n for n in crates if "SAM" in n), next(iter(crates), "SAM"))
+    for el in elements:
+        if el.get("noCrate"):
+            continue
+        w = el.get("crateWeight")
+        if isinstance(w, (int, float)) and round(float(w), 2) in existing:
+            continue
+        if series is None:
+            series = _new_series(taken)
+        w = _free(series, taken)
+        taken.add(w)
+        el["crateWeight"] = w
+        crate = {"unit": el.get("unit"), "desc": el.get("desc") or el.get("unit"), "weight": w, "cratesRequired": 1}
+        if side is not None:
+            crate["side"] = side
+        crates.setdefault(section, []).append(crate)
+    has_repair = any(c.get("_repairFor") == name for entries_ in crates.values() for c in entries_)
+    if series is not None and not has_repair:
+        w = _free(series, taken)
+        repair = {"desc": f"{name} Repair", "weight": w, "cratesRequired": 1}
+        if side is not None:
+            repair["side"] = side
+        repair["_repairFor"] = name
+        crates.setdefault(section, []).append(repair)
+    templates[name] = tpl
+    cat.set("aaSystemTemplates", templates)
+    cat.set("spawnableCrates", crates)
+
+
 def add_to_catalog(cat: Catalog, incoming: dict[str, dict]) -> list[str]:
     """Add each template with its own crates; return the names given. All or nothing: a full series changes nothing."""
     templates = _plain(cat.get("aaSystemTemplates") or {})

@@ -4,6 +4,7 @@
     getCatalog,
     getDcsTypes,
     addAaTemplates,
+    applyAaTemplate,
     type AaRole,
     getDefaults,
     getEngineLoaders,
@@ -100,10 +101,16 @@
   // type → GROUND | AIRPLANE | HELICOPTER; resolves the `AIR` authoring choice on save.
   let spawnAsByType = $state<Record<string, string>>({})
   let aaRoles = $state<Record<string, AaRole>>({})
+  let displayNames = $state<Record<string, string>>({})
 
   // A duplicate or an import comes with its own crates: both lists change on the server at once.
+  async function applyAa(name: string, template: AaTemplate) {
+    return aaResult(await applyAaTemplate(name, template))
+  }
   async function addAa(templates: Record<string, AaTemplate>) {
-    const r = await addAaTemplates(templates)
+    return aaResult(await addAaTemplates(templates))
+  }
+  async function aaResult(r: { names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }) {
     if (snapshot)
       snapshot = {
         ...snapshot,
@@ -204,6 +211,7 @@
       dcsTypes = dcs.types
       spawnAsByType = dcs.spawnAs
       aaRoles = dcs.aaRoles ?? {}
+      displayNames = dcs.displayNames ?? {}
       defaults = (await getDefaults()).values
       // Not vital: the help panel hides the version and falls back to the `dev` docs. A tool that
       // refuses to start because it could not name itself would be worse than one that says less.
@@ -782,6 +790,9 @@
                     defaults={(defaults.aaSystemTemplates ?? {}) as Record<string, AaTemplate>}
                     roles={aaRoles}
                     onadd={addAa}
+                    onapply={applyAa}
+                    {dcsTypes}
+                    {displayNames}
                     onchange={(v) => saveData('aaSystemTemplates', v)}
                   />
                 {:else if key === 'groundVehicleWeights'}

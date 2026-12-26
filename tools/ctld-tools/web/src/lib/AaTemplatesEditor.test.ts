@@ -94,3 +94,55 @@ test('Duplicate adds the copy the server returns and opens it', async () => {
   expect(await screen.findByText('HAWK AA System (2)')).toBeTruthy()
   expect(screen.queryByText('(not applied)')).toBeNull()
 })
+
+test('a new template, an element added above the stack, then removed after confirmation', async () => {
+  render(AaTemplatesEditor, {
+    templates: structuredClone(TEMPLATES),
+    defaults: TEMPLATES,
+    roles: { 'Patriot str': { launcher: false, radar: true, traverse: 110 } },
+    onchange: vi.fn(),
+  })
+  await fireEvent.click(screen.getByText('New empty template'))
+  await fireEvent.input(screen.getByLabelText('Name of the new template'), { target: { value: 'Mine' } })
+  await fireEvent.click(screen.getByText('Create'))
+  expect(screen.getByText('Mine')).toBeTruthy()
+  await fireEvent.input(screen.getByLabelText('DCS type (air defence types first)'), { target: { value: 'Patriot str' } })
+  await fireEvent.click(screen.getByText('Add an element'))
+  expect((screen.getByLabelText('Role of Patriot str') as HTMLSelectElement).value).toBe('radar')
+  expect(screen.getByTestId('unit-0-0')).toBeTruthy()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  await fireEvent.click(screen.getByLabelText('Remove Patriot str from the template'))
+  expect(screen.getByTestId('unit-0-0')).toBeTruthy()
+  await fireEvent.click(screen.getByLabelText('Remove Patriot str from the template'))
+  expect(confirm.mock.calls[1][0]).toContain('Mine')
+  expect(screen.queryByTestId('unit-0-0')).toBeNull()
+})
+
+test('the type picker shows whether the chosen type is air defence', async () => {
+  render(AaTemplatesEditor, {
+    templates: structuredClone(TEMPLATES),
+    defaults: TEMPLATES,
+    roles: { 'Patriot str': { launcher: false, radar: true, traverse: 110 } },
+    dcsTypes: ['Patriot str', 'Ural-375'],
+    onchange: vi.fn(),
+  })
+  const input = screen.getByLabelText('DCS type (air defence types first)')
+  await fireEvent.input(input, { target: { value: 'Patriot str' } })
+  expect(screen.getByTestId('type-kind').classList.contains('other')).toBe(false)
+  await fireEvent.input(input, { target: { value: 'Ural-375' } })
+  expect(screen.getByTestId('type-kind').classList.contains('other')).toBe(true)
+})
+
+test('the type picker shows the display name and gives it to the new element', async () => {
+  render(AaTemplatesEditor, {
+    templates: structuredClone(TEMPLATES),
+    defaults: TEMPLATES,
+    dcsTypes: ['Ural-375'],
+    displayNames: { 'Ural-375': 'Truck Ural-4320' },
+    onchange: vi.fn(),
+  })
+  await fireEvent.input(screen.getByLabelText('DCS type (air defence types first)'), { target: { value: 'Ural-375' } })
+  expect(screen.getByTestId('type-display').textContent).toBe('Truck Ural-4320')
+  await fireEvent.click(screen.getByText('Add an element'))
+  expect(screen.getAllByText('Truck Ural-4320').length).toBeGreaterThan(0)
+})

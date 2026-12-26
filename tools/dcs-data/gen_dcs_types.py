@@ -39,6 +39,8 @@ _OUT = _REPO_ROOT / "tests" / "data" / "dcs_types.lua"
 _JSON_OUT = _REPO_ROOT / "tools" / "ctld-tools" / "ctld_tools" / "data" / "dcs_types.json"
 # Air defence roles and traverse, for the AA system template editor (FEAT-AA-SYSTEM-TEMPLATES ticket 06).
 _ROLES_OUT = _REPO_ROOT / "tools" / "ctld-tools" / "ctld_tools" / "data" / "aa_roles.json"
+_NAMES_OUT = _REPO_ROOT / "tools" / "ctld-tools" / "ctld_tools" / "data" / "dcs_display_names.json"
+_DISPLAY_RE = re.compile(r'^\tDisplayName = "((?:[^"\\]|\\.)*)",?$', re.M)
 _ATTR_RE = re.compile(r"^\tattribute = \{(.*)\},?$", re.M)
 _ANGLES_RE = re.compile(r"angles = \{ \{ (-?[0-9.e-]+), (-?[0-9.e-]+)")
 
@@ -113,6 +115,16 @@ def aa_role(text: str) -> dict | None:
     return {"launcher": launcher, "radar": radar, "traverse": traverse}
 
 
+def collect_display_names(units_dir: Path) -> dict[str, str]:
+    """Ground unit type id -> the name the Mission Editor shows (`DisplayName`), when it differs from the id."""
+    out: dict[str, str] = {}
+    for path in sorted((units_dir / "Cars").rglob("*.lua")):
+        m = _DISPLAY_RE.search(path.read_text(encoding="utf-8", errors="replace"))
+        if m and m.group(1) != path.stem:
+            out[path.stem] = m.group(1)
+    return out
+
+
 def collect_roles(units_dir: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for path in sorted((units_dir / "Cars").rglob("*.lua")):
@@ -145,6 +157,7 @@ def main() -> int:
         units_dir = clone_units(dest)
         types = collect_types(units_dir)
         roles = collect_roles(units_dir)
+        display = collect_display_names(units_dir)
     names = sorted(types)
     if not names:
         print("ERROR: no type names collected", file=sys.stderr)
@@ -166,6 +179,8 @@ def main() -> int:
     )
     _ROLES_OUT.write_text(json.dumps(roles, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8", newline="\n")
     print(f"Wrote {_ROLES_OUT.relative_to(_REPO_ROOT)} ({len(roles)} air defence types)")
+    _NAMES_OUT.write_text(json.dumps(display, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8", newline="\n")
+    print(f"Wrote {_NAMES_OUT.relative_to(_REPO_ROOT)} ({len(display)} display names)")
     return 0
 
 

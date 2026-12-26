@@ -156,3 +156,34 @@ def test_a_full_series_is_refused_and_changes_nothing():
     with pytest.raises(lib.SeriesFull):
         lib.add_to_catalog(cat, {"C": _tpl("Hawk ln", 1004.01)})
     assert cat.dumps() == before
+
+
+def test_a_new_template_gets_a_new_series_and_its_crates():
+    cat = _cat()
+    tpl = {
+        "side": 2,
+        "elements": [
+            {"unit": "Hawk ln", "units": [{"angle": 0, "distance": 50, "heading": 0}]},
+            {"unit": "Hawk pcp", "noCrate": True, "units": [{"angle": 90, "distance": 50, "heading": 90}]},
+        ],
+    }
+    lib.apply_template(cat, "Mine", tpl)
+    el = cat.get("aaSystemTemplates")["Mine"]["elements"]
+    assert el[0]["crateWeight"] == 1005.01
+    assert "crateWeight" not in el[1]
+    assert any(c.get("weight") == 1005.01 and c.get("unit") == "Hawk ln" for c in _crates(cat))
+    assert any(c.get("_repairFor") == "Mine" and c.get("weight") == 1005.02 for c in _crates(cat))
+
+
+def test_an_element_added_to_an_existing_template_takes_the_next_weight_of_its_series():
+    cat = _cat()
+    tpl = dict(cat.get("aaSystemTemplates")["HAWK AA System"])
+    tpl = {
+        **tpl,
+        "elements": [*tpl["elements"], {"unit": "Hawk sr", "units": [{"angle": 90, "distance": 50, "heading": 90}]}],
+    }
+    lib.apply_template(cat, "HAWK AA System", tpl)
+    el = cat.get("aaSystemTemplates")["HAWK AA System"]["elements"]
+    assert el[0]["crateWeight"] == 1004.01
+    assert el[1]["crateWeight"] == 1004.03
+    assert len([c for c in _crates(cat) if c.get("_repairFor") == "HAWK AA System"]) == 1

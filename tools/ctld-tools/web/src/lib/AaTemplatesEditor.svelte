@@ -33,13 +33,19 @@
     templates,
     defaults,
     roles = {},
+    dcsTypes = [],
+    displayNames = {},
     onadd,
+    onapply,
     onchange,
   }: {
     templates: Map
     defaults: Map
     roles?: Record<string, AaRole>
+    dcsTypes?: string[]
+    displayNames?: Record<string, string>
     onadd?: (t: Map) => Promise<{ names: string[]; templates: Map }>
+    onapply?: (name: string, t: Template) => Promise<{ names: string[]; templates: Map }>
     onchange: (v: Map) => void
   } = $props()
 
@@ -63,9 +69,56 @@
   const sx = (a: number, d: number) => toXY(a, d)[0] * S
   const sy = (a: number, d: number) => -toXY(a, d)[1] * S
 
-  function apply() {
+  // Apply goes through the server when it can: a new template or a new element gets its crates there.
+  async function apply() {
+    if (onapply) {
+      try {
+        const r = await onapply(cur, clone(work[cur]))
+        applied[cur] = clone(r.templates[cur])
+        work[cur] = clone(r.templates[cur])
+        message = null
+      } catch (e) {
+        message = String(e)
+      }
+      return
+    }
     applied[cur] = clone(work[cur])
     onchange(clone(applied))
+  }
+
+  // A template from scratch, and elements added or removed.
+  let newName = $state('')
+  let newSide = $state(2)
+  let showNew = $state(false)
+  function createTemplate() {
+    const name = newName.trim()
+    if (!name || work[name]) return
+    work[name] = { side: newSide, active: true, overCrating: 'reinforce', minSpacing: 10, depthStep: 30, clearance: 50, elements: [] }
+    cur = name
+    selEl = 0
+    newName = ''
+    showNew = false
+  }
+  let newType = $state('')
+  const aaFirst = $derived([...Object.keys(roles).sort(), ...dcsTypes.filter((x) => !roles[x])])
+  function addElement() {
+    const unit = newType.trim()
+    if (!unit) return
+    const r = roles[unit]
+    const els = work[cur].elements
+    const a = norm(Math.round((360 * els.length) / (els.length + 1)))
+    const el: Element = { unit, desc: displayNames[unit] ?? unit, traverse: r?.traverse ?? 360, units: [{ angle: a, distance: RING, heading: a }] }
+    if (r?.launcher) el.launcher = true
+    if (r?.radar) el.radar = true
+    els.push(el)
+    selEl = els.length - 1
+    newType = ''
+  }
+  function removeElement(ei: number) {
+    const e = work[cur].elements[ei]
+    if (!confirm(t('web.aa.remove_element_confirm', { name: e.desc ?? e.unit, template: cur }))) return
+    work[cur].elements.splice(ei, 1)
+    selEl = Math.max(0, Math.min(selEl, work[cur].elements.length - 1))
   }
   function discard() {
     if (applied[cur]) work[cur] = clone(applied[cur])
@@ -279,11 +332,22 @@
         <button onclick={resetToDefault} disabled={!defaults?.[cur]}>{t('web.aa.reset')}</button>
         <button onclick={() => (work[cur] = propose(work[cur]))}>{t('web.aa.propose')}</button>
         <button onclick={() => (work[cur] = placeOnRing(work[cur]))}>{t('web.aa.place_on_ring')}</button>
+        <button onclick={() => (showNew = !showNew)}>{t('web.aa.new')}</button>
         <button onclick={duplicate} disabled={!onadd}>{t('web.aa.duplicate')}</button>
         <button onclick={addToLibrary}>{t('web.aa.library.add')}</button>
         <button onclick={openLibrary}>{t('web.aa.library.open')}</button>
         <button onclick={() => (showHelp = !showHelp)}>{t('web.aa.help')}</button>
       </div>
+      {#if showNew}
+        <div class="newtpl">
+          <input placeholder={t('web.aa.new_name')} aria-label={t('web.aa.new_name')} bind:value={newName} />
+          <select aria-label={t('web.aa.new_side')} bind:value={newSide}>
+            <option value={2}>{t('web.aa.side.blue')}</option>
+            <option value={1}>{t('web.aa.side.red')}</option>
+          </select>
+          <button onclick={createTemplate} disabled={!newName.trim() || !!work[newName.trim()]}>{t('web.aa.create')}</button>
+        </div>
+      {/if}
       {#if message}<div class="message">{message}</div>{/if}
 
       <svg bind:this={svgEl} viewBox={viewBox} role="img" aria-label={t('web.aa.view', { name: cur })}>
@@ -351,9 +415,30 @@
       <label>{t('web.aa.clearance')} <input type="number" value={tpl.clearance ?? 50} onchange={(e) => setTpl('clearance', +e.currentTarget.value)} /></label>
       <label>{t('web.aa.preview_sets')} <input type="number" min="1" max="4" bind:value={previewSets} /></label>
 
+      <datalist id="aa-types">
+        {#each aaFirst as x (x)}<option value={x} label={`${displayNames[x] ?? x} \u00b7 ${roles[x] ? t('web.aa.kind.aa') : t('web.aa.kind.other')}`}></option>{/each}
+      </datalist>
+      <div class="addel">
+        {#if newType.trim()}
+          <span
+            class="kind"
+            class:other={!roles[newType.trim()]}
+            data-testid="type-kind"
+            title={roles[newType.trim()] ? t('web.aa.kind.aa_tip') : t('web.aa.kind.other_tip')}
+            >{roles[newType.trim()] ? '\u{1F4E1}' : '\u26A0'}</span
+          >
+        {/if}
+        <input list="aa-types" placeholder={t('web.aa.add_element_placeholder')} aria-label={t('web.aa.add_element_placeholder')} bind:value={newType} />
+        <button onclick={addElement} disabled={!newType.trim()}>{t('web.aa.add_element')}</button>
+      </div>
+      {#if displayNames[newType.trim()]}<div class="meta" data-testid="type-display">{displayNames[newType.trim()]}</div>{/if}
       {#each tpl.elements as e, ei (ei)}
         <fieldset class="el" class:sel={ei === selEl}>
-          <legend style={`color:${COLORS[ei % COLORS.length]}`}>{e.desc ?? e.unit}</legend>
+          <legend style={`color:${COLORS[ei % COLORS.length]}`}>
+            {e.desc ?? e.unit}
+            <button class="trash" title={t('web.aa.remove_element', { name: e.desc ?? e.unit })} aria-label={t('web.aa.remove_element', { name: e.desc ?? e.unit })} onclick={() => removeElement(ei)}>&#128465;</button>
+          </legend>
+          <label><input type="checkbox" checked={e.noCrate === true} onchange={(ev) => setEl(ei, 'noCrate', ev.currentTarget.checked || undefined)} /> {t('web.aa.no_crate_tick')}</label>
           <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })} · {t('web.aa.units', { n: e.units.length })}</div>
           <label title={t('web.aa.role_tip', { datamine: datamineRole(e) })}>
             {t('web.aa.role')}
@@ -438,6 +523,11 @@
     z-index: 20; font-size: 13px; }
   .help .close { float: right; }
   .message { font-size: 12px; color: #c60; }
+  .newtpl, .addel { display: flex; gap: 6px; margin: 4px 0; }
+  .addel input, .newtpl input { flex: 1; min-width: 0; }
+  .kind { font-size: 16px; line-height: 1.6; }
+  .kind.other { color: #c60; }
+  .trash { background: none; border: none; cursor: pointer; font-size: 13px; padding: 0 2px; }
   .legend { font-size: 11px; opacity: 0.85; margin-bottom: 6px; border-bottom: 1px solid #8884; padding-bottom: 4px; }
   .legend .tick { font-size: 14px; }
   .legend .star { font-size: 14px; }

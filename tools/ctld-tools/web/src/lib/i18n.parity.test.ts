@@ -55,6 +55,7 @@ describe('FR catalog', () => {
     const identical = Object.keys(en).filter((key) => en[key] === fr[key])
     expect(identical).toEqual(
       [
+        'web.aa.new_side',
         'web.aa.role.radar',
         'web.aizone.add_restriction',
         'web.field.coalition',
