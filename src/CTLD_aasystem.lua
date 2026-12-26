@@ -85,6 +85,39 @@ function CTLDCrateAssemblyManager.buildTemplates(map)
     return out
 end
 
+-- The systems whose launcher count the removed aaLaunchers setting used to size (catalogue < 2.9.0).
+local _AA_LAUNCHERS_SIZED = {
+    ["HAWK AA System"] = true, ["NASAMS AA System"] = true,
+    ["BUK AA System"]  = true, ["KUB AA System"]    = true,
+}
+
+--- Give the launcher element of the systems aaLaunchers used to size `n` units, in place: spread over the
+-- arc of the drawn launchers, at their distance, facing outward when they did, else with their heading.
+-- @param map table|nil  aaSystemTemplates (template name -> catalogue entry)
+-- @param n   number     launcher count (the snapshot's aaLaunchers)
+function CTLDCrateAssemblyManager.resizeLaunchers(map, n)
+    n = math.floor(n)
+    if type(map) ~= "table" or n < 1 then return end
+    for name, entry in pairs(map) do
+        if _AA_LAUNCHERS_SIZED[name] and type(entry) == "table" then
+            for _, el in ipairs(entry.elements or {}) do
+                local drawn = el.launcher and el.units or nil
+                if drawn and #drawn > 0 and #drawn ~= n then
+                    local first, last = drawn[1], drawn[#drawn]
+                    local outward = (first.heading or 0) == (first.angle or 0)
+                    local units = {}
+                    for i = 1, n do
+                        local a = (n == 1) and ((first.angle + last.angle) / 2)
+                            or (first.angle + (last.angle - first.angle) * (i - 1) / (n - 1))
+                        units[i] = { angle = a, distance = first.distance, heading = outward and a or first.heading }
+                    end
+                    el.units = units
+                end
+            end
+        end
+    end
+end
+
 -- ============================================================
 -- Singleton
 -- ============================================================

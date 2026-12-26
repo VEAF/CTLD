@@ -47,6 +47,41 @@ class Addition:
     entry: str | None = None
 
 
+# FEAT-AA-SYSTEM-TEMPLATES: the removed setting that sized the launchers of four systems before catalogue 2.9.0,
+# and those systems. Mirrors CTLDCrateAssemblyManager.resizeLaunchers in the engine.
+_AA_LAUNCHERS = "aaLaunchers"
+_AA_LAUNCHERS_SIZED = ("HAWK AA System", "NASAMS AA System", "BUK AA System", "KUB AA System")
+
+
+def resize_launchers(templates: Any, n: int) -> None:
+    """Give the launcher element of the systems aaLaunchers used to size `n` units, in place.
+
+    The units spread over the arc of the drawn launchers, at their distance, facing outward when they did,
+    else with their heading.
+    """
+    if not isinstance(templates, dict) or n < 1:
+        return
+    for name in _AA_LAUNCHERS_SIZED:
+        entry = templates.get(name)
+        if not isinstance(entry, dict):
+            continue
+        for el in entry.get("elements") or []:
+            drawn = el.get("units") if el.get("launcher") else None
+            if not drawn or len(drawn) == n:
+                continue
+            first, last = drawn[0], drawn[-1]
+            outward = first.get("heading", 0) == first.get("angle", 0)
+            units = []
+            for i in range(n):
+                if n == 1:
+                    a = (first["angle"] + last["angle"]) / 2
+                else:
+                    a = first["angle"] + (last["angle"] - first["angle"]) * i / (n - 1)
+                a = round(a, 1)
+                units.append({"angle": a, "distance": first["distance"], "heading": a if outward else first["heading"]})
+            el["units"] = units
+
+
 def _is_scalar(value: Any) -> bool:
     return not isinstance(value, (dict, list, tuple))
 
@@ -72,6 +107,12 @@ def complete(user: Catalog, default: Catalog, since: dict[str, str] | None = Non
         value = copy.deepcopy(value)
         user.add_setting(key, value, section=section)
         added.append(Addition(key, value, section))
+
+    if any(a.key == "aaSystemTemplates" for a in added) and user.has(_AA_LAUNCHERS):
+        n = user.get(_AA_LAUNCHERS)
+        if isinstance(n, int) and not isinstance(n, bool):
+            resize_launchers(user.get("aaSystemTemplates"), n)
+        user.remove(_AA_LAUNCHERS)
 
     if user_version < parse_version(default.get(_VERSION_KEY)):
         for f in entry_field_gap(user, default)[0]:

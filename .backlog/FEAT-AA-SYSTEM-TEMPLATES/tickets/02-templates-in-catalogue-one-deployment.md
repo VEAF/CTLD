@@ -1,6 +1,6 @@
 # 02 — AA system templates in the catalogue, one deployment oriented by the aircraft
 
-Status: ready · AFK · Blocked by: none · Stories: 1-5, 10-11, 20-25, 45-46
+Status: done · AFK · Blocked by: none · Stories: 1-5, 10-11, 20-25, 45-46
 
 ## What to build
 
@@ -16,7 +16,20 @@ Status: ready · AFK · Blocked by: none · Stories: 1-5, 10-11, 20-25, 45-46
 
 ## Acceptance criteria
 
-- [ ] busted first: a template rotated by two different axes; unpack and AI delivery give the same site for the same
+- [x] busted first: a template rotated by two different axes; unpack and AI delivery give the same site for the same
       axis and centre; the Patriot's first radar faces the axis; messages carry the axis; rearm/repair unchanged.
-- [ ] pytest: completion of an older configuration with the default templates; catalogue shape test passes.
-- [ ] luacheck clean; build OK; i18n dictionaries in sync.
+- [x] pytest: completion of an older configuration with the default templates; catalogue shape test passes.
+- [x] luacheck clean; build OK; i18n dictionaries in sync.
+
+## Notes (2026-12-26)
+
+- Catalogue key `aaSystemTemplates` (catalogue 2.9.0), keyed by template name; each element names its crate by
+  `crateWeight` (or `noCrate`), carries `traverse` (datamine: Patriot ln 220, Patriot str 110, others 360) and its
+  `units` as angle / distance / heading relative to the main defence axis. A crate is matched to its template by
+  weight, so variants with their own crates (ticket 07) are never confused.
+- `aaLaunchers` removed (decision c): a snapshot older than 2.9.0 gets the default templates with its `aaLaunchers`
+  as the launcher count of HAWK, NASAMS, BUK and KUB, in the engine and in ctld-tools completion (which drops the
+  setting).
+- Default layouts are interim (sector-limited elements in a 120° front arc facing the axis, the others on the rest of
+  the ring); final drawing in ticket 08.
+- Crate stacking still consumes the extra crates but adds no unit until ticket 03.

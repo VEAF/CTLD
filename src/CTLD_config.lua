@@ -74,11 +74,6 @@ function CTLDConfig:load()
     -- with `self.settings`, so translating them here translates the settings too.
     CTLDConfig.localiseI18n(flat)
 
-    -- AA system templates come from the catalogue (FEAT-AA-SYSTEM-TEMPLATES).
-    if CTLDCrateAssemblyManager and CTLDCrateAssemblyManager.buildTemplates then
-        CTLDCrateAssemblyManager.TEMPLATES = CTLDCrateAssemblyManager.buildTemplates(self.settings.aaSystemTemplates)
-    end
-
     -- ADR 0011 Addendum 1 — two config tiers. A *parameter* (its default value is a scalar)
     -- must always resolve: omitting it is an incomplete document, not a removal, because the
     -- engine needs a value to compute with. A *list* (table default) keeps ADR 0011 point 1:
@@ -111,6 +106,18 @@ function CTLDConfig:load()
             end
         end
         table.sort(self._defaultedParams)
+
+        -- FEAT-AA-SYSTEM-TEMPLATES: a snapshot older than the AA templates sized the launchers of four
+        -- systems with aaLaunchers; its defaulted templates keep that launcher count.
+        if flat.aaSystemTemplates == nil and type(flat.aaLaunchers) == "number"
+                and CTLDCrateAssemblyManager and CTLDCrateAssemblyManager.resizeLaunchers then
+            CTLDCrateAssemblyManager.resizeLaunchers(self.settings.aaSystemTemplates, flat.aaLaunchers)
+        end
+    end
+
+    -- AA system templates come from the catalogue (FEAT-AA-SYSTEM-TEMPLATES).
+    if CTLDCrateAssemblyManager and CTLDCrateAssemblyManager.buildTemplates then
+        CTLDCrateAssemblyManager.TEMPLATES = CTLDCrateAssemblyManager.buildTemplates(self.settings.aaSystemTemplates)
     end
 
     return true, "CTLDConfig: loaded (" .. (usingUser and "user" or "default") .. " config)."
