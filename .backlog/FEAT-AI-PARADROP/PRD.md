@@ -1,6 +1,6 @@
 # FEAT-AI-PARADROP — AI transports board troop groups and paradrop them on planned drop points
 
-Status: ready
+Status: on hold (2026-12-26)
 
 Grill done 2026-12-17, formalised from the roadmap entry "Paradrop — AI transports: board groups, drop them on a
 point, then send them to an objective" (asked on 2026-11-30 during the grill of the ParaSimNative integration).
