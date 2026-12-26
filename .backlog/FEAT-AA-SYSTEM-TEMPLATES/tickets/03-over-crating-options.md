@@ -12,6 +12,8 @@ Status: ready · AFK · Blocked by: 02 · Stories: 6-10, 33
 - Clearance from the aircraft: the site centre moves away from the aircraft (at least 100 m) so that the farthest
   unit of the computed site, extra units included, stays a clearance away from the landed aircraft; same rule for the
   AI delivery; the editor places its helicopter at that distance.
+- Clearance value (maintainer, 2026-12-26): a field of each template, `clearance` (metres, 50 by default),
+  editable in the ctld-tools template editor; it follows the template when duplicated or saved to the library.
 
 ## Acceptance criteria
 
