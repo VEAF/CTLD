@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from ctld_tools import resources
 from ctld_tools.catalog import Catalog
 from ctld_tools.mission_mods import MissionMods, scan_mission
-from ctld_tools.validate import has_errors, validate
+from ctld_tools.validate import duplicate_weights, has_errors, validate
 from ctld_tools.versiongap import version_gap
 from ctld_tools.web.state import session
 
@@ -355,6 +355,11 @@ def delete_entry_field(container: str, entry: str, field: str) -> dict[str, Any]
 @app.post("/api/catalog/save")
 def save_catalog(req: SaveRequest) -> dict[str, str]:
     try:
+        # Two crates sharing a weight would build the wrong thing: refuse, naming both (FEAT-AA-SYSTEM-TEMPLATES).
+        dups = duplicate_weights(session.catalog)
+        if dups:
+            detail = "; ".join(f"crate weight {w} is used by {a} and by {b}" for w, a, b in dups)
+            raise HTTPException(status_code=422, detail=f"not saved: {detail}")
         _stamp_version(session.catalog)
         session.catalog.save(req.path)
     except LookupError as exc:

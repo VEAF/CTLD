@@ -91,6 +91,20 @@ function CTLDCrateAssemblyManager.buildTemplates(map)
         end
     end
     table.sort(out, function(x, y) return x.name < y.name end)
+    -- FEAT-AA-SYSTEM-TEMPLATES ticket 04: two templates naming the same crate weight build the wrong system.
+    local seen = {}
+    for _, t in ipairs(out) do
+        for _, p in ipairs(t.parts) do
+            local w = p.crateWeight
+            if w then
+                if seen[w] and seen[w] ~= t.name and ctld.utils and ctld.utils.log then
+                    ctld.utils.log("WARN", "CTLDCrateAssemblyManager: crate weight %s is used by templates '%s' and '%s'",
+                        tostring(w), seen[w], t.name)
+                end
+                seen[w] = seen[w] or t.name
+            end
+        end
+    end
     return out
 end
 

@@ -69,8 +69,43 @@ def _iter_crates(catalog: Catalog):
             yield section_name, entry
 
 
+def duplicate_weights(catalog: Catalog) -> list[tuple[Any, str, str]]:
+    """Every crate weight used twice, as (weight, first crate, second crate) (FEAT-AA-SYSTEM-TEMPLATES ticket 04).
+
+    A crate is told from the others by its weight alone, so two crates sharing one would build the wrong thing.
+    Covers the spawnable crates and the crate weights of the AA system templates (two templates naming the same
+    crate). Fat Cow crates are left out: their weight is their real mass and the engine moves a taken one to a free
+    slot.
+    """
+    seen: dict[Any, str] = {}
+    dups: list[tuple[Any, str, str]] = []
+
+    def note(weight: Any, name: str) -> None:
+        if weight is None or isinstance(weight, bool):
+            return
+        if weight in seen:
+            dups.append((weight, seen[weight], name))
+        else:
+            seen[weight] = name
+
+    for section, entry in _iter_crates(catalog):
+        note(entry.get("weight"), f"spawnableCrates.{section}[{entry.get('desc', entry.get('weight'))}]")
+    aa_seen: dict[Any, str] = {}
+    for name, tpl in (catalog.get("aaSystemTemplates") or {}).items():
+        for el in (tpl or {}).get("elements") or []:
+            w = el.get("crateWeight")
+            where = f"aaSystemTemplates.{name}[{el.get('desc', el.get('unit'))}]"
+            if w is None:
+                continue
+            if w in aa_seen:
+                dups.append((w, aa_seen[w], where))
+            else:
+                aa_seen[w] = where
+    return dups
+
+
 def _validate_crates(catalog: Catalog, types: set[str], out: list[Finding]) -> None:
-    weights: dict[Any, str] = {}  # weight -> section (uniqueness)
+    weights: dict[Any, str] = {}  # weight -> first crate holding it (uniqueness)
     section_weights: dict[str, set] = {}  # section -> {weights present}
 
     for section, entry in _iter_crates(catalog):
@@ -82,8 +117,9 @@ def _validate_crates(catalog: Catalog, types: set[str], out: list[Finding]) -> N
         # A weighted crate: known unit + unique weight.
         if weight is not None:
             if weight in weights:
-                out.append(Finding(ERROR, where, "validate.crate.weight_collision", {"weight": weight}))
-            weights[weight] = section
+                params = {"weight": weight, "other": weights[weight]}
+                out.append(Finding(ERROR, where, "validate.crate.weight_collision", params))
+            weights[weight] = where
             section_weights[section].add(weight)
             # Repair crates (_repairFor) and mixedSets have no unit; only real crates do.
             if unit is not None and unit not in types:

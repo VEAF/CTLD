@@ -482,6 +482,12 @@ function CTLDCrateManager:_processSpawnableCrates()
                 staleSpecificParams[#staleSpecificParams + 1] = tostring(entry.desc or entry.unit or "?")
             end
             if entry.weight then
+                -- FEAT-AA-SYSTEM-TEMPLATES ticket 04: a crate is told apart by its weight alone.
+                local taken = self._weightIndex[entry.weight]
+                if taken then
+                    ctld.utils.log("WARN", "CTLDCrateManager: crate weight %s is used by '%s' and by '%s': only the last one can be built",
+                        tostring(entry.weight), tostring(taken.desc or taken.unit), tostring(entry.desc or entry.unit))
+                end
                 table.insert(singleCrates, entry)
                 catWeightIdx[entry.weight]    = entry
                 self._weightIndex[entry.weight] = entry
