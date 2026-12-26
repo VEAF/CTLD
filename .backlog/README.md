@@ -14,6 +14,7 @@ authored **per lot, when the lot is started** (not in batch).
 
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
+| [`FEAT-AA-SYSTEM-TEMPLATES`](FEAT-AA-SYSTEM-TEMPLATES/PRD.md) | in progress | GitHub issue #391: AA systems become templates in the catalogue, drawn in a ctld-tools template editor; one deployment for pilots and AI oriented by the aircraft (main defence axis), over-crating options, re-orientation of a deployed site from the CTLD menu, duplicate crate weights refused. | `feature/FEAT-AA-SYSTEM-TEMPLATES` |
 | [`FEAT-AI-PARADROP`](FEAT-AI-PARADROP/PRD.md) | on hold | AI transports paradrop troops: a mission script boards groups into an AI transport (anywhere, or from a troop pickup zone and its stock), each with a named drop point and an optional target zone; a waypoint action triggers a drop point; each group, rebuilt on the ground, marches to its target; refusals told to the coalition; start check of the Mission Editor routes. | `feature/FEAT-AI-PARADROP` |
 
 ### Planned lots
