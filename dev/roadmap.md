@@ -125,20 +125,17 @@ Needs a tank smaller than the CH-47's 800 gal one, and its entry in `fatCowTypes
 <!-- Scenes — the "Pack" button is offered before the FARP's layout is finished: formalised as lot
      `.backlog/archive/FIX-FARP-PACK-DURING-LAYOUT.md` — pack refused during the layout, with the time left. -->
 
-## Paradrop — AI transports: board groups, drop them on a point, then send them to an objective
+## Dropped groups — gather a scattered paratroop group before it marches
 
-Today, only a pilot paradrops troops (**Parachute Troops** menu). An AI transport never paradrops:
-the `aiDropMode` of an AI zone only serves the drop after landing.
+A paratroop group is rebuilt with each soldier where he landed, so after a long drop its soldiers can be spread over
+a wide area. Such a group may not start the march CTLD orders after the landing (drop order, waypoint zone, or the
+target of FEAT-AI-PARADROP). Idea: route the group first through a rally point inside its own spread, then to its
+destination. To scope: where the rally point is taken, which orders use it (every order given after a paradrop, or a
+distance threshold), and how a live test measures every soldier, not the leader only.
 
-The idea, asked for on 2026-11-30 during the grill of the ParaSimNative integration:
-
-- have **one or more groups board** an AI transport;
-- **assign it a drop point**, where it will drop these groups in flight;
-- assign each group a **target point**, which it will reach once rebuilt on the ground.
-
-To scope: the form of the call (mission script function, AI zone setting, or both), the priority
-order with the dropped group's order (ADR 0029) and the waypoint zones, the behaviour without ParaSimNative
-(CTLD's virtual paradrop), and what becomes of a group whose transport is shot down before the drop.
+<!-- Paradrop — AI transports: board groups, drop them on a point, then send them to an objective: formalised as lot
+     `.backlog/FEAT-AI-PARADROP/` — script boarding with a drop plan, drop points triggered by waypoint actions, a target
+     zone per group, start check of the routes. Building plans from a zone naming convention is left to a later lot. -->
 
 <!-- Dropped groups — the mortar and the JTAC do not follow their group's route: formalised as lot
      `.backlog/archive/FEAT-IMMOBILE-TYPES-MARCH.md` (ADR 0031) — mortar carried by its servant, JTAC immobile under a stand-in
@@ -214,3 +211,24 @@ zones, and the other list panels) still remove their entries one by one. Idea: t
 title, with the same confirmation ("the N entries of X will be removed"); the panel stays, empty, with its add button.
 To scope: which panels get it (plain lists only, or also maps such as the aircraft capabilities), and whether an
 emptied list that the engine needs (for example no logistic unit at all) deserves a warning.
+
+## Troops — require the aircraft's doors open to board or disembark
+
+Asked on 2026-12-23: check whether CTLD offers a setting that makes boarding and disembarking troops (F10 orders)
+depend on the aircraft's doors being open, and if not, whether one is wanted. To check first: what the code and the
+catalogue already do with doors (native cargo conversion and parachute fitting read door states on some types), which
+types expose a readable door state, and how an aircraft without one would behave.
+
+## Troops — let DCS's own troop menu (F7) board the groups CTLD provides
+
+Asked on 2026-12-25 by the maintainer, from the unit link mod work (DCS-mods-dev), to study, nothing to code yet.
+CTLD's troop loading exists because DCS's standard interface could not board script-made groups. Seen in game on
+2026-12-25 (single player; UH-1H, C-130J, Mi-8): a group spawned by script is offered by DCS's troop menu (F7) once it
+has the task EmbarkToTransport {x, y, zoneRadius}, with its own position as the meeting point (otherwise the men walk
+through the aircraft); a script can also board it with `group:embarking(<aircraft object id>)`. DCS then counts and
+remembers the men aboard. Known limits: no one is drawn in the cabin, and two groups disembark on the very same spot.
+Idea: replace the CTLD menu that loads a group directly by one that only provides a group near the aircraft, with a
+CTLD option for the ergonomics: one step (the group appears and CTLD boards it through DCS, like F7) or several steps
+(the group appears, the pilot boards it with F7). The unit link mod would then show those boardings in the hold
+(scoping only, nothing delivered there). To check: what CTLD's troop functions do that DCS does not (stock, zones,
+fast rope, parachute, mission order after landing, weight), a server with clients, the other aircraft types.

@@ -1,3 +1,19 @@
+# FIX-PARACHUTE-ALL-LOOP
+
+**Status:** merged (PR #386). Compacted from `FIX-PARACHUTE-ALL-LOOP/` on 2026-12-26; the ticket files live on in git history.
+
+GitHub issue #385: with two or more troop groups aboard, "Parachute All" below `parachuteMinAltitudeTroops` retried forever and froze the mission. It now stops at the first group that cannot leave the hold; parachuting one group reports whether a group left. busted + live check.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-parachute-all-stops` | done | 01 — "Parachute All" stops when a group cannot leave the hold |
+| `02-live-check` | done | 02 — Live check in DCS, no pilot |
+| `03-issue-reply` | done (reply posted 2026-12-23) | 03 — Reply on issue #385 |
+
+## PRD
+
 # FIX-PARACHUTE-ALL-LOOP — "Parachute All" below the minimum altitude freezes the mission
 
 Status: ready

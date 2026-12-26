@@ -14,8 +14,7 @@ authored **per lot, when the lot is started** (not in batch).
 
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
-| [`UX-MISSION-ORDER-LABEL`](UX-MISSION-ORDER-LABEL/PRD.md) | merged (PR #387) | A troop template's `dropOrder` is shown as "mission order after landing" instead of "drop order", which read as the order to jump: ctld-tools, docs EN + FR, glossary, diagram, unreleased changelog. The key is unchanged. | `fix/UX-MISSION-ORDER-LABEL` |
-| [`FIX-PARACHUTE-ALL-LOOP`](FIX-PARACHUTE-ALL-LOOP/PRD.md) | merged (PR #386) | GitHub issue #385: with two or more troop groups aboard, "Parachute All" below `parachuteMinAltitudeTroops` retried forever and froze the mission. It now stops at the first group that cannot leave the hold; parachuting one group reports whether a group left. busted + live check. | `fix/FIX-PARACHUTE-ALL-LOOP` |
+| [`FEAT-AI-PARADROP`](FEAT-AI-PARADROP/PRD.md) | on hold | AI transports paradrop troops: a mission script boards groups into an AI transport (anywhere, or from a troop pickup zone and its stock), each with a named drop point and an optional target zone; a waypoint action triggers a drop point; each group, rebuilt on the ground, marches to its target; refusals told to the coalition; start check of the Mission Editor routes. | `feature/FEAT-AI-PARADROP` |
 
 ### Planned lots
 
@@ -58,6 +57,8 @@ Completed lots are compacted under `archive/<LOT-ID>.md`.
 
 | Lot | Status | Description |
 |-----|--------|-------------|
+| [`FIX-PARACHUTE-ALL-LOOP`](archive/FIX-PARACHUTE-ALL-LOOP.md) | merged (PR #386) | GitHub issue #385: with two or more troop groups aboard, "Parachute All" below `parachuteMinAltitudeTroops` retried forever and froze the mission. It now stops at the first group that cannot leave the hold; parachuting one group reports whether a group left. busted + live check. |
+| [`UX-MISSION-ORDER-LABEL`](archive/UX-MISSION-ORDER-LABEL.md) | merged (PR #387) | A troop template's `dropOrder` is shown as "mission order after landing" instead of "drop order", which read as the order to jump: ctld-tools, docs EN + FR, glossary, diagram, unreleased changelog. The key is unchanged. |
 | [`DOC-ROADMAP-ENGLISH`](archive/DOC-ROADMAP-ENGLISH.md) | merged (PR #384) | The roadmap and the French lines of this index translated into English, faithfully (same ideas, order, headings and links); the published changelog left as is. |
 | [`FEAT-CRATE-SECTION-VISIBILITY`](archive/FEAT-CRATE-SECTION-VISIBILITY.md) | merged (PR #383) | GitHub issue #380: a mission maker can hide crate sections from the F10 Request Equipment menu (`hiddenCrateSections`, ticked in ctld-tools) and empty a section in one click; empty submenus are no longer shown. ctld-tools also folds its Mission data panels and crate sections, offers only aircraft in the aircraft list, and uses the refreshed DCS datamine; README donation link fixed. busted + web tests + live check. |
 | [`FEAT-TROOP-DROP-ORDER`](archive/FEAT-TROOP-DROP-ORDER.md) | merged (PR #378) | Each troop template gets a drop order, set in ctld-tools with readable labels and tooltips: zone then enemy then wander (default, today's behaviour), nearest zone only, nearest enemy only. Replaces the hidden template task; the zones page now says waypoint zones act on parachuted troops too. busted + live check. |

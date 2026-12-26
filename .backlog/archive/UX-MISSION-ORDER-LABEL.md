@@ -1,3 +1,17 @@
+# UX-MISSION-ORDER-LABEL
+
+**Status:** merged (PR #387). Compacted from `UX-MISSION-ORDER-LABEL/` on 2026-12-26; the ticket files live on in git history.
+
+A troop template's `dropOrder` is shown as "mission order after landing" instead of "drop order", which read as the order to jump: ctld-tools, docs EN + FR, glossary, diagram, unreleased changelog. The key is unchanged.
+
+## Tickets
+
+| Ticket | Status | Title |
+|---|---|---|
+| `01-rename-the-label` | done | 01 — Rename the displayed label |
+
+## PRD
+
 # UX-MISSION-ORDER-LABEL — call it "mission order after landing", not "drop order"
 
 Status: done
