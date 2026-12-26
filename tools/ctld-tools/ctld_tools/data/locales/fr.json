@@ -119,7 +119,7 @@
   "web.aa.add_unit": "Ajouter une unité de {name}",
   "web.aa.apply": "Appliquer",
   "web.aa.axis": "Axe de défense principal",
-  "web.aa.caption": "Faites glisser une unité avec la souris pour la déplacer ; tournez la molette au-dessus d'elle pour la faire pivoter.",
+  "web.aa.caption": "Déplacer une unité avec la souris ; tourner la molette au-dessus d'elle pour la faire pivoter.",
   "web.aa.centre_distance": "{d} m jusqu'au centre, distance de sécurité {c} m",
   "web.aa.clearance": "Distance de sécurité de l'appareil (m)",
   "web.aa.close": "Fermer",

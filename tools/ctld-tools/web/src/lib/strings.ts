@@ -307,7 +307,7 @@ export const EN_STRINGS: Record<string, string> = {
   'web.aa.help.library': "Duplicate makes a variant with its own crates. My library keeps your templates outside missions: add the open one, import others into this mission (their crates get free weights if theirs are taken), and star your default set.",
   'web.aa.legend.active': "Active in this mission",
   'web.aa.legend.star': "In my default set (every new configuration)",
-  'web.aa.caption': "Drag a unit with the mouse to move it; turn the mouse wheel over it to turn it.",
+  'web.aa.caption': "Move a unit with the mouse; turn the mouse wheel over it to rotate it.",
   'web.aa.new': "New empty template",
   'web.aa.new_name': "Name of the new template",
   'web.aa.new_side': "Coalition",

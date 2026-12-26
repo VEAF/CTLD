@@ -119,7 +119,7 @@
   "web.aa.add_unit": "Add a unit of {name}",
   "web.aa.apply": "Apply",
   "web.aa.axis": "Main defence axis",
-  "web.aa.caption": "Drag a unit with the mouse to move it; turn the mouse wheel over it to turn it.",
+  "web.aa.caption": "Move a unit with the mouse; turn the mouse wheel over it to rotate it.",
   "web.aa.centre_distance": "{d} m to the centre, clearance {c} m",
   "web.aa.clearance": "Clearance from the aircraft (m)",
   "web.aa.close": "Close",
