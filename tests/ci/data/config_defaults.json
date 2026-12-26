@@ -58,14 +58,14 @@
               "heading": 0
             },
             {
-              "angle": 40,
+              "angle": 120,
               "distance": 50,
-              "heading": 40
+              "heading": 120
             },
             {
-              "angle": 80,
+              "angle": -120,
               "distance": 50,
-              "heading": 80
+              "heading": -120
             }
           ]
         },
@@ -77,9 +77,9 @@
           "unit": "SA-11 Buk SR 9S18M1",
           "units": [
             {
-              "angle": 120,
-              "distance": 50,
-              "heading": 120
+              "angle": 90,
+              "distance": 22,
+              "heading": 90
             }
           ]
         },
@@ -90,9 +90,9 @@
           "unit": "SA-11 Buk CC 9S470M1",
           "units": [
             {
-              "angle": -120,
-              "distance": 50,
-              "heading": -120
+              "angle": -90,
+              "distance": 22,
+              "heading": -90
             }
           ]
         }
@@ -119,14 +119,14 @@
               "heading": 0
             },
             {
-              "angle": 24,
+              "angle": 120,
               "distance": 50,
-              "heading": 24
+              "heading": 120
             },
             {
-              "angle": 48,
+              "angle": -120,
               "distance": 50,
-              "heading": 48
+              "heading": -120
             }
           ]
         },
@@ -138,14 +138,14 @@
           "unit": "Hawk sr",
           "units": [
             {
-              "angle": 72,
-              "distance": 50,
-              "heading": 72
+              "angle": 90,
+              "distance": 22,
+              "heading": 90
             },
             {
-              "angle": 108,
-              "distance": 50,
-              "heading": 108
+              "angle": -90,
+              "distance": 22,
+              "heading": -90
             }
           ]
         },
@@ -157,14 +157,14 @@
           "unit": "Hawk tr",
           "units": [
             {
-              "angle": 144,
-              "distance": 50,
-              "heading": 144
+              "angle": 90,
+              "distance": 30,
+              "heading": 90
             },
             {
-              "angle": 180,
-              "distance": 50,
-              "heading": 180
+              "angle": -90,
+              "distance": 30,
+              "heading": -90
             }
           ]
         },
@@ -175,9 +175,9 @@
           "unit": "Hawk pcp",
           "units": [
             {
-              "angle": -144,
-              "distance": 50,
-              "heading": -144
+              "angle": 90,
+              "distance": 38,
+              "heading": 90
             }
           ]
         },
@@ -189,14 +189,14 @@
           "unit": "Hawk cwar",
           "units": [
             {
-              "angle": -72,
-              "distance": 50,
-              "heading": -72
+              "angle": -90,
+              "distance": 38,
+              "heading": -90
             },
             {
-              "angle": -36,
-              "distance": 50,
-              "heading": -36
+              "angle": 90,
+              "distance": 46,
+              "heading": 90
             }
           ]
         }
@@ -223,14 +223,14 @@
               "heading": 0
             },
             {
-              "angle": 60,
-              "distance": 50,
-              "heading": 60
-            },
-            {
               "angle": 120,
               "distance": 50,
               "heading": 120
+            },
+            {
+              "angle": -120,
+              "distance": 50,
+              "heading": -120
             }
           ]
         },
@@ -242,9 +242,9 @@
           "unit": "Kub 1S91 str",
           "units": [
             {
-              "angle": 180,
-              "distance": 50,
-              "heading": 180
+              "angle": 90,
+              "distance": 22,
+              "heading": 90
             }
           ]
         }
@@ -271,14 +271,14 @@
               "heading": 0
             },
             {
-              "angle": 40,
+              "angle": 120,
               "distance": 50,
-              "heading": 40
+              "heading": 120
             },
             {
-              "angle": 80,
+              "angle": -120,
               "distance": 50,
-              "heading": 80
+              "heading": -120
             }
           ]
         },
@@ -290,9 +290,9 @@
           "unit": "NASAMS_Radar_MPQ64F1",
           "units": [
             {
-              "angle": 120,
-              "distance": 50,
-              "heading": 120
+              "angle": 90,
+              "distance": 22,
+              "heading": 90
             }
           ]
         },
@@ -303,9 +303,9 @@
           "unit": "NASAMS_Command_Post",
           "units": [
             {
-              "angle": -120,
-              "distance": 50,
-              "heading": -120
+              "angle": -90,
+              "distance": 22,
+              "heading": -90
             }
           ]
         }
@@ -327,44 +327,44 @@
           "unit": "Patriot ln",
           "units": [
             {
-              "angle": 0,
+              "angle": -37,
               "distance": 50,
               "heading": 0
             },
             {
-              "angle": 11.25,
+              "angle": 143,
               "distance": 50,
-              "heading": 11.25
+              "heading": 180
             },
             {
-              "angle": 22.5,
+              "angle": -12,
               "distance": 50,
-              "heading": 22.5
+              "heading": 0
             },
             {
-              "angle": 33.75,
+              "angle": 168,
               "distance": 50,
-              "heading": 33.75
+              "heading": 180
             },
             {
-              "angle": 45,
+              "angle": 13,
               "distance": 50,
-              "heading": 45
+              "heading": 0
             },
             {
-              "angle": 56.25,
+              "angle": -167,
               "distance": 50,
-              "heading": 56.25
+              "heading": 180
             },
             {
-              "angle": 67.5,
+              "angle": 38,
               "distance": 50,
-              "heading": 67.5
+              "heading": 0
             },
             {
-              "angle": 78.75,
+              "angle": -142,
               "distance": 50,
-              "heading": 78.75
+              "heading": 180
             }
           ]
         },
@@ -376,14 +376,14 @@
           "unit": "Patriot str",
           "units": [
             {
-              "angle": 90,
-              "distance": 50,
-              "heading": 90
+              "angle": 0,
+              "distance": 22,
+              "heading": 0
             },
             {
-              "angle": 135,
-              "distance": 50,
-              "heading": 135
+              "angle": 180,
+              "distance": 22,
+              "heading": 180
             }
           ]
         },
@@ -394,9 +394,9 @@
           "unit": "Patriot ECS",
           "units": [
             {
-              "angle": 180,
-              "distance": 50,
-              "heading": 180
+              "angle": 90,
+              "distance": 22,
+              "heading": 90
             }
           ]
         },
@@ -408,7 +408,7 @@
           "units": [
             {
               "angle": -90,
-              "distance": 50,
+              "distance": 22,
               "heading": -90
             }
           ]

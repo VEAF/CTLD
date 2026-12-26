@@ -6,7 +6,8 @@ son cap** : ce cap devient l'**axe de défense principal** du site. Un transport
 avec son propre cap.
 
 Chaque système est décrit par un **modèle** (template) dans la configuration (`aaSystemTemplates`). CTLD livre six
-modèles qui reproduisent les dispositions de CTLD 2 : HAWK, NASAMS, Patriot (BLUE), BUK, KUB, S-300 (RED). Vous
+modèles : HAWK, NASAMS, Patriot (BLUE), BUK, KUB, S-300 (RED). Cinq sont disposés comme les donne **Proposer un
+placement** (radars près du centre, lanceurs autour d'eux) ; le S-300 garde l'anneau de CTLD 2. Vous
 pouvez les modifier, ajouter les vôtres ou en désactiver, avec l'éditeur de modèles AA de [ctld-tools](ctld-tools.md).
 
 ## Contenu d'un modèle { #what-a-template-holds }

@@ -117,3 +117,24 @@ describe('clearance from the aircraft', () => {
     expect(centreDistance(wide)).toBe(170)
   })
 })
+
+describe('default templates', () => {
+  it('are what Propose a layout gives, the S-300 the ring (maintainer, 2026-12-26)', async () => {
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const file = path.resolve(process.cwd(), '../../../tests/ci/data/config_defaults.json')
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const find = (o: any): any => {
+      if (o && typeof o === 'object') {
+        if (o.aaSystemTemplates) return o.aaSystemTemplates
+        for (const k in o) { const r = find(o[k]); if (r) return r }
+      }
+    }
+    const templates = find(data)
+    expect(Object.keys(templates).length).toBe(6)
+    // The S-300 keeps the CTLD 2 ring (maintainer, 2026-12-26): its radars all turn all round.
+    for (const [name, tpl] of Object.entries<any>(templates))
+      if (name === 'S-300 AA System') expect(placeOnRing(tpl), name).toEqual(tpl)
+      else expect(propose(tpl), name).toEqual(tpl)
+  })
+})

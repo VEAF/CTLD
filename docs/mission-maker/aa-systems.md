@@ -4,8 +4,9 @@ An AA system (HAWK, Patriot, S-300…) is built from several crates, one per ele
 pilot unpacks the last crate, CTLD builds the whole site **ahead of the aircraft, facing its heading**: the heading is
 the site's **main defence axis**. An AI transport that delivers a system does the same with its own heading.
 
-Each system is described by a **template** in the configuration (`aaSystemTemplates`). CTLD ships six templates that
-reproduce the CTLD 2 layouts: HAWK, NASAMS, Patriot (BLUE), BUK, KUB, S-300 (RED). You can change them, add your
+Each system is described by a **template** in the configuration (`aaSystemTemplates`). CTLD ships six templates:
+HAWK, NASAMS, Patriot (BLUE), BUK, KUB, S-300 (RED). Five are laid out as **Propose a layout** gives them (radars
+near the centre, launchers around them); the S-300 keeps the CTLD 2 ring. You can change them, add your
 own, or switch some off, with the AA template editor of [ctld-tools](ctld-tools.md).
 
 ## What a template holds

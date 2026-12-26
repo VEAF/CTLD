@@ -12,7 +12,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - AA system templates (`aaSystemTemplates`, catalogue 2.9.0): every AA system is laid out from a template, ahead of
   the aircraft and turned by its heading, the main defence axis, for a pilot unpack and an AI delivery alike. The
-  six shipped templates reproduce the CTLD 2 layouts.
+  six shipped templates are laid out with radars near the centre and launchers around them; the S-300 keeps the
+  CTLD 2 ring.
 - Extra crate sets (`AASystemCrateStacking`): per template or element, "Reinforce the sector", "Cover the opposite
   sector" or "Stagger in depth"; drawn units never move, extra units keep `minSpacing`.
 - Per-template `active` flag: an inactive AA system is gone from the mission (no crate, no unpack, no AI delivery).

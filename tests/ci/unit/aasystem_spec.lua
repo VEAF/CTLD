@@ -258,29 +258,54 @@ describe("CTLDCrateAssemblyManager default templates (FEAT-AA-SYSTEM-TEMPLATES)"
         end)
     end
 
-    -- Ticket 08: the default templates reproduce CTLD 2 (element k of N on the arc from 360k/N, its n units
-    -- 360/N/n apart, 50 m from the centre, facing outward), turned by the main defence axis.
-    for _, name in ipairs({ "HAWK AA System", "NASAMS AA System", "BUK AA System",
-                            "KUB AA System", "Patriot AA System", "S-300 AA System" }) do
-        it(name .. ": the CTLD 2 layout turned by the axis", function()
-            local axisDeg = 30
-            local t = byName(name)
-            local pos, _, headings = m:computeSite(t, centre, math.rad(axisDeg))
-            local idx, seg = 0, 360 / #t.parts
-            for k, p in ipairs(t.parts) do
-                local n = #p.units
-                for i = 1, n do
-                    idx = idx + 1
-                    local bearing = (axisDeg + seg * (k - 1) + seg / n * (i - 1)) % 360
-                    local b = math.rad(bearing)
-                    assert.is_true(math.abs(pos[idx].x - (centre.x + 50 * math.cos(b))) < 1e-3, name)
-                    assert.is_true(math.abs(pos[idx].z - (centre.z + 50 * math.sin(b))) < 1e-3, name)
-                    local d = math.abs(math.deg(headings[idx]) - bearing) % 360
-                    assert.is_true(math.min(d, 360 - d) < 1e-3, name .. " heading")
-                end
+    -- Ticket 08 (maintainer, 2026-12-26): the default templates are the "Propose a layout" result of ctld-tools,
+    -- except the S-300, which keeps the CTLD 2 ring.
+    -- The Patriot: each radar defends a direction (the axis, then its back), 22 m from the centre, facing it; its
+    -- four launchers 50 m out around that direction, facing it too.
+    -- The S-300 keeps the CTLD 2 ring: element k of N on the arc from 360k/N, its n units 360/N/n apart, 50 m from
+    -- the centre, facing outward, turned by the main defence axis.
+    it("S-300: the CTLD 2 layout turned by the axis", function()
+        local axisDeg = 30
+        local t = byName("S-300 AA System")
+        local pos, _, headings = m:computeSite(t, centre, math.rad(axisDeg))
+        local idx, seg = 0, 360 / #t.parts
+        for k, p in ipairs(t.parts) do
+            local n = #p.units
+            for i = 1, n do
+                idx = idx + 1
+                local bearing = (axisDeg + seg * (k - 1) + seg / n * (i - 1)) % 360
+                local b = math.rad(bearing)
+                assert.is_true(math.abs(pos[idx].x - (centre.x + 50 * math.cos(b))) < 1e-3)
+                assert.is_true(math.abs(pos[idx].z - (centre.z + 50 * math.sin(b))) < 1e-3)
+                local d = math.abs(math.deg(headings[idx]) - bearing) % 360
+                assert.is_true(math.min(d, 360 - d) < 1e-3, "heading")
             end
-        end)
-    end
+        end
+    end)
+
+    it("Patriot: one radar on the axis, one behind, four launchers facing each", function()
+        local axisDeg = 30
+        local t = byName("Patriot AA System")
+        local pos, types, headings = m:computeSite(t, centre, math.rad(axisDeg))
+        local radars, front, back = {}, 0, 0
+        for i, ty in ipairs(types) do
+            local dx, dz = pos[i].x - centre.x, pos[i].z - centre.z
+            local dist = math.sqrt(dx * dx + dz * dz)
+            local rel = (math.deg(headings[i]) - axisDeg) % 360
+            if ty == "Patriot str" then
+                assert.is_true(math.abs(dist - 22) < 1e-3, "radar distance")
+                radars[#radars + 1] = math.floor(rel + 0.5) % 360
+            elseif ty == "Patriot ln" then
+                assert.is_true(math.abs(dist - 50) < 1e-3, "launcher distance")
+                if math.floor(rel + 0.5) % 360 == 0 then front = front + 1
+                elseif math.floor(rel + 0.5) % 360 == 180 then back = back + 1 end
+            end
+        end
+        table.sort(radars)
+        assert.same({ 0, 180 }, radars)
+        assert.equals(4, front)
+        assert.equals(4, back)
+    end)
 
     it("each element carries its traverse (Patriot radar 110, launcher 220)", function()
         local tr = {}
