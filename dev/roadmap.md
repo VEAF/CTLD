@@ -218,3 +218,17 @@ Asked on 2026-12-23: check whether CTLD offers a setting that makes boarding and
 depend on the aircraft's doors being open, and if not, whether one is wanted. To check first: what the code and the
 catalogue already do with doors (native cargo conversion and parachute fitting read door states on some types), which
 types expose a readable door state, and how an aircraft without one would behave.
+
+## Troops — let DCS's own troop menu (F7) board the groups CTLD provides
+
+Asked on 2026-12-25 by the maintainer, from the unit link mod work (DCS-mods-dev), to study, nothing to code yet.
+CTLD's troop loading exists because DCS's standard interface could not board script-made groups. Seen in game on
+2026-12-25 (single player; UH-1H, C-130J, Mi-8): a group spawned by script is offered by DCS's troop menu (F7) once it
+has the task EmbarkToTransport {x, y, zoneRadius}, with its own position as the meeting point (otherwise the men walk
+through the aircraft); a script can also board it with `group:embarking(<aircraft object id>)`. DCS then counts and
+remembers the men aboard. Known limits: no one is drawn in the cabin, and two groups disembark on the very same spot.
+Idea: replace the CTLD menu that loads a group directly by one that only provides a group near the aircraft, with a
+CTLD option for the ergonomics: one step (the group appears and CTLD boards it through DCS, like F7) or several steps
+(the group appears, the pilot boards it with F7). The unit link mod would then show those boardings in the hold
+(scoping only, nothing delivered there). To check: what CTLD's troop functions do that DCS does not (stock, zones,
+fast rope, parachute, mission order after landing, weight), a server with clients, the other aircraft types.
