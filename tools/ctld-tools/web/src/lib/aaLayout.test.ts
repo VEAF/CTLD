@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { centreDistance, layout, placeOnRing, propose, toPolar, toXY, type Template } from './aaLayout'
+
+// FEAT-AA-SYSTEM-TEMPLATES ticket 06: the editor's layout rules, mirroring the engine.
+
+const ring = (n: number, from: number, step: number, outward = true) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = from + step * i
+    return { angle: a, distance: 50, heading: outward ? a : 0 }
+  })
+
+const patriot = (): Template => ({
+  overCrating: 'reinforce',
+  minSpacing: 10,
+  depthStep: 30,
+  clearance: 50,
+  elements: [
+    { unit: 'Patriot ln', launcher: true, traverse: 220, units: ring(8, 0, 11.25) },
+    { unit: 'Patriot str', radar: true, traverse: 110, units: ring(2, 90, 45) },
+    { unit: 'Patriot ECS', traverse: 360, units: ring(1, 180, 0) },
+    { unit: 'Patriot AMG', noCrate: true, traverse: 360, units: ring(1, 270, 0) },
+  ],
+})
+
+const minGapWithExtras = (units: ReturnType<typeof layout>) => {
+  let m = Infinity
+  for (let i = 0; i < units.length; i++)
+    for (let j = i + 1; j < units.length; j++) {
+      if (!units[i].extra && !units[j].extra) continue
+      const [x1, y1] = toXY(units[i].angle, units[i].distance)
+      const [x2, y2] = toXY(units[j].angle, units[j].distance)
+      m = Math.min(m, Math.hypot(x1 - x2, y1 - y2))
+    }
+  return m
+}
+
+describe('polar convention', () => {
+  it('round-trips a position', () => {
+    const [x, y] = toXY(90, 50)
+    expect(toPolar(x, y)).toEqual([90, 50])
+  })
+})
+
+describe('place on the ring (CTLD 2)', () => {
+  it('gives each element an equal arc, units facing outward', () => {
+    const t = placeOnRing(patriot())
+    expect(t.elements[0].units[1]).toEqual({ angle: 11.25, distance: 50, heading: 11.25 })
+    expect(t.elements[1].units.map((u) => u.angle)).toEqual([90, 135])
+    expect(t.elements[3].units[0].angle).toBe(-90)
+  })
+})
+
+describe('propose a layout', () => {
+  it('puts the two Patriot radars back to back with four launchers each facing them', () => {
+    const t = propose(patriot())
+    expect(t.elements[1].units.map((u) => [u.angle, u.heading])).toEqual([
+      [0, 0],
+      [180, 180],
+    ])
+    const front = t.elements[0].units.filter((u) => u.heading === 0)
+    const back = t.elements[0].units.filter((u) => u.heading === 180)
+    expect(front).toHaveLength(4)
+    expect(back).toHaveLength(4)
+    expect(front.every((u) => Math.abs(u.angle) <= 60 && u.distance === 50)).toBe(true)
+  })
+
+  it('spreads the launchers all round, facing outward, without a sector-limited radar', () => {
+    const t = propose({
+      elements: [
+        { unit: 'Hawk ln', launcher: true, traverse: 360, units: ring(3, 0, 10) },
+        { unit: 'Hawk sr', radar: true, traverse: 360, units: ring(1, 90, 0) },
+      ],
+    })
+    expect(t.elements[0].units.map((u) => u.angle)).toEqual([0, 120, -120])
+    expect(t.elements[0].units.every((u) => u.heading === u.angle)).toBe(true)
+  })
+
+  it('leaves the template it was given untouched', () => {
+    const t = patriot()
+    const before = JSON.stringify(t)
+    propose(t)
+    expect(JSON.stringify(t)).toBe(before)
+  })
+})
+
+describe('extra crate sets', () => {
+  it('one set is the drawing', () => {
+    expect(layout(patriot(), 1)).toHaveLength(12)
+  })
+
+  it('reinforce: the drawn units stay, the extra ones step out to the minimum spacing', () => {
+    const units = layout(patriot(), 2)
+    expect(units).toHaveLength(24)
+    expect(units.filter((u) => !u.extra).every((u) => u.distance === 50)).toBe(true)
+    expect(minGapWithExtras(units)).toBeGreaterThanOrEqual(10)
+  })
+
+  it('opposite: the second radar set back to back', () => {
+    const t: Template = { elements: [{ unit: 'r', overCrating: 'opposite', units: [{ angle: 0, distance: 50, heading: 0 }] }] }
+    const extra = layout(t, 2).find((u) => u.extra)!
+    expect([extra.angle, extra.heading]).toEqual([180, 180])
+  })
+
+  it('depth: each extra unit behind its own, even off the ring', () => {
+    const t: Template = {
+      depthStep: 30,
+      elements: [{ unit: 'l', overCrating: 'depth', units: [{ angle: 45, distance: 120, heading: 45 }] }],
+    }
+    expect(layout(t, 2).find((u) => u.extra)!.distance).toBe(150)
+  })
+})
+
+describe('clearance from the aircraft', () => {
+  it('keeps the centre 100 m ahead for a default site and moves it for a wider one', () => {
+    expect(centreDistance(patriot())).toBe(100)
+    const wide: Template = { clearance: 50, elements: [{ unit: 'l', units: [{ angle: 0, distance: 120, heading: 0 }] }] }
+    expect(centreDistance(wide)).toBe(170)
+  })
+})

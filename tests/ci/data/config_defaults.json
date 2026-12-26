@@ -72,6 +72,7 @@
         {
           "crateWeight": 1004.32,
           "desc": "BUK Search Radar",
+          "radar": true,
           "traverse": 360,
           "unit": "SA-11 Buk SR 9S18M1",
           "units": [
@@ -132,6 +133,7 @@
         {
           "crateWeight": 1004.02,
           "desc": "HAWK Search Radar",
+          "radar": true,
           "traverse": 360,
           "unit": "Hawk sr",
           "units": [
@@ -150,6 +152,7 @@
         {
           "crateWeight": 1004.03,
           "desc": "HAWK Track Radar",
+          "radar": true,
           "traverse": 360,
           "unit": "Hawk tr",
           "units": [
@@ -181,6 +184,7 @@
         {
           "desc": "HAWK CWAR",
           "noCrate": true,
+          "radar": true,
           "traverse": 360,
           "unit": "Hawk cwar",
           "units": [
@@ -233,6 +237,7 @@
         {
           "crateWeight": 1004.22,
           "desc": "KUB Radar",
+          "radar": true,
           "traverse": 360,
           "unit": "Kub 1S91 str",
           "units": [
@@ -280,6 +285,7 @@
         {
           "crateWeight": 1004.12,
           "desc": "NASAMS Search/Track Radar",
+          "radar": true,
           "traverse": 360,
           "unit": "NASAMS_Radar_MPQ64F1",
           "units": [
@@ -365,6 +371,7 @@
         {
           "crateWeight": 1005.02,
           "desc": "Patriot Radar",
+          "radar": true,
           "traverse": 110,
           "unit": "Patriot str",
           "units": [
@@ -451,6 +458,7 @@
         {
           "crateWeight": 1005.12,
           "desc": "S-300 Grumble Flap Lid-A TR",
+          "radar": true,
           "traverse": 360,
           "unit": "S-300PS 40B6M tr",
           "units": [
@@ -464,6 +472,7 @@
         {
           "crateWeight": 1005.13,
           "desc": "S-300 Grumble Clam Shell SR",
+          "radar": true,
           "traverse": 360,
           "unit": "S-300PS 40B6MD sr",
           "units": [
@@ -477,6 +486,7 @@
         {
           "crateWeight": 1005.14,
           "desc": "S-300 Grumble Big Bird SR",
+          "radar": true,
           "traverse": 360,
           "unit": "S-300PS 64H6E sr",
           "units": [

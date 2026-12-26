@@ -38,6 +38,8 @@
   import HelpPanel from './lib/HelpPanel.svelte'
   import AiZonesEditor from './lib/AiZonesEditor.svelte'
   import CrateModelsEditor from './lib/CrateModelsEditor.svelte'
+  import AaTemplatesEditor from './lib/AaTemplatesEditor.svelte'
+  import type { Template as AaTemplate } from './lib/aaLayout'
   import JsonEditor from './lib/JsonEditor.svelte'
   import KeyValueEditor from './lib/KeyValueEditor.svelte'
   import PositionalEditor from './lib/PositionalEditor.svelte'
@@ -756,6 +758,12 @@
                   <CrateModelsEditor
                     models={snapshot.values.spawnableCratesModels as Record<string, Record<string, unknown>>}
                     onchange={(v) => saveData('spawnableCratesModels', v)}
+                  />
+                {:else if key === 'aaSystemTemplates'}
+                  <AaTemplatesEditor
+                    templates={snapshot.values.aaSystemTemplates as Record<string, AaTemplate>}
+                    defaults={(defaults.aaSystemTemplates ?? {}) as Record<string, AaTemplate>}
+                    onchange={(v) => saveData('aaSystemTemplates', v)}
                   />
                 {:else if key === 'groundVehicleWeights'}
                   <KeyValueEditor

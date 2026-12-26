@@ -1,0 +1,62 @@
+import { fireEvent, render, screen } from '@testing-library/svelte'
+import { expect, test, vi } from 'vitest'
+import AaTemplatesEditor from './AaTemplatesEditor.svelte'
+import type { Template } from './aaLayout'
+
+// FEAT-AA-SYSTEM-TEMPLATES ticket 06: the editor agreed on the pilot.
+
+const u = (angle: number) => ({ angle, distance: 50, heading: angle })
+const TEMPLATES: Record<string, Template> = {
+  'HAWK AA System': {
+    active: true,
+    elements: [
+      { unit: 'Hawk ln', launcher: true, traverse: 360, crateWeight: 1000.1, units: [u(0), u(30)] },
+      { unit: 'Hawk sr', radar: true, traverse: 360, crateWeight: 1000.2, units: [u(180)] },
+    ],
+  },
+  'Patriot AA System': { active: true, elements: [{ unit: 'Patriot ln', launcher: true, units: [u(0)] }] },
+}
+
+function setup() {
+  const onchange = vi.fn()
+  render(AaTemplatesEditor, { templates: structuredClone(TEMPLATES), defaults: structuredClone(TEMPLATES), onchange })
+  return onchange
+}
+
+test('lists every template and draws one icon per unit of the open one', () => {
+  setup()
+  expect(screen.getByText('HAWK AA System')).toBeTruthy()
+  expect(screen.getByText('Patriot AA System')).toBeTruthy()
+  expect(screen.getByTestId('unit-0-1')).toBeTruthy()
+  expect(screen.getByTestId('unit-1-0')).toBeTruthy()
+})
+
+test('a change stays local, shows "(not applied)" and reaches the configuration only on Apply', async () => {
+  const onchange = setup()
+  await fireEvent.click(screen.getByLabelText('Add a unit of Hawk ln'))
+  expect(screen.getByText('(not applied)')).toBeTruthy()
+  expect(onchange).not.toHaveBeenCalled()
+  await fireEvent.click(screen.getByText('Apply'))
+  expect(onchange.mock.calls[0][0]['HAWK AA System'].elements[0].units).toHaveLength(3)
+  expect(screen.queryByText('(not applied)')).toBeNull()
+})
+
+test('Discard changes goes back to the configuration', async () => {
+  setup()
+  await fireEvent.click(screen.getByLabelText('Add a unit of Hawk ln'))
+  await fireEvent.click(screen.getByText('Discard changes'))
+  expect(screen.queryByText('(not applied)')).toBeNull()
+  expect(screen.queryByTestId('unit-0-2')).toBeNull()
+})
+
+test('the active tick is saved at once', async () => {
+  const onchange = setup()
+  await fireEvent.click(screen.getByLabelText('Active: Patriot AA System'))
+  expect(onchange.mock.calls[0][0]['Patriot AA System'].active).toBe(false)
+})
+
+test('the Help button opens the guide', async () => {
+  setup()
+  await fireEvent.click(screen.getByText('Help'))
+  expect(screen.getByRole('dialog')).toBeTruthy()
+})

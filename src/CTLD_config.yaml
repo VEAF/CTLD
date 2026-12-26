@@ -47,6 +47,7 @@ mm_facing:
       - unit: Hawk sr
         desc: HAWK Search Radar
         crateWeight: 1004.02
+        radar: true
         traverse: 360
         units:
         - angle: 72
@@ -58,6 +59,7 @@ mm_facing:
       - unit: Hawk tr
         desc: HAWK Track Radar
         crateWeight: 1004.03
+        radar: true
         traverse: 360
         units:
         - angle: 144
@@ -77,6 +79,7 @@ mm_facing:
       - unit: Hawk cwar
         desc: HAWK CWAR
         noCrate: true
+        radar: true
         traverse: 360
         units:
         - angle: -72
@@ -111,6 +114,7 @@ mm_facing:
       - unit: NASAMS_Radar_MPQ64F1
         desc: NASAMS Search/Track Radar
         crateWeight: 1004.12
+        radar: true
         traverse: 360
         units:
         - angle: 120
@@ -150,6 +154,7 @@ mm_facing:
       - unit: SA-11 Buk SR 9S18M1
         desc: BUK Search Radar
         crateWeight: 1004.32
+        radar: true
         traverse: 360
         units:
         - angle: 120
@@ -189,6 +194,7 @@ mm_facing:
       - unit: Kub 1S91 str
         desc: KUB Radar
         crateWeight: 1004.22
+        radar: true
         traverse: 360
         units:
         - angle: 180
@@ -235,6 +241,7 @@ mm_facing:
       - unit: Patriot str
         desc: Patriot Radar
         crateWeight: 1005.02
+        radar: true
         traverse: 110
         units:
         - angle: 90
@@ -290,6 +297,7 @@ mm_facing:
       - unit: S-300PS 40B6M tr
         desc: S-300 Grumble Flap Lid-A TR
         crateWeight: 1005.12
+        radar: true
         traverse: 360
         units:
         - angle: 120
@@ -298,6 +306,7 @@ mm_facing:
       - unit: S-300PS 40B6MD sr
         desc: S-300 Grumble Clam Shell SR
         crateWeight: 1005.13
+        radar: true
         traverse: 360
         units:
         - angle: 180
@@ -306,6 +315,7 @@ mm_facing:
       - unit: S-300PS 64H6E sr
         desc: S-300 Grumble Big Bird SR
         crateWeight: 1005.14
+        radar: true
         traverse: 360
         units:
         - angle: -120

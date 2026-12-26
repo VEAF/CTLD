@@ -1,0 +1,283 @@
+<script lang="ts">
+  // Editor for aaSystemTemplates (FEAT-AA-SYSTEM-TEMPLATES ticket 06), as agreed on the pilot: the template list
+  // with its "active" tick on the left, a top view in the middle (helicopter, main defence axis, ring, clearance,
+  // each unit with its traverse sector), the template and element settings on the right. Changes stay local until
+  // "Apply" hands them to the configuration; "Discard changes" goes back to it.
+  import { t } from './i18n.svelte'
+  import {
+    centreDistance,
+    layout,
+    norm,
+    OVER_CRATING,
+    placeOnRing,
+    propose,
+    RING,
+    toPolar,
+    toXY,
+    type Element,
+    type OverCrating,
+    type Template,
+  } from './aaLayout'
+
+  type Map = Record<string, Template>
+
+  let {
+    templates,
+    defaults,
+    onchange,
+  }: {
+    templates: Map
+    defaults: Map
+    onchange: (v: Map) => void
+  } = $props()
+
+  const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
+  // svelte-ignore state_referenced_locally
+  let applied = $state<Map>(clone(templates ?? {}))
+  // svelte-ignore state_referenced_locally
+  let work = $state<Map>(clone(templates ?? {}))
+  const names = $derived(Object.keys(work).sort())
+  // svelte-ignore state_referenced_locally
+  let cur = $state<string>(Object.keys(templates ?? {}).sort()[0] ?? '')
+  let selEl = $state(0)
+  let previewSets = $state(1)
+  let showHelp = $state(false)
+
+  const tpl = $derived(work[cur] as Template | undefined)
+  const changed = (k: string) => JSON.stringify(work[k]) !== JSON.stringify(applied[k])
+
+  const S = 1.2 // pixels per metre
+  const COLORS = ['#d9534f', '#3a6ee8', '#2e9e5b', '#e09b1a', '#8a4fd8', '#1aa3b3']
+  const sx = (a: number, d: number) => toXY(a, d)[0] * S
+  const sy = (a: number, d: number) => -toXY(a, d)[1] * S
+
+  function apply() {
+    applied[cur] = clone(work[cur])
+    onchange(clone(applied))
+  }
+  function discard() {
+    if (applied[cur]) work[cur] = clone(applied[cur])
+  }
+  function resetToDefault() {
+    if (defaults?.[cur]) work[cur] = clone(defaults[cur])
+  }
+  function setActive(name: string, on: boolean) {
+    work[name].active = on
+    applied[name] = { ...clone(applied[name] ?? work[name]), active: on }
+    onchange(clone(applied))
+  }
+  function setTpl(field: keyof Template, value: unknown) {
+    ;(work[cur] as Record<string, unknown>)[field] = value
+  }
+  function setEl(ei: number, field: keyof Element, value: unknown) {
+    const e = work[cur].elements[ei] as Record<string, unknown>
+    if (value === '' || value === undefined) delete e[field]
+    else e[field] = value
+  }
+  function addUnit(ei: number) {
+    const e = work[cur].elements[ei]
+    const l = e.units[e.units.length - 1] ?? { angle: 0, distance: RING, heading: 0 }
+    const a = norm(l.angle + 10)
+    e.units.push({ angle: a, distance: l.distance, heading: l.heading === l.angle ? a : l.heading })
+  }
+  function removeUnit(ei: number) {
+    const e = work[cur].elements[ei]
+    if (e.units.length > 1) e.units.pop()
+  }
+
+  // Dragging a unit moves it anywhere (on the ring or not); the wheel turns it by 15 degrees.
+  let svgEl: SVGSVGElement | undefined = $state()
+  let drag: { ei: number; ui: number; outward: boolean } | null = null
+  function svgPoint(ev: MouseEvent): [number, number] {
+    const p = svgEl!.createSVGPoint()
+    p.x = ev.clientX
+    p.y = ev.clientY
+    const q = p.matrixTransform(svgEl!.getScreenCTM()!.inverse())
+    return [q.x / S, -q.y / S]
+  }
+  function startDrag(ev: MouseEvent, ei: number, ui: number) {
+    ev.preventDefault()
+    selEl = ei
+    const u = work[cur].elements[ei].units[ui]
+    drag = { ei, ui, outward: u.heading === u.angle }
+  }
+  function moveDrag(ev: MouseEvent) {
+    if (!drag || !svgEl) return
+    const [x, y] = svgPoint(ev)
+    const [a, d] = toPolar(x, y)
+    const u = work[cur].elements[drag.ei].units[drag.ui]
+    u.angle = a
+    u.distance = d
+    if (drag.outward) u.heading = a
+  }
+  function turn(ev: WheelEvent, ei: number, ui: number) {
+    ev.preventDefault()
+    const u = work[cur].elements[ei].units[ui]
+    u.heading = norm(u.heading + (ev.deltaY > 0 ? 15 : -15))
+  }
+
+  const cd = $derived(tpl ? centreDistance(tpl, previewSets) : 100)
+  const extras = $derived(tpl && previewSets > 1 ? layout(tpl, previewSets).filter((u) => u.extra) : [])
+  const far = $derived(tpl ? layout(tpl, previewSets).reduce((m, u) => Math.max(m, u.distance), RING) : RING)
+  const viewBox = $derived(`${-(far + 40) * S} ${-(far + 50) * S} ${(far + 40) * 2 * S} ${(far + 50 + cd + (tpl?.clearance ?? 50) + 10) * S}`)
+
+  function sector(trav: number, heading: number, r: number): string {
+    const a1 = ((heading - trav / 2) * Math.PI) / 180
+    const a2 = ((heading + trav / 2) * Math.PI) / 180
+    const p1 = [r * Math.sin(a1), -r * Math.cos(a1)]
+    const p2 = [r * Math.sin(a2), -r * Math.cos(a2)]
+    return `M0 0 L${p1[0]} ${p1[1]} A${r} ${r} 0 ${trav > 180 ? 1 : 0} 1 ${p2[0]} ${p2[1]} Z`
+  }
+  const optLabel = (o: OverCrating) => t(`web.aa.over.${o}`)
+</script>
+
+<svelte:window onmousemove={moveDrag} onmouseup={() => (drag = null)} />
+
+<div class="aa">
+  <div class="list">
+    {#each names as name (name)}
+      <div class="tpl" class:sel={name === cur}>
+        <input
+          type="checkbox"
+          title={t('web.aa.active_tip')}
+          aria-label={t('web.aa.active', { name })}
+          checked={work[name].active !== false}
+          onchange={(e) => setActive(name, e.currentTarget.checked)}
+        />
+        <button class="name" onclick={() => { cur = name; selEl = 0 }}>{name}</button>
+        {#if changed(name)}<span class="pending">{t('web.aa.not_applied')}</span>{/if}
+      </div>
+    {/each}
+  </div>
+
+  {#if tpl}
+    <div class="main">
+      <div class="toolbar">
+        <button onclick={apply} disabled={!changed(cur)}>{t('web.aa.apply')}</button>
+        <button onclick={discard} disabled={!changed(cur)}>{t('web.aa.discard')}</button>
+        <button onclick={resetToDefault} disabled={!defaults?.[cur]}>{t('web.aa.reset')}</button>
+        <button onclick={() => (work[cur] = propose(work[cur]))}>{t('web.aa.propose')}</button>
+        <button onclick={() => (work[cur] = placeOnRing(work[cur]))}>{t('web.aa.place_on_ring')}</button>
+        <button onclick={() => (showHelp = !showHelp)}>{t('web.aa.help')}</button>
+      </div>
+
+      <svg bind:this={svgEl} viewBox={viewBox} role="img" aria-label={t('web.aa.view', { name: cur })}>
+        <defs>
+          <marker id="aa-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#555" />
+          </marker>
+        </defs>
+        <line x1="0" y1={cd * S} x2="0" y2={-(far + 30) * S} stroke="#555" stroke-width="1.5" marker-end="url(#aa-arrow)" />
+        <text x="6" y={-(far + 24) * S} font-size="9">{t('web.aa.axis')}</text>
+        <circle r={RING * S} fill="none" stroke="#666" stroke-dasharray="5 4" />
+        <circle cx="0" cy={cd * S} r={(tpl.clearance ?? 50) * S} fill="none" stroke="#c88" stroke-dasharray="2 3" />
+        <g transform={`translate(0,${cd * S})`} class="heli">
+          <ellipse rx="5" ry="11" fill="#445" />
+          <rect x="-1.5" y="8" width="3" height="16" fill="#445" />
+          <line x1="-16" y1="-2" x2="16" y2="-2" stroke="#445" stroke-width="1.5" />
+        </g>
+        <text x="22" y={cd * S + 4} font-size="7">{t('web.aa.centre_distance', { d: cd, c: tpl.clearance ?? 50 })}</text>
+        {#each extras as u, k (k)}
+          <g opacity="0.45" transform={`translate(${sx(u.angle, u.distance)},${sy(u.angle, u.distance)})`}>
+            <circle r="4.5" fill={COLORS[u.element % COLORS.length]} stroke="#fff" stroke-dasharray="1.5 1" />
+          </g>
+        {/each}
+        {#each tpl.elements as e, ei (ei)}
+          {#each e.units as u, ui (ui)}
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <g
+              class="unit"
+              data-testid={`unit-${ei}-${ui}`}
+              transform={`translate(${sx(u.angle, u.distance)},${sy(u.angle, u.distance)})`}
+              onmousedown={(ev) => startDrag(ev, ei, ui)}
+              onwheel={(ev) => turn(ev, ei, ui)}
+            >
+              {#if (e.traverse ?? 360) < 360}
+                <path d={sector(e.traverse ?? 360, u.heading, 14)} fill={COLORS[ei % COLORS.length]} opacity="0.18" />
+              {:else}
+                <circle r="14" fill={COLORS[ei % COLORS.length]} opacity="0.08" />
+              {/if}
+              <line
+                x1="0"
+                y1="0"
+                x2={9 * Math.sin((u.heading * Math.PI) / 180)}
+                y2={-9 * Math.cos((u.heading * Math.PI) / 180)}
+                stroke={COLORS[ei % COLORS.length]}
+                stroke-width="2"
+              />
+              <circle r="4.5" fill={COLORS[ei % COLORS.length]} stroke={ei === selEl ? '#000' : '#fff'} stroke-width="1.2" />
+            </g>
+          {/each}
+        {/each}
+        <circle r="2" fill="#333" />
+      </svg>
+    </div>
+
+    <div class="side">
+      <label>
+        {t('web.aa.over_default')}
+        <select value={tpl.overCrating ?? 'reinforce'} onchange={(e) => setTpl('overCrating', e.currentTarget.value)}>
+          {#each OVER_CRATING as o (o)}<option value={o}>{optLabel(o)}</option>{/each}
+        </select>
+      </label>
+      <label>{t('web.aa.min_spacing')} <input type="number" value={tpl.minSpacing ?? 10} onchange={(e) => setTpl('minSpacing', +e.currentTarget.value)} /></label>
+      <label>{t('web.aa.depth_step')} <input type="number" value={tpl.depthStep ?? 30} onchange={(e) => setTpl('depthStep', +e.currentTarget.value)} /></label>
+      <label>{t('web.aa.clearance')} <input type="number" value={tpl.clearance ?? 50} onchange={(e) => setTpl('clearance', +e.currentTarget.value)} /></label>
+      <label>{t('web.aa.preview_sets')} <input type="number" min="1" max="4" bind:value={previewSets} /></label>
+
+      {#each tpl.elements as e, ei (ei)}
+        <fieldset class="el" class:sel={ei === selEl}>
+          <legend style={`color:${COLORS[ei % COLORS.length]}`}>{e.desc ?? e.unit}</legend>
+          <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })} · {t('web.aa.units', { n: e.units.length })}</div>
+          <label><input type="checkbox" checked={e.launcher === true} onchange={(ev) => setEl(ei, 'launcher', ev.currentTarget.checked || undefined)} /> {t('web.aa.launcher')}</label>
+          <label><input type="checkbox" checked={e.radar === true} onchange={(ev) => setEl(ei, 'radar', ev.currentTarget.checked || undefined)} /> {t('web.aa.radar')}</label>
+          <label>{t('web.aa.traverse')} <input type="number" value={e.traverse ?? 360} onchange={(ev) => setEl(ei, 'traverse', +ev.currentTarget.value)} /></label>
+          <label>
+            {t('web.aa.over_element')}
+            <select value={e.overCrating ?? ''} onchange={(ev) => setEl(ei, 'overCrating', ev.currentTarget.value)}>
+              <option value="">{t('web.aa.over_template_default')}</option>
+              {#each OVER_CRATING as o (o)}<option value={o}>{optLabel(o)}</option>{/each}
+            </select>
+          </label>
+          <div class="units">
+            <button aria-label={t('web.aa.add_unit', { name: e.unit })} onclick={() => addUnit(ei)}>+</button>
+            <button aria-label={t('web.aa.remove_unit', { name: e.unit })} onclick={() => removeUnit(ei)}>−</button>
+          </div>
+        </fieldset>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+{#if showHelp}
+  <div class="help" role="dialog" aria-label={t('web.aa.help')}>
+    <button class="close" onclick={() => (showHelp = false)}>{t('web.aa.close')}</button>
+    <p>{t('web.aa.help.view')}</p>
+    <p>{t('web.aa.help.units')}</p>
+    <p>{t('web.aa.help.buttons')}</p>
+    <p>{t('web.aa.help.extra')}</p>
+    <p>{t('web.aa.help.list')}</p>
+  </div>
+{/if}
+
+<style>
+  .aa { display: grid; grid-template-columns: 220px 1fr 280px; gap: 10px; min-height: 480px; }
+  .list .tpl { display: flex; align-items: center; gap: 6px; padding: 3px; border-radius: 4px; }
+  .list .tpl.sel { background: var(--accent-soft, #e3ecff); }
+  .list .name { background: none; border: none; text-align: left; cursor: pointer; padding: 0; color: inherit; }
+  .pending { font-size: 11px; color: #c60; font-style: italic; }
+  .main { display: flex; flex-direction: column; gap: 6px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+  svg { width: 100%; height: 520px; background: #e9efe4; border-radius: 4px; }
+  svg text { fill: #333; }
+  .unit { cursor: grab; }
+  .side label { display: flex; justify-content: space-between; gap: 6px; margin: 4px 0; font-size: 13px; }
+  .side input[type='number'] { width: 64px; }
+  .el { border: 1px solid #ddd; border-radius: 4px; margin: 6px 0; padding: 4px 8px; }
+  .el.sel { border-color: #3a6ee8; }
+  .meta { font-size: 11px; color: #777; }
+  .help { position: fixed; top: 60px; right: 40px; width: 460px; max-height: 80vh; overflow: auto; background: #fff;
+    color: #222; border: 1px solid #999; border-radius: 6px; padding: 12px 16px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    z-index: 20; font-size: 13px; }
+  .help .close { float: right; }
+</style>
