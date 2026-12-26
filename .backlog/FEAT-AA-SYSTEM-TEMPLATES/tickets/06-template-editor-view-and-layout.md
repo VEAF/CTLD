@@ -1,6 +1,6 @@
 # 06 — AA system template editor: top view, layout and save
 
-Status: ready · HITL first, then AFK · Blocked by: 02, 03 · Stories: 26-32, 34, 36
+Status: done · HITL first, then AFK · Blocked by: 02, 03 · Stories: 26-32, 34, 36
 
 ## First: a small pilot of the editor (maintainer, 2026-12-26)
 
@@ -43,6 +43,18 @@ The maintainer reviews it and the agreed design is recorded here; only then does
 
 - [x] Pilot reviewed by the maintainer, agreed design recorded in this ticket.
 
-- [ ] vitest first: place on ring, propose a layout, move/rotate, second ring radius, open and save round trip.
-- [ ] pytest for any backend change; ruff check and ruff format --check clean.
-- [ ] Checked in the browser preview.
+- [x] vitest first: place on ring, propose a layout, move/rotate, second ring radius, open and save round trip.
+- [x] pytest for any backend change; ruff check and ruff format --check clean.
+- [x] Checked in the browser preview.
+
+## Built (2026-12-26 / 27)
+
+- Apply / Discard changes, "(not applied)" marker, Help covering every part of the form.
+- New empty template (name + coalition), add an element from a DCS type picker (air defence first, Mission Editor
+  display names, kind icon), remove an element after confirmation (red trash can), components frame.
+- Role dropdown (launcher / radar / both / other) filled from the datamine roles, correctable; coverage angle.
+- Unit count next to + and -; mouse caption "Move a unit with the mouse".
+- Apply creates the crates of new elements (new weight series for a new template) and removes the crates no
+  template uses any more.
+- Propose a layout: radars with a limited coverage angle defend a direction; the other units go to the centre
+  (one), on either side (two) or on a small circle (three or more) (maintainer, 2026-12-27).

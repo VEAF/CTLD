@@ -1,6 +1,6 @@
 # 11 — The mission maker's personal template library
 
-Status: ready · AFK · Blocked by: 07 · Stories: added 2026-12-26 (maintainer)
+Status: done · AFK · Blocked by: 07 · Stories: added 2026-12-26 (maintainer)
 
 ## What to build
 
@@ -23,7 +23,12 @@ Status: ready · AFK · Blocked by: 07 · Stories: added 2026-12-26 (maintainer)
 
 ## Acceptance criteria
 
-- [ ] pytest / vitest first: library in a chosen folder, folder change and move, add, mark default, new mission
+- [x] pytest / vitest first: library in a chosen folder, folder change and move, add, mark default, new mission
       filled with the default set, fallback to the six CTLD 2 templates, import with free and with taken weights.
-- [ ] ruff check and ruff format --check clean.
-- [ ] Checked in the browser preview.
+- [x] ruff check and ruff format --check clean.
+- [x] Checked in the browser preview.
+
+## Notes (2026-12-27)
+
+- Import into this mission and Add to my library are done; the library dialog was checked in the browser preview.
+- Cosmetic, not fixed: the folder path is cut in the dialog, and Escape does not close it.

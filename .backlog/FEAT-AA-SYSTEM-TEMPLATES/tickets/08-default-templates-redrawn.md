@@ -1,6 +1,6 @@
 # 08 — Default templates reproduce CTLD 2, validated in game
 
-Status: ready · HITL · Blocked by: 02 · Stories: 23
+Status: done · HITL · Blocked by: 02 · Stories: 23
 
 ## What to build
 
@@ -14,4 +14,10 @@ Status: ready · HITL · Blocked by: 02 · Stories: 23
 ## Acceptance criteria
 
 - [x] Tests pin the default layouts to the CTLD 2 formula.
-- [ ] The six templates checked by the maintainer, recorded here with the date.
+- [x] The six templates checked by the maintainer, recorded here with the date.
+
+## Maintainer check (2026-12-26 / 27)
+
+Each site was seen in game on an airfield runway. Decided: BUK, NASAMS and Patriot take the "Propose a layout"
+result as it was; HAWK and KUB take it once the units that are not launchers went to the centre (KUB radar at the
+centre, HAWK on a 22 m circle); the S-300 keeps the CTLD 2 ring. The maintainer's library was updated to match.

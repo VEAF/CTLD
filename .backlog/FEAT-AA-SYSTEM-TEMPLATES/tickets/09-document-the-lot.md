@@ -1,6 +1,6 @@
 # 09 — Document the lot
 
-Status: ready · AFK · Blocked by: 02, 03, 04, 05, 06, 07 · Stories: 44, 47
+Status: done · AFK · Blocked by: 02, 03, 04, 05, 06, 07 · Stories: 44, 47
 
 ## What to build
 

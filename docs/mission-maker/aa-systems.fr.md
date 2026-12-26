@@ -72,7 +72,8 @@ Dans ctld-tools, famille **Système AA**, section **Modèles de systèmes AA**.
       n'utilise plus sont supprimées. **Annuler les modifications** revient à la configuration. Un modèle modifié et
       non appliqué affiche *(non appliqué)*.
     - **Proposer un placement** — chaque radar à angle de couverture limité défend une direction (un radar l'axe, deux
-      l'axe et l'arrière), ses lanceurs répartis autour de lui, tournés comme lui.
+      l'axe et l'arrière), ses lanceurs répartis autour de lui, tournés comme lui ; les autres unités vont au centre
+      (une seule), de part et d'autre (deux) ou sur un petit cercle autour (trois ou plus).
     - **Placer sur l'anneau** — la disposition de CTLD 2 : un arc égal par élément, chaque unité tournée vers
       l'extérieur.
     - **Revenir au modèle par défaut** — le modèle livré.

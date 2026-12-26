@@ -68,7 +68,8 @@ In ctld-tools, family **AA system**, section **AA system templates**.
       its own weight series, for example 1005.01, 1005.02…); the crates no template uses any more are removed.
       **Discard changes** goes back to the configuration. A template changed and not applied shows *(not applied)*.
     - **Propose a layout** — each radar with a limited coverage angle defends a direction (one radar the axis, two the
-      axis and its back), its launchers spread around it, facing it.
+      axis and its back), its launchers spread around it, facing it; the other units go to the centre (one), on
+      either side of it (two) or on a small circle round it (three or more).
     - **Place on the ring** — the CTLD 2 layout: one equal arc per element, every unit facing outward.
     - **Reset to default** — the shipped template again.
     - **New empty template**, **Duplicate** (a variant with its own crates, weights taken from the free ones of the

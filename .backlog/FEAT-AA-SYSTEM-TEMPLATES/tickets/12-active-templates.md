@@ -13,7 +13,7 @@ Status: done (tick UI in 06) · AFK · Blocked by: 02 · Stories: added 2026-12-
 
 - [x] busted first: no Request Equipment entry, no unpack (message), AI delivery refused, for an inactive template;
       an active one unchanged.
-- [ ] pytest / vitest first: the tick saved; the warning for a zone or stock naming an inactive template.
+- [x] pytest / vitest first: the tick saved; the warning for a zone or stock naming an inactive template.
 - [x] luacheck, ruff check and ruff format --check clean.
 
 ## Notes (2026-12-26)

@@ -11,6 +11,9 @@ It also writes `tools/ctld-tools/ctld_tools/data/aa_roles.json`: each air defenc
 carries the "SAM LL" attribute, a radar "SAM SR" or "SAM TR") and the yaw span of its first mount, which the AA
 system template editor uses to fill the role and traverse of an element.
 
+And `tools/ctld-tools/ctld_tools/data/dcs_display_names.json`: the Mission Editor display name of each type, shown
+next to the DCS type in the AA template editor.
+
 - **Not shipped**: `tests/data/dcs_types.lua` is used only by the offline config linter
   (`tests/ci/unit/config_types_lint_spec.lua`); it is never added to
   `tools/build/listToMerge.txt`, so `CTLD.lua` stays lean.

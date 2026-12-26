@@ -1,6 +1,6 @@
 # 07 — Reset a default template, duplicate a template with its own crates
 
-Status: ready · AFK · Blocked by: 04, 06 · Stories: 37-41
+Status: done · AFK · Blocked by: 04, 06 · Stories: 37-41
 
 ## What to build
 
@@ -11,7 +11,7 @@ Status: ready · AFK · Blocked by: 04, 06 · Stories: 37-41
 
 ## Acceptance criteria
 
-- [ ] vitest / pytest first: reset, duplicate with weights in the series, refusal when full, no duplicate weight ever
+- [x] vitest / pytest first: reset, duplicate with weights in the series, refusal when full, no duplicate weight ever
       produced.
-- [ ] ruff check and ruff format --check clean.
-- [ ] Checked in the browser preview.
+- [x] ruff check and ruff format --check clean.
+- [x] Checked in the browser preview.
