@@ -1,6 +1,6 @@
 # 03 — Over-crating options per element
 
-Status: ready · AFK · Blocked by: 02 · Stories: 6-10, 33
+Status: done · AFK · Blocked by: 02 · Stories: 6-10, 33
 
 ## What to build
 
@@ -17,7 +17,16 @@ Status: ready · AFK · Blocked by: 02 · Stories: 6-10, 33
 
 ## Acceptance criteria
 
-- [ ] busted first: each option alone and enlarge combined with cover / densify; 2 Patriot radar sets back to back;
+- [x] busted first: each option alone and enlarge combined with cover / densify; 2 Patriot radar sets back to back;
       16 launchers never closer than the minimum spacing; an incomplete extra set adds nothing; no unit closer to
       the aircraft than the clearance, whatever the ring radius.
-- [ ] luacheck clean; build OK.
+- [x] luacheck clean; build OK.
+
+## Notes (2026-12-26)
+
+- Template fields: overCrating (cover, densify or secondRing; default densify, the CTLD 2 stacking), enlargeRing
+  (default false), minSpacing (10 m), secondRingRadius (80 m), clearance (50 m); an element may override
+  overCrating and enlargeRing. Same catalogue version 2.9.0 (not released yet).
+- Complete sets per part = floor(crates found / crates required); an incomplete extra set adds nothing. Crate
+  consumption is unchanged.
+- Centre distance = max(100, farthest unit + clearance): the default sites stay 100 m ahead.

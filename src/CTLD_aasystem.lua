@@ -76,9 +76,18 @@ function CTLDCrateAssemblyManager.buildTemplates(map)
                     launcher    = el.launcher and true or nil,
                     traverse    = el.traverse or 360,
                     units       = el.units or {},
+                    overCrating = el.overCrating,
+                    enlargeRing = el.enlargeRing,
                 }
             end
-            out[#out + 1] = { name = name, side = entry.side, count = #parts, parts = parts }
+            out[#out + 1] = {
+                name = name, side = entry.side, count = #parts, parts = parts,
+                overCrating      = entry.overCrating or "densify",
+                enlargeRing      = entry.enlargeRing and true or false,
+                minSpacing       = entry.minSpacing or 10,
+                secondRingRadius = entry.secondRingRadius or 80,
+                clearance        = entry.clearance or 50,
+            }
         end
     end
     table.sort(out, function(x, y) return x.name < y.name end)
@@ -145,10 +154,11 @@ end
 -- _REARM_DIST / _ASSEMBLY_DIST are MM-configurable: ctld.gs("aaRearmDistance") /
 -- ctld.gs("aaAssemblyDistance") (externalised to CTLD_config.yaml).
 
---- The site centre: 100 m ahead of a position along a heading.
-local function _centreAhead(pt, hdg)
-    local fx  = pt.x + math.cos(hdg) * 100
-    local fz  = pt.z + math.sin(hdg) * 100
+--- The site centre: `dist` metres (default 100) ahead of a position along a heading.
+local function _centreAhead(pt, hdg, dist)
+    dist = dist or 100
+    local fx  = pt.x + math.cos(hdg) * dist
+    local fz  = pt.z + math.sin(hdg) * dist
     return { x = fx, y = land.getHeight({ x = fx, y = fz }), z = fz }
 end
 
@@ -294,7 +304,7 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
 
     -- Same site as a pilot's unpack: centre ahead of the transport, oriented by its heading.
     axis = axis or 0
-    local centre = _centreAhead(point, axis)
+    local centre = _centreAhead(point, axis, CTLDCrateAssemblyManager.centreDistance(template))
     local positions, types, headings = self:computeSite(template, centre, axis)
 
     local spawnedGroup = self:_spawnGroup(positions, types, headings, countryId)
@@ -445,9 +455,17 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
         return
     end
 
-    -- ---- Compute spawn positions relative to origin ----
+    -- ---- Compute the site: complete crate sets per part, centre kept clear of the aircraft ----
+    local stacking = ctld.gs("AASystemCrateStacking")
+    local sets = {}
+    for _, part in ipairs(template.parts) do
+        local sp = systemParts[part.DCSTypename]
+        sets[part.DCSTypename] = (stacking and not sp.NoCrate)
+            and math.max(1, math.floor(sp.found / sp.required)) or 1
+    end
     local axis = _axisOf(heli)
-    local positions, types, headings = self:computeSite(template, origin, axis)
+    local centre = _centreAhead(heli:getPoint(), axis, CTLDCrateAssemblyManager.centreDistance(template, sets))
+    local positions, types, headings = self:computeSite(template, centre, axis, sets)
 
     -- ---- Spawn group first: the crates are consumed only once it exists (ADR 0028) ----
     local spawnedGroup = self:_spawnGroup(positions, types, headings, heli:getCountry())
@@ -461,7 +479,6 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
     -- ---- Destroy consumed crates (the group exists) ----
     -- Use CTLDCrateManager:destroyCrate() so that OnCrateCleared is published for
     -- each consumed crate and the F10 unpack menu refreshes for nearby pilots.
-    local stacking = ctld.gs("AASystemCrateStacking")
     local cm = CTLDCrateManager.getInstance()
     local crateNames = {}   -- every crate the assembly consumed, for OnAASystemDeployed (issue #328)
     for _, part in ipairs(template.parts) do
@@ -505,7 +522,7 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
         crateNames  = crateNames,
         heli        = heli,
         coalition   = coalitionId,
-        position    = origin,
+        position    = centre,
         timestamp   = timer.getAbsTime(),
     })
 
@@ -726,24 +743,104 @@ function CTLDCrateAssemblyManager:_getDetails(group, template)
     return details
 end
 
---- Compute a site from a template, its centre and its main defence axis.
--- Each unit of each part is stored as angle, distance and heading relative to the main defence axis
--- (the polar convention of scene steps): angle 0 is straight along the axis, 90 to its right.
--- @param template table   template with parts[].units[] = { angle, distance, heading } (degrees, metres)
--- @param centre   vec3    site centre
--- @param axis     number  main defence axis, map-frame heading in radians
--- @return positions[], types[], headings[] (radians, 0 <= h < 2*pi)
-function CTLDCrateAssemblyManager:computeSite(template, centre, axis)
-    local positions, types, headings = {}, {}, {}
+--- The units of a site in polar form, over-crating applied (FEAT-AA-SYSTEM-TEMPLATES ticket 03).
+-- Each part is laid out `sets[DCSTypename]` times (complete crate sets, default 1). Extra sets follow the part's
+-- overCrating option, else the template's: "cover" turns each set by 360/sets degrees, "densify" inserts the extra
+-- units between the drawn ones within the part's share of the ring (the CTLD 2 stacking), "secondRing" puts them
+-- on outer rings at secondRingRadius. enlargeRing then grows the part's distances until its units are at least
+-- minSpacing apart.
+-- @param template table      built template
+-- @param sets     table|nil  DCSTypename -> number of complete crate sets
+-- @return array of { type, angle, distance, heading } (degrees, metres, relative to the axis and the centre)
+function CTLDCrateAssemblyManager.layout(template, sets)
+    local out = {}
+    local nParts = #(template.parts or {})
     for _, part in ipairs(template.parts or {}) do
-        for _, u in ipairs(part.units or {}) do
-            local x, z, hdgDeg = ctld.utils.getRelativeCoords(
-                centre.x, centre.z, axis, 0,
-                u.angle or 0, u.distance or 0, u.heading or 0, 0)
-            table.insert(positions, { x = x, y = land.getHeight({ x = x, y = z }), z = z })
-            table.insert(types,     part.DCSTypename)
-            table.insert(headings,  math.rad(hdgDeg % 360))
+        local s = math.max(1, math.floor((sets and sets[part.DCSTypename]) or 1))
+        local mode = part.overCrating or template.overCrating or "densify"
+        local units = part.units or {}
+        local n = #units
+        -- Units facing outward (heading = angle) keep facing outward when densified, others keep their heading.
+        local outward = n > 0
+        for _, u in ipairs(units) do
+            if (u.heading or 0) ~= (u.angle or 0) then outward = false end
         end
+        local placed = {}
+        for j = 0, s - 1 do
+            for i, u in ipairs(units) do
+                local a, d, h = u.angle or 0, u.distance or 0, u.heading or 0
+                if j > 0 then
+                    if mode == "cover" then
+                        a, h = a + 360 * j / s, h + 360 * j / s
+                    elseif mode == "secondRing" then
+                        d = d + j * ((template.secondRingRadius or 80) - d)
+                    else
+                        local gap
+                        if n > 1 then
+                            local o = (i < n) and units[i + 1] or units[i - 1]
+                            gap = math.abs(((o.angle or 0) - a + 180) % 360 - 180)
+                        else
+                            gap = nParts > 0 and 360 / nParts or 0
+                        end
+                        a = a + gap * j / s
+                        if outward then h = a end
+                    end
+                end
+                placed[#placed + 1] = { type = part.DCSTypename, angle = a, distance = d, heading = h }
+            end
+        end
+        local enlarge = part.enlargeRing
+        if enlarge == nil then enlarge = template.enlargeRing end
+        if enlarge and #placed > 1 then
+            local minD
+            for p = 1, #placed do
+                for q = p + 1, #placed do
+                    local ap, aq = math.rad(placed[p].angle), math.rad(placed[q].angle)
+                    local dx = placed[p].distance * math.cos(ap) - placed[q].distance * math.cos(aq)
+                    local dz = placed[p].distance * math.sin(ap) - placed[q].distance * math.sin(aq)
+                    local dd = math.sqrt(dx * dx + dz * dz)
+                    if not minD or dd < minD then minD = dd end
+                end
+            end
+            local want = template.minSpacing or 10
+            if minD and minD > 0 and minD < want then
+                for _, pu in ipairs(placed) do pu.distance = pu.distance * want / minD end
+            end
+        end
+        for _, pu in ipairs(placed) do out[#out + 1] = pu end
+    end
+    return out
+end
+
+--- How far ahead of the aircraft the site centre goes: at least 100 m, and far enough that every unit stays
+-- `clearance` metres (template, default 50) away from the aircraft.
+-- @param template table      built template
+-- @param sets     table|nil  as for layout
+-- @return number metres
+function CTLDCrateAssemblyManager.centreDistance(template, sets)
+    local far = 0
+    for _, u in ipairs(CTLDCrateAssemblyManager.layout(template, sets)) do
+        if u.distance > far then far = u.distance end
+    end
+    return math.max(100, far + (template.clearance or 50))
+end
+
+--- Compute a site from a template, its centre and its main defence axis.
+-- Each unit is stored as angle, distance and heading relative to the main defence axis (the polar convention of
+-- scene steps): angle 0 is straight along the axis, 90 to its right.
+-- @param template table      built template
+-- @param centre   vec3       site centre
+-- @param axis     number     main defence axis, map-frame heading in radians
+-- @param sets     table|nil  DCSTypename -> number of complete crate sets (over-crating)
+-- @return positions[], types[], headings[] (radians, 0 <= h < 2*pi)
+function CTLDCrateAssemblyManager:computeSite(template, centre, axis, sets)
+    local positions, types, headings = {}, {}, {}
+    for _, u in ipairs(CTLDCrateAssemblyManager.layout(template, sets)) do
+        local x, z, hdgDeg = ctld.utils.getRelativeCoords(
+            centre.x, centre.z, axis, 0, u.angle, u.distance, u.heading, 0)
+        table.insert(positions, { x = x, y = land.getHeight({ x = x, y = z }), z = z })
+        table.insert(types,     u.type)
+        table.insert(headings,  math.rad(hdgDeg % 360))
     end
     return positions, types, headings
 end

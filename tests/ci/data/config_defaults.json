@@ -41,6 +41,7 @@
   "aaRearmDistance": 300,
   "aaSystemTemplates": {
     "BUK AA System": {
+      "clearance": 50,
       "elements": [
         {
           "crateWeight": 1004.31,
@@ -93,9 +94,14 @@
           ]
         }
       ],
+      "enlargeRing": false,
+      "minSpacing": 10,
+      "overCrating": "densify",
+      "secondRingRadius": 80,
       "side": 1
     },
     "HAWK AA System": {
+      "clearance": 50,
       "elements": [
         {
           "crateWeight": 1004.01,
@@ -189,9 +195,14 @@
           ]
         }
       ],
+      "enlargeRing": false,
+      "minSpacing": 10,
+      "overCrating": "densify",
+      "secondRingRadius": 80,
       "side": 2
     },
     "KUB AA System": {
+      "clearance": 50,
       "elements": [
         {
           "crateWeight": 1004.21,
@@ -231,9 +242,14 @@
           ]
         }
       ],
+      "enlargeRing": false,
+      "minSpacing": 10,
+      "overCrating": "densify",
+      "secondRingRadius": 80,
       "side": 1
     },
     "NASAMS AA System": {
+      "clearance": 50,
       "elements": [
         {
           "crateWeight": 1004.11,
@@ -286,9 +302,14 @@
           ]
         }
       ],
+      "enlargeRing": false,
+      "minSpacing": 10,
+      "overCrating": "densify",
+      "secondRingRadius": 80,
       "side": 2
     },
     "Patriot AA System": {
+      "clearance": 50,
       "elements": [
         {
           "crateWeight": 1005.01,
@@ -384,9 +405,14 @@
           ]
         }
       ],
+      "enlargeRing": false,
+      "minSpacing": 10,
+      "overCrating": "densify",
+      "secondRingRadius": 80,
       "side": 2
     },
     "S-300 AA System": {
+      "clearance": 50,
       "elements": [
         {
           "crateWeight": 1005.11,
@@ -473,6 +499,10 @@
           ]
         }
       ],
+      "enlargeRing": false,
+      "minSpacing": 10,
+      "overCrating": "densify",
+      "secondRingRadius": 80,
       "side": 1
     }
   },

@@ -23,6 +23,11 @@ mm_facing:
   aaSystemTemplates:
     HAWK AA System:
       side: 2
+      overCrating: densify
+      enlargeRing: false
+      minSpacing: 10
+      secondRingRadius: 80
+      clearance: 50
       elements:
       - unit: Hawk ln
         desc: HAWK Launcher
@@ -82,6 +87,11 @@ mm_facing:
           heading: -36
     NASAMS AA System:
       side: 2
+      overCrating: densify
+      enlargeRing: false
+      minSpacing: 10
+      secondRingRadius: 80
+      clearance: 50
       elements:
       - unit: NASAMS_LN_C
         desc: NASAMS Launcher 120C
@@ -116,6 +126,11 @@ mm_facing:
           heading: -120
     BUK AA System:
       side: 1
+      overCrating: densify
+      enlargeRing: false
+      minSpacing: 10
+      secondRingRadius: 80
+      clearance: 50
       elements:
       - unit: SA-11 Buk LN 9A310M1
         desc: BUK Launcher
@@ -150,6 +165,11 @@ mm_facing:
           heading: -120
     KUB AA System:
       side: 1
+      overCrating: densify
+      enlargeRing: false
+      minSpacing: 10
+      secondRingRadius: 80
+      clearance: 50
       elements:
       - unit: Kub 2P25 ln
         desc: KUB Launcher
@@ -176,6 +196,11 @@ mm_facing:
           heading: 180
     Patriot AA System:
       side: 2
+      overCrating: densify
+      enlargeRing: false
+      minSpacing: 10
+      secondRingRadius: 80
+      clearance: 50
       elements:
       - unit: Patriot ln
         desc: Patriot Launcher
@@ -236,6 +261,11 @@ mm_facing:
           heading: -90
     S-300 AA System:
       side: 1
+      overCrating: densify
+      enlargeRing: false
+      minSpacing: 10
+      secondRingRadius: 80
+      clearance: 50
       elements:
       - unit: S-300PS 5P85C ln
         desc: S-300 Grumble TEL C
