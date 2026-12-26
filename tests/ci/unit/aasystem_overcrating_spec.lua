@@ -9,7 +9,7 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
     local function template(opts, parts)
         local t = {
             name = "Test AA System", side = 2, parts = parts,
-            overCrating = "densify", enlargeRing = false, minSpacing = 10, secondRingRadius = 80, clearance = 50,
+            overCrating = "densify", minSpacing = 10, secondRingRadius = 80, clearance = 50,
         }
         for k, v in pairs(opts or {}) do t[k] = v end
         return t
@@ -43,6 +43,12 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
     end
 
     local function near(a, b) return math.abs(a - b) < 1e-6 end
+
+    it("one set keeps its drawing even closer than the minimum spacing", function()
+        local t = template({ minSpacing = 30 }, { { DCSTypename = "L", units = ring(3, 0, 10, 50, true) } })
+        local out = M.layout(t, { L = 1 })
+        assert.equals(50, out[1].distance)
+    end)
 
     it("one set lays out the drawn units only", function()
         local t = template(nil, { { DCSTypename = "R", units = ring(2, 0, 90, 50, true) } })
@@ -78,16 +84,16 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         assert.equals(0, out[3].heading)
     end)
 
-    it("enlarge the ring: 16 Patriot launchers never closer than the minimum spacing", function()
-        local t = template({ enlargeRing = true },
+    it("the ring grows by itself: 16 Patriot launchers never closer than the minimum spacing", function()
+        local t = template(nil,
             { { DCSTypename = "Patriot ln", units = ring(8, 0, 11.25, 50, true) } })
         local out = M.layout(t, { ["Patriot ln"] = 2 })
         assert.equals(16, #out)
         assert.is_true(minSpacing(out) >= 10 - 1e-6)
     end)
 
-    it("enlarge combined with cover keeps the minimum spacing", function()
-        local t = template({ enlargeRing = true, minSpacing = 30 },
+    it("cover keeps the minimum spacing too", function()
+        local t = template({ minSpacing = 30 },
             { { DCSTypename = "L", overCrating = "cover", units = ring(4, 0, 10, 50, true) } })
         local out = M.layout(t, { L = 3 })
         assert.equals(12, #out)
@@ -107,7 +113,7 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
     it("the centre stays at least 100 m ahead and every unit a clearance from the aircraft", function()
         local small = template(nil, { { DCSTypename = "L", units = ring(3, 0, 120, 50, true) } })
         assert.equals(100, M.centreDistance(small))
-        local big = template({ enlargeRing = true, minSpacing = 40, clearance = 50 },
+        local big = template({ minSpacing = 40, clearance = 50 },
             { { DCSTypename = "L", units = ring(8, 0, 11.25, 50, true) } })
         local sets = { L = 2 }
         local d = M.centreDistance(big, sets)
@@ -122,7 +128,6 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
     it("the default templates read their over-crating fields from the catalogue", function()
         for _, t in ipairs(M.TEMPLATES) do
             assert.equals("densify", t.overCrating)
-            assert.is_false(t.enlargeRing)
             assert.equals(10, t.minSpacing)
             assert.equals(80, t.secondRingRadius)
             assert.equals(50, t.clearance)

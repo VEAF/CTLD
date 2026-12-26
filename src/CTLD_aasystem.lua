@@ -77,13 +77,11 @@ function CTLDCrateAssemblyManager.buildTemplates(map)
                     traverse    = el.traverse or 360,
                     units       = el.units or {},
                     overCrating = el.overCrating,
-                    enlargeRing = el.enlargeRing,
                 }
             end
             out[#out + 1] = {
                 name = name, side = entry.side, count = #parts, parts = parts,
                 overCrating      = entry.overCrating or "densify",
-                enlargeRing      = entry.enlargeRing and true or false,
                 minSpacing       = entry.minSpacing or 10,
                 secondRingRadius = entry.secondRingRadius or 80,
                 clearance        = entry.clearance or 50,
@@ -789,8 +787,8 @@ end
 -- Each part is laid out `sets[DCSTypename]` times (complete crate sets, default 1). Extra sets follow the part's
 -- overCrating option, else the template's: "cover" turns each set by 360/sets degrees, "densify" inserts the extra
 -- units between the drawn ones within the part's share of the ring (the CTLD 2 stacking), "secondRing" puts them
--- on outer rings at secondRingRadius. enlargeRing then grows the part's distances until its units are at least
--- minSpacing apart.
+-- on outer rings at secondRingRadius. Whenever extra sets are laid out, the part's distances then grow until its
+-- units are at least minSpacing apart (maintainer, 2026-12-26: automatic, no option); one set keeps its drawing.
 -- @param template table      built template
 -- @param sets     table|nil  DCSTypename -> number of complete crate sets
 -- @return array of { type, angle, distance, heading } (degrees, metres, relative to the axis and the centre)
@@ -831,9 +829,7 @@ function CTLDCrateAssemblyManager.layout(template, sets)
                 placed[#placed + 1] = { type = part.DCSTypename, angle = a, distance = d, heading = h }
             end
         end
-        local enlarge = part.enlargeRing
-        if enlarge == nil then enlarge = template.enlargeRing end
-        if enlarge and #placed > 1 then
+        if s > 1 and #placed > 1 then
             local minD
             for p = 1, #placed do
                 for q = p + 1, #placed do

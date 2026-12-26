@@ -95,7 +95,6 @@
           ]
         }
       ],
-      "enlargeRing": false,
       "minSpacing": 10,
       "overCrating": "densify",
       "secondRingRadius": 80,
@@ -197,7 +196,6 @@
           ]
         }
       ],
-      "enlargeRing": false,
       "minSpacing": 10,
       "overCrating": "densify",
       "secondRingRadius": 80,
@@ -245,7 +243,6 @@
           ]
         }
       ],
-      "enlargeRing": false,
       "minSpacing": 10,
       "overCrating": "densify",
       "secondRingRadius": 80,
@@ -306,7 +303,6 @@
           ]
         }
       ],
-      "enlargeRing": false,
       "minSpacing": 10,
       "overCrating": "densify",
       "secondRingRadius": 80,
@@ -410,7 +406,6 @@
           ]
         }
       ],
-      "enlargeRing": false,
       "minSpacing": 10,
       "overCrating": "densify",
       "secondRingRadius": 80,
@@ -505,7 +500,6 @@
           ]
         }
       ],
-      "enlargeRing": false,
       "minSpacing": 10,
       "overCrating": "densify",
       "secondRingRadius": 80,

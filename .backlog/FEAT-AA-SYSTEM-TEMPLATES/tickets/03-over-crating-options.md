@@ -24,9 +24,11 @@ Status: done · AFK · Blocked by: 02 · Stories: 6-10, 33
 
 ## Notes (2026-12-26)
 
-- Template fields: overCrating (cover, densify or secondRing; default densify, the CTLD 2 stacking), enlargeRing
-  (default false), minSpacing (10 m), secondRingRadius (80 m), clearance (50 m); an element may override
-  overCrating and enlargeRing. Same catalogue version 2.9.0 (not released yet).
+- Template fields: overCrating (cover, densify or secondRing; default densify, the CTLD 2 stacking), minSpacing
+  (10 m), secondRingRadius (80 m), clearance (50 m); an element may override overCrating. Same catalogue version
+  2.9.0 (not released yet).
+- Enlarge the ring is automatic, not an option (maintainer, 2026-12-26): whenever extra sets are laid out, the
+  element's ring grows until its units are at least minSpacing apart; a single set keeps its drawing (CTLD 2).
 - Complete sets per part = floor(crates found / crates required); an incomplete extra set adds nothing. Crate
   consumption is unchanged.
 - Centre distance = max(100, farthest unit + clearance): the default sites stay 100 m ahead.

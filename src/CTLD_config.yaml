@@ -25,7 +25,6 @@ mm_facing:
       side: 2
       active: true
       overCrating: densify
-      enlargeRing: false
       minSpacing: 10
       secondRingRadius: 80
       clearance: 50
@@ -90,7 +89,6 @@ mm_facing:
       side: 2
       active: true
       overCrating: densify
-      enlargeRing: false
       minSpacing: 10
       secondRingRadius: 80
       clearance: 50
@@ -130,7 +128,6 @@ mm_facing:
       side: 1
       active: true
       overCrating: densify
-      enlargeRing: false
       minSpacing: 10
       secondRingRadius: 80
       clearance: 50
@@ -170,7 +167,6 @@ mm_facing:
       side: 1
       active: true
       overCrating: densify
-      enlargeRing: false
       minSpacing: 10
       secondRingRadius: 80
       clearance: 50
@@ -202,7 +198,6 @@ mm_facing:
       side: 2
       active: true
       overCrating: densify
-      enlargeRing: false
       minSpacing: 10
       secondRingRadius: 80
       clearance: 50
@@ -268,7 +263,6 @@ mm_facing:
       side: 1
       active: true
       overCrating: densify
-      enlargeRing: false
       minSpacing: 10
       secondRingRadius: 80
       clearance: 50
