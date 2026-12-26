@@ -143,9 +143,9 @@
               "heading": 90
             },
             {
-              "angle": -90,
+              "angle": 141,
               "distance": 22,
-              "heading": -90
+              "heading": 141
             }
           ]
         },
@@ -157,14 +157,14 @@
           "unit": "Hawk tr",
           "units": [
             {
-              "angle": 90,
-              "distance": 30,
-              "heading": 90
+              "angle": -167,
+              "distance": 22,
+              "heading": -167
             },
             {
-              "angle": -90,
-              "distance": 30,
-              "heading": -90
+              "angle": -116,
+              "distance": 22,
+              "heading": -116
             }
           ]
         },
@@ -175,9 +175,9 @@
           "unit": "Hawk pcp",
           "units": [
             {
-              "angle": 90,
-              "distance": 38,
-              "heading": 90
+              "angle": -64,
+              "distance": 22,
+              "heading": -64
             }
           ]
         },
@@ -189,14 +189,14 @@
           "unit": "Hawk cwar",
           "units": [
             {
-              "angle": -90,
-              "distance": 38,
-              "heading": -90
+              "angle": -13,
+              "distance": 22,
+              "heading": -13
             },
             {
-              "angle": 90,
-              "distance": 46,
-              "heading": 90
+              "angle": 39,
+              "distance": 22,
+              "heading": 39
             }
           ]
         }
@@ -242,9 +242,9 @@
           "unit": "Kub 1S91 str",
           "units": [
             {
-              "angle": 90,
-              "distance": 22,
-              "heading": 90
+              "angle": 0,
+              "distance": 0,
+              "heading": 0
             }
           ]
         }

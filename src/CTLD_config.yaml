@@ -53,41 +53,41 @@ mm_facing:
         - angle: 90
           distance: 22
           heading: 90
-        - angle: -90
+        - angle: 141
           distance: 22
-          heading: -90
+          heading: 141
       - unit: Hawk tr
         desc: HAWK Track Radar
         crateWeight: 1004.03
         radar: true
         traverse: 360
         units:
-        - angle: 90
-          distance: 30
-          heading: 90
-        - angle: -90
-          distance: 30
-          heading: -90
+        - angle: -167
+          distance: 22
+          heading: -167
+        - angle: -116
+          distance: 22
+          heading: -116
       - unit: Hawk pcp
         desc: HAWK PCP
         noCrate: true
         traverse: 360
         units:
-        - angle: 90
-          distance: 38
-          heading: 90
+        - angle: -64
+          distance: 22
+          heading: -64
       - unit: Hawk cwar
         desc: HAWK CWAR
         noCrate: true
         radar: true
         traverse: 360
         units:
-        - angle: -90
-          distance: 38
-          heading: -90
-        - angle: 90
-          distance: 46
-          heading: 90
+        - angle: -13
+          distance: 22
+          heading: -13
+        - angle: 39
+          distance: 22
+          heading: 39
     NASAMS AA System:
       side: 2
       active: true
@@ -197,9 +197,9 @@ mm_facing:
         radar: true
         traverse: 360
         units:
-        - angle: 90
-          distance: 22
-          heading: 90
+        - angle: 0
+          distance: 0
+          heading: 0
     Patriot AA System:
       side: 2
       active: true
