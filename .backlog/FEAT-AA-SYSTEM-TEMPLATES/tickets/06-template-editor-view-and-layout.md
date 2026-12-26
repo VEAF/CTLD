@@ -1,6 +1,12 @@
 # 06 — AA system template editor: top view, layout and save
 
-Status: ready · AFK · Blocked by: 02, 03 · Stories: 26-32, 34, 36
+Status: ready · HITL first, then AFK · Blocked by: 02, 03 · Stories: 26-32, 34, 36
+
+## First: a small pilot of the editor (maintainer, 2026-12-26)
+
+Before building the editor, a small throwaway pilot (a static or lightly interactive page in the browser preview)
+shows what the editor will display and how it is used: helicopter and axis arrow, icons and sectors, rings, buttons.
+The maintainer reviews it and the agreed design is recorded here; only then does the build below start.
 
 ## What to build
 
@@ -14,6 +20,8 @@ Status: ready · AFK · Blocked by: 02, 03 · Stories: 26-32, 34, 36
 - Open any existing template (default or mission), save it to the mission configuration.
 
 ## Acceptance criteria
+
+- [ ] Pilot reviewed by the maintainer, agreed design recorded in this ticket.
 
 - [ ] vitest first: place on ring, propose a layout, move/rotate, second ring radius, open and save round trip.
 - [ ] pytest for any backend change; ruff check and ruff format --check clean.
