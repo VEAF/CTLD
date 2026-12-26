@@ -173,8 +173,11 @@ export function propose(t: Template): Template {
   else {
     const n = others.length
     const r = Math.max(inner, (t.minSpacing ?? 10) / (2 * Math.sin(Math.PI / n)) + 1)
+    // Turned by half a step when a unit would stand on a directional radar (review, 2026-12-27).
+    const near = (a: number) => dirs.some((d) => Math.abs(norm(a - d)) < 15)
+    const start = Array.from({ length: n }, (_, i) => 90 + (360 * i) / n).some(near) ? 90 + 180 / n : 90
     others.forEach((o, i) => {
-      const a = 90 + (360 * i) / n
+      const a = start + (360 * i) / n
       set(o, a, r, a)
     })
   }

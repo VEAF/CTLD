@@ -208,9 +208,22 @@ local function _computeOrigin(transport)
 end
 
 --- True when a crate descriptor builds a template part: by the part's crate weight when it has one,
--- by its DCS type otherwise (a crate-less part, or a descriptor without weight).
+-- by its DCS type otherwise (a crate-less part, a descriptor without weight, or a weight no template claims).
+local function _weightClaimed(weight)
+    for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
+        for _, p in ipairs(t.parts) do
+            if p.crateWeight == weight then return true end
+        end
+    end
+    return false
+end
+
 local function _crateBuildsPart(descriptor, part)
-    if part.crateWeight and descriptor.weight then return descriptor.weight == part.crateWeight end
+    if part.crateWeight and descriptor.weight then
+        if descriptor.weight == part.crateWeight then return true end
+        -- A crate of the mission maker's own, whose weight no template claims, builds by its unit type (legacy).
+        if _weightClaimed(descriptor.weight) then return false end
+    end
     return descriptor.unit ~= nil and descriptor.unit == part.DCSTypename
 end
 

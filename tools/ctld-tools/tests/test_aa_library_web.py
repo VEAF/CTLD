@@ -38,6 +38,22 @@ def test_a_new_configuration_gets_the_default_set():
     assert duplicate_weights(session.catalog) == []
 
 
+def test_a_default_set_template_replacing_a_shipped_one_gets_the_crates_it_lacks():
+    # Review 2026-12-27: an element added in the library had no crate in a new configuration.
+    session.load_default()
+    client.get("/api/aa-library")
+    kub = client.get("/api/aa-library").json()["templates"]["KUB AA System"]["template"]
+    kub["elements"].append(
+        {"unit": "Hawk sr", "desc": "Extra radar", "units": [{"angle": 90, "distance": 30, "heading": 90}]}
+    )
+    client.post("/api/aa-library/add", json={"name": "KUB AA System", "template": kub})
+    client.put("/api/aa-library/default", json={"name": "KUB AA System", "on": True})
+    session.load_default()
+    extra = session.catalog.get("aaSystemTemplates")["KUB AA System"]["elements"][-1]
+    weights = [c.get("weight") for s in session.catalog.get("spawnableCrates").values() for c in s]
+    assert extra.get("crateWeight") is not None and extra["crateWeight"] in weights
+
+
 def test_changing_the_folder_moves_the_library(tmp_path):
     session.load_default()
     client.get("/api/aa-library")

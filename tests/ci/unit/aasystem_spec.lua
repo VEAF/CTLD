@@ -62,6 +62,18 @@ describe("CTLDCrateAssemblyManager singleton + getTemplateForUnit", function()
             assert.equals("HAWK AA System", tmpl.name)
         end)
 
+        it("a crate whose weight no template claims builds by its unit type (legacy parity)", function()
+            local tmpl = m:getTemplateForUnit("Hawk ln", nil, 1500)
+            assert.is_not_nil(tmpl)
+            assert.equals("HAWK AA System", tmpl.name)
+        end)
+
+        it("a crate whose weight another template claims builds that template only", function()
+            local tmpl = m:getTemplateForUnit("Hawk ln", nil, 1004.11)
+            assert.is_not_nil(tmpl)
+            assert.equals("NASAMS AA System", tmpl.name)
+        end)
+
         it("'Hawk tr' → HAWK AA System", function()
             local tmpl = m:getTemplateForUnit("Hawk tr")
             assert.is_not_nil(tmpl)

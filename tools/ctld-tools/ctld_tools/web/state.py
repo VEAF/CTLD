@@ -135,13 +135,14 @@ class Session:
             return
         cat = self.catalog
         templates = json.loads(json.dumps(cat.get("aaSystemTemplates") or {}))
-        new = {}
         for name in templates:
-            if name in wanted:
-                templates[name] = wanted[name]
-            else:
+            if name not in wanted:
                 templates[name]["active"] = False
         cat.set("aaSystemTemplates", templates)
+        # A template of the set replacing a shipped one gets the crates it lacks (review, 2026-12-27).
+        for name in templates:
+            if name in wanted:
+                aa_library.apply_template(cat, name, wanted[name])
         new = {n: t for n, t in wanted.items() if n not in templates}
         if new:
             aa_library.add_to_catalog(cat, new)

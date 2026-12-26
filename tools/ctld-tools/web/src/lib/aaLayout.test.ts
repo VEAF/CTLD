@@ -192,3 +192,25 @@ describe('propose a layout: the other units at the centre (maintainer, 2026-12-2
     expect(m).toBeGreaterThanOrEqual(10)
   })
 })
+
+describe('propose a layout: the small circle and the directional radars (review, 2026-12-27)', () => {
+  it('keeps the minimum spacing from radars of limited coverage', () => {
+    const t = propose({
+      side: 2, minSpacing: 10,
+      elements: [
+        { unit: 'L', launcher: true, units: [{ angle: 0, distance: 50, heading: 0 }, { angle: 180, distance: 50, heading: 180 }] },
+        { unit: 'R', radar: true, traverse: 120, units: [{ angle: 0, distance: 50, heading: 0 }, { angle: 0, distance: 50, heading: 0 }] },
+        { unit: 'C', units: Array.from({ length: 4 }, () => ({ angle: 0, distance: 50, heading: 0 })) },
+      ],
+    } as Template)
+    const all = t.elements.flatMap((e) => e.units)
+    let m = Infinity
+    for (let i = 0; i < all.length; i++)
+      for (let j = i + 1; j < all.length; j++) {
+        const [x1, z1] = toXY(all[i].angle, all[i].distance)
+        const [x2, z2] = toXY(all[j].angle, all[j].distance)
+        m = Math.min(m, Math.hypot(x1 - x2, z1 - z2))
+      }
+    expect(m).toBeGreaterThanOrEqual(10)
+  })
+})

@@ -209,3 +209,26 @@ def test_a_crate_shared_with_another_template_stays():
     lib.apply_template(cat, "Twin", {**hawk, "elements": []})
     assert 1004.01 in [c.get("weight") for c in _crates(cat)]
     assert not [c for c in _crates(cat) if c.get("_repairFor") == "Twin"]
+
+
+def test_a_refused_apply_changes_nothing():
+    # Review 2026-12-27: the crate of a removed element must not go when the new elements find no free weight.
+    cat = _cat()
+    two = _tpl("Hawk ln", 1004.01)
+    two["elements"].append(
+        {"unit": "Hawk tr", "crateWeight": 1004.02, "units": [{"angle": 90, "distance": 50, "heading": 90}]}
+    )
+    lib.apply_template(cat, "HAWK AA System", two)
+    crates = cat.get("spawnableCrates")["SAM mid range"]
+    taken = {c.get("weight") for c in crates}
+    for k in range(3, 100):
+        w = round(1004 + k / 100, 2)
+        if w not in taken:
+            crates.append({"desc": f"x{k}", "weight": w, "cratesRequired": 1})
+    before = cat.dumps()
+    tpl = _tpl("Hawk ln", 1004.01)
+    for unit in ("Hawk sr", "Hawk cwar"):
+        tpl["elements"].append({"unit": unit, "units": [{"angle": 180, "distance": 50, "heading": 180}]})
+    with pytest.raises(lib.SeriesFull):
+        lib.apply_template(cat, "HAWK AA System", tpl)
+    assert cat.dumps() == before

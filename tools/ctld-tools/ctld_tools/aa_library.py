@@ -169,9 +169,22 @@ def _section_for(cat: Catalog, unit: str, weight: float | None) -> str:
     return next((n for n in sections if "SAM" in n), next(iter(sections), "SAM"))
 
 
+def _section_in(crates: Any, weight: float) -> str | None:
+    for name, entries_ in (crates or {}).items():
+        for c in entries_ or []:
+            w = c.get("weight")
+            if isinstance(w, (int, float)) and round(float(w), 2) == weight:
+                return name
+    return None
+
+
 def _crate_weights(cat: Catalog) -> set[float]:
+    return _weights_of_crates(cat.get("spawnableCrates") or {})
+
+
+def _weights_of_crates(crates: Any) -> set[float]:
     out: set[float] = set()
-    for entries_ in (cat.get("spawnableCrates") or {}).values():
+    for entries_ in (crates or {}).values():
         for c in entries_ or []:
             if isinstance(c.get("weight"), (int, float)) and not isinstance(c.get("weight"), bool):
                 out.add(round(float(c["weight"]), 2))
@@ -219,9 +232,12 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
                         continue
                 kept.append(c)
             crates[section] = kept
-        cat.set("spawnableCrates", crates)
-    existing = _crate_weights(cat)
-    taken = _taken(cat)
+    # Read from the local copies: the configuration changes only at the end, once nothing can fail (review).
+    existing = _weights_of_crates(crates)
+    taken = (
+        existing | set().union(*(weights_of(t) for n, t in templates.items() if n != name)) if templates else existing
+    )
+    taken = set(taken)
     side = tpl.get("side")
     elements = tpl.get("elements") or []
     known = [
@@ -230,7 +246,7 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
         if isinstance(el.get("crateWeight"), (int, float)) and round(float(el["crateWeight"]), 2) in existing
     ]
     series = known[0] if known else None
-    section = _section_for(cat, "", series) if series is not None else None
+    section = _section_in(crates, series) if series is not None else None
     if section is None or series is None:
         section = next((n for n in crates if "SAM" in n), next(iter(crates), "SAM"))
     for el in elements:
