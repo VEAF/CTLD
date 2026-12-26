@@ -350,7 +350,7 @@
       {/if}
       {#if message}<div class="message">{message}</div>{/if}
 
-      <svg bind:this={svgEl} viewBox={viewBox} role="img" aria-label={t('web.aa.view', { name: cur })}>
+      <svg class="view" bind:this={svgEl} viewBox={viewBox} role="img" aria-label={t('web.aa.view', { name: cur })}>
         <defs>
           <marker id="aa-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
             <path d="M0,0 L8,4 L0,8 z" fill="#555" />
@@ -415,51 +415,57 @@
       <label>{t('web.aa.clearance')} <input type="number" value={tpl.clearance ?? 50} onchange={(e) => setTpl('clearance', +e.currentTarget.value)} /></label>
       <label>{t('web.aa.preview_sets')} <input type="number" min="1" max="4" bind:value={previewSets} /></label>
 
-      <datalist id="aa-types">
-        {#each aaFirst as x (x)}<option value={x} label={`${displayNames[x] ?? x} \u00b7 ${roles[x] ? t('web.aa.kind.aa') : t('web.aa.kind.other')}`}></option>{/each}
-      </datalist>
-      <div class="addel">
-        {#if newType.trim()}
-          <span
-            class="kind"
-            class:other={!roles[newType.trim()]}
-            data-testid="type-kind"
-            title={roles[newType.trim()] ? t('web.aa.kind.aa_tip') : t('web.aa.kind.other_tip')}
-            >{roles[newType.trim()] ? '\u{1F4E1}' : '\u26A0'}</span
-          >
-        {/if}
-        <input list="aa-types" placeholder={t('web.aa.add_element_placeholder')} aria-label={t('web.aa.add_element_placeholder')} bind:value={newType} />
-        <button onclick={addElement} disabled={!newType.trim()}>{t('web.aa.add_element')}</button>
-      </div>
-      {#if displayNames[newType.trim()]}<div class="meta" data-testid="type-display">{displayNames[newType.trim()]}</div>{/if}
-      {#each tpl.elements as e, ei (ei)}
-        <fieldset class="el" class:sel={ei === selEl}>
-          <legend style={`color:${COLORS[ei % COLORS.length]}`}>
-            {e.desc ?? e.unit}
-            <button class="trash" title={t('web.aa.remove_element', { name: e.desc ?? e.unit })} aria-label={t('web.aa.remove_element', { name: e.desc ?? e.unit })} onclick={() => removeElement(ei)}>&#128465;</button>
-          </legend>
-          <label><input type="checkbox" checked={e.noCrate === true} onchange={(ev) => setEl(ei, 'noCrate', ev.currentTarget.checked || undefined)} /> {t('web.aa.no_crate_tick')}</label>
-          <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })} · {t('web.aa.units', { n: e.units.length })}</div>
-          <label title={t('web.aa.role_tip', { datamine: datamineRole(e) })}>
-            {t('web.aa.role')}
-            <select aria-label={t('web.aa.role_of', { name: e.unit })} value={roleOf(e)} onchange={(ev) => setRole(ei, ev.currentTarget.value as Role)}>
-              {#each ROLES as r (r)}<option value={r}>{t(`web.aa.role.${r}`)}</option>{/each}
-            </select>
-          </label>
-          <label>{t('web.aa.traverse')} <input type="number" value={e.traverse ?? 360} onchange={(ev) => setEl(ei, 'traverse', +ev.currentTarget.value)} /></label>
-          <label>
-            {t('web.aa.over_element')}
-            <select value={e.overCrating ?? ''} onchange={(ev) => setEl(ei, 'overCrating', ev.currentTarget.value)}>
-              <option value="">{t('web.aa.over_template_default')}</option>
-              {#each OVER_CRATING as o (o)}<option value={o}>{optLabel(o)}</option>{/each}
-            </select>
-          </label>
-          <div class="units">
-            <button aria-label={t('web.aa.add_unit', { name: e.unit })} onclick={() => addUnit(ei)}>+</button>
-            <button aria-label={t('web.aa.remove_unit', { name: e.unit })} onclick={() => removeUnit(ei)}>−</button>
-          </div>
-        </fieldset>
-      {/each}
+      <fieldset class="components">
+        <legend>{t('web.aa.components', { name: cur })}</legend>
+        <datalist id="aa-types">
+          {#each aaFirst as x (x)}<option value={x} label={`${displayNames[x] ?? x} \u00b7 ${roles[x] ? t('web.aa.kind.aa') : t('web.aa.kind.other')}`}></option>{/each}
+        </datalist>
+        <div class="addel">
+          {#if newType.trim()}
+            <span
+              class="kind"
+              class:other={!roles[newType.trim()]}
+              data-testid="type-kind"
+              title={roles[newType.trim()] ? t('web.aa.kind.aa_tip') : t('web.aa.kind.other_tip')}
+              >{roles[newType.trim()] ? '\u{1F4E1}' : '\u26A0'}</span
+            >
+          {/if}
+          <input list="aa-types" placeholder={t('web.aa.add_element_placeholder')} aria-label={t('web.aa.add_element_placeholder')} bind:value={newType} />
+          <button onclick={addElement} disabled={!newType.trim()}>{t('web.aa.add_element')}</button>
+        </div>
+        {#if displayNames[newType.trim()]}<div class="meta" data-testid="type-display">{displayNames[newType.trim()]}</div>{/if}
+        {#each tpl.elements as e, ei (ei)}
+          <fieldset class="el" class:sel={ei === selEl}>
+            <legend style={`color:${COLORS[ei % COLORS.length]}`}>
+              {e.desc ?? e.unit}
+              <button class="trash" title={t('web.aa.remove_element', { name: e.desc ?? e.unit })} aria-label={t('web.aa.remove_element', { name: e.desc ?? e.unit })} onclick={() => removeElement(ei)}
+              ><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"
+                ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg
+              ></button>
+            </legend>
+            <label><input type="checkbox" checked={e.noCrate === true} onchange={(ev) => setEl(ei, 'noCrate', ev.currentTarget.checked || undefined)} /> {t('web.aa.no_crate_tick')}</label>
+            <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })} · {t('web.aa.units', { n: e.units.length })}</div>
+            <label title={t('web.aa.role_tip', { datamine: datamineRole(e) })}>
+              {t('web.aa.role')}
+              <select aria-label={t('web.aa.role_of', { name: e.unit })} value={roleOf(e)} onchange={(ev) => setRole(ei, ev.currentTarget.value as Role)}>
+                {#each ROLES as r (r)}<option value={r}>{t(`web.aa.role.${r}`)}</option>{/each}
+              </select>
+            </label>
+            <label>{t('web.aa.traverse')} <input type="number" value={e.traverse ?? 360} onchange={(ev) => setEl(ei, 'traverse', +ev.currentTarget.value)} /></label>
+            <label>
+              {t('web.aa.over_element')}
+              <select value={e.overCrating ?? ''} onchange={(ev) => setEl(ei, 'overCrating', ev.currentTarget.value)}>
+                <option value="">{t('web.aa.over_template_default')}</option>
+                {#each OVER_CRATING as o (o)}<option value={o}>{optLabel(o)}</option>{/each}
+              </select>
+            </label>
+            <div class="units">
+              <button aria-label={t('web.aa.add_unit', { name: e.unit })} onclick={() => addUnit(ei)}>+</button>
+              <button aria-label={t('web.aa.remove_unit', { name: e.unit })} onclick={() => removeUnit(ei)}>−</button>
+            </div>
+          </fieldset>
+        {/each}
+      </fieldset>
     </div>
   {/if}
 </div>
@@ -510,11 +516,13 @@
   .pending { font-size: 11px; color: #c60; font-style: italic; }
   .main { display: flex; flex-direction: column; gap: 6px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
-  svg { width: 100%; height: 520px; background: #e9efe4; border-radius: 4px; }
-  svg text { fill: #333; }
+  svg.view { width: 100%; height: 520px; background: #e9efe4; border-radius: 4px; }
+  svg.view text { fill: #333; }
   .unit { cursor: grab; }
   .side label { display: flex; justify-content: space-between; gap: 6px; margin: 4px 0; font-size: 13px; }
   .side input[type='number'] { width: 64px; }
+  .components { border: 2px solid #3a6ee8aa; border-radius: 6px; margin-top: 10px; padding: 6px 8px; }
+  .components > legend { font-weight: 600; padding: 0 4px; }
   .el { border: 1px solid #ddd; border-radius: 4px; margin: 6px 0; padding: 4px 8px; }
   .el.sel { border-color: #3a6ee8; }
   .meta { font-size: 11px; color: #777; }
@@ -523,11 +531,13 @@
     z-index: 20; font-size: 13px; }
   .help .close { float: right; }
   .message { font-size: 12px; color: #c60; }
-  .newtpl, .addel { display: flex; gap: 6px; margin: 4px 0; }
+  .newtpl, .addel { display: flex; gap: 6px; margin: 4px 0; flex-wrap: wrap; }
+  .addel input { flex-basis: 100%; }
   .addel input, .newtpl input { flex: 1; min-width: 0; }
   .kind { font-size: 16px; line-height: 1.6; }
   .kind.other { color: #c60; }
-  .trash { background: none; border: none; cursor: pointer; font-size: 13px; padding: 0 2px; }
+  .trash { background: none; border: none; cursor: pointer; padding: 0 2px; color: #d9302c; vertical-align: middle; }
+  .trash:hover { color: #ff4d47; }
   .legend { font-size: 11px; opacity: 0.85; margin-bottom: 6px; border-bottom: 1px solid #8884; padding-bottom: 4px; }
   .legend .tick { font-size: 14px; }
   .legend .star { font-size: 14px; }

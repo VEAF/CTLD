@@ -123,6 +123,7 @@
   "web.aa.centre_distance": "{d} m jusqu'au centre, distance de sécurité {c} m",
   "web.aa.clearance": "Distance de sécurité de l'appareil (m)",
   "web.aa.close": "Fermer",
+  "web.aa.components": "Composants de {name}",
   "web.aa.crate": "caisse {w}",
   "web.aa.create": "Créer",
   "web.aa.depth_step": "Pas de profondeur (m)",

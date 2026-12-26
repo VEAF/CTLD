@@ -323,4 +323,5 @@ export const EN_STRINGS: Record<string, string> = {
   'web.aa.kind.other': "Not air defence",
   'web.aa.kind.aa_tip': "An air defence launcher or radar: role and traverse filled from the DCS data.",
   'web.aa.kind.other_tip': "Not an air defence launcher or radar in the DCS data (or an unknown type): it is added with the role Other and a full traverse; check them.",
+  'web.aa.components': "Components of {name}",
 }

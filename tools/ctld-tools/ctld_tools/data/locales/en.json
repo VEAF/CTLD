@@ -123,6 +123,7 @@
   "web.aa.centre_distance": "{d} m to the centre, clearance {c} m",
   "web.aa.clearance": "Clearance from the aircraft (m)",
   "web.aa.close": "Close",
+  "web.aa.components": "Components of {name}",
   "web.aa.crate": "crate {w}",
   "web.aa.create": "Create",
   "web.aa.depth_step": "Depth step (m)",
