@@ -1,6 +1,8 @@
 # 01 — Study: keep the ammunition level when a site is respawned
 
-Status: ready · AFK (live DCS through the test bridge) · Blocked by: none · Stories: 18
+Status: moved to the roadmap (2026-12-26) · Stories: 18
+
+Taken out of this lot with ticket 05: see "AA system — re-orient a deployed site" in `dev/roadmap.md`.
 
 ## What to build
 

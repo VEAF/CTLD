@@ -1,6 +1,8 @@
 # 05 — Re-orient a deployed site from the CTLD menu
 
-Status: ready · AFK · Blocked by: 01, 02 · Stories: 12-19, 35
+Status: moved to the roadmap (2026-12-26) · Stories: 12-19, 35
+
+Taken out of this lot with ticket 01: see "AA system — re-orient a deployed site" in `dev/roadmap.md`.
 
 ## What to build
 

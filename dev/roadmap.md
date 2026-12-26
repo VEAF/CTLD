@@ -13,6 +13,19 @@ can be replaced by scenes driven by `CTLDSceneManager`. Scenes already handle th
 spawn; the question is about the *assembly* mechanism (progressive build from
 crates): can scenes absorb it, or is a separate layer unavoidable?
 
+## AA system — re-orient a deployed site
+
+Context: taken out of the lot `FEAT-AA-SYSTEM-TEMPLATES` on 2026-12-26 (its tickets 01 and 05, stories 12-19 and 35).
+A pilot landed near a deployed AA site could turn it from the CTLD menu ("Rotate 45° left / right", "Align on my
+heading"), for templates the mission maker ticks re-orientable.
+
+What is known: a rotation has to re-create the site, and a re-created launcher comes back full, so a rotation would
+be a free rearm unless refused while the site is not full. Measured on 2026-12-26 (DCS 2.9, single player): `getAmmo`
+reads a launcher's missiles (Patriot 4, HAWK 3, none once fired); no reload seen within 5.5 minutes; extra ammunition
+fields in the spawn data make the spawn fail; no scripting call sets a unit's ammunition, position or heading. A
+deeper study of what DCS allows is under way; formalise once its conclusions are in. Splitting a site into one group
+per unit would allow per-unit routes, but launchers are reported to fire only with radars of their own group.
+
 <!-- ctld-tools — deprecation of the asset-check companion: handled by the lot
      `.backlog/archive/REFACTOR-REMOVE-ASSET-CHECK-COMPANION.md` — ctld-tools validation extended, companion removed,
      addendum to ADR 0007. -->

@@ -186,6 +186,8 @@ This is a deliberate deviation from legacy behaviour (crate-driven orientation),
 ## Out of Scope
 
 - Over-crating option "detached site" (extra sets form a small group a few hundred metres away): roadmap.
+- Re-orienting a deployed site (the CTLD menu entries of stories 12-19 and 35, tickets 01 and 05): moved to the
+  roadmap on 2026-12-26, see "AA system — re-orient a deployed site" in `dev/roadmap.md`.
 - Re-orienting a site from anywhere or by mission script: roadmap.
 - A build animation played by a scene before the final group appears: roadmap.
 - Opening the template editor to scenes made only of polar steps: roadmap.
