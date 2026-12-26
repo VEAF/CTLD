@@ -1,0 +1,131 @@
+# AA systems
+
+An AA system (HAWK, Patriot, S-300…) is built from several crates, one per element (launcher, radars…). When a
+pilot unpacks the last crate, CTLD builds the whole site **ahead of the aircraft, facing its heading**: the heading is
+the site's **main defence axis**. An AI transport that delivers a system does the same with its own heading.
+
+Each system is described by a **template** in the configuration (`aaSystemTemplates`). CTLD ships six templates that
+reproduce the CTLD 2 layouts: HAWK, NASAMS, Patriot (BLUE), BUK, KUB, S-300 (RED). You can change them, add your
+own, or switch some off, with the AA template editor of [ctld-tools](ctld-tools.md).
+
+## What a template holds
+
+| Field | Meaning |
+|---|---|
+| `side` | `2` = BLUE, `1` = RED. |
+| `active` | `false` removes the system from the mission: no crate offered, no unpacking, no AI delivery. |
+| `overCrating` | What extra crate sets add, see [Extra crate sets](#extra-crate-sets). Default `reinforce`. |
+| `minSpacing` | Minimum distance (m) kept between an extra unit and every other unit. Default `10`. |
+| `depthStep` | Distance (m) behind its own unit at which "Stagger in depth" places an extra unit. Default `30`. |
+| `clearance` | Distance (m) kept between the aircraft and the nearest unit. Default `50`. |
+| `elements` | The components of the site, below. |
+
+Each element:
+
+| Field | Meaning |
+|---|---|
+| `unit` | DCS type of the vehicle. |
+| `desc` | Name of its crate in the menus and messages. |
+| `crateWeight` | Weight of its crate, which is how CTLD tells crates apart. Must match a crate of `spawnableCrates`. |
+| `noCrate` | `true`: no crate to carry; the element **spawns with the site** once the other crates are there (CTLD 2 `NoCrate`). It can be scenery or a working unit. |
+| `launcher` / `radar` | The element's **role**. Launchers are rearmed by a launcher crate brought near the site and multiply first with extra crates; radars guide "Propose a layout". |
+| `traverse` | The element's **coverage angle** (`traverse` in the file), in degrees: the sector a launcher can fire in or a radar watches, centred on its heading. `360` = all round. |
+| `overCrating` | Overrides the template's option for this element. |
+| `units` | One entry per vehicle: `angle` and `distance` from the site centre (angle `0` = along the main defence axis, `90` = to its right) and `heading` relative to the axis. |
+
+The site centre is `max(100, farthest unit + clearance)` metres ahead of the aircraft, so a large site never lands
+on it.
+
+## Extra crate sets
+
+When `AASystemCrateStacking` is on, a pilot who brings two or three complete crate sets of a system builds a bigger
+site. The template's option (or the element's) says where the extra units go:
+
+- **Reinforce the sector** (`reinforce`, default) — extra units between the drawn ones, same facing: a denser front.
+  This is the CTLD 2 behaviour.
+- **Cover the opposite sector** (`opposite`) — the element again, turned round: two sets back to back, three sets
+  120° apart.
+- **Stagger in depth** (`depth`) — each extra unit `depthStep` metres behind its own unit: two lines.
+
+The drawn units never move. Extra units step away from the centre until they keep `minSpacing` from every other unit.
+
+## The AA template editor
+
+In ctld-tools, family **AA system**, section **AA system templates**.
+
+- **List on the left** — the tick makes a system active in this mission; the **star** puts the template in your
+  **default set**, the templates every new configuration starts with.
+- **Top view** — the helicopter at the bottom, the main defence axis pointing up, the ring, the clearance circle and
+  each unit with its coverage cone. Move a unit with the mouse (on the ring or anywhere); turn the mouse wheel over it
+  to rotate it.
+- **Components of the template** — the frame on the right. **Add an element** picks a DCS type (air defence types
+  first, with their Mission Editor name); its role and coverage angle are filled from the DCS data and can be
+  corrected. In each element: the role list, **No crate: spawns with the site**, the coverage angle, the extra crate
+  set option, **+** and **−** for the number of units, and the red trash can to remove it (after confirmation).
+- **Buttons** —
+    - **Apply** puts your changes into the configuration and creates the crates of new elements (a new template gets
+      its own weight series, for example 1005.01, 1005.02…); the crates no template uses any more are removed.
+      **Discard changes** goes back to the configuration. A template changed and not applied shows *(not applied)*.
+    - **Propose a layout** — each radar with a limited coverage angle defends a direction (one radar the axis, two the
+      axis and its back), its launchers spread around it, facing it.
+    - **Place on the ring** — the CTLD 2 layout: one equal arc per element, every unit facing outward.
+    - **Reset to default** — the shipped template again.
+    - **New empty template**, **Duplicate** (a variant with its own crates, weights taken from the free ones of the
+      series).
+    - **Add to my library**, **My library** — see below.
+    - **Help** — a short guide to the editor.
+
+The role and coverage angle come from the [Quaggles DCS datamine](https://github.com/Quaggles/dcs-lua-datamine)
+shipped with ctld-tools: a unit with the "SAM LL" attribute is a launcher, one with "SAM SR" or "SAM TR" a radar.
+
+## My library
+
+Your own templates live in a folder outside any mission (by default `Documents\CTLD\AA templates`; **My library**
+lets you choose another folder, on any disk, and moves the files there). The first time it opens, the library is
+filled with the six shipped templates, all in the default set.
+
+- **Add to my library** copies the open template.
+- **My library** lists them: tick some and **Import into this mission** (their crates keep their weights when free,
+  else take the free ones of their series); the star sets the default set.
+- **Start from CTLD defaults** gives a new configuration your default set: a shipped template outside it is made
+  inactive, a template of yours is added with its crates. Without a library, the six shipped templates stay.
+
+Each template is one YAML file, `<name>.yaml`, that you can edit or copy by hand or by script:
+
+```yaml
+name: HAWK AA System
+formatVersion: 2.9.0
+defaultSet: true
+side: 2
+active: true
+overCrating: reinforce
+minSpacing: 10
+depthStep: 30
+clearance: 50
+elements:
+- unit: Hawk ln
+  desc: HAWK Launcher
+  crateWeight: 1004.01
+  launcher: true
+  traverse: 360
+  units:
+  - angle: 0
+    distance: 50
+    heading: 0
+```
+
+`name`, `formatVersion` (the catalogue version it was written for) and `defaultSet` are the header; the rest is
+exactly an `aaSystemTemplates` entry.
+
+## Settings
+
+| Parameter | Default | Description |
+|---|---|---|
+| `AASystemLimitBLUE` | `20` | Max simultaneous complete AA systems for BLUE. |
+| `AASystemLimitRED` | `20` | Max simultaneous complete AA systems for RED. |
+| `AASystemCrateStacking` | `false` | Extra complete crate sets build a bigger site (see above). |
+| `aaAssemblyDistance` | `500` | Max distance (m) between the crates and the reference point to assemble a system. |
+| `aaRearmDistance` | `300` | Max distance (m) between a launcher crate and an existing system to rearm or repair it. |
+
+Two templates must never share a crate weight: ctld-tools refuses to save such a configuration, naming both crates,
+and CTLD logs a warning at start.

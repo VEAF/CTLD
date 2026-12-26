@@ -73,6 +73,7 @@ plugins:
             Zone setup: Configuration des zones
             Scenes & FOB: Scènes & FOB
             Crate catalogue: Catalogue de caisses (crates)
+            AA systems: Systèmes AA
             Minefield: Champ de mines
             Validating your config: Valider votre configuration
             Translations: Traductions
@@ -129,6 +130,7 @@ nav:
     - Zone setup: mission-maker/zones.md
     - Scenes & FOB: mission-maker/scenes-fob.md
     - Crate catalogue: mission-maker/crates-catalogue.md
+    - AA systems: mission-maker/aa-systems.md
     - Minefield: mission-maker/minefield.md
     - Fat Cow: mission-maker/fat-cow.md
     - Validating your config: mission-maker/asset-validation.md

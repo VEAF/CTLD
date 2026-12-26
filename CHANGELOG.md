@@ -6,6 +6,31 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- AA system templates (`aaSystemTemplates`, catalogue 2.9.0): every AA system is laid out from a template, ahead of
+  the aircraft and turned by its heading, the main defence axis, for a pilot unpack and an AI delivery alike. The
+  six shipped templates reproduce the CTLD 2 layouts.
+- Extra crate sets (`AASystemCrateStacking`): per template or element, "Reinforce the sector", "Cover the opposite
+  sector" or "Stagger in depth"; drawn units never move, extra units keep `minSpacing`.
+- Per-template `active` flag: an inactive AA system is gone from the mission (no crate, no unpack, no AI delivery).
+- Per-template `clearance` between the aircraft and the site.
+- ctld-tools: AA template editor (top view, coverage cones, free placement, Propose a layout, Place on the ring,
+  new and duplicated templates with their own crates, elements added from a DCS type picker with roles and coverage
+  angles from the datamine), and a personal template library with a default set for new configurations.
+- ctld-tools refuses to save two crates sharing a weight; CTLD logs a warning at start.
+
+### Changed
+
+- AA systems no longer ignore the aircraft heading (#391).
+
+### Removed
+
+- `aaLaunchers`: the number of launchers now comes from each template; an older configuration is converted when it
+  is opened in ctld-tools or loaded by CTLD.
+
 ## [2.3.0] — 2026-12-23
 
 ### Fixed — "Parachute All" below the minimum altitude froze the mission (FIX-PARACHUTE-ALL-LOOP, #385)

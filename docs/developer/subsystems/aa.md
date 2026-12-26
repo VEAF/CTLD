@@ -14,43 +14,30 @@ tracking every system it has spawned so it can later count, rearm, or repair the
 
 ## Templates
 
-Templates are declared in `CTLD_config.lua` (inside `CTLDConfig:load()`), which overwrites
-the placeholder `CTLDCrateAssemblyManager.TEMPLATES = {}` before any manager init runs.
-A mission maker may override `CTLDCrateAssemblyManager.TEMPLATES` before init if needed.
-Each template describes one system:
+The templates live in the catalogue, `aaSystemTemplates` (catalogue 2.9.0): one entry per system, keyed by its
+display name, described for mission makers on [AA systems](../../mission-maker/aa-systems.md). At config load,
+`CTLDCrateAssemblyManager.buildTemplates(map)` turns them into `CTLDCrateAssemblyManager.TEMPLATES`, sorted by name:
 
 ```lua
 {
-    name           = "HAWK AA System",   -- display name, used as the system identity
-    count          = 5,                   -- unique part types required = "complete"
-    side           = 2,                   -- coalition.side.* (1 = RED, 2 = BLUE)
-    sectionName    = "SAM mid range",     -- spawnableCrates section to inject crate entries into
-    allCratesLabel = "HAWK - All crates", -- i18n key for the auto-generated "All crates" mixedSet
+    name = "HAWK AA System", side = 2, count = 5,   -- count = number of parts
+    overCrating = "reinforce", minSpacing = 10, depthStep = 30, clearance = 50, active = true,
     parts = {
-        { DCSTypename = "Hawk ln",   desc = "HAWK Launcher",     launcher = true, weight = 1004.01 },
-        { DCSTypename = "Hawk sr",   desc = "HAWK Search Radar", amount = 2,      weight = 1004.02 },
-        { DCSTypename = "Hawk tr",   desc = "HAWK Track Radar",  amount = 2,      weight = 1004.03 },
-        { DCSTypename = "Hawk pcp",  desc = "HAWK PCP",          NoCrate = true,  weight = 1004.04 },
-        { DCSTypename = "Hawk cwar", desc = "HAWK CWAR",         amount = 2, NoCrate = true, weight = 1004.05 },
+        { DCSTypename = "Hawk ln", desc = "HAWK Launcher", crateWeight = 1004.01, launcher = true,
+          traverse = 360, units = { { angle = 0, distance = 50, heading = 0 }, ... } },
+        ...
     },
-    repair = { desc = "HAWK Repair", weight = 1004.06 },
 }
 ```
 
-Part fields:
+`units` uses the polar convention of scene steps: `angle` 0 along the main defence axis, 90 to its right, `distance`
+from the site centre, `heading` relative to the axis. `buildTemplates` logs a warning when two templates share a
+crate weight. An older configuration without `aaSystemTemplates` keeps the shipped templates, and its numeric
+`aaLaunchers` resizes their launchers through `resizeLaunchers(map, n)` (CTLD 2 spacing).
 
-| Field | Meaning |
-| --- | --- |
-| `DCSTypename` | DCS type name of the ground unit spawned at assembly (the crate descriptor's `unit`) |
-| `desc` | i18n key used both for the crate menu entry and for missing-part messages |
-| `weight` | crate weight; a part **without** `weight` gets no standalone crate |
-| `launcher` | `true` marks the part whose crate triggers rearm detection |
-| `amount` | units spawned per system (default 1; launchers default to `aaLaunchers`) |
-| `NoCrate` | `true` = part always present at assembly, not counted in the auto-generated `mixedSet` |
-| `cratesRequired` | crates needed for that part (read from the crate descriptor at assembly, default 1) |
-
-`count` is the number of **unique part types** that must be alive for the system to be
-considered complete; it is checked by `countComplete()` and `_rearm()`.
+An inactive template (`active = false`) is gone from the mission: `inactiveWeights()` keeps its crates out of
+Request Equipment, `tryUnpackOrRepair` answers that it is not available, the AI zone pick skips it and
+`spawnSystemAt` refuses it.
 
 ## AA crates in `spawnableCrates`
 
@@ -68,8 +55,8 @@ Each section therefore contains, explicitly:
 3. the repair crate entry, tagged with the internal flag `_repairFor = <template name>` (this is not
    a DCS type name).
 
-`CTLDCrateAssemblyManager.TEMPLATES` still holds the **assembly rules** the runtime needs — parts,
-count, launcher — declared statically in `CTLD_aasystem.lua`. A section may hold both AA entries and
+`CTLDCrateAssemblyManager.TEMPLATES` holds the **assembly rules** the runtime needs — parts, count,
+launcher, layout — built from `aaSystemTemplates`; each part names its crate by `crateWeight`. A section may hold both AA entries and
 ordinary crate entries; what changed is only that nothing injects the AA ones behind your back.
 
 ## Assembly, rearm, and repair
@@ -98,9 +85,8 @@ origin, checks completeness per part (`found >= required`), and — if the coali
 limit allows — destroys the consumed crates and spawns the group. Missing parts produce a
 per-group `Cannot build …` message listing each shortfall.
 
-When `AASystemCrateStacking` is enabled, surplus launcher crates multiply the number of
-launchers spawned (`amountFactor = found - found % required`); leftover crates below one full
-multiple are kept.
+When `AASystemCrateStacking` is enabled, each part is built `max(1, floor(found / required))` times (complete
+crate sets); `NoCrate` parts follow one set. Where the extra sets go is `layout(template, sets)`, below.
 
 **`_rearm`** captures the live positions, types, and headings of the existing complete
 system, destroys it, respawns it fully rearmed at the same layout, then destroys the launcher
@@ -112,13 +98,16 @@ the template is within `_REARM_DIST`, it reports `Cannot repair …`.
 
 ## Spawn geometry
 
-All parts are placed relative to the **unpacking transport**, not to the scattered crate
-positions (same pattern as `CTLD_fob.lua`). `_computeOrigin(transport)` returns a reference
-point 100 m at 12 o'clock of the transport; `_buildSpawnArrays()` then arranges the parts on a
-circle of radius `_SPAWN_RADIUS` (50 m) around that origin, giving each template part an equal
-arc segment so units do not pile up. `_spawnGroup()` builds a `Group.Category.GROUND` group
-via `ctld.utils.dynAdd` (using the dynAdd `y == world Z` convention) and returns the resulting
-DCS `Group`.
+The site is built **ahead of the unpacking transport, turned by its heading** (the main defence axis): the centre is
+`centreDistance(template, sets)` metres ahead (`max(100, farthest unit + clearance)`), and
+`computeSite(template, centre, axis, sets)` turns every unit of `layout(template, sets)` by the axis.
+
+`layout` returns one `{ type, angle, distance, heading }` per unit. One set is the drawing. Extra sets follow the
+part's `overCrating`, else the template's: `reinforce` intercalates the extra units between the drawn ones (CTLD 2
+stacking), `opposite` turns the part by `360 * j / sets`, `depth` moves each extra unit `depthStep` metres further
+out. The drawn units never move; each extra unit then steps away from the centre, metre by metre, until it is
+`minSpacing` from every unit already placed. `_spawnGroup()` builds the `Group.Category.GROUND` group via
+`ctld.utils.dynAdd`.
 
 ## System limits
 
@@ -128,10 +117,9 @@ per-coalition cap from config:
 
 | Config key | Purpose | Default |
 | --- | --- | --- |
-| `aaLaunchers` | launchers spawned when a launcher part has no explicit `amount` | 3 |
 | `AASystemLimitBLUE` | max complete systems for BLUE | 20 |
 | `AASystemLimitRED` | max complete systems for RED | 20 |
-| `AASystemCrateStacking` | surplus launcher crates add extra launchers | `false` |
+| `AASystemCrateStacking` | extra complete crate sets build a bigger site (`layout`) | `false` |
 
 Assembly is refused with an out-of-parts message when `active + 1 > allowed`.
 
@@ -150,11 +138,12 @@ In `CTLDCoreManager:onAILand`, when the picked entry carries `isAASystem`, the d
 calls:
 
 ```lua
-CTLDCrateAssemblyManager.getInstance():spawnSystemAt(vEntry.type, pt, coa, u:getCountry())
+CTLDCrateAssemblyManager.getInstance():spawnSystemAt(vEntry.type, pt, coa, u:getCountry(), axis)
 ```
 
-`spawnSystemAt(templateName, point, coa, countryId)` resolves the template by display name,
-enforces the same coalition limit, builds the circle layout around `point`, spawns the group,
+`spawnSystemAt(templateName, point, coa, countryId, axis)` resolves the template by display name,
+enforces the same coalition limit, builds the site ahead of `point` turned by `axis` (the transport's heading),
+spawns the group,
 records it in `_completeSystems`, and publishes `OnAASystemDeployed`.
 
 ## Events

@@ -81,8 +81,8 @@ côté d'un appareil à cargo natif. Un modèle sans `size` n'a pas de rangée :
 | `Support` | Hummer JTAC, camions munitions/ravitaillement (BLUE) ; SKP-11 JTAC, camions munitions (RED) ; EWR Radar (les deux). Les crates de scène FOB/FARP sont auto-injectés ici. |
 | `Artillery` | MLRS, SpGH DANA, T155 Firtina, M-109 (BLUE) ; 2S19 Msta (RED) |
 | `SAM short range` | Avenger, Chaparral, Roland, Gepard, C-RAM (BLUE) ; Osa, Strela-1/10, Tor, Tunguska (RED) |
-| `SAM mid range` | Crates de systèmes AA *auto-injectés* : HAWK, NASAMS (BLUE), BUK, KUB (RED) |
-| `SAM long range` | Crates de systèmes AA *auto-injectés* : Patriot (BLUE), S-300 (RED) |
+| `SAM mid range` | Caisses de [systèmes AA](aa-systems.md) : HAWK, NASAMS (BLUE), BUK, KUB (RED) |
+| `SAM long range` | Caisses de [systèmes AA](aa-systems.md) : Patriot (BLUE), S-300 (RED) |
 | `Drone` | MQ-9 Reaper JTAC (BLUE), RQ-1A Predator JTAC (RED) |
 
 ### Masquer une section { #hiding-a-section }
@@ -233,71 +233,9 @@ recalcule depuis une installation DCS (voir `tools/dcs-data/README.md`).
 
 ## Systèmes AA { #aa-systems }
 
-Les systèmes AA sont des **kits multi-crates** : un mission maker déclare le système une fois dans
-`CTLDCrateAssemblyManager.TEMPLATES`, et CTLD injecte automatiquement les crates de pièces
-correspondants ainsi qu'un jeu « All crates » dans `spawnableCrates` au démarrage. **N'ajoutez pas**
-à la main des entrées de pièces AA dans `spawnableCrates` — elles apparaîtraient en double.
-
-Un template ressemble à ceci :
-
-```lua
-CTLDCrateAssemblyManager.TEMPLATES = {
-    {
-        name           = "HAWK AA System",   -- display name in messages/events
-        count          = 5,                    -- unique part types required for a complete system
-        side           = 2,                    -- 2 = BLUE, 1 = RED
-        sectionName    = "SAM mid range",      -- spawnableCrates section to inject into
-        allCratesLabel = "HAWK - All crates",  -- label for the auto-generated combined set (optional)
-        parts = {
-            { DCSTypename = "Hawk ln", desc = "HAWK Launcher",     launcher = true, weight = 1004.01 },
-            { DCSTypename = "Hawk sr", desc = "HAWK Search Radar", amount = 2,      weight = 1004.02 },
-            { DCSTypename = "Hawk tr", desc = "HAWK Track Radar",  amount = 2,      weight = 1004.03 },
-            { DCSTypename = "Hawk pcp",  desc = "HAWK PCP",  NoCrate = true, weight = 1004.04 },
-            { DCSTypename = "Hawk cwar", desc = "HAWK CWAR", NoCrate = true, amount = 2, weight = 1004.05 },
-        },
-        repair = { desc = "HAWK Repair", weight = 1004.06 },
-    },
-    -- more systems...
-}
-```
-
-### Champs de pièce { #part-fields }
-
-| Champ | Signification |
-|---|---|
-| `DCSTypename` | Type name DCS de l'unité terrestre spawnée à l'assemblage. |
-| `desc` | Clé i18n utilisée pour le libellé du menu de crate *et* le message d'assemblage « Missing X ». |
-| `weight` | Poids de crate unique (kg) — même double rôle que n'importe quel crate. **À omettre** pour une pièce `NoCrate` sans crate autonome. |
-| `launcher` | `true` marque la pièce qui déclenche la détection de rearm. |
-| `amount` | Nombre d'unités de cette pièce spawnées par système (défaut `1` ; les launchers utilisent par défaut `aaLaunchers`). |
-| `NoCrate` | `true` = la pièce est toujours spawnée à l'assemblage et n'est **pas** comptée dans le jeu « All crates ». Elle peut tout de même porter un `weight` pour être spawnable en crate autonome. |
-| `cratesRequired` | Crates de ce type de pièce nécessaires pour la débloquer (défaut `1`). |
-| `repair` | Un crate de réparation séparé (`desc` + `weight` unique) qui fait respawner un système endommagé à pleine santé. |
-
-`count` est le nombre de **types de pièces uniques** qui doivent être présents pour que le système
-soit considéré comme complet.
-
-### Templates AA intégrés { #built-in-aa-templates }
-
-| Système | Side | `count` | Section | Pièces en crate (à apporter) | Pièces `NoCrate` (auto à l'assemblage) |
-|---|---|---|---|---|---|
-| HAWK AA System | BLUE | 5 | `SAM mid range` | Launcher, Search Radar ×2, Track Radar ×2 | PCP, CWAR ×2 |
-| NASAMS AA System | BLUE | 3 | `SAM mid range` | Launcher 120C, Search/Track Radar, Command Post | — |
-| BUK AA System | RED | 3 | `SAM mid range` | Launcher, Search Radar, CC Radar | — |
-| KUB AA System | RED | 2 | `SAM mid range` | Launcher, Radar | — |
-| Patriot AA System | BLUE | 4 | `SAM long range` | Launcher ×8, Radar ×2, ECS | AMG |
-| S-300 AA System | RED | 6 | `SAM long range` | TEL C (launcher), Flap Lid-A TR, Clam Shell SR, Big Bird SR, C2 | TEL D ×2 |
-
-Chaque template injecte aussi un **crate de réparation** dans sa section.
-
-### Réglages AA { #aa-settings }
-
-| Paramètre | Défaut | Description |
-|---|---|---|
-| `AASystemLimitBLUE` | `20` | Nombre max de systèmes AA complets simultanés pour BLUE. |
-| `AASystemLimitRED` | `20` | Nombre max de systèmes AA complets simultanés pour RED. |
-| `AASystemCrateStacking` | `false` | Autorise des jeux de crates supplémentaires à ajouter des launchers à un système existant. |
-| `aaLaunchers` | `3` | Launchers ajoutés par système quand une pièce n'a pas d'`amount` explicite. |
+Les systèmes AA (HAWK, Patriot, S-300…) se construisent avec une caisse par élément et se disposent d'après un
+modèle : voir [Systèmes AA](aa-systems.md) pour les modèles, l'éditeur de ctld-tools, les jeux de caisses en plus et
+les réglages AA.
 
 ## Unités JTAC { #jtac-units }
 

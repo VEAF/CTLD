@@ -322,7 +322,6 @@ le serveur dédié, ou le PC en solo.
 | `AASystemLimitBLUE` | `20` | Nombre max de systèmes AA actifs pour BLUE |
 | `AASystemLimitRED` | `20` | Nombre max de systèmes AA actifs pour RED |
 | `AASystemCrateStacking` | `false` | Autorise plusieurs jeux de crate à ajouter des launchers supplémentaires (N×crates → N×launchers) |
-| `aaLaunchers` | `3` | Nombre par défaut de launchers par système AA quand le template n'en précise pas |
 
 ### JTAC
 

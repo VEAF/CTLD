@@ -310,7 +310,6 @@ dedicated server, or the single-player PC.
 | `AASystemLimitBLUE` | `20` | Max active AA systems for BLUE |
 | `AASystemLimitRED` | `20` | Max active AA systems for RED |
 | `AASystemCrateStacking` | `false` | Allow multiple crate sets to add extra launchers (N×crates → N×launchers) |
-| `aaLaunchers` | `3` | Default number of launchers per AA system when the template does not specify |
 
 ### JTAC
 
