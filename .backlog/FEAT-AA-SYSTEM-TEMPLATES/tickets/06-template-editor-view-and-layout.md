@@ -8,6 +8,17 @@ Before building the editor, a small throwaway pilot (a static or lightly interac
 shows what the editor will display and how it is used: helicopter and axis arrow, icons and sectors, rings, buttons.
 The maintainer reviews it and the agreed design is recorded here; only then does the build below start.
 
+### Pilot review (in progress, 2026-12-26)
+
+- "Propose a layout" (agreed by the maintainer): each sector-limited radar defends one direction (1 radar: the main
+  defence axis; 2: the axis and its back; N: 360/N apart), placed near the centre facing it; the launchers are
+  shared among the radars and spread on the ring around each radar's direction, facing it, at least the minimum
+  spacing apart; the other elements near the centre on the sides. Without a sector-limited radar, the launchers
+  spread on the whole ring facing outward. Patriot result: radars at 0 and 180 (22 m), 4 launchers each from -37 to
+  38 (and around 180), ECS and AMG at 90 and -90.
+- "Place on the ring" gives the CTLD 2 layout (the default).
+- An element gets a "radar" tick, like "launcher", instead of guessing radars from their names.
+
 ## What to build
 
 - In ctld-tools, an editor per AA system template: top view with a small helicopter and an arrow ahead for the main
