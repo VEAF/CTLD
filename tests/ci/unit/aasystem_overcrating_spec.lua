@@ -33,10 +33,12 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         local m
         for i = 1, #units do
             for j = i + 1, #units do
+                if units[i].extra or units[j].extra then
                 local x1, z1 = xz(units[i])
                 local x2, z2 = xz(units[j])
                 local d = math.sqrt((x1 - x2) ^ 2 + (z1 - z2) ^ 2)
                 if not m or d < m then m = d end
+                end
             end
         end
         return m
@@ -90,6 +92,14 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         local out = M.layout(t, { ["Patriot ln"] = 2 })
         assert.equals(16, #out)
         assert.is_true(minSpacing(out) >= 10 - 1e-6)
+    end)
+
+    it("reinforce never moves the drawn units, only the extra ones step outward", function()
+        local t = template(nil, { { DCSTypename = "Patriot ln", units = ring(8, 0, 11.25, 50, true) } })
+        local out = M.layout(t, { ["Patriot ln"] = 2 })
+        for _, u in ipairs(out) do
+            if not u.extra then assert.equals(50, u.distance) else assert.is_true(u.distance > 50) end
+        end
     end)
 
     it("opposite keeps the minimum spacing too", function()

@@ -38,3 +38,5 @@ Status: done · AFK · Blocked by: 02 · Stories: 6-10, 33
 - "Add an outer ring" becomes "Stagger in depth" (depth, field depthStep, 30 m by default; maintainer, 2026-12-26):
   each extra set stands depthStep metres further from the centre than its drawn unit, so a unit placed off the
   ring (for example at a corner of a square) gets its extra set behind it, never towards the centre.
+- Spacing (maintainer, 2026-12-26): the drawn units never move; each extra unit steps away from the centre until it
+  is at least minSpacing from every other unit, so "Reinforce the sector" stays a denser front, distinct from depth.

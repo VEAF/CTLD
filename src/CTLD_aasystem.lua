@@ -787,8 +787,8 @@ end
 -- Each part is laid out `sets[DCSTypename]` times (complete crate sets, default 1). Extra sets follow the part's
 -- overCrating option, else the template's: "opposite" turns each set by 360/sets degrees (2 sets: the opposite sector), "reinforce" inserts the extra
 -- units between the drawn ones within the part's share of the ring (the CTLD 2 stacking), "depth" puts each
--- extra set depthStep metres further from the centre than the drawn unit, wherever it stands. Whenever extra sets are laid out, the part's distances then grow until its
--- units are at least minSpacing apart (maintainer, 2026-12-26: automatic, no option); one set keeps its drawing.
+-- extra set depthStep metres further from the centre than the drawn unit, wherever it stands. Extra units then step away from the centre until each one is at least
+-- minSpacing from every other unit (automatic, no option); the drawn units never move.
 -- @param template table      built template
 -- @param sets     table|nil  DCSTypename -> number of complete crate sets
 -- @return array of { type, angle, distance, heading } (degrees, metres, relative to the axis and the centre)
@@ -826,23 +826,36 @@ function CTLDCrateAssemblyManager.layout(template, sets)
                         if outward then h = a end
                     end
                 end
-                placed[#placed + 1] = { type = part.DCSTypename, angle = a, distance = d, heading = h }
+                placed[#placed + 1] = { type = part.DCSTypename, angle = a, distance = d, heading = h, extra = j > 0 }
             end
         end
-        if s > 1 and #placed > 1 then
-            local minD
-            for p = 1, #placed do
-                for q = p + 1, #placed do
-                    local ap, aq = math.rad(placed[p].angle), math.rad(placed[q].angle)
-                    local dx = placed[p].distance * math.cos(ap) - placed[q].distance * math.cos(aq)
-                    local dz = placed[p].distance * math.sin(ap) - placed[q].distance * math.sin(aq)
-                    local dd = math.sqrt(dx * dx + dz * dz)
-                    if not minD or dd < minD then minD = dd end
-                end
-            end
+        -- The drawn units never move; each extra unit steps away from the centre, metre by metre, until it is at
+        -- least minSpacing from every unit already placed (maintainer, 2026-12-26).
+        if s > 1 then
             local want = template.minSpacing or 10
-            if minD and minD > 0 and minD < want then
-                for _, pu in ipairs(placed) do pu.distance = pu.distance * want / minD end
+            local function gapTo(pu, other)
+                local ap, aq = math.rad(pu.angle), math.rad(other.angle)
+                local dx = pu.distance * math.cos(ap) - other.distance * math.cos(aq)
+                local dz = pu.distance * math.sin(ap) - other.distance * math.sin(aq)
+                return math.sqrt(dx * dx + dz * dz)
+            end
+            local settled = {}
+            for _, pu in ipairs(placed) do
+                if not pu.extra then settled[#settled + 1] = pu end
+            end
+            for _, pu in ipairs(placed) do
+                if pu.extra then
+                    local limit = pu.distance + 1000
+                    local tooClose = true
+                    while tooClose and pu.distance < limit do
+                        tooClose = false
+                        for _, other in ipairs(settled) do
+                            if gapTo(pu, other) < want then tooClose = true break end
+                        end
+                        if tooClose then pu.distance = pu.distance + 1 end
+                    end
+                    settled[#settled + 1] = pu
+                end
             end
         end
         for _, pu in ipairs(placed) do out[#out + 1] = pu end

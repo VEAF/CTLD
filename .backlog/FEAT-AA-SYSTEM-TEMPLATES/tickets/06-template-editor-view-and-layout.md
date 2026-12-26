@@ -21,6 +21,9 @@ The maintainer reviews it and the agreed design is recorded here; only then does
 - Units may stand anywhere, on the ring or not (for example a square with a radar and its launchers at each
   corner): kept on purpose (maintainer).
 - The "in my default set" star is large and coloured, clearly visible next to each template name.
+- A "Help" button opens a short guide to the editor (view, units, buttons, extra crate set options, list ticks),
+  in the tool language (EN / FR), linking to the full documentation page (ticket 09).
+- Extra crate sets: "Preview with crate sets" draws the extra units, transparent, computed as in the engine.
 
 ## What to build
 
