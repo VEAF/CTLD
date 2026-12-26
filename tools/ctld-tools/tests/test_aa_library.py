@@ -187,3 +187,25 @@ def test_an_element_added_to_an_existing_template_takes_the_next_weight_of_its_s
     assert el[0]["crateWeight"] == 1004.01
     assert el[1]["crateWeight"] == 1004.03
     assert len([c for c in _crates(cat) if c.get("_repairFor") == "HAWK AA System"]) == 1
+
+
+def test_the_crate_of_a_removed_element_goes_when_no_other_template_uses_it():
+    cat = _cat()
+    hawk = cat.get("aaSystemTemplates")["HAWK AA System"]
+    extra = {"unit": "Hawk sr", "crateWeight": 1004.02, "units": [{"angle": 90, "distance": 50, "heading": 90}]}
+    lib.apply_template(cat, "HAWK AA System", {**hawk, "elements": [*hawk["elements"], extra]})
+    cat.get("spawnableCrates")["SAM mid range"].append({"desc": "HAWK - All crates", "mixedSet": [1004.01, 1004.02]})
+    lib.apply_template(cat, "HAWK AA System", {**hawk, "elements": list(hawk["elements"])})
+    weights = [c.get("weight") for c in _crates(cat)]
+    assert 1004.02 not in weights and 1004.01 in weights
+    mixed = [c for c in _crates(cat) if "mixedSet" in c][0]
+    assert mixed["mixedSet"] == [1004.01]
+
+
+def test_a_crate_shared_with_another_template_stays():
+    cat = _cat()
+    hawk = cat.get("aaSystemTemplates")["HAWK AA System"]
+    lib.apply_template(cat, "Twin", {**hawk})
+    lib.apply_template(cat, "Twin", {**hawk, "elements": []})
+    assert 1004.01 in [c.get("weight") for c in _crates(cat)]
+    assert not [c for c in _crates(cat) if c.get("_repairFor") == "Twin"]

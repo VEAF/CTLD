@@ -190,11 +190,36 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
     An element without `noCrate` whose crate weight is missing, or names no crate of the configuration, gets the
     first free weight of the template's series (a new series for a template that has none) and a crate; a template
     with crates and no repair crate gets one. The crates go to the section of the template's other crates, else to
-    the first "SAM" section.
+    the first "SAM" section. The crate of an element removed from the template goes too when no other template uses
+    it (out of the mixed sets as well), and so does the repair crate of a template left with no crate.
     """
     tpl = _plain(template)
     templates = _plain(cat.get("aaSystemTemplates") or {})
     crates = _plain(cat.get("spawnableCrates") or {})
+
+    def weights_of(t: dict) -> set[float]:
+        return {
+            round(float(el["crateWeight"]), 2)
+            for el in (t or {}).get("elements") or []
+            if isinstance(el.get("crateWeight"), (int, float)) and not el.get("noCrate")
+        }
+
+    others = set().union(*(weights_of(t) for n, t in templates.items() if n != name)) if templates else set()
+    gone = weights_of(templates.get(name) or {}) - weights_of(tpl) - others
+    if gone:
+        for section, entries_ in list(crates.items()):
+            kept = []
+            for c in entries_:
+                w = c.get("weight")
+                if isinstance(w, (int, float)) and round(float(w), 2) in gone:
+                    continue
+                if isinstance(c.get("mixedSet"), list):
+                    c["mixedSet"] = [m for m in c["mixedSet"] if round(float(m), 2) not in gone]
+                    if not c["mixedSet"]:
+                        continue
+                kept.append(c)
+            crates[section] = kept
+        cat.set("spawnableCrates", crates)
     existing = _crate_weights(cat)
     taken = _taken(cat)
     side = tpl.get("side")
@@ -223,6 +248,9 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
         if side is not None:
             crate["side"] = side
         crates.setdefault(section, []).append(crate)
+    if series is None and not any(not el.get("noCrate") for el in elements):
+        for section in crates:
+            crates[section] = [c for c in crates[section] if c.get("_repairFor") != name]
     has_repair = any(c.get("_repairFor") == name for entries_ in crates.values() for c in entries_)
     if series is not None and not has_repair:
         w = _free(series, taken)
