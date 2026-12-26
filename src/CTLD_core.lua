@@ -570,9 +570,11 @@ function CTLDCoreManager:onAILand(event)
             if vEntry.isScene then
                 CTLDSceneManager.getInstance():playScene(u, vEntry.type, nil, nil)
             elseif vEntry.isAASystem then
-                -- Feature U: spawn multi-part AA system directly (bypass crate assembly)
+                -- Feature U: spawn multi-part AA system directly (bypass crate assembly), oriented like
+                -- a pilot's unpack by the transport's heading at landing (FEAT-AA-SYSTEM-TEMPLATES)
                 CTLDCrateAssemblyManager.getInstance():spawnSystemAt(
-                    vEntry.type, pt, coa, u:getCountry())
+                    vEntry.type, pt, coa, u:getCountry(),
+                    ctld.utils.getHeadingInRadians("onAILand", u, true))
             else
                 if okVS then
                     -- Spawn in the rear sector at safe distance from the transport

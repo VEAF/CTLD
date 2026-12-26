@@ -217,142 +217,68 @@ describe("CTLDCrateAssemblyManager countComplete + getAllowedCount + tryUnpackOr
 end)
 
 -- ─────────────────────────────────────────────────────────────
-describe("CTLDCrateAssemblyManager _buildSpawnArrays geometry", function()
-    -- U-025
+describe("CTLDCrateAssemblyManager default templates (FEAT-AA-SYSTEM-TEMPLATES)", function()
+    -- The six default templates come from the catalogue; each site is computed by computeSite.
 
     local m
+    local centre = { x = 1000, y = 0, z = 2000 }
+
+    local function byName(name)
+        for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
+            if t.name == name then return t end
+        end
+        error("template not found: " .. name)
+    end
 
     before_each(function()
         CTLDCrateAssemblyManager._instance = nil
         m = CTLDCrateAssemblyManager.getInstance()
     end)
 
-    -- ── KUB (2 parts: launcher×aaLaunchers + radar×1) ────────
-    describe("KUB template (2 parts)", function()
+    -- Unit counts: the launchers of HAWK/NASAMS/BUK/KUB are today's aaLaunchers default (3), baked in.
+    local COUNTS = {
+        ["HAWK AA System"] = 10, ["NASAMS AA System"] = 5, ["BUK AA System"] = 5,
+        ["KUB AA System"] = 4, ["Patriot AA System"] = 12, ["S-300 AA System"] = 7,
+    }
 
-        local positions, types, headings
-
-        before_each(function()
-            local tmpl = nil
-            for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
-                if t.name == "KUB AA System" then tmpl = t; break end
-            end
-            assert.is_not_nil(tmpl, "KUB template not found")
-
-            local systemParts = {}
-            for _, part in ipairs(tmpl.parts) do
-                systemParts[part.DCSTypename] = {
-                    desc     = part.desc,
-                    launcher = part.launcher,
-                    amount   = part.amount,
-                    NoCrate  = part.NoCrate,
-                    found    = 1,
-                    required = 1,
-                    crates   = {},
-                }
-            end
-
-            local origin = { x = 1000, y = 0, z = 2000 }
-            positions, types, headings = m:_buildSpawnArrays(tmpl, systemParts, origin, {})
-        end)
-
-        it("positions non-nil", function()
-            assert.is_not_nil(positions)
-        end)
-
-        it("types non-nil", function()
-            assert.is_not_nil(types)
-        end)
-
-        it("headings non-nil", function()
-            assert.is_not_nil(headings)
-        end)
-
-        it("#positions == #types", function()
-            assert.equals(#positions, #types)
-        end)
-
-        it("#positions == #headings", function()
-            assert.equals(#positions, #headings)
-        end)
-
-        it("total count == aaLaunchers(3) + 1 radar == 4", function()
-            local aaLaunchers = ctld.gs("aaLaunchers") or 3
-            assert.equals(aaLaunchers + 1, #positions)
-        end)
-
-        it("all positions have numeric x", function()
-            for _, pos in ipairs(positions) do
-                assert.equals("number", type(pos.x))
-            end
-        end)
-
-        it("all positions have numeric z", function()
-            for _, pos in ipairs(positions) do
-                assert.equals("number", type(pos.z))
-            end
-        end)
-
-        it("all types are non-empty strings", function()
-            for _, t in ipairs(types) do
-                assert.equals("string", type(t))
-                assert.is_true(#t > 0)
-            end
-        end)
-
-        it("all headings are numbers", function()
-            for _, h in ipairs(headings) do
-                assert.equals("number", type(h))
-            end
-        end)
-
-        it("all positions are distinct (no pile-up)", function()
+    for name, count in pairs(COUNTS) do
+        it(name .. ": " .. count .. " units, all at least 5 m apart", function()
+            local positions, types, headings = m:computeSite(byName(name), centre, math.rad(30))
+            assert.equals(count, #positions)
+            assert.equals(count, #types)
+            assert.equals(count, #headings)
             for i = 1, #positions do
                 for j = i + 1, #positions do
                     local dx = positions[i].x - positions[j].x
                     local dz = positions[i].z - positions[j].z
-                    assert.is_false(math.abs(dx) < 0.01 and math.abs(dz) < 0.01)
+                    assert.is_true(math.sqrt(dx * dx + dz * dz) >= 5,
+                        string.format("%s: units %d and %d closer than 5 m", name, i, j))
                 end
             end
         end)
+    end
 
+    it("Patriot: the sector-limited radars and launchers face the main defence axis", function()
+        local axis = math.rad(270)
+        local _, types, headings = m:computeSite(byName("Patriot AA System"), centre, axis)
+        for i, t in ipairs(types) do
+            if t == "Patriot str" or t == "Patriot ln" then
+                assert.is_true(math.abs(headings[i] - axis) < 1e-6, t .. " does not face the axis")
+            end
+        end
     end)
 
-    -- ── NASAMS (3 parts: launcher×aaLaunchers + radar×1 + CP×1) ─
-    describe("NASAMS template (3 parts)", function()
-
-        it("total count == aaLaunchers(3) + 1 radar + 1 CP == 5", function()
-            local tmpl = nil
-            for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
-                if t.name == "NASAMS AA System" then tmpl = t; break end
-            end
-            assert.is_not_nil(tmpl)
-
-            local systemParts = {}
-            for _, part in ipairs(tmpl.parts) do
-                systemParts[part.DCSTypename] = {
-                    launcher = part.launcher,
-                    amount   = part.amount,
-                    NoCrate  = part.NoCrate,
-                    found    = 1,
-                    required = 1,
-                    crates   = {},
-                }
-            end
-
-            local origin = { x = 1000, y = 0, z = 2000 }
-            local pos, _, _ = m:_buildSpawnArrays(tmpl, systemParts, origin, {})
-
-            local aaLaunchers = ctld.gs("aaLaunchers") or 3
-            assert.equals(aaLaunchers + 2, #pos)
-        end)
-
+    it("each element carries its traverse (Patriot radar 110, launcher 220)", function()
+        local tr = {}
+        for _, p in ipairs(byName("Patriot AA System").parts) do tr[p.DCSTypename] = p.traverse end
+        assert.equals(110, tr["Patriot str"])
+        assert.equals(220, tr["Patriot ln"])
+        assert.equals(360, tr["Patriot ECS"])
     end)
-
 end)
 
 -- Shared helper: fetch the S-300 template and build a systemParts stub for it.
--- Used by the geometry and the menu-refresh describe blocks below.
+-- Used by the menu-refresh describe block below.
 local function s300TemplateAndParts()
     local tmpl = nil
     for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
@@ -364,7 +290,6 @@ local function s300TemplateAndParts()
         systemParts[part.DCSTypename] = {
             desc     = part.desc,
             launcher = part.launcher,
-            amount   = part.amount,
             NoCrate  = part.NoCrate,
             found    = 1,
             required = 1,
@@ -373,38 +298,6 @@ local function s300TemplateAndParts()
     end
     return tmpl, systemParts
 end
-
--- ─────────────────────────────────────────────────────────────
-describe("CTLDCrateAssemblyManager _buildSpawnArrays geometry — S-300", function()
-    -- Regression: S-300 TEL D (NoCrate, amount=2) used to overlap with Big Bird SR
-    -- at 240 degrees because step was arcRad/partAmount instead of arcSegment/partAmount.
-    -- FIX-AASYSTEM-UNPACK-BUGS ticket 01.
-
-    local m
-
-    before_each(function()
-        CTLDCrateAssemblyManager._instance = nil
-        m = CTLDCrateAssemblyManager.getInstance()
-    end)
-
-    it("all S-300 spawn positions are pairwise-distinct (no part overlaps)", function()
-        local tmpl, systemParts = s300TemplateAndParts()
-        local origin = { x = 1000, y = 0, z = 2000 }
-        local positions = m:_buildSpawnArrays(tmpl, systemParts, origin, {})
-
-        for i = 1, #positions do
-            for j = i + 1, #positions do
-                local dx = positions[i].x - positions[j].x
-                local dz = positions[i].z - positions[j].z
-                local dist = math.sqrt(dx * dx + dz * dz)
-                assert.is_true(dist >= 1.0,
-                    string.format("positions[%d] and [%d] overlap (dist=%.4f m)", i, j, dist))
-            end
-        end
-    end)
-
-end)
-
 -- ─────────────────────────────────────────────────────────────
 describe("CTLDCrateAssemblyManager _assemble publishes OnCrateCleared per consumed crate", function()
     -- Regression: _assemble() called c:destroy() directly, bypassing CTLDCrateManager,

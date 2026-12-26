@@ -15,7 +15,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["en"] = {}
-ctld.i18n["en"].translation_version = "1.46"
+ctld.i18n["en"].translation_version = "1.47"
 
 --- groups names
 ctld.i18n["en"]["Standard Group"] = "Standard Group"
@@ -770,3 +770,7 @@ ctld.i18n["en"]["No target, searching."] = "No target, searching."
 ctld.i18n["en"]["POSITION: %1"] = "POSITION: %1"
 ctld.i18n["en"]["Target: %1 (selected)."] = "Target: %1 (selected)."
 ctld.i18n["en"]["Target: %1."] = "Target: %1."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
+ctld.i18n["en"]["Main defence axis: %1°"] = "Main defence axis: %1°"
+ctld.i18n["en"]["S-300 Grumble TEL D"] = "S-300 Grumble TEL D"

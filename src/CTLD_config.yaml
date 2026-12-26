@@ -2,7 +2,7 @@
 # Sections mm_facing / advanced are for readability; the generator merges them.
 # configVersion: the schema/catalogue version this document is authored against. A
 # configUser carries it too, so the tool can detect a version gap on a CTLD upgrade.
-configVersion: "2.8.0"
+configVersion: "2.9.0"
 mm_facing:
   AASystemCrateStacking: false
   AASystemLimitBLUE: 20
@@ -20,6 +20,275 @@ mm_facing:
   JTAC_targetDeconfliction: true
   aaAssemblyDistance: 500
   aaRearmDistance: 300
+  aaSystemTemplates:
+    HAWK AA System:
+      side: 2
+      elements:
+      - unit: Hawk ln
+        desc: HAWK Launcher
+        crateWeight: 1004.01
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 36
+          distance: 50
+          heading: 36
+        - angle: 72
+          distance: 50
+          heading: 72
+      - unit: Hawk sr
+        desc: HAWK Search Radar
+        crateWeight: 1004.02
+        traverse: 360
+        units:
+        - angle: 108
+          distance: 50
+          heading: 108
+        - angle: 144
+          distance: 50
+          heading: 144
+      - unit: Hawk tr
+        desc: HAWK Track Radar
+        crateWeight: 1004.03
+        traverse: 360
+        units:
+        - angle: 180
+          distance: 50
+          heading: 180
+        - angle: -144
+          distance: 50
+          heading: -144
+      - unit: Hawk pcp
+        desc: HAWK PCP
+        noCrate: true
+        traverse: 360
+        units:
+        - angle: -108
+          distance: 50
+          heading: -108
+      - unit: Hawk cwar
+        desc: HAWK CWAR
+        noCrate: true
+        traverse: 360
+        units:
+        - angle: -72
+          distance: 50
+          heading: -72
+        - angle: -36
+          distance: 50
+          heading: -36
+    NASAMS AA System:
+      side: 2
+      elements:
+      - unit: NASAMS_LN_C
+        desc: NASAMS Launcher 120C
+        crateWeight: 1004.11
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 72
+          distance: 50
+          heading: 72
+        - angle: 144
+          distance: 50
+          heading: 144
+      - unit: NASAMS_Radar_MPQ64F1
+        desc: NASAMS Search/Track Radar
+        crateWeight: 1004.12
+        traverse: 360
+        units:
+        - angle: -144
+          distance: 50
+          heading: -144
+      - unit: NASAMS_Command_Post
+        desc: NASAMS Command Post
+        crateWeight: 1004.13
+        traverse: 360
+        units:
+        - angle: -72
+          distance: 50
+          heading: -72
+    BUK AA System:
+      side: 1
+      elements:
+      - unit: SA-11 Buk LN 9A310M1
+        desc: BUK Launcher
+        crateWeight: 1004.31
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 72
+          distance: 50
+          heading: 72
+        - angle: 144
+          distance: 50
+          heading: 144
+      - unit: SA-11 Buk SR 9S18M1
+        desc: BUK Search Radar
+        crateWeight: 1004.32
+        traverse: 360
+        units:
+        - angle: -144
+          distance: 50
+          heading: -144
+      - unit: SA-11 Buk CC 9S470M1
+        desc: BUK CC Radar
+        crateWeight: 1004.33
+        traverse: 360
+        units:
+        - angle: -72
+          distance: 50
+          heading: -72
+    KUB AA System:
+      side: 1
+      elements:
+      - unit: Kub 2P25 ln
+        desc: KUB Launcher
+        crateWeight: 1004.21
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 90
+          distance: 50
+          heading: 90
+        - angle: 180
+          distance: 50
+          heading: 180
+      - unit: Kub 1S91 str
+        desc: KUB Radar
+        crateWeight: 1004.22
+        traverse: 360
+        units:
+        - angle: -90
+          distance: 50
+          heading: -90
+    Patriot AA System:
+      side: 2
+      elements:
+      - unit: Patriot ln
+        desc: Patriot Launcher
+        crateWeight: 1005.01
+        launcher: true
+        traverse: 220
+        units:
+        - angle: -60
+          distance: 50
+          heading: 0
+        - angle: -46.7
+          distance: 50
+          heading: 0
+        - angle: -33.3
+          distance: 50
+          heading: 0
+        - angle: -20
+          distance: 50
+          heading: 0
+        - angle: -6.7
+          distance: 50
+          heading: 0
+        - angle: 6.7
+          distance: 50
+          heading: 0
+        - angle: 20
+          distance: 50
+          heading: 0
+        - angle: 33.3
+          distance: 50
+          heading: 0
+      - unit: Patriot str
+        desc: Patriot Radar
+        crateWeight: 1005.02
+        traverse: 110
+        units:
+        - angle: 46.7
+          distance: 50
+          heading: 0
+        - angle: 60
+          distance: 50
+          heading: 0
+      - unit: Patriot ECS
+        desc: Patriot ECS
+        crateWeight: 1005.03
+        traverse: 360
+        units:
+        - angle: 125
+          distance: 50
+          heading: 125
+      - unit: Patriot AMG
+        desc: Patriot AMG (optional)
+        noCrate: true
+        traverse: 360
+        units:
+        - angle: -125
+          distance: 50
+          heading: -125
+    S-300 AA System:
+      side: 1
+      elements:
+      - unit: S-300PS 5P85C ln
+        desc: S-300 Grumble TEL C
+        crateWeight: 1005.11
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+      - unit: S-300PS 5P85D ln
+        desc: S-300 Grumble TEL D
+        noCrate: true
+        traverse: 360
+        units:
+        - angle: 51.4
+          distance: 50
+          heading: 51.4
+        - angle: 102.9
+          distance: 50
+          heading: 102.9
+      - unit: S-300PS 40B6M tr
+        desc: S-300 Grumble Flap Lid-A TR
+        crateWeight: 1005.12
+        traverse: 360
+        units:
+        - angle: 154.3
+          distance: 50
+          heading: 154.3
+      - unit: S-300PS 40B6MD sr
+        desc: S-300 Grumble Clam Shell SR
+        crateWeight: 1005.13
+        traverse: 360
+        units:
+        - angle: -154.3
+          distance: 50
+          heading: -154.3
+      - unit: S-300PS 64H6E sr
+        desc: S-300 Grumble Big Bird SR
+        crateWeight: 1005.14
+        traverse: 360
+        units:
+        - angle: -102.9
+          distance: 50
+          heading: -102.9
+      - unit: S-300PS 54K6 cp
+        desc: S-300 Grumble C2
+        crateWeight: 1005.15
+        traverse: 360
+        units:
+        - angle: -51.4
+          distance: 50
+          heading: -51.4
   addPlayerAircraftByType: true
   aiZones: []
   allowRandomAiTeamPickups: false
@@ -1150,7 +1419,6 @@ advanced:
   RIFLE_WEIGHT: 5
   RPG_WEIGHT: 7.6
   SOLDIER_WEIGHT: 80
-  aaLaunchers: 3
   autoUnpackRadiusParachute: 1000
   beaconRefreshInterval: 60
   beaconRemovalRadius: 500

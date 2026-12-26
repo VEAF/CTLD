@@ -9,9 +9,13 @@ Status: ready · AFK · Blocked by: 02 · Stories: 6-10, 33
   second ring (outer ring at a template radius, same facing), enlarge the ring (radius grows to keep a minimum
   spacing; combinable with the first two).
 - The minimum spacing setting; catalogue fields for the options (same `configVersion` as ticket 02 if not released).
+- Clearance from the aircraft: the site centre moves away from the aircraft (at least 100 m) so that the farthest
+  unit of the computed site, extra units included, stays a clearance away from the landed aircraft; same rule for the
+  AI delivery; the editor places its helicopter at that distance.
 
 ## Acceptance criteria
 
 - [ ] busted first: each option alone and enlarge combined with cover / densify; 2 Patriot radar sets back to back;
-      16 launchers never closer than the minimum spacing; an incomplete extra set adds nothing.
+      16 launchers never closer than the minimum spacing; an incomplete extra set adds nothing; no unit closer to
+      the aircraft than the clearance, whatever the ring radius.
 - [ ] luacheck clean; build OK.

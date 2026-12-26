@@ -120,6 +120,10 @@ This is a deliberate deviation from legacy behaviour (crate-driven orientation),
   3. second ring: extra units go on an outer ring at a template-defined radius, same facing;
   4. enlarge the ring: the ring radius grows so that a minimum spacing between units is kept; combinable with 1 and 2.
   The minimum spacing is a template (or system-wide) setting.
+- **Clearance from the aircraft** (maintainer, 2026-12-26): a ring that grows (enlarge the ring, second ring, many
+  units) must never reach the landed aircraft. The distance from the aircraft to the site centre is therefore not a
+  fixed 100 m: it is at least 100 m, and grows so that the farthest unit of the computed site stays a clearance away
+  from the aircraft (clearance value to set in ticket 03). The editor's helicopter sits at that same distance.
 - **One deployment path**: unpack (pilot), AI delivery and re-orientation compute the site with the same function
   from (template, centre, axis, extra crate sets). Axis = the aircraft's heading at unpacking or landing; centre = 100 m
   ahead of the aircraft for both. AI delivery's own layout code goes away.

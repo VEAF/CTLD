@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.46"
+ctld.i18n["ko"].translation_version = "1.47"
 
 --- groups names
 ctld.i18n["ko"]["Standard Group"] = "표준 그룹"
@@ -661,3 +661,7 @@ ctld.i18n["ko"]["No target, searching."] = "표적 없음, 탐색 중."
 ctld.i18n["ko"]["POSITION: %1"] = "위치: %1"
 ctld.i18n["ko"]["Target: %1 (selected)."] = "표적: %1 (선택됨)."
 ctld.i18n["ko"]["Target: %1."] = "표적: %1."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
+ctld.i18n["ko"]["Main defence axis: %1°"] = "주 방어 축: %1°"
+ctld.i18n["ko"]["S-300 Grumble TEL D"] = "S-300 D 포대"

@@ -624,14 +624,6 @@ demineRadius:
     fr: Distance max (m) du joueur au centre du minefield pour que l'entrée « Clear Mine Field » apparaisse
 
 # ── Système AA ────────────────────────────────────────────────────────────────
-aaLaunchers:
-  group: aa
-  standard: true
-  type: integer
-  label: {en: Launchers per AA system, fr: Lanceurs par système AA}
-  description:
-    en: Default number of launchers per AA system when the template does not specify
-    fr: Nombre par défaut de launchers par système AA quand le template n'en précise pas
 AASystemLimitBLUE:
   group: aa
   standard: true
@@ -1205,6 +1197,11 @@ debugScreenLogDuration:
   description:
     en: 'How long (seconds) a log line stays on screen when debugScreenLog is on'
     fr: 'Durée (secondes) d''affichage d''une ligne de journal à l''écran quand debugScreenLog est activé'
+aaSystemTemplates:
+  label: {en: AA system templates, fr: Modèles de systèmes AA}
+  description:
+    en: 'Each AA system built from crates, one entry per system: its elements, the crate that builds each one, and where each unit stands and faces relative to the main defence axis (the heading of the aircraft that unpacks or delivers it)'
+    fr: 'Chaque système AA construit à partir de caisses, une entrée par système : ses éléments, la caisse qui construit chacun, et la place et le cap de chaque unité par rapport à l''axe de défense principal (le cap de l''appareil qui le déballe ou le livre)'
 capabilitiesByType:
   label: {en: Aircraft capabilities, fr: Capacités des appareils}
   description:

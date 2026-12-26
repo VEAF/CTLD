@@ -9,7 +9,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["fr"] = {}
-ctld.i18n["fr"].translation_version = "1.46"
+ctld.i18n["fr"].translation_version = "1.47"
 
 --- groups names
 ctld.i18n["fr"]["Standard Group"] = "Groupe standard"
@@ -503,6 +503,7 @@ ctld.i18n["fr"].__keep_en = {
     ["S-300 Grumble Clam Shell SR"]    = true,
     ["S-300 Grumble Flap Lid-A TR"]    = true,
     ["S-300 Grumble TEL C"]            = true,
+    ["S-300 Grumble TEL D"]            = true,
     ["SKP-11 - JTAC"]                  = true,
     ["SPH 2S19 Msta"]                  = true,
     ["SpGH DANA"]                      = true,
@@ -802,3 +803,7 @@ ctld.i18n["fr"]["No target, searching."] = "Pas de cible, recherche en cours."
 ctld.i18n["fr"]["POSITION: %1"] = "POSITION : %1"
 ctld.i18n["fr"]["Target: %1 (selected)."] = "Cible : %1 (sélectionnée)."
 ctld.i18n["fr"]["Target: %1."] = "Cible : %1."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
+ctld.i18n["fr"]["Main defence axis: %1°"] = "Axe de défense principal : %1°"
+ctld.i18n["fr"]["S-300 Grumble TEL D"] = "S-300 Grumble TEL D"
