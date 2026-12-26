@@ -500,11 +500,13 @@
 {#if showHelp}
   <div class="help" role="dialog" aria-label={t('web.aa.help')}>
     <button class="close" onclick={() => (showHelp = false)}>{t('web.aa.close')}</button>
-    <p>{t('web.aa.help.view')}</p>
-    <p>{t('web.aa.help.units')}</p>
-    <p>{t('web.aa.help.buttons')}</p>
-    <p>{t('web.aa.help.extra')}</p>
+    <p>{t('web.aa.help.apply')}</p>
     <p>{t('web.aa.help.list')}</p>
+    <p>{t('web.aa.help.view')}</p>
+    <p>{t('web.aa.help.components')}</p>
+    <p>{t('web.aa.help.buttons')}</p>
+    <p>{t('web.aa.help.settings')}</p>
+    <p>{t('web.aa.help.extra')}</p>
     <p>{t('web.aa.help.library')}</p>
   </div>
 {/if}

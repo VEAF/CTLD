@@ -155,3 +155,11 @@ test('the unit count next to + and - follows the clicks', async () => {
   await fireEvent.click(screen.getByLabelText('Remove a unit of Hawk ln'))
   expect(screen.getByTestId('qty-0').textContent).toBe('2 unit(s)')
 })
+
+test('the Help guide explains Apply, the list, the view, the components and the settings', async () => {
+  setup()
+  await fireEvent.click(screen.getByText('Help'))
+  const text = screen.getByRole('dialog').textContent ?? ''
+  for (const words of ['(not applied)', 'Install into mission', 'default set', 'Coverage angle', 'No crate', 'trash', 'Clearance', 'Preview with crate sets', 'My library'])
+    expect(text, words).toContain(words)
+})
