@@ -18,6 +18,9 @@ The maintainer reviews it and the agreed design is recorded here; only then does
   38 (and around 180), ECS and AMG at 90 and -90.
 - "Place on the ring" gives the CTLD 2 layout (the default).
 - An element gets a "radar" tick, like "launcher", instead of guessing radars from their names.
+- Units may stand anywhere, on the ring or not (for example a square with a radar and its launchers at each
+  corner): kept on purpose (maintainer).
+- The "in my default set" star is large and coloured, clearly visible next to each template name.
 
 ## What to build
 
