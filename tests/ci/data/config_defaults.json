@@ -96,8 +96,8 @@
         }
       ],
       "minSpacing": 10,
-      "overCrating": "densify",
-      "secondRingRadius": 80,
+      "outerRingRadius": 80,
+      "overCrating": "reinforce",
       "side": 1
     },
     "HAWK AA System": {
@@ -197,8 +197,8 @@
         }
       ],
       "minSpacing": 10,
-      "overCrating": "densify",
-      "secondRingRadius": 80,
+      "outerRingRadius": 80,
+      "overCrating": "reinforce",
       "side": 2
     },
     "KUB AA System": {
@@ -244,8 +244,8 @@
         }
       ],
       "minSpacing": 10,
-      "overCrating": "densify",
-      "secondRingRadius": 80,
+      "outerRingRadius": 80,
+      "overCrating": "reinforce",
       "side": 1
     },
     "NASAMS AA System": {
@@ -304,8 +304,8 @@
         }
       ],
       "minSpacing": 10,
-      "overCrating": "densify",
-      "secondRingRadius": 80,
+      "outerRingRadius": 80,
+      "overCrating": "reinforce",
       "side": 2
     },
     "Patriot AA System": {
@@ -407,8 +407,8 @@
         }
       ],
       "minSpacing": 10,
-      "overCrating": "densify",
-      "secondRingRadius": 80,
+      "outerRingRadius": 80,
+      "overCrating": "reinforce",
       "side": 2
     },
     "S-300 AA System": {
@@ -501,8 +501,8 @@
         }
       ],
       "minSpacing": 10,
-      "overCrating": "densify",
-      "secondRingRadius": 80,
+      "outerRingRadius": 80,
+      "overCrating": "reinforce",
       "side": 1
     }
   },

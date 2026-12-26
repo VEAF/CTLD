@@ -32,3 +32,6 @@ Status: done · AFK · Blocked by: 02 · Stories: 6-10, 33
 - Complete sets per part = floor(crates found / crates required); an incomplete extra set adds nothing. Crate
   consumption is unchanged.
 - Centre distance = max(100, farthest unit + clearance): the default sites stay 100 m ahead.
+- Names (maintainer, 2026-12-26): "Reinforce the sector" (reinforce, the default), "Cover the opposite sector"
+  (opposite: 2 sets back to back, more sets 360/N apart), "Add an outer ring" (outerRing, radius outerRingRadius).
+  These values replace cover, densify and secondRing in the notes above.

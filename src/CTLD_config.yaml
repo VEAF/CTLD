@@ -24,9 +24,9 @@ mm_facing:
     HAWK AA System:
       side: 2
       active: true
-      overCrating: densify
+      overCrating: reinforce
       minSpacing: 10
-      secondRingRadius: 80
+      outerRingRadius: 80
       clearance: 50
       elements:
       - unit: Hawk ln
@@ -88,9 +88,9 @@ mm_facing:
     NASAMS AA System:
       side: 2
       active: true
-      overCrating: densify
+      overCrating: reinforce
       minSpacing: 10
-      secondRingRadius: 80
+      outerRingRadius: 80
       clearance: 50
       elements:
       - unit: NASAMS_LN_C
@@ -127,9 +127,9 @@ mm_facing:
     BUK AA System:
       side: 1
       active: true
-      overCrating: densify
+      overCrating: reinforce
       minSpacing: 10
-      secondRingRadius: 80
+      outerRingRadius: 80
       clearance: 50
       elements:
       - unit: SA-11 Buk LN 9A310M1
@@ -166,9 +166,9 @@ mm_facing:
     KUB AA System:
       side: 1
       active: true
-      overCrating: densify
+      overCrating: reinforce
       minSpacing: 10
-      secondRingRadius: 80
+      outerRingRadius: 80
       clearance: 50
       elements:
       - unit: Kub 2P25 ln
@@ -197,9 +197,9 @@ mm_facing:
     Patriot AA System:
       side: 2
       active: true
-      overCrating: densify
+      overCrating: reinforce
       minSpacing: 10
-      secondRingRadius: 80
+      outerRingRadius: 80
       clearance: 50
       elements:
       - unit: Patriot ln
@@ -262,9 +262,9 @@ mm_facing:
     S-300 AA System:
       side: 1
       active: true
-      overCrating: densify
+      overCrating: reinforce
       minSpacing: 10
-      secondRingRadius: 80
+      outerRingRadius: 80
       clearance: 50
       elements:
       - unit: S-300PS 5P85C ln

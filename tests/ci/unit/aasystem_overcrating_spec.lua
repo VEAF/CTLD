@@ -9,7 +9,7 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
     local function template(opts, parts)
         local t = {
             name = "Test AA System", side = 2, parts = parts,
-            overCrating = "densify", minSpacing = 10, secondRingRadius = 80, clearance = 50,
+            overCrating = "reinforce", minSpacing = 10, outerRingRadius = 80, clearance = 50,
         }
         for k, v in pairs(opts or {}) do t[k] = v end
         return t
@@ -56,8 +56,8 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         assert.equals(2, #M.layout(t, { R = 1 }))
     end)
 
-    it("cover the circle: 2 Patriot radar sets back to back", function()
-        local t = template(nil, { { DCSTypename = "Patriot str", overCrating = "cover",
+    it("cover the opposite sector: 2 Patriot radar sets back to back", function()
+        local t = template(nil, { { DCSTypename = "Patriot str", overCrating = "opposite",
                                     units = { { angle = 0, distance = 50, heading = 0 } } } })
         local out = M.layout(t, { ["Patriot str"] = 2 })
         assert.equals(2, #out)
@@ -65,7 +65,7 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         assert.is_true(near(out[2].heading, 180))
     end)
 
-    it("densify the sector: the CTLD 2 stacking, extra units between the drawn ones, same facing", function()
+    it("reinforce the sector: the CTLD 2 stacking, extra units between the drawn ones, same facing", function()
         local t = template(nil, { { DCSTypename = "L", units = ring(3, 0, 30, 50, false) } })
         local out = M.layout(t, { L = 2 })
         assert.equals(6, #out)
@@ -75,8 +75,8 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         for i, a in ipairs({ 0, 15, 30, 45, 60, 75 }) do assert.is_true(near(seen[i], a)) end
     end)
 
-    it("second ring: the extra set on the outer ring, same angle and facing", function()
-        local t = template(nil, { { DCSTypename = "L", overCrating = "secondRing", units = ring(2, -10, 20, 50, false) } })
+    it("outer ring: the extra set on the outer ring, same angle and facing", function()
+        local t = template(nil, { { DCSTypename = "L", overCrating = "outerRing", units = ring(2, -10, 20, 50, false) } })
         local out = M.layout(t, { L = 2 })
         assert.equals(4, #out)
         assert.equals(80, out[3].distance)
@@ -92,18 +92,18 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         assert.is_true(minSpacing(out) >= 10 - 1e-6)
     end)
 
-    it("cover keeps the minimum spacing too", function()
+    it("opposite keeps the minimum spacing too", function()
         local t = template({ minSpacing = 30 },
-            { { DCSTypename = "L", overCrating = "cover", units = ring(4, 0, 10, 50, true) } })
+            { { DCSTypename = "L", overCrating = "opposite", units = ring(4, 0, 10, 50, true) } })
         local out = M.layout(t, { L = 3 })
         assert.equals(12, #out)
         assert.is_true(minSpacing(out) >= 30 - 1e-6)
     end)
 
     it("an element option overrides the template default", function()
-        local t = template({ overCrating = "cover" }, {
+        local t = template({ overCrating = "opposite" }, {
             { DCSTypename = "A", units = { { angle = 0, distance = 50, heading = 0 } } },
-            { DCSTypename = "B", overCrating = "secondRing", units = { { angle = 90, distance = 50, heading = 90 } } },
+            { DCSTypename = "B", overCrating = "outerRing", units = { { angle = 90, distance = 50, heading = 90 } } },
         })
         local out = M.layout(t, { A = 2, B = 2 })
         assert.is_true(near(out[2].angle, 180))
@@ -127,9 +127,9 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
 
     it("the default templates read their over-crating fields from the catalogue", function()
         for _, t in ipairs(M.TEMPLATES) do
-            assert.equals("densify", t.overCrating)
+            assert.equals("reinforce", t.overCrating)
             assert.equals(10, t.minSpacing)
-            assert.equals(80, t.secondRingRadius)
+            assert.equals(80, t.outerRingRadius)
             assert.equals(50, t.clearance)
         end
     end)

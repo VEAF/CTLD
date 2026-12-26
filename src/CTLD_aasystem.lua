@@ -81,9 +81,9 @@ function CTLDCrateAssemblyManager.buildTemplates(map)
             end
             out[#out + 1] = {
                 name = name, side = entry.side, count = #parts, parts = parts,
-                overCrating      = entry.overCrating or "densify",
+                overCrating      = entry.overCrating or "reinforce",
                 minSpacing       = entry.minSpacing or 10,
-                secondRingRadius = entry.secondRingRadius or 80,
+                outerRingRadius  = entry.outerRingRadius or 80,
                 clearance        = entry.clearance or 50,
                 active           = entry.active ~= false,
             }
@@ -785,9 +785,9 @@ end
 
 --- The units of a site in polar form, over-crating applied (FEAT-AA-SYSTEM-TEMPLATES ticket 03).
 -- Each part is laid out `sets[DCSTypename]` times (complete crate sets, default 1). Extra sets follow the part's
--- overCrating option, else the template's: "cover" turns each set by 360/sets degrees, "densify" inserts the extra
--- units between the drawn ones within the part's share of the ring (the CTLD 2 stacking), "secondRing" puts them
--- on outer rings at secondRingRadius. Whenever extra sets are laid out, the part's distances then grow until its
+-- overCrating option, else the template's: "opposite" turns each set by 360/sets degrees (2 sets: the opposite sector), "reinforce" inserts the extra
+-- units between the drawn ones within the part's share of the ring (the CTLD 2 stacking), "outerRing" puts them
+-- on outer rings at outerRingRadius. Whenever extra sets are laid out, the part's distances then grow until its
 -- units are at least minSpacing apart (maintainer, 2026-12-26: automatic, no option); one set keeps its drawing.
 -- @param template table      built template
 -- @param sets     table|nil  DCSTypename -> number of complete crate sets
@@ -797,7 +797,7 @@ function CTLDCrateAssemblyManager.layout(template, sets)
     local nParts = #(template.parts or {})
     for _, part in ipairs(template.parts or {}) do
         local s = math.max(1, math.floor((sets and sets[part.DCSTypename]) or 1))
-        local mode = part.overCrating or template.overCrating or "densify"
+        local mode = part.overCrating or template.overCrating or "reinforce"
         local units = part.units or {}
         local n = #units
         -- Units facing outward (heading = angle) keep facing outward when densified, others keep their heading.
@@ -810,10 +810,10 @@ function CTLDCrateAssemblyManager.layout(template, sets)
             for i, u in ipairs(units) do
                 local a, d, h = u.angle or 0, u.distance or 0, u.heading or 0
                 if j > 0 then
-                    if mode == "cover" then
+                    if mode == "opposite" then
                         a, h = a + 360 * j / s, h + 360 * j / s
-                    elseif mode == "secondRing" then
-                        d = d + j * ((template.secondRingRadius or 80) - d)
+                    elseif mode == "outerRing" then
+                        d = d + j * ((template.outerRingRadius or 80) - d)
                     else
                         local gap
                         if n > 1 then
