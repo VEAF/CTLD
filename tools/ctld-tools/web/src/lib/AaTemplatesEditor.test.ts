@@ -60,3 +60,37 @@ test('the Help button opens the guide', async () => {
   await fireEvent.click(screen.getByText('Help'))
   expect(screen.getByRole('dialog')).toBeTruthy()
 })
+
+test('the role list is filled from the datamine and can be corrected', async () => {
+  const onchange = vi.fn()
+  const t = structuredClone(TEMPLATES)
+  delete t['HAWK AA System'].elements[1].radar
+  render(AaTemplatesEditor, {
+    templates: t,
+    defaults: t,
+    roles: { 'Hawk sr': { launcher: false, radar: true, traverse: 360 } },
+    onchange,
+  })
+  const sr = screen.getByLabelText('Role of Hawk sr') as HTMLSelectElement
+  expect(sr.value).toBe('radar')
+  await fireEvent.change(sr, { target: { value: 'other' } })
+  await fireEvent.click(screen.getByText('Apply'))
+  const el = onchange.mock.calls[0][0]['HAWK AA System'].elements[1]
+  expect(el.radar).toBe(false)
+  expect(el.launcher).toBeUndefined()
+  expect(sr.value).toBe('other')
+})
+
+test('Duplicate adds the copy the server returns and opens it', async () => {
+  const copy = structuredClone(TEMPLATES['HAWK AA System'])
+  copy.elements[0].crateWeight = 1000.3
+  const onadd = vi.fn().mockResolvedValue({
+    names: ['HAWK AA System (2)'],
+    templates: { ...TEMPLATES, 'HAWK AA System (2)': copy },
+  })
+  render(AaTemplatesEditor, { templates: structuredClone(TEMPLATES), defaults: TEMPLATES, onadd, onchange: vi.fn() })
+  await fireEvent.click(screen.getByText('Duplicate'))
+  expect(onadd.mock.calls[0][0]).toHaveProperty(['HAWK AA System'])
+  expect(await screen.findByText('HAWK AA System (2)')).toBeTruthy()
+  expect(screen.queryByText('(not applied)')).toBeNull()
+})

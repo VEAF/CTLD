@@ -5,6 +5,14 @@
   // "Apply" hands them to the configuration; "Discard changes" goes back to it.
   import { t } from './i18n.svelte'
   import {
+    addToAaLibrary,
+    getAaLibrary,
+    setAaLibraryDefault,
+    setAaLibraryFolder,
+    type AaLibrary,
+    type AaRole,
+  } from './api'
+  import {
     centreDistance,
     layout,
     norm,
@@ -24,10 +32,14 @@
   let {
     templates,
     defaults,
+    roles = {},
+    onadd,
     onchange,
   }: {
     templates: Map
     defaults: Map
+    roles?: Record<string, AaRole>
+    onadd?: (t: Map) => Promise<{ names: string[]; templates: Map }>
     onchange: (v: Map) => void
   } = $props()
 
@@ -129,12 +141,115 @@
     return `M0 0 L${p1[0]} ${p1[1]} A${r} ${r} 0 ${trav > 180 ? 1 : 0} 1 ${p2[0]} ${p2[1]} Z`
   }
   const optLabel = (o: OverCrating) => t(`web.aa.over.${o}`)
+
+  // Role of an element: written in the template, else what the datamine says of its DCS type; editable, so a
+  // wrong or missing datamine entry can be put right (maintainer, 2026-12-26).
+  type Role = 'launcher' | 'radar' | 'both' | 'other'
+  const ROLES: Role[] = ['launcher', 'radar', 'both', 'other']
+  function roleOf(e: Element): Role {
+    const known = e.launcher !== undefined || e.radar !== undefined
+    const l = known ? e.launcher === true : roles[e.unit]?.launcher === true
+    const r = known ? e.radar === true : roles[e.unit]?.radar === true
+    return l && r ? 'both' : l ? 'launcher' : r ? 'radar' : 'other'
+  }
+  function setRole(ei: number, role: Role) {
+    // A role the datamine would give back is written as false, so the choice holds.
+    const d = roles[work[cur].elements[ei].unit]
+    const l = role === 'launcher' || role === 'both'
+    const r = role === 'radar' || role === 'both'
+    setEl(ei, 'launcher', l ? true : d?.launcher ? false : undefined)
+    setEl(ei, 'radar', r ? true : d?.radar ? false : undefined)
+  }
+  const datamineRole = (e: Element) => {
+    const d = roles[e.unit]
+    if (!d) return t('web.aa.role.unknown')
+    return t(`web.aa.role.${d.launcher && d.radar ? 'both' : d.launcher ? 'launcher' : 'radar'}`)
+  }
+
+  // Duplicate, and the personal library.
+  let message = $state<string | null>(null)
+  async function added(r: { names: string[]; templates: Map }) {
+    for (const n of r.names) {
+      applied[n] = clone(r.templates[n])
+      work[n] = clone(r.templates[n])
+    }
+    cur = r.names[r.names.length - 1] ?? cur
+  }
+  async function duplicate() {
+    if (!onadd) return
+    try {
+      await added(await onadd({ [cur]: clone(work[cur]) }))
+      message = null
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  let library = $state<AaLibrary | null>(null)
+  let showLibrary = $state(false)
+  let picked = $state<Record<string, boolean>>({})
+  let newFolder = $state('')
+  async function openLibrary() {
+    try {
+      library = await getAaLibrary()
+      newFolder = library.folder
+      picked = {}
+      showLibrary = true
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  async function addToLibrary() {
+    try {
+      library = await addToAaLibrary(cur, clone(work[cur]))
+      message = t('web.aa.library.added', { name: cur })
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  async function star(name: string, on: boolean) {
+    library = await setAaLibraryDefault(name, on)
+  }
+  // The star of the list: a template of this mission goes into the library first if it is not there yet.
+  async function starFromList(name: string) {
+    try {
+      if (!library) library = await getAaLibrary()
+      if (!library.templates[name]) library = await addToAaLibrary(name, clone(work[name]))
+      library = await setAaLibraryDefault(name, !library.templates[name].defaultSet)
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  $effect(() => {
+    getAaLibrary()
+      .then((l) => (library = l))
+      .catch(() => {})
+  })
+  async function moveLibrary() {
+    library = await setAaLibraryFolder(newFolder, true)
+  }
+  async function importPicked() {
+    if (!onadd || !library) return
+    const incoming: Map = {}
+    for (const [n, on] of Object.entries(picked)) if (on) incoming[n] = clone(library.templates[n].template as Template)
+    if (!Object.keys(incoming).length) return
+    try {
+      await added(await onadd(incoming))
+      showLibrary = false
+      message = null
+    } catch (e) {
+      message = String(e)
+    }
+  }
 </script>
 
 <svelte:window onmousemove={moveDrag} onmouseup={() => (drag = null)} />
 
 <div class="aa">
   <div class="list">
+    <div class="legend">
+      <div><span class="tick">&#9745;</span> {t('web.aa.legend.active')}</div>
+      <div><span class="star on">&#9733;</span> {t('web.aa.legend.star')}</div>
+    </div>
     {#each names as name (name)}
       <div class="tpl" class:sel={name === cur}>
         <input
@@ -144,6 +259,12 @@
           checked={work[name].active !== false}
           onchange={(e) => setActive(name, e.currentTarget.checked)}
         />
+        <button
+          class="star"
+          class:on={library?.templates[name]?.defaultSet === true}
+          title={t('web.aa.library.star_tip')}
+          aria-label={t('web.aa.library.star', { name })}
+          onclick={() => starFromList(name)}>{library?.templates[name]?.defaultSet ? '\u2605' : '\u2606'}</button>
         <button class="name" onclick={() => { cur = name; selEl = 0 }}>{name}</button>
         {#if changed(name)}<span class="pending">{t('web.aa.not_applied')}</span>{/if}
       </div>
@@ -158,8 +279,12 @@
         <button onclick={resetToDefault} disabled={!defaults?.[cur]}>{t('web.aa.reset')}</button>
         <button onclick={() => (work[cur] = propose(work[cur]))}>{t('web.aa.propose')}</button>
         <button onclick={() => (work[cur] = placeOnRing(work[cur]))}>{t('web.aa.place_on_ring')}</button>
+        <button onclick={duplicate} disabled={!onadd}>{t('web.aa.duplicate')}</button>
+        <button onclick={addToLibrary}>{t('web.aa.library.add')}</button>
+        <button onclick={openLibrary}>{t('web.aa.library.open')}</button>
         <button onclick={() => (showHelp = !showHelp)}>{t('web.aa.help')}</button>
       </div>
+      {#if message}<div class="message">{message}</div>{/if}
 
       <svg bind:this={svgEl} viewBox={viewBox} role="img" aria-label={t('web.aa.view', { name: cur })}>
         <defs>
@@ -211,6 +336,7 @@
         {/each}
         <circle r="2" fill="#333" />
       </svg>
+      <div class="caption">{t('web.aa.caption')}</div>
     </div>
 
     <div class="side">
@@ -229,8 +355,12 @@
         <fieldset class="el" class:sel={ei === selEl}>
           <legend style={`color:${COLORS[ei % COLORS.length]}`}>{e.desc ?? e.unit}</legend>
           <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })} · {t('web.aa.units', { n: e.units.length })}</div>
-          <label><input type="checkbox" checked={e.launcher === true} onchange={(ev) => setEl(ei, 'launcher', ev.currentTarget.checked || undefined)} /> {t('web.aa.launcher')}</label>
-          <label><input type="checkbox" checked={e.radar === true} onchange={(ev) => setEl(ei, 'radar', ev.currentTarget.checked || undefined)} /> {t('web.aa.radar')}</label>
+          <label title={t('web.aa.role_tip', { datamine: datamineRole(e) })}>
+            {t('web.aa.role')}
+            <select aria-label={t('web.aa.role_of', { name: e.unit })} value={roleOf(e)} onchange={(ev) => setRole(ei, ev.currentTarget.value as Role)}>
+              {#each ROLES as r (r)}<option value={r}>{t(`web.aa.role.${r}`)}</option>{/each}
+            </select>
+          </label>
           <label>{t('web.aa.traverse')} <input type="number" value={e.traverse ?? 360} onchange={(ev) => setEl(ei, 'traverse', +ev.currentTarget.value)} /></label>
           <label>
             {t('web.aa.over_element')}
@@ -249,6 +379,32 @@
   {/if}
 </div>
 
+{#if showLibrary && library}
+  <div class="help" role="dialog" aria-label={t('web.aa.library.open')}>
+    <button class="close" onclick={() => (showLibrary = false)}>{t('web.aa.close')}</button>
+    <h4>{t('web.aa.library.open')}</h4>
+    <label class="folder">
+      {t('web.aa.library.folder')}
+      <input bind:value={newFolder} />
+      <button onclick={moveLibrary} disabled={newFolder === library.folder || !newFolder.trim()}>{t('web.aa.library.move')}</button>
+    </label>
+    <p class="hint">{t('web.aa.library.hint')}</p>
+    {#each Object.keys(library.templates).sort() as name (name)}
+      <div class="libitem">
+        <input type="checkbox" aria-label={t('web.aa.library.pick', { name })} bind:checked={picked[name]} />
+        <button
+          class="star"
+          class:on={library.templates[name].defaultSet}
+          title={t('web.aa.library.star_tip')}
+          aria-label={t('web.aa.library.star', { name })}
+          onclick={() => star(name, !library!.templates[name].defaultSet)}>{library.templates[name].defaultSet ? '\u2605' : '\u2606'}</button>
+        <span>{name}</span>
+      </div>
+    {/each}
+    <button onclick={importPicked} disabled={!onadd || !Object.values(picked).some(Boolean)}>{t('web.aa.library.import')}</button>
+  </div>
+{/if}
+
 {#if showHelp}
   <div class="help" role="dialog" aria-label={t('web.aa.help')}>
     <button class="close" onclick={() => (showHelp = false)}>{t('web.aa.close')}</button>
@@ -257,6 +413,7 @@
     <p>{t('web.aa.help.buttons')}</p>
     <p>{t('web.aa.help.extra')}</p>
     <p>{t('web.aa.help.list')}</p>
+    <p>{t('web.aa.help.library')}</p>
   </div>
 {/if}
 
@@ -280,4 +437,15 @@
     color: #222; border: 1px solid #999; border-radius: 6px; padding: 12px 16px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
     z-index: 20; font-size: 13px; }
   .help .close { float: right; }
+  .message { font-size: 12px; color: #c60; }
+  .legend { font-size: 11px; opacity: 0.85; margin-bottom: 6px; border-bottom: 1px solid #8884; padding-bottom: 4px; }
+  .legend .tick { font-size: 14px; }
+  .legend .star { font-size: 14px; }
+  .caption { font-size: 12px; opacity: 0.85; }
+  .libitem { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .star { background: none; border: none; cursor: pointer; font-size: 22px; line-height: 1; color: #999; padding: 0; }
+  .star.on { color: #e0a800; }
+  .folder { display: flex; gap: 6px; align-items: center; }
+  .folder input { flex: 1; }
+  .hint { font-size: 11px; color: #666; }
 </style>

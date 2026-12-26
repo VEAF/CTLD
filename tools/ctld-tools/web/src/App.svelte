@@ -3,6 +3,8 @@
   import {
     getCatalog,
     getDcsTypes,
+    addAaTemplates,
+    type AaRole,
     getDefaults,
     getEngineLoaders,
     getSchema,
@@ -97,6 +99,20 @@
   let dcsTypes = $state<string[]>([])
   // type → GROUND | AIRPLANE | HELICOPTER; resolves the `AIR` authoring choice on save.
   let spawnAsByType = $state<Record<string, string>>({})
+  let aaRoles = $state<Record<string, AaRole>>({})
+
+  // A duplicate or an import comes with its own crates: both lists change on the server at once.
+  async function addAa(templates: Record<string, AaTemplate>) {
+    const r = await addAaTemplates(templates)
+    if (snapshot)
+      snapshot = {
+        ...snapshot,
+        values: { ...snapshot.values, aaSystemTemplates: r.aaSystemTemplates, spawnableCrates: r.spawnableCrates },
+      }
+    dirty = true
+    await doValidate()
+    return { names: r.names, templates: r.aaSystemTemplates as Record<string, AaTemplate> }
+  }
   let gap = $state<VersionGap | null>(null)
   // What config completion added to the configuration just opened; the summary stays until dismissed.
   let completion = $state<CompletionAddition[]>([])
@@ -187,6 +203,7 @@
       const dcs = await getDcsTypes()
       dcsTypes = dcs.types
       spawnAsByType = dcs.spawnAs
+      aaRoles = dcs.aaRoles ?? {}
       defaults = (await getDefaults()).values
       // Not vital: the help panel hides the version and falls back to the `dev` docs. A tool that
       // refuses to start because it could not name itself would be worse than one that says less.
@@ -763,6 +780,8 @@
                   <AaTemplatesEditor
                     templates={snapshot.values.aaSystemTemplates as Record<string, AaTemplate>}
                     defaults={(defaults.aaSystemTemplates ?? {}) as Record<string, AaTemplate>}
+                    roles={aaRoles}
+                    onadd={addAa}
                     onchange={(v) => saveData('aaSystemTemplates', v)}
                   />
                 {:else if key === 'groundVehicleWeights'}

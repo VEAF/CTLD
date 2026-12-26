@@ -6,6 +6,7 @@ process = one MM = one session (ADR 0011: no DB, ephemeral).
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from ctld_tools import resources
@@ -115,6 +116,35 @@ class Session:
         self._completion = []
         self._path = path
         self._sounds = {}
+        self._apply_aa_default_set()
+
+    def _apply_aa_default_set(self) -> None:
+        """A new configuration gets the mission maker's default set of AA templates (FEAT-AA-SYSTEM-TEMPLATES 11).
+
+        Only when a library exists: without one, the shipped templates stay as they are. A shipped template outside
+        the set is made inactive (gone from the mission, its crates kept for a later change of mind); a template of
+        the set replaces the shipped one of the same name, or is added with its own crates.
+        """
+        from ctld_tools import aa_library
+
+        lib = aa_library.folder(aa_library.settings_path(), aa_library.default_folder())
+        if not lib.exists():
+            return
+        wanted = aa_library.default_set(lib)
+        if not wanted:
+            return
+        cat = self.catalog
+        templates = json.loads(json.dumps(cat.get("aaSystemTemplates") or {}))
+        new = {}
+        for name in templates:
+            if name in wanted:
+                templates[name] = wanted[name]
+            else:
+                templates[name]["active"] = False
+        cat.set("aaSystemTemplates", templates)
+        new = {n: t for n, t in wanted.items() if n not in templates}
+        if new:
+            aa_library.add_to_catalog(cat, new)
 
     # ── custom beacon sounds ───────────────────────────────────────
     def set_sound(self, setting: str, data: bytes) -> None:
