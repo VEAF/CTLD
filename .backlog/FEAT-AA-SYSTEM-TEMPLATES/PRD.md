@@ -147,8 +147,20 @@ This is a deliberate deviation from legacy behaviour (crate-driven orientation),
   with a draggable radius; "place on the ring"; drag to move, rotate per icon; "Propose a layout" (sector-limited
   elements face the axis, 360° elements spread on the ring, minimum spacing); open an existing template, save, "Reset
   to default", "Duplicate". The datamine traverse table ships with ctld-tools.
-- **Default templates**: the six systems redrawn for tactical use with "Propose a layout", adjusted by hand, validated
-  in game by the maintainer.
+- **Default templates** (maintainer, 2026-12-26, replaces the earlier "redrawn for tactical use"): the six default
+  templates reproduce exactly the CTLD 2 layout (50 m ring, one equal arc per element from the axis, each unit facing
+  outward), turned by the main defence axis. Tactical layouts come from "Propose a layout" or the mission maker's own
+  templates.
+- **Active templates**: each template has an "active" tick. An inactive template is gone from the mission: its crates
+  are not offered in Request Equipment, a crate of it already on the ground does not unpack (message to the pilot),
+  its AI delivery is refused (log line), and ctld-tools warns when an AI zone or a stock still names it.
+- **Personal template library** (ctld-tools): the mission maker's own library, outside any mission, holding the six
+  CTLD 2 templates and their own, each one markable "in my default set". A mission without a CTLD configuration gets
+  the mission maker's default set when ctld-tools installs CTLD into it (the six CTLD 2 templates without a
+  library). An existing mission is never changed by itself; "Import from my library" adds templates on request. An
+  imported template keeps its crate weights when they are free in the mission, else gets new ones in its series
+  (same rule and limit as "Duplicate"). The library folder is chosen by the user (a default in the user profile,
+  changeable to any folder, for example on another disk); it never goes into a mission or a repository.
 - **ADR**: "AA systems: templates as data, one site axis, one deployment for pilots and AI", including the shared
   polar convention with scenes and the deliberate deviation from legacy.
 - **Glossary** (`CONTEXT.md`): AA system template, main defence axis, over-crating, AA system template editor,
