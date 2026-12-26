@@ -24,6 +24,9 @@ The maintainer reviews it and the agreed design is recorded here; only then does
 - A "Help" button opens a short guide to the editor (view, units, buttons, extra crate set options, list ticks),
   in the tool language (EN / FR), linking to the full documentation page (ticket 09).
 - Extra crate sets: "Preview with crate sets" draws the extra units, transparent, computed as in the engine.
+- No Open or Save button (maintainer): a click on a name in the list opens the template; "Apply" puts the changes
+  into the mission configuration, "Discard changes" goes back to it; a changed template shows "(not applied)" in the
+  list. Only "Add to my library" and "Import from my library" read or write outside the mission.
 
 ## What to build
 
