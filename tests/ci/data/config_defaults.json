@@ -43,6 +43,7 @@
     "BUK AA System": {
       "active": true,
       "clearance": 50,
+      "depthStep": 30,
       "elements": [
         {
           "crateWeight": 1004.31,
@@ -96,13 +97,13 @@
         }
       ],
       "minSpacing": 10,
-      "outerRingRadius": 80,
       "overCrating": "reinforce",
       "side": 1
     },
     "HAWK AA System": {
       "active": true,
       "clearance": 50,
+      "depthStep": 30,
       "elements": [
         {
           "crateWeight": 1004.01,
@@ -197,13 +198,13 @@
         }
       ],
       "minSpacing": 10,
-      "outerRingRadius": 80,
       "overCrating": "reinforce",
       "side": 2
     },
     "KUB AA System": {
       "active": true,
       "clearance": 50,
+      "depthStep": 30,
       "elements": [
         {
           "crateWeight": 1004.21,
@@ -244,13 +245,13 @@
         }
       ],
       "minSpacing": 10,
-      "outerRingRadius": 80,
       "overCrating": "reinforce",
       "side": 1
     },
     "NASAMS AA System": {
       "active": true,
       "clearance": 50,
+      "depthStep": 30,
       "elements": [
         {
           "crateWeight": 1004.11,
@@ -304,13 +305,13 @@
         }
       ],
       "minSpacing": 10,
-      "outerRingRadius": 80,
       "overCrating": "reinforce",
       "side": 2
     },
     "Patriot AA System": {
       "active": true,
       "clearance": 50,
+      "depthStep": 30,
       "elements": [
         {
           "crateWeight": 1005.01,
@@ -407,13 +408,13 @@
         }
       ],
       "minSpacing": 10,
-      "outerRingRadius": 80,
       "overCrating": "reinforce",
       "side": 2
     },
     "S-300 AA System": {
       "active": true,
       "clearance": 50,
+      "depthStep": 30,
       "elements": [
         {
           "crateWeight": 1005.11,
@@ -501,7 +502,6 @@
         }
       ],
       "minSpacing": 10,
-      "outerRingRadius": 80,
       "overCrating": "reinforce",
       "side": 1
     }

@@ -26,7 +26,7 @@ mm_facing:
       active: true
       overCrating: reinforce
       minSpacing: 10
-      outerRingRadius: 80
+      depthStep: 30
       clearance: 50
       elements:
       - unit: Hawk ln
@@ -90,7 +90,7 @@ mm_facing:
       active: true
       overCrating: reinforce
       minSpacing: 10
-      outerRingRadius: 80
+      depthStep: 30
       clearance: 50
       elements:
       - unit: NASAMS_LN_C
@@ -129,7 +129,7 @@ mm_facing:
       active: true
       overCrating: reinforce
       minSpacing: 10
-      outerRingRadius: 80
+      depthStep: 30
       clearance: 50
       elements:
       - unit: SA-11 Buk LN 9A310M1
@@ -168,7 +168,7 @@ mm_facing:
       active: true
       overCrating: reinforce
       minSpacing: 10
-      outerRingRadius: 80
+      depthStep: 30
       clearance: 50
       elements:
       - unit: Kub 2P25 ln
@@ -199,7 +199,7 @@ mm_facing:
       active: true
       overCrating: reinforce
       minSpacing: 10
-      outerRingRadius: 80
+      depthStep: 30
       clearance: 50
       elements:
       - unit: Patriot ln
@@ -264,7 +264,7 @@ mm_facing:
       active: true
       overCrating: reinforce
       minSpacing: 10
-      outerRingRadius: 80
+      depthStep: 30
       clearance: 50
       elements:
       - unit: S-300PS 5P85C ln

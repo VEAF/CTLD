@@ -9,7 +9,7 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
     local function template(opts, parts)
         local t = {
             name = "Test AA System", side = 2, parts = parts,
-            overCrating = "reinforce", minSpacing = 10, outerRingRadius = 80, clearance = 50,
+            overCrating = "reinforce", minSpacing = 10, depthStep = 30, clearance = 50,
         }
         for k, v in pairs(opts or {}) do t[k] = v end
         return t
@@ -75,8 +75,8 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         for i, a in ipairs({ 0, 15, 30, 45, 60, 75 }) do assert.is_true(near(seen[i], a)) end
     end)
 
-    it("outer ring: the extra set on the outer ring, same angle and facing", function()
-        local t = template(nil, { { DCSTypename = "L", overCrating = "outerRing", units = ring(2, -10, 20, 50, false) } })
+    it("in depth: the extra set 30 m further out, same angle and facing", function()
+        local t = template(nil, { { DCSTypename = "L", overCrating = "depth", units = ring(2, -10, 20, 50, false) } })
         local out = M.layout(t, { L = 2 })
         assert.equals(4, #out)
         assert.equals(80, out[3].distance)
@@ -100,10 +100,17 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         assert.is_true(minSpacing(out) >= 30 - 1e-6)
     end)
 
+    it("in depth: a unit drawn off the ring gets its extra set behind it, never towards the centre", function()
+        local t = template(nil, { { DCSTypename = "L", overCrating = "depth",
+                                    units = { { angle = 45, distance = 120, heading = 45 } } } })
+        local out = M.layout(t, { L = 2 })
+        assert.equals(150, out[2].distance)
+    end)
+
     it("an element option overrides the template default", function()
         local t = template({ overCrating = "opposite" }, {
             { DCSTypename = "A", units = { { angle = 0, distance = 50, heading = 0 } } },
-            { DCSTypename = "B", overCrating = "outerRing", units = { { angle = 90, distance = 50, heading = 90 } } },
+            { DCSTypename = "B", overCrating = "depth", units = { { angle = 90, distance = 50, heading = 90 } } },
         })
         local out = M.layout(t, { A = 2, B = 2 })
         assert.is_true(near(out[2].angle, 180))
@@ -129,7 +136,7 @@ describe("CTLDCrateAssemblyManager over-crating (FEAT-AA-SYSTEM-TEMPLATES)", fun
         for _, t in ipairs(M.TEMPLATES) do
             assert.equals("reinforce", t.overCrating)
             assert.equals(10, t.minSpacing)
-            assert.equals(80, t.outerRingRadius)
+            assert.equals(30, t.depthStep)
             assert.equals(50, t.clearance)
         end
     end)

@@ -35,3 +35,6 @@ Status: done · AFK · Blocked by: 02 · Stories: 6-10, 33
 - Names (maintainer, 2026-12-26): "Reinforce the sector" (reinforce, the default), "Cover the opposite sector"
   (opposite: 2 sets back to back, more sets 360/N apart), "Add an outer ring" (outerRing, radius outerRingRadius).
   These values replace cover, densify and secondRing in the notes above.
+- "Add an outer ring" becomes "Stagger in depth" (depth, field depthStep, 30 m by default; maintainer, 2026-12-26):
+  each extra set stands depthStep metres further from the centre than its drawn unit, so a unit placed off the
+  ring (for example at a corner of a square) gets its extra set behind it, never towards the centre.
