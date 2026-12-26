@@ -8,7 +8,7 @@ Before building the editor, a small throwaway pilot (a static or lightly interac
 shows what the editor will display and how it is used: helicopter and axis arrow, icons and sectors, rings, buttons.
 The maintainer reviews it and the agreed design is recorded here; only then does the build below start.
 
-### Pilot review (in progress, 2026-12-26)
+### Pilot review (validated by the maintainer, 2026-12-26)
 
 - "Propose a layout" (agreed by the maintainer): each sector-limited radar defends one direction (1 radar: the main
   defence axis; 2: the axis and its back; N: 360/N apart), placed near the centre facing it; the launchers are
@@ -41,7 +41,7 @@ The maintainer reviews it and the agreed design is recorded here; only then does
 
 ## Acceptance criteria
 
-- [ ] Pilot reviewed by the maintainer, agreed design recorded in this ticket.
+- [x] Pilot reviewed by the maintainer, agreed design recorded in this ticket.
 
 - [ ] vitest first: place on ring, propose a layout, move/rotate, second ring radius, open and save round trip.
 - [ ] pytest for any backend change; ruff check and ruff format --check clean.
