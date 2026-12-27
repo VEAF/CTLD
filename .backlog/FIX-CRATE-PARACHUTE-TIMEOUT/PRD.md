@@ -1,6 +1,6 @@
 # FIX-CRATE-PARACHUTE-TIMEOUT - a DCS-parachuted crate is followed until it lands
 
-Status: in progress
+Status: merged (PR #398)
 
 ## Problem
 

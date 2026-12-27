@@ -1,6 +1,6 @@
 # 01 - A DCS-parachuted crate is followed until it lands
 
-Status: in progress (live check left) | AFK | Blocked by: -
+Status: done (live check left to the reporter) | AFK | Blocked by: -
 
 ## What to build
 
