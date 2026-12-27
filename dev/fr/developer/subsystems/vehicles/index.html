@@ -2593,10 +2593,10 @@ diagonale de la bounding box <code>sqrt(halfLen² + halfWid²) × 2 + 10</code> 
   ensuite l'unité (vivante pendant toute la chute) jusqu'à ce que <code>ctld.utils.hasLanded</code> la dise au sol
   (critère des caisses parachutées), puis reprend son JTAC. Une unité disparue est abandonnée comme tout
   véhicule perdu (<code>_dropLostVehicle</code> : JTAC désenregistré, <code>OnVehicleDead</code>).</li>
-<li><strong>Transport disparu</strong> (changement de slot, despawn : pas d'événement de mort) : un véhicule en carry natif
-  dont le transport enregistré n'existe plus subit le même <code>_dropLostVehicle</code> qu'un transport détruit, une fois.
-  Un transport dont la liste n'a pas été lue à ce tick ne libère rien. Un véhicule déjà <code>FALLING</code> n'est pas
-  affecté.</li>
+<li><strong>Appareil abandonné</strong> (crash, destruction, slot quitté : souvent sans événement de mort) : tout véhicule <code>LOADED</code>,
+  virtuel ou en carry natif, suit la règle de <code>CTLD_carrier.lua</code> : détruit (<code>_dropLostVehicle</code>), ou recréé là où était
+  l'appareil (<code>method = "abandoned"</code> sur <code>OnVehicleUnloaded</code>). Un transport dont la liste n'a pas été lue à ce tick ne
+  libère rien. Un véhicule déjà <code>FALLING</code> n'est pas concerné.</li>
 </ul>
 <p>Un véhicule libéré ne peut pas être rechargé par CTLD : il n'est rechargé qu'en réapparaissant dans la liste.</p>
 <h2 id="loadable-filtering-findloadablevehicles-_istypeloadable">Filtrage des chargeables — <code>findLoadableVehicles</code> / <code>_isTypeLoadable</code><a class="headerlink" href="#loadable-filtering-findloadablevehicles-_istypeloadable" title="Permanent link">&para;</a></h2>

@@ -2641,9 +2641,9 @@ est décalé de +1 s et se contente de re-sonder.</p>
 <td>Aucune — aucun groupe spawné, aucun JTAC jamais instancié</td>
 </tr>
 <tr>
-<td>Transport détruit alors que <code>FIELD_LOADED</code></td>
-<td>entrée retirée</td>
-<td>Tous les orphelins <code>_jtacUnits</code> → <code>deregisterJTAC()</code> dans <code>cleanupDeadTransports()</code></td>
+<td>Appareil abandonné (<code>cleanupDeadTransports()</code>, toutes les secondes)</td>
+<td>détruit, ou → <code>DEPLOYED</code></td>
+<td>Détruit : <code>deregisterJTAC()</code> pour chaque clé de <code>_jtacUnits</code>. Conservé : comme <code>disembark()</code></td>
 </tr>
 </tbody>
 </table>

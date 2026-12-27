@@ -2641,9 +2641,9 @@ is delayed +1 s and simply re-polls.</p>
 <td>None — no group spawned, no JTAC ever instantiated</td>
 </tr>
 <tr>
-<td>Transport destroyed while <code>FIELD_LOADED</code></td>
-<td>entry removed</td>
-<td>All <code>_jtacUnits</code> orphans → <code>deregisterJTAC()</code> in <code>cleanupDeadTransports()</code></td>
+<td>Abandoned aircraft (<code>cleanupDeadTransports()</code>, every second)</td>
+<td>destroyed, or → <code>DEPLOYED</code></td>
+<td>Destroyed: <code>deregisterJTAC()</code> per key in <code>_jtacUnits</code>. Kept: as <code>disembark()</code></td>
 </tr>
 </tbody>
 </table>

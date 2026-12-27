@@ -1187,6 +1187,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#abandoned-aircraft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cargo of an abandoned aircraft
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#crate-spawn-near" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2276,6 +2287,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#abandoned-aircraft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cargo of an abandoned aircraft
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#crate-spawn-near" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2720,10 +2742,43 @@ is packable.</p>
 </tr>
 </tbody>
 </table>
-<p>If the aircraft disappears with crates aboard (destroyed, crashed, or its pilot leaves the slot), each crate goes back to
-the ground where DCS left it, or leaves CTLD's tracking when DCS removed it, always with a line in the log. If DCS
-re-creates a crate's object, CTLD finds it again by its name. A crate that DCS takes off the on-board list without
-leaving an object of that name stays loaded for CTLD, and a warning line says so after 10 s.</p>
+<p>A crate that DCS takes off the on-board list without leaving an object of that name stays loaded for CTLD, and a
+warning line says so after 10 s.</p>
+<h2 id="abandoned-aircraft">Cargo of an abandoned aircraft<a class="headerlink" href="#abandoned-aircraft" title="Permanent link">&para;</a></h2>
+<p>An aircraft is abandoned when it no longer exists while it carries something: it crashed, it was destroyed, or its pilot
+left the slot. CTLD then deals at once with its crates (F10, DCS cargo system and slingload alike), vehicles and troops:</p>
+<table>
+<thead>
+<tr>
+<th>How the aircraft was abandoned</th>
+<th><code>keepCargoOnGroundAbandon: false</code> (default)</th>
+<th><code>true</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crash or destruction</td>
+<td>destroyed</td>
+<td>destroyed</td>
+</tr>
+<tr>
+<td>Slot left in flight</td>
+<td>destroyed</td>
+<td>destroyed</td>
+</tr>
+<tr>
+<td>Slot left on the ground</td>
+<td>destroyed</td>
+<td>put down beside the place where the aircraft was, ready to be loaded again</td>
+</tr>
+</tbody>
+</table>
+<p>Vehicles and troops put down this way stay where they are: they get no march order.
+The object DCS keeps (it moves what was loaded through its cargo system to the map origin) is removed, and the next pilot
+of the slot starts empty. Troops put down in an extraction zone count towards its objective, as after a normal
+disembark. A destroyed JTAC frees its laser code. A crew member leaving an aircraft that still flies changes nothing.
+The position is refreshed about every second: an aircraft landed and abandoned within the same second may still be
+remembered as in flight.</p>
 <p>An item that CTLD does not track (cargo created by the loadmaster tablet, editor crates of an unknown type) is
 ignored. If DCS cannot give the list for a type, CTLD warns once for that type and stops watching it; it never
 falls back to a geometric guess.</p>

@@ -4045,7 +4045,7 @@ them by their exact names.</p>
 <tr>
 <td><code>method</code></td>
 <td>string or nil</td>
-<td><code>"dcs_native"</code> if native, absent for slingload</td>
+<td><code>"dcs_native"</code>, <code>"menu_ctld"</code>, <code>"slingload_cut"</code> or <code>"abandoned"</code> (put down from an abandoned aircraft); absent for a slingload release</td>
 </tr>
 </tbody>
 </table>
@@ -4473,6 +4473,7 @@ in the engine has published it since.</p>
 <p><strong>Published by</strong>: <code>CTLDVehicleSpawner:loadVehicle()</code></p>
 <h4 id="onvehicleunloaded"><code>OnVehicleUnloaded</code><a class="headerlink" href="#onvehicleunloaded" title="Permanent link">&para;</a></h4>
 <p>A vehicle is unloaded from a transport. Same fields as <code>OnVehicleLoaded</code>.</p>
+<p>For the vehicles of an abandoned aircraft, <code>method</code> is <code>"abandoned"</code> and <code>transportUnitObject</code> and <code>player</code> are absent.</p>
 <p><strong>Published by</strong>: <code>CTLDVehicleSpawner:unloadVehicle()</code></p>
 <h4 id="onvehiclepacked"><code>OnVehiclePacked</code><a class="headerlink" href="#onvehiclepacked" title="Permanent link">&para;</a></h4>
 <p>A vehicle is packed into crates. Published only once the crates exist and the vehicle is gone: a pack
@@ -4802,7 +4803,7 @@ publishes nothing.</p>
 <tr>
 <td><code>method</code></td>
 <td>string</td>
-<td><code>"ground"</code> or <code>"fast_rope"</code></td>
+<td><code>"ground"</code>, <code>"fast_rope"</code>, or <code>"abandoned"</code> (put down from an abandoned aircraft; <code>player</code> is nil)</td>
 </tr>
 <tr>
 <td><code>destination</code></td>

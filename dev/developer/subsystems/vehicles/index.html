@@ -2585,9 +2585,10 @@ takeoff path. The radial offset comes from <code>_secureOffset</code>, the bound
   <code>_scheduleNativeLandingPoll</code> then follows the unit (alive all the way down) until <code>ctld.utils.hasLanded</code>
   says it is on the ground (the criterion the parachuted crates use), and resumes its JTAC. A unit that is gone
   is dropped like any lost vehicle (<code>_dropLostVehicle</code>: JTAC deregistered, <code>OnVehicleDead</code>).</li>
-<li><strong>Transport gone</strong> (slot change, despawn: no death event): a native-carry vehicle whose recorded transport no
-  longer exists gets the same <code>_dropLostVehicle</code> handling as a destroyed transport, once. A transport whose list
-  was not read this tick releases nothing. A vehicle already <code>FALLING</code> is not affected.</li>
+<li><strong>Abandoned aircraft</strong> (crash, destruction, slot left: often no death event): every <code>LOADED</code> vehicle, virtual or
+  native-carry, follows the rule of <code>CTLD_carrier.lua</code>: destroyed (<code>_dropLostVehicle</code>), or re-created where the aircraft
+  was (<code>method = "abandoned"</code> on <code>OnVehicleUnloaded</code>). A transport whose list was not read this tick releases nothing. A
+  vehicle already <code>FALLING</code> is not affected.</li>
 </ul>
 <p>A released vehicle cannot be reloaded by CTLD: it is loaded again only by reappearing on the list.</p>
 <h2 id="loadable-filtering-findloadablevehicles-_istypeloadable">Loadable filtering — <code>findLoadableVehicles</code> / <code>_isTypeLoadable</code><a class="headerlink" href="#loadable-filtering-findloadablevehicles-_istypeloadable" title="Permanent link">&para;</a></h2>
