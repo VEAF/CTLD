@@ -30,6 +30,16 @@ changed or cleared (proposed: one route delivering several sites keeps the same 
 delivery only. Estimated cost once the axis machinery exists: one function, a few busted tests (priority, clearing,
 unknown unit name in the log), a paragraph of mission-maker docs EN + FR, one more MT-14 step in live DCS.
 
+## AA system — take the terrain into account when laying out a site
+
+Context: found in the overall review of the lot `FEAT-AA-SYSTEM-TEMPLATES` (2026-12-27). A site is laid out from its
+template without looking at the ground, as in CTLD 2: a unit can land in trees, on a steep slope, on a building or in
+water (seen with a Patriot in the trees at Sukhumi).
+
+Ideas, not decided: move a unit that falls on an obstacle to the nearest clear spot within the template's
+`minSpacing`, or refuse the unpack and say why so the pilot moves. To find out first: what DCS lets a mission script
+read about trees, buildings and surface type at a point, and whether a moved unit keeps its coverage.
+
 ## AA system — re-orient a deployed site
 
 Context: taken out of the lot `FEAT-AA-SYSTEM-TEMPLATES` on 2026-12-26 (its tickets 01 and 05, stories 12-19 and 35).
