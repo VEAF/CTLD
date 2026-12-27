@@ -12,10 +12,12 @@
 ctld.carrier = ctld.carrier or {}
 
 local _dead = {}   -- unit name -> runtime id of the unit a death or crash event named
+local _taken = {}  -- abandoned aircraft -> { depth already occupied by its cargo put down, at what time }
 
 --- Forget the death events seen so far.
 function ctld.carrier.reset()
     _dead = {}
+    _taken = {}
 end
 
 --- S_EVENT_DEAD / S_EVENT_CRASH: that unit crashed, its cargo is lost whatever its last known state.
@@ -33,7 +35,7 @@ function ctld.carrier.isGone(unit, snapshot)
     if not (ok and exists) then return true end
     if snapshot and snapshot.name then
         local current = Unit.getByName(snapshot.name)
-        if current and current.id_ ~= snapshot.id then return true end
+        if not current or current.id_ ~= snapshot.id then return true end
     end
     return false
 end
@@ -44,7 +46,7 @@ function ctld.carrier.snapshot(unit)
     local ok, snap = pcall(function()
         local point = unit:getPoint()
         local typeName = unit:getTypeName()
-        local plan = CTLDCrateManager.getInstance():getCrateSpawnPlan(typeName)
+        local plan = CTLDCrateManager.getCrateSpawnPlan(CTLDCrateManager, typeName)
         local okBox, box = pcall(function() return unit:getDesc().box end)
         local axis, distance, rowLength
         if plan then
@@ -81,16 +83,29 @@ function ctld.carrier.keeps(snapshot)
 end
 
 --- Ground positions for `sizes` items put down where the aircraft was, in rows clear of its hull (the rows of a crate
--- request), so that none overlaps another or an aircraft taking the same slot.
+-- request). Crates, vehicles and troops of one aircraft are placed by separate calls: each goes further out than the
+-- previous one, so that none overlaps another or an aircraft taking the same slot.
 -- @param sizes table  largest horizontal extent of each item, metres
 -- @return table  one {x, y, z} per item
 function ctld.carrier.positions(snapshot, sizes)
     local gap = tonumber(ctld.gs("crateSpawnGap")) or 0.5
-    local rows = ctld.utils.getCrateRowPositions(snapshot.ref, snapshot.heading, snapshot.axis, snapshot.distance, sizes,
+    local now = timer.getTime()
+    local key = tostring(snapshot.name) .. "/" .. tostring(snapshot.id)
+    local taken = _taken[key]
+    local depth = (taken and now - taken.time < 10) and taken.depth or 0
+    local largest = 0
+    for _, size in ipairs(sizes) do largest = math.max(largest, size) end
+    -- The first row of a later call starts half its own size beyond what is already there.
+    local start = snapshot.distance + (depth > 0 and depth + largest / 2 or 0)
+    local rows = ctld.utils.getCrateRowPositions(snapshot.ref, snapshot.heading, snapshot.axis, start, sizes,
         gap, snapshot.rowLength)
+    local axis = snapshot.heading + math.rad(snapshot.axis)
+    local farthest = start
     local positions = {}
     for i, p in ipairs(rows) do
+        farthest = math.max(farthest, (p.x - snapshot.ref.x) * math.cos(axis) + (p.z - snapshot.ref.y) * math.sin(axis))
         positions[i] = { x = p.x, y = land.getHeight({ x = p.x, y = p.z }), z = p.z }
     end
+    _taken[key] = { depth = farthest - snapshot.distance + largest / 2 + gap, time = now }
     return positions
 end

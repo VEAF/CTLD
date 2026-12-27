@@ -478,6 +478,8 @@ function CTLDVehicleSpawner:loadVehicle(vehicle, transport, player, method)
 
     vehicle.loadMethod        = method
     vehicle.loadTransportName = transport:getName()
+    vehicle.loadTransport     = transport
+    vehicle.carrierSnapshot   = nil
     vehicle.loadTime          = timer.getTime()
     vehicle:setState(CTLDVehicle.STATE.LOADED)
 
@@ -554,36 +556,9 @@ function CTLDVehicleSpawner:unloadVehicle(vehicle, transport, player, method, re
         -- Virtual unload: respawn unit near transport immediately.
         local spawnHdg = ctld.utils.getHeadingInRadians(
                              "CTLDVehicleSpawner:unloadVehicle", transport, true)
-        local groupData = {
-            visible  = true,
-            hidden   = false,
-            category = Group.Category.GROUND,
-            country  = sd.countryId,
-            name     = sd.groupName,
-            -- Group-level position must match unit position for coalition.addGroup
-            x        = spawnPos.x,
-            y        = spawnPos.z,
-            task     = {},
-            units    = {
-                {
-                    type           = sd.vehicleType,
-                    name           = sd.unitName,
-                    x              = spawnPos.x,
-                    y              = spawnPos.z,
-                    heading        = spawnHdg,
-                    skill          = "Random",
-                    playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive(),
-                }
-            },
-        }
-        local result = ctld.utils.dynAdd("CTLDVehicleSpawner:unloadVehicle", groupData)
-        if not result then
-            ctld.utils.log("ERROR", "CTLDVehicleSpawner:unloadVehicle — dynAdd failed for id="
-                .. vehicle.id)
-            return
-        end
-        local respawnedGroup = Group.getByName(result.name)
-        unloadedUnit = respawnedGroup and respawnedGroup:getUnit(1) or nil
+        local respawned
+        respawned, unloadedUnit = self:_respawnVehicle(vehicle, spawnPos, spawnHdg)
+        if not respawned then return end
     end
 
     -- DCS released a native-carry vehicle on the ground but no live unit is left (DCS removed it while it
@@ -654,6 +629,104 @@ function CTLDVehicleSpawner:unloadVehicle(vehicle, transport, player, method, re
         vehicle.vehicleType, vehicle.id, method, transport:getName()))
 
     if inFlight then self:_scheduleNativeLandingPoll(vehicle) end
+end
+
+--- Create the DCS group of a vehicle held virtually, at `position`.
+-- @return boolean created, Unit|nil the new unit
+function CTLDVehicleSpawner:_respawnVehicle(vehicle, position, heading)
+    local sd = vehicle.spawnData
+    local result = ctld.utils.dynAdd("CTLDVehicleSpawner:_respawnVehicle", {
+        visible  = true,
+        hidden   = false,
+        category = Group.Category.GROUND,
+        country  = sd.countryId,
+        name     = sd.groupName,
+        -- Group-level position must match unit position for coalition.addGroup
+        x        = position.x,
+        y        = position.z,
+        task     = {},
+        units    = {
+            {
+                type           = sd.vehicleType,
+                name           = sd.unitName,
+                x              = position.x,
+                y              = position.z,
+                heading        = heading,
+                skill          = "Random",
+                playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive(),
+            }
+        },
+    })
+    if not result then
+        ctld.utils.log("ERROR", "CTLDVehicleSpawner:_respawnVehicle — dynAdd failed for id=" .. vehicle.id)
+        return false
+    end
+    local group = Group.getByName(result.name)
+    return true, group and group:getUnit(1) or nil
+end
+
+--- Every pass: remember where each loaded aircraft is, and deal with the vehicles of those that are gone (#390). The
+-- unit DCS may still hold, wherever it moved it, is destroyed first: a kept vehicle is then re-created.
+function CTLDVehicleSpawner:_checkAbandonedVehicles()
+    local ids = {}
+    for id, veh in pairs(self._vehicles) do
+        if veh:getState() == CTLDVehicle.STATE.LOADED then ids[#ids + 1] = id end
+    end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local veh = self._vehicles[id]
+        local carrier = veh.loadTransport or Unit.getByName(veh.loadTransportName)
+        if ctld.carrier.isGone(carrier, veh.carrierSnapshot) then
+            self:_abandonVehicle(id, veh)
+        else
+            veh.carrierSnapshot = ctld.carrier.snapshot(carrier) or veh.carrierSnapshot
+        end
+    end
+end
+
+function CTLDVehicleSpawner:_abandonVehicle(id, veh)
+    local snap, sd, transportName = veh.carrierSnapshot, veh.spawnData, veh.loadTransportName
+    if veh.unit then
+        local ok, unitName = pcall(veh.unit.getName, veh.unit)
+        if ok and unitName then self._unitToVehicle[unitName] = nil end
+        pcall(function() if veh.unit:isExist() then veh.unit:destroy() end end)
+    end
+    local keeps = sd and ctld.carrier.keeps(snap)
+    local position = keeps and ctld.carrier.positions(snap, { 8 })[1] or nil
+    veh.loadTransport, veh.carrierSnapshot = nil, nil
+
+    local respawned, unit = false, nil
+    if keeps then respawned, unit = self:_respawnVehicle(veh, position, snap.heading) end
+    if not respawned then
+        veh.unit = nil
+        local lostAt = snap and { x = snap.ref.x, y = 0, z = snap.ref.y } or { x = 0, y = 0, z = 0 }
+        self:_dropLostVehicle(id, veh, lostAt)
+        ctld.utils.log("INFO", string.format("CTLDVehicleSpawner: abandoned aircraft %s — vehicle %s (%s) destroyed",
+            tostring(transportName), id, veh.vehicleType))
+        return
+    end
+
+    veh.unit = unit
+    veh.loadTransportName, veh.loadMethod, veh.loadTime = nil, nil, nil
+    veh:setState(CTLDVehicle.STATE.WAITING)
+    if unit then self._unitToVehicle[unit:getName()] = id end
+    if sd.groupName then
+        CTLDTroopManager.getInstance():_orderDropped(sd.groupName, position, sd.coalitionId, nil)
+        CTLDJTACManager.getInstance():resumeJTAC(sd.groupName)
+    end
+    EventDispatcher.getInstance():publish("OnVehicleUnloaded", {
+        vehicleId         = id,
+        ctldVehicleObject = veh,
+        dcsUnitObject     = unit,
+        vehicleType       = veh.vehicleType,
+        method            = "abandoned",
+        spawnMethod       = "request_vehicle",
+        position          = position,
+        timestamp         = timer.getAbsTime(),
+    })
+    ctld.utils.log("INFO", string.format(
+        "CTLDVehicleSpawner: abandoned aircraft %s — vehicle %s (%s) left where it was", tostring(transportName), id,
+        veh.vehicleType))
 end
 
 --- Silently deregister the JTAC of a vehicle that is lost (frees laser code + claim, no
@@ -756,6 +829,8 @@ end
 -- releases. AI-flown aircraft are never scanned.
 function CTLDVehicleSpawner:_checkNativeLoading()
 
+    self:_checkAbandonedVehicles()
+
     -- Collect all active WAITING vehicles with live units, by unit name
     local waitingByUnit, anyWaiting = {}, false
     for _, veh in pairs(self._vehicles) do
@@ -832,19 +907,6 @@ function CTLDVehicleSpawner:_checkNativeLoading()
                 local transport = transports[veh.loadTransportName]
                 local method    = ctld.utils.inAir(transport) and "parachute" or "dcs_native"
                 self:unloadVehicle(veh, transport, nil, method)
-            end
-        else
-            local transport = Unit.getByName(veh.loadTransportName)
-            if not (transport and transport:isExist()) then
-                local position = { x = 0, y = 0, z = 0 }
-                if veh.unit then
-                    local okPos, pos = pcall(veh.unit.getPoint, veh.unit)
-                    if okPos and pos then position = pos end
-                end
-                self:_dropLostVehicle(id, veh, position)
-                ctld.utils.log("INFO", string.format(
-                    "CTLDVehicleSpawner: vehicle %s (%s) lost — transport %s no longer exists",
-                    id, veh.vehicleType, tostring(veh.loadTransportName)))
             end
         end
     end
