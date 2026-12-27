@@ -20,6 +20,7 @@ The CI does not run this (network); it is a manual maintenance tool.
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -36,6 +37,12 @@ _OUT = _REPO_ROOT / "tests" / "data" / "dcs_types.lua"
 # Machine-readable copy embedded in the ctld-tools package (used by `validate`
 # and bundled into the MM .exe). Generated from the same run to stay in sync.
 _JSON_OUT = _REPO_ROOT / "tools" / "ctld-tools" / "ctld_tools" / "data" / "dcs_types.json"
+# Air defence roles and traverse, for the AA system template editor (FEAT-AA-SYSTEM-TEMPLATES ticket 06).
+_ROLES_OUT = _REPO_ROOT / "tools" / "ctld-tools" / "ctld_tools" / "data" / "aa_roles.json"
+_NAMES_OUT = _REPO_ROOT / "tools" / "ctld-tools" / "ctld_tools" / "data" / "dcs_display_names.json"
+_DISPLAY_RE = re.compile(r'^\tDisplayName = "((?:[^"\\]|\\.)*)",?$', re.M)
+_ATTR_RE = re.compile(r"^\tattribute = \{(.*)\},?$", re.M)
+_ANGLES_RE = re.compile(r"angles = \{ \{ (-?[0-9.e-]+), (-?[0-9.e-]+)")
 
 
 def _run(args: list[str], cwd: Path) -> None:
@@ -85,6 +92,48 @@ def collect_types(units_dir: Path) -> dict[str, str]:
     return out
 
 
+def aa_role(text: str) -> dict | None:
+    """Launcher / radar role and traverse of one air defence unit file, or None for anything else.
+
+    A unit carrying the "SAM LL" attribute is a launcher, one carrying "SAM SR" or "SAM TR" a radar. The traverse is
+    the yaw span of the first weapon station or radar mount (`angles = { { max, min, ...`), in whole degrees; 360 when
+    the mount turns all round.
+    """
+    m = _ATTR_RE.search(text)
+    if not m:
+        return None
+    attrs = set(re.findall(r'"([^"]+)"', m.group(1)))
+    launcher = "SAM LL" in attrs
+    radar = bool({"SAM SR", "SAM TR"} & attrs)
+    if not (launcher or radar):
+        return None
+    traverse = 360
+    a = _ANGLES_RE.search(text)
+    if a:
+        span = round(math.degrees(float(a.group(1)) - float(a.group(2))))
+        traverse = 360 if span >= 359 else span
+    return {"launcher": launcher, "radar": radar, "traverse": traverse}
+
+
+def collect_display_names(units_dir: Path) -> dict[str, str]:
+    """Ground unit type id -> the name the Mission Editor shows (`DisplayName`), when it differs from the id."""
+    out: dict[str, str] = {}
+    for path in sorted((units_dir / "Cars").rglob("*.lua")):
+        m = _DISPLAY_RE.search(path.read_text(encoding="utf-8", errors="replace"))
+        if m and m.group(1) != path.stem:
+            out[path.stem] = m.group(1)
+    return out
+
+
+def collect_roles(units_dir: Path) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for path in sorted((units_dir / "Cars").rglob("*.lua")):
+        role = aa_role(path.read_text(encoding="utf-8", errors="replace"))
+        if role:
+            out[path.stem] = role
+    return out
+
+
 def render_lua(names: list[str], ref: str) -> str:
     lines = [
         "-- DCS type-name set (units + statics + heliports).",
@@ -107,6 +156,8 @@ def main() -> int:
         dest = Path(tmp)
         units_dir = clone_units(dest)
         types = collect_types(units_dir)
+        roles = collect_roles(units_dir)
+        display = collect_display_names(units_dir)
     names = sorted(types)
     if not names:
         print("ERROR: no type names collected", file=sys.stderr)
@@ -126,6 +177,10 @@ def main() -> int:
         f"Wrote {_JSON_OUT.relative_to(_REPO_ROOT)} "
         f"({len(names)} types, {len(set(types.values()))} categories)"
     )
+    _ROLES_OUT.write_text(json.dumps(roles, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8", newline="\n")
+    print(f"Wrote {_ROLES_OUT.relative_to(_REPO_ROOT)} ({len(roles)} air defence types)")
+    _NAMES_OUT.write_text(json.dumps(display, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8", newline="\n")
+    print(f"Wrote {_NAMES_OUT.relative_to(_REPO_ROOT)} ({len(display)} display names)")
     return 0
 
 

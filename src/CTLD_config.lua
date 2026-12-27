@@ -106,6 +106,18 @@ function CTLDConfig:load()
             end
         end
         table.sort(self._defaultedParams)
+
+        -- FEAT-AA-SYSTEM-TEMPLATES: a snapshot older than the AA templates sized the launchers of four
+        -- systems with aaLaunchers; its defaulted templates keep that launcher count.
+        if flat.aaSystemTemplates == nil and type(flat.aaLaunchers) == "number"
+                and CTLDCrateAssemblyManager and CTLDCrateAssemblyManager.resizeLaunchers then
+            CTLDCrateAssemblyManager.resizeLaunchers(self.settings.aaSystemTemplates, flat.aaLaunchers)
+        end
+    end
+
+    -- AA system templates come from the catalogue (FEAT-AA-SYSTEM-TEMPLATES).
+    if CTLDCrateAssemblyManager and CTLDCrateAssemblyManager.buildTemplates then
+        CTLDCrateAssemblyManager.TEMPLATES = CTLDCrateAssemblyManager.buildTemplates(self.settings.aaSystemTemplates)
     end
 
     return true, "CTLDConfig: loaded (" .. (usingUser and "user" or "default") .. " config)."

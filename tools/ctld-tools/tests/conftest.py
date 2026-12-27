@@ -19,6 +19,16 @@ REPO = Path(__file__).resolve().parents[3]
 MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"
 
 
+@pytest.fixture(autouse=True)
+def _private_aa_library(tmp_path_factory, monkeypatch):
+    """Keep every test away from the user's own AA template library and tool settings."""
+    from ctld_tools import aa_library
+
+    home = tmp_path_factory.mktemp("home")
+    monkeypatch.setattr(aa_library, "settings_path", lambda: home / "settings.json")
+    monkeypatch.setattr(aa_library, "default_folder", lambda: home / "AA templates")
+
+
 @pytest.fixture
 def pristine_miz(tmp_path: Path) -> Path:
     """A copy of the shared dev mission with any ctld-tools install already stripped.

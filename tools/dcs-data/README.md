@@ -7,6 +7,12 @@ type names (units + statics + heliports), extracted from
 `tools/ctld-tools/ctld_tools/data/dcs_types.json`, each type mapped to its datamine category; ctld-tools
 uses it to validate a configuration, to resolve `spawnAs: AIR`, and to offer only planes and helicopters
 when an aircraft type is added.
+It also writes `tools/ctld-tools/ctld_tools/data/aa_roles.json`: each air defence type with its role (a launcher
+carries the "SAM LL" attribute, a radar "SAM SR" or "SAM TR") and the yaw span of its first mount, which the AA
+system template editor uses to fill the role and traverse of an element.
+
+And `tools/ctld-tools/ctld_tools/data/dcs_display_names.json`: the Mission Editor display name of each type, shown
+next to the DCS type in the AA template editor.
 
 - **Not shipped**: `tests/data/dcs_types.lua` is used only by the offline config linter
   (`tests/ci/unit/config_types_lint_spec.lua`); it is never added to

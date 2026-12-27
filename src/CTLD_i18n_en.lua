@@ -15,7 +15,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["en"] = {}
-ctld.i18n["en"].translation_version = "1.46"
+ctld.i18n["en"].translation_version = "1.48"
 
 --- groups names
 ctld.i18n["en"]["Standard Group"] = "Standard Group"
@@ -770,3 +770,12 @@ ctld.i18n["en"]["No target, searching."] = "No target, searching."
 ctld.i18n["en"]["POSITION: %1"] = "POSITION: %1"
 ctld.i18n["en"]["Target: %1 (selected)."] = "Target: %1 (selected)."
 ctld.i18n["en"]["Target: %1."] = "Target: %1."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
+ctld.i18n["en"]["Main defence axis: %1° magnetic"] = "Main defence axis: %1° magnetic"
+ctld.i18n["en"]["Main defence axis: %1° (map north)"] = "Main defence axis: %1° (map north)"
+ctld.i18n["en"]["  AIZ[%1] WARN '%2': invalid aaAxis '%3' (expected 0-360) — the transport's heading is used"] = "  AIZ[%1] WARN '%2': invalid aaAxis '%3' (expected 0-360) — the transport's heading is used"
+ctld.i18n["en"]["S-300 Grumble TEL D"] = "S-300 Grumble TEL D"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
+ctld.i18n["en"]["%1 is not available in this mission."] = "%1 is not available in this mission."

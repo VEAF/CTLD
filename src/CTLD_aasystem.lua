@@ -22,7 +22,7 @@
 --   OnAASystemRearmed   — extra launchers added to an existing complete system
 --   OnAASystemRepaired  — damaged system respawned in place
 --
--- Config keys: aaLaunchers, AASystemLimitRED, AASystemLimitBLUE,
+-- Config keys: aaSystemTemplates, AASystemLimitRED, AASystemLimitBLUE,
 --              AASystemCrateStacking
 --
 -- Dependencies: class (lib/class.lua), ctld.utils, ctld.gs,
@@ -34,122 +34,128 @@
 ctld = ctld or {}
 
 -- ============================================================
--- AA system templates (static data — mission-maker can override
--- CTLDCrateAssemblyManager.TEMPLATES before init if needed).
--- Structure mirrors source ctld.AASystemTemplate.
+-- AA system templates (catalogue data, see below).
 -- ============================================================
 
 CTLDCrateAssemblyManager = class()
 CTLDCrateAssemblyManager._instance = nil
 
--- AA system assembly templates — the single source of the assembly RULES the runtime
--- uses (parts, count, launcher, name). Since FEAT-CONFIG-YAML-COMPLETE the deployable
--- crates live in CTLD_config.yaml (spawnableCrates "SAM mid range" / "SAM long range");
--- this table no longer generates them. It is static data (was previously materialised in
--- CTLDConfig:load). Consumed by getTemplateForUnit / countComplete / getTemplateByName /
--- spawnSystemAt. The crate-facing fields (desc/weight) are retained for readability and to
--- keep the weights ↔ parts mapping self-documenting; the runtime matches parts by DCSTypename.
+-- AA system templates (FEAT-AA-SYSTEM-TEMPLATES): built from the catalogue key `aaSystemTemplates` by
+-- CTLDConfig:load (buildTemplates below). The deployable crates live in the catalogue too (spawnableCrates);
+-- each element names the crate that builds it by its weight, so a crate identifies exactly one template.
 --
--- Field reference:
---   name           string   display name of the system (used in messages and event data)
---   count          number   number of unique part types required for a complete system
---   side           number   coalition owning this system (1=RED, 2=BLUE)
---   sectionName    string   spawnableCrates section the crates were baked into (reference)
---   allCratesLabel string   i18n key of the auto "All crates" mixedSet (reference)
---   parts          array:
---     DCSTypename  string   DCS type name of the ground unit spawned at assembly
---     desc         string   crate/menu i18n key (reference — the crate lives in the YAML)
---     weight       number   crate weight (reference — the crate lives in the YAML)
---     launcher     bool     true = this part triggers rearm detection
---     amount       number   units spawned per template (default 1; launchers use aaLaunchers)
---     NoCrate      bool     true = part always present at assembly, not a standalone crate
---     cratesRequired number crates of this type needed to unlock the part (default 1)
---   repair         table:   { desc = i18n key, weight = unique crate weight } (reference)
-CTLDCrateAssemblyManager.TEMPLATES = {
-    {
-        name           = "HAWK AA System",
-        count          = 5,
-        side           = 2,
-        sectionName    = "SAM mid range",
-        allCratesLabel = "HAWK - All crates",
-        parts = {
-            { DCSTypename = "Hawk ln",   desc = "HAWK Launcher",     launcher = true, weight = 1004.01 },
-            { DCSTypename = "Hawk sr",   desc = "HAWK Search Radar", amount = 2,      weight = 1004.02 },
-            { DCSTypename = "Hawk tr",   desc = "HAWK Track Radar",  amount = 2,      weight = 1004.03 },
-            { DCSTypename = "Hawk pcp",  desc = "HAWK PCP",          NoCrate = true,  weight = 1004.04 },
-            { DCSTypename = "Hawk cwar", desc = "HAWK CWAR",         amount = 2, NoCrate = true, weight = 1004.05 },
-        },
-        repair = { desc = "HAWK Repair", weight = 1004.06 },
-    },
-    {
-        name           = "NASAMS AA System",
-        count          = 3,
-        side           = 2,
-        sectionName    = "SAM mid range",
-        allCratesLabel = "NASAMS - All crates",
-        parts = {
-            { DCSTypename = "NASAMS_LN_C",          desc = "NASAMS Launcher 120C",     launcher = true, weight = 1004.11 },
-            { DCSTypename = "NASAMS_Radar_MPQ64F1", desc = "NASAMS Search/Track Radar",                 weight = 1004.12 },
-            { DCSTypename = "NASAMS_Command_Post",  desc = "NASAMS Command Post",                       weight = 1004.13 },
-        },
-        repair = { desc = "NASAMS Repair", weight = 1004.14 },
-    },
-    {
-        name           = "BUK AA System",
-        count          = 3,
-        side           = 1,
-        sectionName    = "SAM mid range",
-        allCratesLabel = "BUK - All crates",
-        parts = {
-            { DCSTypename = "SA-11 Buk LN 9A310M1", desc = "BUK Launcher",     launcher = true, weight = 1004.31 },
-            { DCSTypename = "SA-11 Buk SR 9S18M1",  desc = "BUK Search Radar",                  weight = 1004.32 },
-            { DCSTypename = "SA-11 Buk CC 9S470M1", desc = "BUK CC Radar",                      weight = 1004.33 },
-        },
-        repair = { desc = "BUK Repair", weight = 1004.34 },
-    },
-    {
-        name           = "KUB AA System",
-        count          = 2,
-        side           = 1,
-        sectionName    = "SAM mid range",
-        allCratesLabel = "KUB - All crates",
-        parts = {
-            { DCSTypename = "Kub 2P25 ln",  desc = "KUB Launcher", launcher = true, weight = 1004.21 },
-            { DCSTypename = "Kub 1S91 str", desc = "KUB Radar",                     weight = 1004.22 },
-        },
-        repair = { desc = "KUB Repair", weight = 1004.23 },
-    },
-    {
-        name           = "Patriot AA System",
-        count          = 4,
-        side           = 2,
-        sectionName    = "SAM long range",
-        allCratesLabel = "Patriot - All crates",
-        parts = {
-            { DCSTypename = "Patriot ln",  desc = "Patriot Launcher",        launcher = true, amount = 8, weight = 1005.01 },
-            { DCSTypename = "Patriot str", desc = "Patriot Radar",           amount = 2,                  weight = 1005.02 },
-            { DCSTypename = "Patriot ECS", desc = "Patriot ECS",                                          weight = 1005.03 },
-            { DCSTypename = "Patriot AMG", desc = "Patriot AMG (optional)",  NoCrate = true,              weight = 1005.06 },
-        },
-        repair = { desc = "Patriot Repair", weight = 1005.07 },
-    },
-    {
-        name           = "S-300 AA System",
-        count          = 6,
-        side           = 1,
-        sectionName    = "SAM long range",
-        allCratesLabel = "S-300 - All crates",
-        parts = {
-            { DCSTypename = "S-300PS 5P85C ln",  desc = "S-300 Grumble TEL C",         launcher = true, amount = 1, weight = 1005.11 },
-            { DCSTypename = "S-300PS 5P85D ln",  desc = "S-300 Grumble TEL D",         NoCrate = true,  amount = 2 },   -- no standalone crate
-            { DCSTypename = "S-300PS 40B6M tr",  desc = "S-300 Grumble Flap Lid-A TR",                             weight = 1005.12 },
-            { DCSTypename = "S-300PS 40B6MD sr", desc = "S-300 Grumble Clam Shell SR",                             weight = 1005.13 },
-            { DCSTypename = "S-300PS 64H6E sr",  desc = "S-300 Grumble Big Bird SR",                               weight = 1005.14 },
-            { DCSTypename = "S-300PS 54K6 cp",   desc = "S-300 Grumble C2",                                        weight = 1005.15 },
-        },
-        repair = { desc = "S-300 Repair", weight = 1005.16 },
-    },
+-- Catalogue entry (keyed by the template name):
+--   side      number   coalition owning this system (1=RED, 2=BLUE)
+--   elements  array:
+--     unit         string  DCS type name of the ground unit spawned
+--     desc         string  i18n key of the element (missing-part messages)
+--     crateWeight  number  weight of the crate that builds this element (absent when noCrate)
+--     noCrate      bool    true = always present at assembly, no crate needed
+--     launcher     bool    true = this element triggers rearm detection
+--     traverse     number  traverse of the unit in degrees (360 = turns all round)
+--     units        array   { angle, distance, heading }: degrees and metres relative to the main defence axis
+--                          and the site centre (the polar convention of scene steps)
+-- Built entry: { name, side, count (= #parts), parts = { DCSTypename, desc, crateWeight, NoCrate, launcher,
+--   traverse, units } }, sorted by name.
+CTLDCrateAssemblyManager.TEMPLATES = {}
+
+--- Build the runtime templates from the catalogue map `aaSystemTemplates`.
+-- @param map table|nil  template name -> catalogue entry
+-- @return array  built templates, sorted by name
+function CTLDCrateAssemblyManager.buildTemplates(map)
+    local out = {}
+    for name, entry in pairs(map or {}) do
+        if type(entry) == "table" then
+            local parts = {}
+            for _, el in ipairs(entry.elements or {}) do
+                parts[#parts + 1] = {
+                    DCSTypename = el.unit,
+                    desc        = el.desc or el.unit,
+                    crateWeight = el.crateWeight,
+                    NoCrate     = el.noCrate and true or nil,
+                    launcher    = el.launcher and true or nil,
+                    traverse    = el.traverse or 360,
+                    units       = el.units or {},
+                    overCrating = el.overCrating,
+                }
+            end
+            out[#out + 1] = {
+                name = name, side = entry.side, count = #parts, parts = parts,
+                overCrating      = entry.overCrating or "reinforce",
+                minSpacing       = entry.minSpacing or 10,
+                depthStep        = entry.depthStep or 30,
+                clearance        = entry.clearance or 50,
+                active           = entry.active ~= false,
+            }
+        end
+    end
+    table.sort(out, function(x, y) return x.name < y.name end)
+    -- FEAT-AA-SYSTEM-TEMPLATES ticket 04: two templates naming the same crate weight build the wrong system.
+    local seen = {}
+    for _, t in ipairs(out) do
+        for _, p in ipairs(t.parts) do
+            local w = p.crateWeight
+            if w then
+                if seen[w] and seen[w] ~= t.name and ctld.utils and ctld.utils.log then
+                    ctld.utils.log("WARN", "CTLDCrateAssemblyManager: crate weight %s is used by templates '%s' and '%s'",
+                        tostring(w), seen[w], t.name)
+                end
+                seen[w] = seen[w] or t.name
+            end
+        end
+    end
+    return out
+end
+
+--- The crate weights of the inactive templates that no active template uses (FEAT-AA-SYSTEM-TEMPLATES ticket 12):
+-- those crates are not offered in Request Equipment.
+-- @return table  weight -> true
+function CTLDCrateAssemblyManager.inactiveWeights()
+    local hidden, used = {}, {}
+    for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
+        for _, p in ipairs(t.parts) do
+            if p.crateWeight then
+                if t.active == false then hidden[p.crateWeight] = true else used[p.crateWeight] = true end
+            end
+        end
+    end
+    for w in pairs(used) do hidden[w] = nil end
+    return hidden
+end
+
+-- The systems whose launcher count the removed aaLaunchers setting used to size (catalogue < 2.9.0).
+local _AA_LAUNCHERS_SIZED = {
+    ["HAWK AA System"] = true, ["NASAMS AA System"] = true,
+    ["BUK AA System"]  = true, ["KUB AA System"]    = true,
 }
+
+--- Give the launcher element of the systems aaLaunchers used to size `n` units, in place: spread over the
+-- arc of the drawn launchers with the CTLD 2 spacing, at their distance, facing outward when they did, else with their heading.
+-- @param map table|nil  aaSystemTemplates (template name -> catalogue entry)
+-- @param n   number     launcher count (the snapshot's aaLaunchers)
+function CTLDCrateAssemblyManager.resizeLaunchers(map, n)
+    n = math.floor(n)
+    if type(map) ~= "table" or n < 1 then return end
+    for name, entry in pairs(map) do
+        if _AA_LAUNCHERS_SIZED[name] and type(entry) == "table" then
+            for _, el in ipairs(entry.elements or {}) do
+                local drawn = el.launcher and el.units or nil
+                if drawn and #drawn > 1 and #drawn ~= n then
+                    -- CTLD 2 spacing: the element's arc split in n equal steps from its first unit.
+                    local m, first, last = #drawn, drawn[1], drawn[#drawn]
+                    local arc = ((last.angle - first.angle) % 360) * m / (m - 1)
+                    local outward = (first.heading or 0) == (first.angle or 0)
+                    local units = {}
+                    for i = 1, n do
+                        local a = first.angle + arc * (i - 1) / n
+                        units[i] = { angle = a, distance = first.distance, heading = outward and a or first.heading }
+                    end
+                    el.units = units
+                end
+            end
+        end
+    end
+end
 
 -- ============================================================
 -- Singleton
@@ -174,27 +180,97 @@ end
 -- Module-local helpers
 -- ============================================================
 
-local _SPAWN_RADIUS  = 50   -- metres, circle radius for unit placement around reference
--- _REARM_DIST / _ASSEMBLY_DIST are now MM-configurable: ctld.gs("aaRearmDistance") /
+-- _REARM_DIST / _ASSEMBLY_DIST are MM-configurable: ctld.gs("aaRearmDistance") /
 -- ctld.gs("aaAssemblyDistance") (externalised to CTLD_config.yaml).
+
+--- The site centre: `dist` metres (default 100) ahead of a position along a heading.
+local function _centreAhead(pt, hdg, dist)
+    dist = dist or 100
+    local fx  = pt.x + math.cos(hdg) * dist
+    local fz  = pt.z + math.sin(hdg) * dist
+    return { x = fx, y = land.getHeight({ x = fx, y = fz }), z = fz }
+end
+
+--- The main defence axis of a site deployed by a transport: its heading, radians.
+local function _axisOf(transport)
+    return ctld.utils.getHeadingInRadians("CTLDCrateAssemblyManager._axisOf", transport, true)
+end
+
+--- The message line announcing a site's main defence axis, in whole magnetic degrees (the pilot's compass), or
+-- from map north when DCS gives no declination (maintainer, 2026-12-27).
+-- @param axis  number  map-frame heading, radians
+-- @param point vec3    where the site stands
+local function _axisLine(axis, point)
+    local decl = ctld.utils.getMagneticDeclination(point)
+    if decl then
+        local mag = axis + ctld.utils.getNorthCorrectionInRadians("CTLDCrateAssemblyManager._axisLine", point) - decl
+        return ctld.tr("Main defence axis: %1° magnetic", math.floor(math.deg(mag) + 0.5) % 360)
+    end
+    return ctld.tr("Main defence axis: %1° (map north)", math.floor(math.deg(axis) + 0.5) % 360)
+end
+
+--- The main defence axis of a system an AI transport delivers, map frame, radians: the drop-off zone's axis
+-- (`aaAxis`, magnetic degrees) when it has one, else the transport's heading at landing (maintainer, 2026-12-27).
+-- Without a declination the zone's axis is taken from map north, and a log line says so.
+-- @param zone      table|nil  the AI drop-off zone (aiAaAxis)
+-- @param transport Unit
+-- @param point     vec3       where the transport landed
+-- @return number
+function CTLDCrateAssemblyManager.deliveryAxis(zone, transport, point)
+    if zone and zone.aiAaAxis then
+        local rad = math.rad(zone.aiAaAxis)
+        local decl = ctld.utils.getMagneticDeclination(point)
+        if not decl then
+            ctld.utils.log("WARN", "CTLDCrateAssemblyManager: no magnetic declination, the axis %s of zone '%s' is taken from map north",
+                tostring(zone.aiAaAxis), tostring(zone.dcsName or zone.zoneName))
+            return rad % (2 * math.pi)
+        end
+        local grid = rad + decl - ctld.utils.getNorthCorrectionInRadians("CTLDCrateAssemblyManager.deliveryAxis", point)
+        return grid % (2 * math.pi)
+    end
+    return _axisOf(transport)
+end
 
 --- Compute the reference spawn origin: 100 m at 12 o'clock from the transport.
 -- Mirrors _computeCentroid in CTLD_fob.lua.
 local function _computeOrigin(transport)
-    local pt  = transport:getPoint()
-    local hdg = ctld.utils.getHeadingInRadians(
-                    "CTLDCrateAssemblyManager._computeOrigin", transport, true)
-    local fx  = pt.x + math.cos(hdg) * 100
-    local fz  = pt.z + math.sin(hdg) * 100
-    return { x = fx, y = land.getHeight({ x = fx, y = fz }), z = fz }
+    return _centreAhead(transport:getPoint(), _axisOf(transport))
 end
 
---- Return the launcher part name for a template, or nil.
-local function _getLauncherUnit(template)
+--- True when a crate descriptor builds a template part: by the part's crate weight when it has one,
+-- by its DCS type otherwise (a crate-less part, a descriptor without weight, or a weight no template claims).
+local function _weightClaimed(weight)
+    for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
+        for _, p in ipairs(t.parts) do
+            if p.crateWeight == weight then return true end
+        end
+    end
+    return false
+end
+
+local function _crateBuildsPart(descriptor, part)
+    if part.crateWeight and descriptor.weight then
+        if descriptor.weight == part.crateWeight then return true end
+        -- A crate of the mission maker's own, whose weight no template claims, builds by its unit type (legacy).
+        if _weightClaimed(descriptor.weight) then return false end
+    end
+    return descriptor.unit ~= nil and descriptor.unit == part.DCSTypename
+end
+
+--- The DCS type of the template part a crate builds, or nil.
+local function _partOfCrate(descriptor, template)
     for _, part in ipairs(template.parts) do
-        if part.launcher then return part.DCSTypename end
+        if _crateBuildsPart(descriptor, part) then return part.DCSTypename end
     end
     return nil
+end
+
+--- True when a crate builds the launcher part of a template.
+local function _crateIsLauncher(descriptor, template)
+    for _, part in ipairs(template.parts) do
+        if part.launcher and _crateBuildsPart(descriptor, part) then return true end
+    end
+    return false
 end
 
 -- ============================================================
@@ -204,13 +280,15 @@ end
 --- Find the AA template that owns a given unit type or repair marker.
 -- @param unitName  string|nil  DCS type name (from crate descriptor.unit), or nil
 -- @param repairFor string|nil  template name (from crate descriptor._repairFor), or nil
+-- @param weight    number|nil  crate weight (from crate descriptor.weight): a crate identifies one template
 -- @return table|nil, boolean   template entry (or nil), isRepair flag
-function CTLDCrateAssemblyManager:getTemplateForUnit(unitName, repairFor)
+function CTLDCrateAssemblyManager:getTemplateForUnit(unitName, repairFor, weight)
+    local descriptor = { unit = unitName, weight = weight }
     for _, tmpl in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
         if repairFor and tmpl.name == repairFor then return tmpl, true end
-        if unitName then
+        if unitName or weight then
             for _, part in ipairs(tmpl.parts) do
-                if part.DCSTypename == unitName then return tmpl, false end
+                if _crateBuildsPart(descriptor, part) then return tmpl, false end
             end
         end
     end
@@ -269,15 +347,21 @@ end
 --- Spawn an AA system directly at a given world point, bypassing crate assembly.
 -- Called by onAILand dropoff when vEntry.isAASystem=true (Feature U).
 -- @param templateName string   display name of the template (e.g. "HAWK AA System")
--- @param point        vec3     world spawn origin (centre of the circle)
+-- @param point        vec3     position of the transport (the site centre is 100 m ahead of it)
 -- @param coa          number   coalition.side.*
 -- @param countryId    number   DCS country ID (from Unit:getCountry())
 -- @return boolean     true if spawned successfully
-function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countryId)
+function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countryId, axis)
     local template = self:getTemplateByName(templateName)
     if not template then
         ctld.utils.log("WARN",
             "CTLDCrateAssemblyManager:spawnSystemAt — template '%s' not found", templateName)
+        return false
+    end
+
+    if template.active == false then
+        ctld.utils.log("WARN",
+            "CTLDCrateAssemblyManager:spawnSystemAt: template '%s' is inactive, AI delivery refused", templateName)
         return false
     end
 
@@ -296,41 +380,10 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
         return false
     end
 
-    -- Build spawn positions (same circle pattern as _buildSpawnArrays)
-    local aaLaunchers = ctld.gs("aaLaunchers")
-    local arcRad      = math.pi * 2
-    local partCount   = #template.parts
-    local positions, types, headings = {}, {}, {}
-
-    for idx, part in ipairs(template.parts) do
-        local partAmount = 1
-        if part.amount then
-            partAmount = part.amount
-        elseif part.launcher then
-            partAmount = aaLaunchers
-        end
-        local arcBase = (arcRad / partCount) * (idx - 1)
-        if partAmount == 1 then
-            local angle = arcBase
-            local px    = point.x + math.cos(angle) * _SPAWN_RADIUS
-            local pz    = point.z + math.sin(angle) * _SPAWN_RADIUS
-            local py    = land.getHeight({ x = px, y = pz })
-            table.insert(positions, { x = px, y = py, z = pz })
-            table.insert(types,     part.DCSTypename)
-            table.insert(headings,  angle)
-        else
-            local step = arcRad / partAmount
-            for i = 1, partAmount do
-                local angle = ((step * (i - 1)) + arcBase) % arcRad
-                local px    = point.x + math.cos(angle) * _SPAWN_RADIUS
-                local pz    = point.z + math.sin(angle) * _SPAWN_RADIUS
-                local py    = land.getHeight({ x = px, y = pz })
-                table.insert(positions, { x = px, y = py, z = pz })
-                table.insert(types,     part.DCSTypename)
-                table.insert(headings,  angle)
-            end
-        end
-    end
+    -- Same site as a pilot's unpack: centre ahead of the transport, oriented by its heading.
+    axis = axis or 0
+    local centre = _centreAhead(point, axis, CTLDCrateAssemblyManager.centreDistance(template))
+    local positions, types, headings = self:computeSite(template, centre, axis)
 
     local spawnedGroup = self:_spawnGroup(positions, types, headings, countryId)
     if not spawnedGroup then
@@ -349,14 +402,14 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
         groupName  = spawnedGroup:getName(),
         heli       = nil,
         coalition  = coa,
-        position   = point,
+        position   = centre,
         timestamp  = timer.getAbsTime(),
     })
 
     trigger.action.outTextForCoalition(
         coa,
         ctld.tr("AI deployed a full %1.\n\nAA Active System limit: %2\nActive: %3",
-            template.name, allowed, active + 1),
+            template.name, allowed, active + 1) .. "\n" .. _axisLine(axis, centre),
         10)
 
     ctld.utils.log("INFO",
@@ -382,8 +435,13 @@ function CTLDCrateAssemblyManager:tryUnpackOrRepair(heli, crate, allCrates, radi
 
     local unitName  = crate.descriptor.unit
     local repairFor = crate.descriptor._repairFor
-    local template, isRepair = self:getTemplateForUnit(unitName, repairFor)
+    local template, isRepair = self:getTemplateForUnit(unitName, repairFor, crate.descriptor.weight)
     if not template then return false end
+    if template.active == false then
+        trigger.action.outTextForGroup(ctld.utils.getGroupId(heli),
+            ctld.tr("%1 is not available in this mission.", template.name), 10)
+        return true
+    end
 
     if isRepair then
         self:_repair(heli, crate, template)
@@ -407,7 +465,7 @@ end
 -- @param radius    number      part search radius in metres
 function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, radius)
     -- Rearm path: launcher crate + existing complete system nearby
-    if crate.descriptor.unit == _getLauncherUnit(template) then
+    if _crateIsLauncher(crate.descriptor, template) then
         if self:_rearm(heli, crate, allCrates, template) then return end
     end
 
@@ -415,13 +473,12 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
     local origin = _computeOrigin(heli)
 
     -- ---- Collect all on-ground crates that are parts of this template ----
-    -- systemParts[partName] = { desc, launcher, amount, NoCrate, found, required, crates[] }
+    -- systemParts[partName] = { desc, launcher, NoCrate, found, required, crates[] }
     local systemParts = {}
     for _, part in ipairs(template.parts) do
         systemParts[part.DCSTypename] = {
             desc     = part.desc,
             launcher = part.launcher,
-            amount   = part.amount,
             NoCrate  = part.NoCrate,
             found    = part.NoCrate and 1 or 0,
             required = 1,
@@ -431,8 +488,8 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
 
     for _, c in pairs(allCrates) do
         if c:isOnGround() and c.descriptor then
-            local pName = c.descriptor.unit
-            if systemParts[pName] then
+            local pName = _partOfCrate(c.descriptor, template)
+            if pName and systemParts[pName] then
                 local dist = ctld.utils.getDistance(
                     "CTLDCrateAssemblyManager:_assemble",
                     origin, c.position)
@@ -481,8 +538,17 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
         return
     end
 
-    -- ---- Compute spawn positions relative to origin ----
-    local positions, types, headings = self:_buildSpawnArrays(template, systemParts, origin, heli)
+    -- ---- Compute the site: complete crate sets per part, centre kept clear of the aircraft ----
+    local stacking = ctld.gs("AASystemCrateStacking")
+    local sets = {}
+    for _, part in ipairs(template.parts) do
+        local sp = systemParts[part.DCSTypename]
+        sets[part.DCSTypename] = (stacking and not sp.NoCrate)
+            and math.max(1, math.floor(sp.found / sp.required)) or 1
+    end
+    local axis = _axisOf(heli)
+    local centre = _centreAhead(heli:getPoint(), axis, CTLDCrateAssemblyManager.centreDistance(template, sets))
+    local positions, types, headings = self:computeSite(template, centre, axis, sets)
 
     -- ---- Spawn group first: the crates are consumed only once it exists (ADR 0028) ----
     local spawnedGroup = self:_spawnGroup(positions, types, headings, heli:getCountry())
@@ -496,7 +562,6 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
     -- ---- Destroy consumed crates (the group exists) ----
     -- Use CTLDCrateManager:destroyCrate() so that OnCrateCleared is published for
     -- each consumed crate and the F10 unpack menu refreshes for nearby pilots.
-    local stacking = ctld.gs("AASystemCrateStacking")
     local cm = CTLDCrateManager.getInstance()
     local crateNames = {}   -- every crate the assembly consumed, for OnAASystemDeployed (issue #328)
     for _, part in ipairs(template.parts) do
@@ -515,10 +580,9 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
                 cm:destroyCrate(c.crateName)
             end
         else
-            local amountFactor = stacking
-                and (sp.found - sp.found % sp.required)
-                or 1
-            local toDelete  = amountFactor * sp.required
+            -- Only the crates of the sets built: a crate left over from an incomplete set stays on the ground
+            -- (CTLD 2 multiplied the crates found by the crates per set and destroyed them all).
+            local toDelete  = sets[part.DCSTypename] * sp.required
             local deleted   = 0
             for _, c in ipairs(sp.crates) do
                 if deleted >= toDelete then break end
@@ -540,14 +604,14 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
         crateNames  = crateNames,
         heli        = heli,
         coalition   = coalitionId,
-        position    = origin,
+        position    = centre,
         timestamp   = timer.getAbsTime(),
     })
 
     trigger.action.outTextForCoalition(
         coalitionId,
         ctld.tr("%1 successfully deployed a full %2 in the field.\n\nAA Active System limit: %3\nActive: %4",
-            ctld.utils.getPlayerNameOrType(heli), template.name, allowed, active + 1),
+            ctld.utils.getPlayerNameOrType(heli), template.name, allowed, active + 1) .. "\n" .. _axisLine(axis, centre),
         10)
 
     ctld.utils.log("INFO", string.format(
@@ -761,76 +825,114 @@ function CTLDCrateAssemblyManager:_getDetails(group, template)
     return details
 end
 
---- Build parallel position/type/heading arrays for dynAdd from systemParts.
--- All positions are relative to origin (100 m / 12 o'clock of transport).
--- Parts are arranged in a circle of radius _SPAWN_RADIUS around origin;
--- multiple units of the same part are evenly distributed around the circle.
--- NoCrate parts use random offsets within spawnRadius from origin.
--- @param template    table
--- @param systemParts table  name → { found, required, NoCrate, amount, ... }
--- @param origin      vec3   reference spawn point (from _computeOrigin)
--- @param heli        Unit   used to get heading for NoCrate offset direction
--- @return positions[], types[], headings[]
-function CTLDCrateAssemblyManager:_buildSpawnArrays(template, systemParts, origin, heli)
-    local positions = {}
-    local types     = {}
-    local headings  = {}
-
-    local aaLaunchers  = ctld.gs("aaLaunchers")
-    local stacking     = ctld.gs("AASystemCrateStacking")
-    local arcRad       = math.pi * 2
-    -- Distribute each template part across equal arc segments so parts
-    -- don't pile up on each other.  Index tracks arc offset per call.
-    local partIndex    = 0
-    local partCount    = #template.parts
-
-    for _, part in ipairs(template.parts) do
-        local sp = systemParts[part.DCSTypename]
-
-        -- Compute amountFactor (stacking multiplier)
-        local amountFactor = 1
-        if stacking and not sp.NoCrate and sp.required > 0 then
-            amountFactor = sp.found - (sp.found % sp.required)
-            if amountFactor < 1 then amountFactor = 1 end
+--- The units of a site in polar form, over-crating applied (FEAT-AA-SYSTEM-TEMPLATES ticket 03).
+-- Each part is laid out `sets[DCSTypename]` times (complete crate sets, default 1). Extra sets follow the part's
+-- overCrating option, else the template's: "opposite" turns each set by 360/sets degrees (2 sets: the opposite sector), "reinforce" inserts the extra
+-- units between the drawn ones within the part's share of the ring (the CTLD 2 stacking), "depth" puts each
+-- extra set depthStep metres further from the centre than the drawn unit, wherever it stands. Extra units then step away from the centre until each one is at least
+-- minSpacing from every other unit (automatic, no option); the drawn units never move.
+-- @param template table      built template
+-- @param sets     table|nil  DCSTypename -> number of complete crate sets
+-- @return array of { type, angle, distance, heading } (degrees, metres, relative to the axis and the centre)
+function CTLDCrateAssemblyManager.layout(template, sets)
+    local out = {}
+    local nParts = #(template.parts or {})
+    for _, part in ipairs(template.parts or {}) do
+        local s = math.max(1, math.floor((sets and sets[part.DCSTypename]) or 1))
+        local mode = part.overCrating or template.overCrating or "reinforce"
+        local units = part.units or {}
+        local n = #units
+        -- Units facing outward (heading = angle) keep facing outward when densified, others keep their heading.
+        local outward = n > 0
+        for _, u in ipairs(units) do
+            if (u.heading or 0) ~= (u.angle or 0) then outward = false end
         end
-
-        -- Compute partAmount
-        local partAmount = 1
-        if part.amount then
-            partAmount = part.amount
-        elseif part.launcher then
-            partAmount = aaLaunchers
-        end
-        partAmount = partAmount * amountFactor
-
-        -- Arc base for this part (evenly spaced around circle)
-        local arcBase = (arcRad / partCount) * partIndex
-
-        if partAmount == 1 then
-            local angle = arcBase
-            local px = origin.x + math.cos(angle) * _SPAWN_RADIUS
-            local pz = origin.z + math.sin(angle) * _SPAWN_RADIUS
-            local py = land.getHeight({ x = px, y = pz })
-            table.insert(positions, { x = px, y = py, z = pz })
-            table.insert(types,     part.DCSTypename)
-            table.insert(headings,  angle)
-        else
-            local arcSegment = arcRad / partCount
-            local step       = arcSegment / partAmount
-            for i = 1, partAmount do
-                local angle = (arcBase + step * (i - 1)) % arcRad
-                local px = origin.x + math.cos(angle) * _SPAWN_RADIUS
-                local pz = origin.z + math.sin(angle) * _SPAWN_RADIUS
-                local py = land.getHeight({ x = px, y = pz })
-                table.insert(positions, { x = px, y = py, z = pz })
-                table.insert(types,     part.DCSTypename)
-                table.insert(headings,  angle)
+        local placed = {}
+        for j = 0, s - 1 do
+            for i, u in ipairs(units) do
+                local a, d, h = u.angle or 0, u.distance or 0, u.heading or 0
+                if j > 0 then
+                    if mode == "opposite" then
+                        a, h = a + 360 * j / s, h + 360 * j / s
+                    elseif mode == "depth" then
+                        d = d + j * (template.depthStep or 30)
+                    else
+                        local gap
+                        if n > 1 then
+                            local o = (i < n) and units[i + 1] or units[i - 1]
+                            gap = math.abs(((o.angle or 0) - a + 180) % 360 - 180)
+                        else
+                            gap = nParts > 0 and 360 / nParts or 0
+                        end
+                        a = a + gap * j / s
+                        if outward then h = a end
+                    end
+                end
+                placed[#placed + 1] = { type = part.DCSTypename, angle = a, distance = d, heading = h, extra = j > 0 }
             end
         end
-
-        partIndex = partIndex + 1
+        for _, pu in ipairs(placed) do out[#out + 1] = pu end
     end
+    -- The drawn units never move; each extra unit steps away from the centre, metre by metre, until it is at
+    -- least minSpacing from every unit already placed, whatever its element (maintainer, 2026-12-26).
+    local want = template.minSpacing or 10
+    local function gapTo(pu, other)
+        local ap, aq = math.rad(pu.angle), math.rad(other.angle)
+        local dx = pu.distance * math.cos(ap) - other.distance * math.cos(aq)
+        local dz = pu.distance * math.sin(ap) - other.distance * math.sin(aq)
+        return math.sqrt(dx * dx + dz * dz)
+    end
+    local settled = {}
+    for _, pu in ipairs(out) do
+        if not pu.extra then settled[#settled + 1] = pu end
+    end
+    for _, pu in ipairs(out) do
+        if pu.extra then
+            local limit = pu.distance + 1000
+            local tooClose = true
+            while tooClose and pu.distance < limit do
+                tooClose = false
+                for _, other in ipairs(settled) do
+                    if gapTo(pu, other) < want then tooClose = true break end
+                end
+                if tooClose then pu.distance = pu.distance + 1 end
+            end
+            settled[#settled + 1] = pu
+        end
+    end
+    return out
+end
 
+--- How far ahead of the aircraft the site centre goes: at least 100 m, and far enough that every unit stays
+-- `clearance` metres (template, default 50) away from the aircraft.
+-- @param template table      built template
+-- @param sets     table|nil  as for layout
+-- @return number metres
+function CTLDCrateAssemblyManager.centreDistance(template, sets)
+    local far = 0
+    for _, u in ipairs(CTLDCrateAssemblyManager.layout(template, sets)) do
+        if u.distance > far then far = u.distance end
+    end
+    return math.max(100, far + (template.clearance or 50))
+end
+
+--- Compute a site from a template, its centre and its main defence axis.
+-- Each unit is stored as angle, distance and heading relative to the main defence axis (the polar convention of
+-- scene steps): angle 0 is straight along the axis, 90 to its right.
+-- @param template table      built template
+-- @param centre   vec3       site centre
+-- @param axis     number     main defence axis, map-frame heading in radians
+-- @param sets     table|nil  DCSTypename -> number of complete crate sets (over-crating)
+-- @return positions[], types[], headings[] (radians, 0 <= h < 2*pi)
+function CTLDCrateAssemblyManager:computeSite(template, centre, axis, sets)
+    local positions, types, headings = {}, {}, {}
+    for _, u in ipairs(CTLDCrateAssemblyManager.layout(template, sets)) do
+        local x, z, hdgDeg = ctld.utils.getRelativeCoords(
+            centre.x, centre.z, axis, 0, u.angle, u.distance, u.heading, 0)
+        table.insert(positions, { x = x, y = land.getHeight({ x = x, y = z }), z = z })
+        table.insert(types,     u.type)
+        table.insert(headings,  math.rad(hdgDeg % 360))
+    end
     return positions, types, headings
 end
 

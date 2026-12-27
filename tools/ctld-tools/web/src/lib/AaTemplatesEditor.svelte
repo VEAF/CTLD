@@ -1,0 +1,561 @@
+<script lang="ts">
+  // Editor for aaSystemTemplates (FEAT-AA-SYSTEM-TEMPLATES ticket 06), as agreed on the pilot: the template list
+  // with its "active" tick on the left, a top view in the middle (helicopter, main defence axis, ring, clearance,
+  // each unit with its traverse sector), the template and element settings on the right. Changes stay local until
+  // "Apply" hands them to the configuration; "Discard changes" goes back to it.
+  import { t } from './i18n.svelte'
+  import {
+    addToAaLibrary,
+    getAaLibrary,
+    setAaLibraryDefault,
+    setAaLibraryFolder,
+    type AaLibrary,
+    type AaRole,
+  } from './api'
+  import {
+    centreDistance,
+    layout,
+    norm,
+    OVER_CRATING,
+    placeOnRing,
+    propose,
+    RING,
+    toPolar,
+    toXY,
+    type Element,
+    type OverCrating,
+    type Template,
+  } from './aaLayout'
+
+  type Map = Record<string, Template>
+
+  let {
+    templates,
+    defaults,
+    roles = {},
+    dcsTypes = [],
+    displayNames = {},
+    onadd,
+    onapply,
+    onchange,
+  }: {
+    templates: Map
+    defaults: Map
+    roles?: Record<string, AaRole>
+    dcsTypes?: string[]
+    displayNames?: Record<string, string>
+    onadd?: (t: Map) => Promise<{ names: string[]; templates: Map }>
+    onapply?: (name: string, t: Template) => Promise<{ names: string[]; templates: Map }>
+    onchange: (v: Map) => void
+  } = $props()
+
+  const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
+  // svelte-ignore state_referenced_locally
+  let applied = $state<Map>(clone(templates ?? {}))
+  // svelte-ignore state_referenced_locally
+  let work = $state<Map>(clone(templates ?? {}))
+  const names = $derived(Object.keys(work).sort())
+  // svelte-ignore state_referenced_locally
+  let cur = $state<string>(Object.keys(templates ?? {}).sort()[0] ?? '')
+  let selEl = $state(0)
+  let previewSets = $state(1)
+  let showHelp = $state(false)
+
+  const tpl = $derived(work[cur] as Template | undefined)
+  const changed = (k: string) => JSON.stringify(work[k]) !== JSON.stringify(applied[k])
+
+  const S = 1.2 // pixels per metre
+  const COLORS = ['#d9534f', '#3a6ee8', '#2e9e5b', '#e09b1a', '#8a4fd8', '#1aa3b3']
+  const sx = (a: number, d: number) => toXY(a, d)[0] * S
+  const sy = (a: number, d: number) => -toXY(a, d)[1] * S
+
+  // Apply goes through the server when it can: a new template or a new element gets its crates there.
+  async function apply() {
+    if (onapply) {
+      try {
+        const r = await onapply(cur, clone(work[cur]))
+        applied[cur] = clone(r.templates[cur])
+        work[cur] = clone(r.templates[cur])
+        message = null
+      } catch (e) {
+        message = String(e)
+      }
+      return
+    }
+    applied[cur] = clone(work[cur])
+    onchange(clone(applied))
+  }
+
+  // A template from scratch, and elements added or removed.
+  let newName = $state('')
+  let newSide = $state(2)
+  let showNew = $state(false)
+  function createTemplate() {
+    const name = newName.trim()
+    if (!name || work[name]) return
+    work[name] = { side: newSide, active: true, overCrating: 'reinforce', minSpacing: 10, depthStep: 30, clearance: 50, elements: [] }
+    cur = name
+    selEl = 0
+    newName = ''
+    showNew = false
+  }
+  let newType = $state('')
+  const aaFirst = $derived([...Object.keys(roles).sort(), ...dcsTypes.filter((x) => !roles[x])])
+  function addElement() {
+    const unit = newType.trim()
+    if (!unit) return
+    const r = roles[unit]
+    const els = work[cur].elements
+    // The engine keys a template's parts by DCS type: a type appears once per template.
+    if (els.some((e) => e.unit === unit)) {
+      alert(t('web.aa.duplicate_unit', { unit }))
+      return
+    }
+    const a = norm(Math.round((360 * els.length) / (els.length + 1)))
+    const el: Element = { unit, desc: displayNames[unit] ?? unit, traverse: r?.traverse ?? 360, units: [{ angle: a, distance: RING, heading: a }] }
+    if (r?.launcher) el.launcher = true
+    if (r?.radar) el.radar = true
+    els.push(el)
+    selEl = els.length - 1
+    newType = ''
+  }
+  function removeElement(ei: number) {
+    const e = work[cur].elements[ei]
+    if (!confirm(t('web.aa.remove_element_confirm', { name: e.desc ?? e.unit, template: cur }))) return
+    work[cur].elements.splice(ei, 1)
+    selEl = Math.max(0, Math.min(selEl, work[cur].elements.length - 1))
+  }
+  function discard() {
+    if (applied[cur]) work[cur] = clone(applied[cur])
+  }
+  function resetToDefault() {
+    if (defaults?.[cur]) work[cur] = clone(defaults[cur])
+  }
+  function setActive(name: string, on: boolean) {
+    work[name].active = on
+    applied[name] = { ...clone(applied[name] ?? work[name]), active: on }
+    onchange(clone(applied))
+  }
+  function setTpl(field: keyof Template, value: unknown) {
+    ;(work[cur] as Record<string, unknown>)[field] = value
+  }
+  function setEl(ei: number, field: keyof Element, value: unknown) {
+    const e = work[cur].elements[ei] as Record<string, unknown>
+    if (value === '' || value === undefined) delete e[field]
+    else e[field] = value
+  }
+  function addUnit(ei: number) {
+    const e = work[cur].elements[ei]
+    const l = e.units[e.units.length - 1] ?? { angle: 0, distance: RING, heading: 0 }
+    const a = norm(l.angle + 10)
+    e.units.push({ angle: a, distance: l.distance, heading: l.heading === l.angle ? a : l.heading })
+  }
+  function removeUnit(ei: number) {
+    const e = work[cur].elements[ei]
+    if (e.units.length > 1) e.units.pop()
+  }
+
+  // Dragging a unit moves it anywhere (on the ring or not); the wheel turns it by 15 degrees.
+  let svgEl: SVGSVGElement | undefined = $state()
+  let drag: { ei: number; ui: number; outward: boolean } | null = null
+  function svgPoint(ev: MouseEvent): [number, number] {
+    const p = svgEl!.createSVGPoint()
+    p.x = ev.clientX
+    p.y = ev.clientY
+    const q = p.matrixTransform(svgEl!.getScreenCTM()!.inverse())
+    return [q.x / S, -q.y / S]
+  }
+  function startDrag(ev: MouseEvent, ei: number, ui: number) {
+    ev.preventDefault()
+    selEl = ei
+    const u = work[cur].elements[ei].units[ui]
+    drag = { ei, ui, outward: u.heading === u.angle }
+  }
+  function moveDrag(ev: MouseEvent) {
+    if (!drag || !svgEl) return
+    const [x, y] = svgPoint(ev)
+    const [a, d] = toPolar(x, y)
+    const u = work[cur].elements[drag.ei].units[drag.ui]
+    u.angle = a
+    u.distance = d
+    if (drag.outward) u.heading = a
+  }
+  function turn(ev: WheelEvent, ei: number, ui: number) {
+    ev.preventDefault()
+    const u = work[cur].elements[ei].units[ui]
+    u.heading = norm(u.heading + (ev.deltaY > 0 ? 15 : -15))
+  }
+
+  const cd = $derived(tpl ? centreDistance(tpl, previewSets) : 100)
+  const extras = $derived(tpl && previewSets > 1 ? layout(tpl, previewSets).filter((u) => u.extra) : [])
+  const far = $derived(tpl ? layout(tpl, previewSets).reduce((m, u) => Math.max(m, u.distance), RING) : RING)
+  const viewBox = $derived(`${-(far + 40) * S} ${-(far + 50) * S} ${(far + 40) * 2 * S} ${(far + 50 + cd + (tpl?.clearance ?? 50) + 10) * S}`)
+
+  function sector(trav: number, heading: number, r: number): string {
+    const a1 = ((heading - trav / 2) * Math.PI) / 180
+    const a2 = ((heading + trav / 2) * Math.PI) / 180
+    const p1 = [r * Math.sin(a1), -r * Math.cos(a1)]
+    const p2 = [r * Math.sin(a2), -r * Math.cos(a2)]
+    return `M0 0 L${p1[0]} ${p1[1]} A${r} ${r} 0 ${trav > 180 ? 1 : 0} 1 ${p2[0]} ${p2[1]} Z`
+  }
+  const optLabel = (o: OverCrating) => t(`web.aa.over.${o}`)
+
+  // Role of an element: written in the template, else what the datamine says of its DCS type; editable, so a
+  // wrong or missing datamine entry can be put right (maintainer, 2026-12-26).
+  type Role = 'launcher' | 'radar' | 'both' | 'other'
+  const ROLES: Role[] = ['launcher', 'radar', 'both', 'other']
+  function roleOf(e: Element): Role {
+    const known = e.launcher !== undefined || e.radar !== undefined
+    const l = known ? e.launcher === true : roles[e.unit]?.launcher === true
+    const r = known ? e.radar === true : roles[e.unit]?.radar === true
+    return l && r ? 'both' : l ? 'launcher' : r ? 'radar' : 'other'
+  }
+  function setRole(ei: number, role: Role) {
+    // A role the datamine would give back is written as false, so the choice holds.
+    const d = roles[work[cur].elements[ei].unit]
+    const l = role === 'launcher' || role === 'both'
+    const r = role === 'radar' || role === 'both'
+    setEl(ei, 'launcher', l ? true : d?.launcher ? false : undefined)
+    setEl(ei, 'radar', r ? true : d?.radar ? false : undefined)
+  }
+  const datamineRole = (e: Element) => {
+    const d = roles[e.unit]
+    if (!d) return t('web.aa.role.unknown')
+    return t(`web.aa.role.${d.launcher && d.radar ? 'both' : d.launcher ? 'launcher' : 'radar'}`)
+  }
+
+  // Duplicate, and the personal library.
+  let message = $state<string | null>(null)
+  async function added(r: { names: string[]; templates: Map }) {
+    for (const n of r.names) {
+      applied[n] = clone(r.templates[n])
+      work[n] = clone(r.templates[n])
+    }
+    cur = r.names[r.names.length - 1] ?? cur
+  }
+  async function duplicate() {
+    if (!onadd) return
+    try {
+      await added(await onadd({ [cur]: clone(work[cur]) }))
+      message = null
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  let library = $state<AaLibrary | null>(null)
+  let showLibrary = $state(false)
+  let picked = $state<Record<string, boolean>>({})
+  let newFolder = $state('')
+  async function openLibrary() {
+    try {
+      library = await getAaLibrary()
+      newFolder = library.folder
+      picked = {}
+      showLibrary = true
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  async function addToLibrary() {
+    try {
+      library = await addToAaLibrary(cur, clone(work[cur]))
+      message = t('web.aa.library.added', { name: cur })
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  async function star(name: string, on: boolean) {
+    library = await setAaLibraryDefault(name, on)
+  }
+  // The star of the list: a template of this mission goes into the library first if it is not there yet.
+  async function starFromList(name: string) {
+    try {
+      if (!library) library = await getAaLibrary()
+      if (!library.templates[name]) library = await addToAaLibrary(name, clone(work[name]))
+      library = await setAaLibraryDefault(name, !library.templates[name].defaultSet)
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  $effect(() => {
+    getAaLibrary()
+      .then((l) => (library = l))
+      .catch(() => {})
+  })
+  async function moveLibrary() {
+    library = await setAaLibraryFolder(newFolder, true)
+  }
+  async function importPicked() {
+    if (!onadd || !library) return
+    const incoming: Map = {}
+    for (const [n, on] of Object.entries(picked)) if (on) incoming[n] = clone(library.templates[n].template as Template)
+    if (!Object.keys(incoming).length) return
+    try {
+      await added(await onadd(incoming))
+      showLibrary = false
+      message = null
+    } catch (e) {
+      message = String(e)
+    }
+  }
+</script>
+
+<svelte:window onmousemove={moveDrag} onmouseup={() => (drag = null)} />
+
+<div class="aa">
+  <div class="list">
+    <div class="legend">
+      <div><span class="tick">&#9745;</span> {t('web.aa.legend.active')}</div>
+      <div><span class="star on">&#9733;</span> {t('web.aa.legend.star')}</div>
+    </div>
+    {#each names as name (name)}
+      <div class="tpl" class:sel={name === cur}>
+        <input
+          type="checkbox"
+          title={t('web.aa.active_tip')}
+          aria-label={t('web.aa.active', { name })}
+          checked={work[name].active !== false}
+          onchange={(e) => setActive(name, e.currentTarget.checked)}
+        />
+        <button
+          class="star"
+          class:on={library?.templates[name]?.defaultSet === true}
+          title={t('web.aa.library.star_tip')}
+          aria-label={t('web.aa.library.star', { name })}
+          onclick={() => starFromList(name)}>{library?.templates[name]?.defaultSet ? '\u2605' : '\u2606'}</button>
+        <button class="name" onclick={() => { cur = name; selEl = 0 }}>{name}</button>
+        {#if changed(name)}<span class="pending">{t('web.aa.not_applied')}</span>{/if}
+      </div>
+    {/each}
+  </div>
+
+  {#if tpl}
+    <div class="main">
+      <div class="toolbar">
+        <button onclick={apply} disabled={!changed(cur)}>{t('web.aa.apply')}</button>
+        <button onclick={discard} disabled={!changed(cur)}>{t('web.aa.discard')}</button>
+        <button onclick={resetToDefault} disabled={!defaults?.[cur]}>{t('web.aa.reset')}</button>
+        <button onclick={() => (work[cur] = propose(work[cur]))}>{t('web.aa.propose')}</button>
+        <button onclick={() => (work[cur] = placeOnRing(work[cur]))}>{t('web.aa.place_on_ring')}</button>
+        <button onclick={() => (showNew = !showNew)}>{t('web.aa.new')}</button>
+        <button onclick={duplicate} disabled={!onadd}>{t('web.aa.duplicate')}</button>
+        <button onclick={addToLibrary}>{t('web.aa.library.add')}</button>
+        <button onclick={openLibrary}>{t('web.aa.library.open')}</button>
+        <button onclick={() => (showHelp = !showHelp)}>{t('web.aa.help')}</button>
+      </div>
+      {#if showNew}
+        <div class="newtpl">
+          <input placeholder={t('web.aa.new_name')} aria-label={t('web.aa.new_name')} bind:value={newName} />
+          <select aria-label={t('web.aa.new_side')} bind:value={newSide}>
+            <option value={2}>{t('web.aa.side.blue')}</option>
+            <option value={1}>{t('web.aa.side.red')}</option>
+          </select>
+          <button onclick={createTemplate} disabled={!newName.trim() || !!work[newName.trim()]}>{t('web.aa.create')}</button>
+        </div>
+      {/if}
+      {#if message}<div class="message">{message}</div>{/if}
+
+      <svg class="view" bind:this={svgEl} viewBox={viewBox} role="img" aria-label={t('web.aa.view', { name: cur })}>
+        <defs>
+          <marker id="aa-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#555" />
+          </marker>
+        </defs>
+        <line x1="0" y1={cd * S} x2="0" y2={-(far + 30) * S} stroke="#555" stroke-width="1.5" marker-end="url(#aa-arrow)" />
+        <text x="6" y={-(far + 24) * S} font-size="9">{t('web.aa.axis')}</text>
+        <circle r={RING * S} fill="none" stroke="#666" stroke-dasharray="5 4" />
+        <circle cx="0" cy={cd * S} r={(tpl.clearance ?? 50) * S} fill="none" stroke="#c88" stroke-dasharray="2 3" />
+        <g transform={`translate(0,${cd * S})`} class="heli">
+          <ellipse rx="5" ry="11" fill="#445" />
+          <rect x="-1.5" y="8" width="3" height="16" fill="#445" />
+          <line x1="-16" y1="-2" x2="16" y2="-2" stroke="#445" stroke-width="1.5" />
+        </g>
+        <text x="22" y={cd * S + 4} font-size="7">{t('web.aa.centre_distance', { d: cd, c: tpl.clearance ?? 50 })}</text>
+        {#each extras as u, k (k)}
+          <g opacity="0.45" transform={`translate(${sx(u.angle, u.distance)},${sy(u.angle, u.distance)})`}>
+            <circle r="4.5" fill={COLORS[u.element % COLORS.length]} stroke="#fff" stroke-dasharray="1.5 1" />
+          </g>
+        {/each}
+        {#each tpl.elements as e, ei (ei)}
+          {#each e.units as u, ui (ui)}
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <g
+              class="unit"
+              data-testid={`unit-${ei}-${ui}`}
+              transform={`translate(${sx(u.angle, u.distance)},${sy(u.angle, u.distance)})`}
+              onmousedown={(ev) => startDrag(ev, ei, ui)}
+              onwheel={(ev) => turn(ev, ei, ui)}
+            >
+              {#if (e.traverse ?? 360) < 360}
+                <path d={sector(e.traverse ?? 360, u.heading, 14)} fill={COLORS[ei % COLORS.length]} opacity="0.18" />
+              {:else}
+                <circle r="14" fill={COLORS[ei % COLORS.length]} opacity="0.08" />
+              {/if}
+              <line
+                x1="0"
+                y1="0"
+                x2={9 * Math.sin((u.heading * Math.PI) / 180)}
+                y2={-9 * Math.cos((u.heading * Math.PI) / 180)}
+                stroke={COLORS[ei % COLORS.length]}
+                stroke-width="2"
+              />
+              <circle r="4.5" fill={COLORS[ei % COLORS.length]} stroke={ei === selEl ? '#000' : '#fff'} stroke-width="1.2" />
+            </g>
+          {/each}
+        {/each}
+        <circle r="2" fill="#333" />
+      </svg>
+      <div class="caption">{t('web.aa.caption')}</div>
+    </div>
+
+    <div class="side">
+      <label>
+        {t('web.aa.over_default')}
+        <select value={tpl.overCrating ?? 'reinforce'} onchange={(e) => setTpl('overCrating', e.currentTarget.value)}>
+          {#each OVER_CRATING as o (o)}<option value={o}>{optLabel(o)}</option>{/each}
+        </select>
+      </label>
+      <label>{t('web.aa.min_spacing')} <input type="number" value={tpl.minSpacing ?? 10} onchange={(e) => setTpl('minSpacing', +e.currentTarget.value)} /></label>
+      <label>{t('web.aa.depth_step')} <input type="number" value={tpl.depthStep ?? 30} onchange={(e) => setTpl('depthStep', +e.currentTarget.value)} /></label>
+      <label>{t('web.aa.clearance')} <input type="number" value={tpl.clearance ?? 50} onchange={(e) => setTpl('clearance', +e.currentTarget.value)} /></label>
+      <label>{t('web.aa.preview_sets')} <input type="number" min="1" max="4" bind:value={previewSets} /></label>
+
+      <fieldset class="components">
+        <legend>{t('web.aa.components', { name: cur })}</legend>
+        <datalist id="aa-types">
+          {#each aaFirst as x (x)}<option value={x} label={`${displayNames[x] ?? x} \u00b7 ${roles[x] ? t('web.aa.kind.aa') : t('web.aa.kind.other')}`}></option>{/each}
+        </datalist>
+        <div class="addel">
+          {#if newType.trim()}
+            <span
+              class="kind"
+              class:other={!roles[newType.trim()]}
+              data-testid="type-kind"
+              title={roles[newType.trim()] ? t('web.aa.kind.aa_tip') : t('web.aa.kind.other_tip')}
+              >{roles[newType.trim()] ? '\u{1F4E1}' : '\u26A0'}</span
+            >
+          {/if}
+          <input list="aa-types" placeholder={t('web.aa.add_element_placeholder')} aria-label={t('web.aa.add_element_placeholder')} bind:value={newType} />
+          <button onclick={addElement} disabled={!newType.trim()}>{t('web.aa.add_element')}</button>
+        </div>
+        {#if displayNames[newType.trim()]}<div class="meta" data-testid="type-display">{displayNames[newType.trim()]}</div>{/if}
+        {#each tpl.elements as e, ei (ei)}
+          <fieldset class="el" class:sel={ei === selEl}>
+            <legend style={`color:${COLORS[ei % COLORS.length]}`}>
+              {e.desc ?? e.unit}
+              <button class="trash" title={t('web.aa.remove_element', { name: e.desc ?? e.unit })} aria-label={t('web.aa.remove_element', { name: e.desc ?? e.unit })} onclick={() => removeElement(ei)}
+              ><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"
+                ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg
+              ></button>
+            </legend>
+            <label><input type="checkbox" checked={e.noCrate === true} onchange={(ev) => setEl(ei, 'noCrate', ev.currentTarget.checked || undefined)} /> {t('web.aa.no_crate_tick')}</label>
+            <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })}</div>
+            <label title={t('web.aa.role_tip', { datamine: datamineRole(e) })}>
+              {t('web.aa.role')}
+              <select aria-label={t('web.aa.role_of', { name: e.unit })} value={roleOf(e)} onchange={(ev) => setRole(ei, ev.currentTarget.value as Role)}>
+                {#each ROLES as r (r)}<option value={r}>{t(`web.aa.role.${r}`)}</option>{/each}
+              </select>
+            </label>
+            <label>{t('web.aa.traverse')} <input type="number" value={e.traverse ?? 360} onchange={(ev) => setEl(ei, 'traverse', +ev.currentTarget.value)} /></label>
+            <label>
+              {t('web.aa.over_element')}
+              <select value={e.overCrating ?? ''} onchange={(ev) => setEl(ei, 'overCrating', ev.currentTarget.value)}>
+                <option value="">{t('web.aa.over_template_default')}</option>
+                {#each OVER_CRATING as o (o)}<option value={o}>{optLabel(o)}</option>{/each}
+              </select>
+            </label>
+            <div class="units">
+              <button aria-label={t('web.aa.add_unit', { name: e.unit })} onclick={() => addUnit(ei)}>+</button>
+              <button aria-label={t('web.aa.remove_unit', { name: e.unit })} onclick={() => removeUnit(ei)}>−</button>
+            <span class="qty" data-testid={`qty-${ei}`}>{t('web.aa.units', { n: e.units.length })}</span>
+            </div>
+          </fieldset>
+        {/each}
+      </fieldset>
+    </div>
+  {/if}
+</div>
+
+{#if showLibrary && library}
+  <div class="help" role="dialog" aria-label={t('web.aa.library.open')}>
+    <button class="close" onclick={() => (showLibrary = false)}>{t('web.aa.close')}</button>
+    <h4>{t('web.aa.library.open')}</h4>
+    <label class="folder">
+      {t('web.aa.library.folder')}
+      <input bind:value={newFolder} />
+      <button onclick={moveLibrary} disabled={newFolder === library.folder || !newFolder.trim()}>{t('web.aa.library.move')}</button>
+    </label>
+    <p class="hint">{t('web.aa.library.hint')}</p>
+    {#each Object.keys(library.templates).sort() as name (name)}
+      <div class="libitem">
+        <input type="checkbox" aria-label={t('web.aa.library.pick', { name })} bind:checked={picked[name]} />
+        <button
+          class="star"
+          class:on={library.templates[name].defaultSet}
+          title={t('web.aa.library.star_tip')}
+          aria-label={t('web.aa.library.star', { name })}
+          onclick={() => star(name, !library!.templates[name].defaultSet)}>{library.templates[name].defaultSet ? '\u2605' : '\u2606'}</button>
+        <span>{name}</span>
+      </div>
+    {/each}
+    <button onclick={importPicked} disabled={!onadd || !Object.values(picked).some(Boolean)}>{t('web.aa.library.import')}</button>
+  </div>
+{/if}
+
+{#if showHelp}
+  <div class="help" role="dialog" aria-label={t('web.aa.help')}>
+    <button class="close" onclick={() => (showHelp = false)}>{t('web.aa.close')}</button>
+    <p>{t('web.aa.help.apply')}</p>
+    <p>{t('web.aa.help.list')}</p>
+    <p>{t('web.aa.help.view')}</p>
+    <p>{t('web.aa.help.components')}</p>
+    <p>{t('web.aa.help.buttons')}</p>
+    <p>{t('web.aa.help.settings')}</p>
+    <p>{t('web.aa.help.extra')}</p>
+    <p>{t('web.aa.help.library')}</p>
+  </div>
+{/if}
+
+<style>
+  .aa { display: grid; grid-template-columns: 220px 1fr 280px; gap: 10px; min-height: 480px; }
+  .list .tpl { display: flex; align-items: center; gap: 6px; padding: 3px; border-radius: 4px; }
+  .list .tpl.sel { background: var(--accent-soft, #e3ecff); }
+  .list .name { background: none; border: none; text-align: left; cursor: pointer; padding: 0; color: inherit; }
+  .pending { font-size: 11px; color: #c60; font-style: italic; }
+  .main { display: flex; flex-direction: column; gap: 6px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+  svg.view { width: 100%; height: 520px; background: #e9efe4; border-radius: 4px; }
+  svg.view text { fill: #333; }
+  .unit { cursor: grab; }
+  .side label { display: flex; justify-content: space-between; gap: 6px; margin: 4px 0; font-size: 13px; }
+  .side input[type='number'] { width: 64px; }
+  .components { border: 2px solid #3a6ee8aa; border-radius: 6px; margin-top: 10px; padding: 6px 8px; }
+  .components > legend { font-weight: 600; padding: 0 4px; }
+  .el { border: 1px solid #ddd; border-radius: 4px; margin: 6px 0; padding: 4px 8px; }
+  .el.sel { border-color: #3a6ee8; }
+  .meta { font-size: 11px; color: #777; }
+  .help { position: fixed; top: 60px; right: 40px; width: 460px; max-height: 80vh; overflow: auto; background: #fff;
+    color: #222; border: 1px solid #999; border-radius: 6px; padding: 12px 16px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    z-index: 20; font-size: 13px; }
+  .help .close { float: right; }
+  .message { font-size: 12px; color: #c60; }
+  .newtpl, .addel { display: flex; gap: 6px; margin: 4px 0; flex-wrap: wrap; }
+  .addel input { flex-basis: 100%; }
+  .addel input, .newtpl input { flex: 1; min-width: 0; }
+  .kind { font-size: 16px; line-height: 1.6; }
+  .kind.other { color: #c60; }
+  .units { display: flex; align-items: center; gap: 6px; }
+  .qty { font-weight: 600; }
+  .trash { background: none; border: none; cursor: pointer; padding: 0 2px; color: #d9302c; vertical-align: middle; }
+  .trash:hover { color: #ff4d47; }
+  .legend { font-size: 11px; opacity: 0.85; margin-bottom: 6px; border-bottom: 1px solid #8884; padding-bottom: 4px; }
+  .legend .tick { font-size: 14px; }
+  .legend .star { font-size: 14px; }
+  .caption { font-size: 12px; opacity: 0.85; }
+  .libitem { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .star { background: none; border: none; cursor: pointer; font-size: 22px; line-height: 1; color: #999; padding: 0; }
+  .star.on { color: #e0a800; }
+  .folder { display: flex; gap: 6px; align-items: center; }
+  .folder input { flex: 1; }
+  .hint { font-size: 11px; color: #666; }
+</style>

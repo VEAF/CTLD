@@ -62,6 +62,18 @@ describe("CTLDCrateAssemblyManager singleton + getTemplateForUnit", function()
             assert.equals("HAWK AA System", tmpl.name)
         end)
 
+        it("a crate whose weight no template claims builds by its unit type (legacy parity)", function()
+            local tmpl = m:getTemplateForUnit("Hawk ln", nil, 1500)
+            assert.is_not_nil(tmpl)
+            assert.equals("HAWK AA System", tmpl.name)
+        end)
+
+        it("a crate whose weight another template claims builds that template only", function()
+            local tmpl = m:getTemplateForUnit("Hawk ln", nil, 1004.11)
+            assert.is_not_nil(tmpl)
+            assert.equals("NASAMS AA System", tmpl.name)
+        end)
+
         it("'Hawk tr' → HAWK AA System", function()
             local tmpl = m:getTemplateForUnit("Hawk tr")
             assert.is_not_nil(tmpl)
@@ -217,142 +229,107 @@ describe("CTLDCrateAssemblyManager countComplete + getAllowedCount + tryUnpackOr
 end)
 
 -- ─────────────────────────────────────────────────────────────
-describe("CTLDCrateAssemblyManager _buildSpawnArrays geometry", function()
-    -- U-025
+describe("CTLDCrateAssemblyManager default templates (FEAT-AA-SYSTEM-TEMPLATES)", function()
+    -- The six default templates come from the catalogue; each site is computed by computeSite.
 
     local m
+    local centre = { x = 1000, y = 0, z = 2000 }
+
+    local function byName(name)
+        for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
+            if t.name == name then return t end
+        end
+        error("template not found: " .. name)
+    end
 
     before_each(function()
         CTLDCrateAssemblyManager._instance = nil
         m = CTLDCrateAssemblyManager.getInstance()
     end)
 
-    -- ── KUB (2 parts: launcher×aaLaunchers + radar×1) ────────
-    describe("KUB template (2 parts)", function()
+    -- Unit counts: the launchers of HAWK/NASAMS/BUK/KUB are today's aaLaunchers default (3), baked in.
+    local COUNTS = {
+        ["HAWK AA System"] = 10, ["NASAMS AA System"] = 5, ["BUK AA System"] = 5,
+        ["KUB AA System"] = 4, ["Patriot AA System"] = 12, ["S-300 AA System"] = 7,
+    }
 
-        local positions, types, headings
-
-        before_each(function()
-            local tmpl = nil
-            for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
-                if t.name == "KUB AA System" then tmpl = t; break end
-            end
-            assert.is_not_nil(tmpl, "KUB template not found")
-
-            local systemParts = {}
-            for _, part in ipairs(tmpl.parts) do
-                systemParts[part.DCSTypename] = {
-                    desc     = part.desc,
-                    launcher = part.launcher,
-                    amount   = part.amount,
-                    NoCrate  = part.NoCrate,
-                    found    = 1,
-                    required = 1,
-                    crates   = {},
-                }
-            end
-
-            local origin = { x = 1000, y = 0, z = 2000 }
-            positions, types, headings = m:_buildSpawnArrays(tmpl, systemParts, origin, {})
-        end)
-
-        it("positions non-nil", function()
-            assert.is_not_nil(positions)
-        end)
-
-        it("types non-nil", function()
-            assert.is_not_nil(types)
-        end)
-
-        it("headings non-nil", function()
-            assert.is_not_nil(headings)
-        end)
-
-        it("#positions == #types", function()
-            assert.equals(#positions, #types)
-        end)
-
-        it("#positions == #headings", function()
-            assert.equals(#positions, #headings)
-        end)
-
-        it("total count == aaLaunchers(3) + 1 radar == 4", function()
-            local aaLaunchers = ctld.gs("aaLaunchers") or 3
-            assert.equals(aaLaunchers + 1, #positions)
-        end)
-
-        it("all positions have numeric x", function()
-            for _, pos in ipairs(positions) do
-                assert.equals("number", type(pos.x))
-            end
-        end)
-
-        it("all positions have numeric z", function()
-            for _, pos in ipairs(positions) do
-                assert.equals("number", type(pos.z))
-            end
-        end)
-
-        it("all types are non-empty strings", function()
-            for _, t in ipairs(types) do
-                assert.equals("string", type(t))
-                assert.is_true(#t > 0)
-            end
-        end)
-
-        it("all headings are numbers", function()
-            for _, h in ipairs(headings) do
-                assert.equals("number", type(h))
-            end
-        end)
-
-        it("all positions are distinct (no pile-up)", function()
+    for name, count in pairs(COUNTS) do
+        it(name .. ": " .. count .. " units, all at least 5 m apart", function()
+            local positions, types, headings = m:computeSite(byName(name), centre, math.rad(30))
+            assert.equals(count, #positions)
+            assert.equals(count, #types)
+            assert.equals(count, #headings)
             for i = 1, #positions do
                 for j = i + 1, #positions do
                     local dx = positions[i].x - positions[j].x
                     local dz = positions[i].z - positions[j].z
-                    assert.is_false(math.abs(dx) < 0.01 and math.abs(dz) < 0.01)
+                    assert.is_true(math.sqrt(dx * dx + dz * dz) >= 5,
+                        string.format("%s: units %d and %d closer than 5 m", name, i, j))
                 end
             end
         end)
+    end
 
+    -- Ticket 08 (maintainer, 2026-12-26): the default templates are the "Propose a layout" result of ctld-tools,
+    -- except the S-300, which keeps the CTLD 2 ring.
+    -- The Patriot: each radar defends a direction (the axis, then its back), 22 m from the centre, facing it; its
+    -- four launchers 50 m out around that direction, facing it too.
+    -- The S-300 keeps the CTLD 2 ring: element k of N on the arc from 360k/N, its n units 360/N/n apart, 50 m from
+    -- the centre, facing outward, turned by the main defence axis.
+    it("S-300: the CTLD 2 layout turned by the axis", function()
+        local axisDeg = 30
+        local t = byName("S-300 AA System")
+        local pos, _, headings = m:computeSite(t, centre, math.rad(axisDeg))
+        local idx, seg = 0, 360 / #t.parts
+        for k, p in ipairs(t.parts) do
+            local n = #p.units
+            for i = 1, n do
+                idx = idx + 1
+                local bearing = (axisDeg + seg * (k - 1) + seg / n * (i - 1)) % 360
+                local b = math.rad(bearing)
+                assert.is_true(math.abs(pos[idx].x - (centre.x + 50 * math.cos(b))) < 1e-3)
+                assert.is_true(math.abs(pos[idx].z - (centre.z + 50 * math.sin(b))) < 1e-3)
+                local d = math.abs(math.deg(headings[idx]) - bearing) % 360
+                assert.is_true(math.min(d, 360 - d) < 1e-3, "heading")
+            end
+        end
     end)
 
-    -- ── NASAMS (3 parts: launcher×aaLaunchers + radar×1 + CP×1) ─
-    describe("NASAMS template (3 parts)", function()
-
-        it("total count == aaLaunchers(3) + 1 radar + 1 CP == 5", function()
-            local tmpl = nil
-            for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
-                if t.name == "NASAMS AA System" then tmpl = t; break end
+    it("Patriot: one radar on the axis, one behind, four launchers facing each", function()
+        local axisDeg = 30
+        local t = byName("Patriot AA System")
+        local pos, types, headings = m:computeSite(t, centre, math.rad(axisDeg))
+        local radars, front, back = {}, 0, 0
+        for i, ty in ipairs(types) do
+            local dx, dz = pos[i].x - centre.x, pos[i].z - centre.z
+            local dist = math.sqrt(dx * dx + dz * dz)
+            local rel = (math.deg(headings[i]) - axisDeg) % 360
+            if ty == "Patriot str" then
+                assert.is_true(math.abs(dist - 22) < 1e-3, "radar distance")
+                radars[#radars + 1] = math.floor(rel + 0.5) % 360
+            elseif ty == "Patriot ln" then
+                assert.is_true(math.abs(dist - 50) < 1e-3, "launcher distance")
+                if math.floor(rel + 0.5) % 360 == 0 then front = front + 1
+                elseif math.floor(rel + 0.5) % 360 == 180 then back = back + 1 end
             end
-            assert.is_not_nil(tmpl)
-
-            local systemParts = {}
-            for _, part in ipairs(tmpl.parts) do
-                systemParts[part.DCSTypename] = {
-                    launcher = part.launcher,
-                    amount   = part.amount,
-                    NoCrate  = part.NoCrate,
-                    found    = 1,
-                    required = 1,
-                    crates   = {},
-                }
-            end
-
-            local origin = { x = 1000, y = 0, z = 2000 }
-            local pos, _, _ = m:_buildSpawnArrays(tmpl, systemParts, origin, {})
-
-            local aaLaunchers = ctld.gs("aaLaunchers") or 3
-            assert.equals(aaLaunchers + 2, #pos)
-        end)
-
+        end
+        table.sort(radars)
+        assert.same({ 0, 180 }, radars)
+        assert.equals(4, front)
+        assert.equals(4, back)
     end)
 
+    it("each element carries its traverse (Patriot radar 110, launcher 220)", function()
+        local tr = {}
+        for _, p in ipairs(byName("Patriot AA System").parts) do tr[p.DCSTypename] = p.traverse end
+        assert.equals(110, tr["Patriot str"])
+        assert.equals(220, tr["Patriot ln"])
+        assert.equals(360, tr["Patriot ECS"])
+    end)
 end)
 
 -- Shared helper: fetch the S-300 template and build a systemParts stub for it.
--- Used by the geometry and the menu-refresh describe blocks below.
+-- Used by the menu-refresh describe block below.
 local function s300TemplateAndParts()
     local tmpl = nil
     for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
@@ -364,7 +341,6 @@ local function s300TemplateAndParts()
         systemParts[part.DCSTypename] = {
             desc     = part.desc,
             launcher = part.launcher,
-            amount   = part.amount,
             NoCrate  = part.NoCrate,
             found    = 1,
             required = 1,
@@ -373,38 +349,6 @@ local function s300TemplateAndParts()
     end
     return tmpl, systemParts
 end
-
--- ─────────────────────────────────────────────────────────────
-describe("CTLDCrateAssemblyManager _buildSpawnArrays geometry — S-300", function()
-    -- Regression: S-300 TEL D (NoCrate, amount=2) used to overlap with Big Bird SR
-    -- at 240 degrees because step was arcRad/partAmount instead of arcSegment/partAmount.
-    -- FIX-AASYSTEM-UNPACK-BUGS ticket 01.
-
-    local m
-
-    before_each(function()
-        CTLDCrateAssemblyManager._instance = nil
-        m = CTLDCrateAssemblyManager.getInstance()
-    end)
-
-    it("all S-300 spawn positions are pairwise-distinct (no part overlaps)", function()
-        local tmpl, systemParts = s300TemplateAndParts()
-        local origin = { x = 1000, y = 0, z = 2000 }
-        local positions = m:_buildSpawnArrays(tmpl, systemParts, origin, {})
-
-        for i = 1, #positions do
-            for j = i + 1, #positions do
-                local dx = positions[i].x - positions[j].x
-                local dz = positions[i].z - positions[j].z
-                local dist = math.sqrt(dx * dx + dz * dz)
-                assert.is_true(dist >= 1.0,
-                    string.format("positions[%d] and [%d] overlap (dist=%.4f m)", i, j, dist))
-            end
-        end
-    end)
-
-end)
-
 -- ─────────────────────────────────────────────────────────────
 describe("CTLDCrateAssemblyManager _assemble publishes OnCrateCleared per consumed crate", function()
     -- Regression: _assemble() called c:destroy() directly, bypassing CTLDCrateManager,
@@ -634,6 +578,41 @@ describe("CTLDCrateAssemblyManager _assemble destroys real crates found for NoCr
         for name in pairs(cm.crates) do remaining[#remaining + 1] = name end
         assert.equals(0, #remaining,
             "the required (non-NoCrate) crates should still be consumed as before")
+    end)
+
+    it("with extra crate sets, keeps the crates that do not make a whole set of an element", function()
+        -- An element needing 2 crates, 3 laid down: one extra set is not complete, so 2 crates
+        -- build the element and the third stays on the ground (CTLD 2 destroyed all three).
+        local cfg = CTLDConfig.get()
+        local saved = cfg.settings["AASystemCrateStacking"]
+        cfg.settings["AASystemCrateStacking"] = true
+
+        local tmpl = findTemplate("HAWK AA System")
+        local allCrates, clicked = registerRequiredCrates(tmpl, {})
+        local srCrates = {}
+        for name, c in pairs(allCrates) do
+            if c.descriptor.unit == "Hawk sr" then srCrates[#srCrates + 1] = name end
+        end
+        for _, name in ipairs(srCrates) do allCrates[name].descriptor.cratesRequired = 2 end
+        for i = 1, 3 - #srCrates do
+            local extra = {
+                crateName  = "test_sr_" .. i,
+                position   = { x = 1050 + i, y = 0, z = 2050 },
+                coalition  = coalition.side.BLUE,
+                descriptor = { unit = "Hawk sr", cratesRequired = 2 },
+                isOnGround = function() return true end,
+                destroy    = function() end,
+            }
+            cm.crates[extra.crateName] = extra
+            allCrates[extra.crateName] = extra
+        end
+
+        m:_assemble(makeFakeHeli(), clicked, allCrates, tmpl, 500)
+        cfg.settings["AASystemCrateStacking"] = saved
+
+        local remaining = {}
+        for name in pairs(cm.crates) do remaining[#remaining + 1] = name end
+        assert.equals(1, #remaining, "one Hawk sr crate should remain: " .. table.concat(remaining, ", "))
     end)
 
     it("does not touch a non-NoCrate part's amountFactor cap (regression guard)", function()

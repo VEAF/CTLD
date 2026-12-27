@@ -115,6 +115,8 @@ function CTLDTroopZone:init(data)
     self.isAIDropoff = data.isAIDropoff or false
     -- Drop mode for AIZ_D zones: "G"=ground only, "P"=parachute only, "GP"=both (default)
     self.aiDropMode  = data.aiDropMode  or "GP"
+    -- AIZ_D: main defence axis of an AA system delivered here, magnetic degrees (nil = the transport's heading)
+    self.aiAaAxis    = data.aiAaAxis
     -- AIZ_P cargo type: "T"=troops only, "V"=vehicles only, "TV"=both (default "T")
     self.aiCargoType         = data.aiCargoType          or "T"
     self.pickMaxTroopStock   = data.pickMaxTroopStock    -- nil | number (0=unlimited)
@@ -327,13 +329,17 @@ function CTLDTroopZone:aiPickVehicleEntry()
         local avail = (s == -1) and math.huge or s
         if avail > 0 then
             local isScene    = sm:getModel(typeName) ~= nil
-            local isAASystem = not isScene and (aam:getTemplateByName(typeName) ~= nil)
-            eligible[#eligible + 1] = {
-                type      = typeName,
-                stock     = avail,
-                isScene   = isScene,
-                isAASystem = isAASystem,
-            }
+            local tmpl       = not isScene and aam:getTemplateByName(typeName) or nil
+            local isAASystem = tmpl ~= nil
+            -- FEAT-AA-SYSTEM-TEMPLATES ticket 12: an inactive AA template is never picked.
+            if not (tmpl and tmpl.active == false) then
+                eligible[#eligible + 1] = {
+                    type      = typeName,
+                    stock     = avail,
+                    isScene   = isScene,
+                    isAASystem = isAASystem,
+                }
+            end
         end
     end
     if #eligible == 0 then return nil end
@@ -1023,6 +1029,8 @@ function CTLDZoneManager:_loadAIZonesFromConfig()
                                        and entry.vehicleTypes or nil,
                     aiDropMode       = (entry.aiDropMode == "G" or entry.aiDropMode == "P"
                                         or entry.aiDropMode == "GP") and entry.aiDropMode or "GP",
+                    aiAaAxis         = (type(entry.aaAxis) == "number" and entry.aaAxis >= 0
+                                        and entry.aaAxis <= 360) and entry.aaAxis or nil,
                     _aiTroopStock    = aiTroopStock,
                     _aiVehicleStock  = aiVehicleStock,
                     active           = true,
@@ -2040,6 +2048,10 @@ function CTLDZoneManager:_validateZoneNames()
             -- aiDropMode (Fix 6 applied in _loadAIZonesFromConfig — WARN only here)
             if entry.aiDropMode and not VALID_DROP_MODE[entry.aiDropMode] then
                 warns[#warns + 1] = ctld.tr("  AIZ[%1] WARN '%2': invalid aiDropMode '%3' — defaulting to GP", i, tostring(dzn), tostring(entry.aiDropMode))
+            end
+            -- aaAxis: magnetic degrees 0-360 (FEAT-AA-SYSTEM-TEMPLATES)
+            if entry.aaAxis ~= nil and not (type(entry.aaAxis) == "number" and entry.aaAxis >= 0 and entry.aaAxis <= 360) then
+                warns[#warns + 1] = ctld.tr("  AIZ[%1] WARN '%2': invalid aaAxis '%3' (expected 0-360) — the transport's heading is used", i, tostring(dzn), tostring(entry.aaAxis))
             end
             -- G3: isPickup + troop cargo + troopStock nil OR not a {[name]=N} table (incl. a legacy
             -- scalar like 0/-1/10, or an empty table) → invalid format, troop pickup disabled.

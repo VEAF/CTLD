@@ -624,14 +624,6 @@ demineRadius:
     fr: Distance max (m) du joueur au centre du minefield pour que l'entrée « Clear Mine Field » apparaisse
 
 # ── Système AA ────────────────────────────────────────────────────────────────
-aaLaunchers:
-  group: aa
-  standard: true
-  type: integer
-  label: {en: Launchers per AA system, fr: Lanceurs par système AA}
-  description:
-    en: Default number of launchers per AA system when the template does not specify
-    fr: Nombre par défaut de launchers par système AA quand le template n'en précise pas
 AASystemLimitBLUE:
   group: aa
   standard: true
@@ -1094,6 +1086,9 @@ tableFields:
       en: "How the AI delivers: G = on the ground (it lands), P = by parachute, GP = either. Defaults to GP."
       fr: "Mode de livraison de l'IA : G = au sol (elle atterrit), P = en parachute, GP = les deux. Valeur par défaut GP."
       choices: [G, P, GP]
+    aaAxis:
+      en: "Drop-off zone: main defence axis of an AA system an AI delivers here, magnetic degrees (0-360). Empty = the transport's heading at landing."
+      fr: "Zone de dépose : axe de défense principal d'un système AA livré ici par l'IA, en degrés magnétiques (0-360). Vide = le cap du transport à l'atterrissage."
   groundVehicleWeights:
     unit:
       en: DCS unit type name (must match the DCS catalogue exactly)
@@ -1205,6 +1200,11 @@ debugScreenLogDuration:
   description:
     en: 'How long (seconds) a log line stays on screen when debugScreenLog is on'
     fr: 'Durée (secondes) d''affichage d''une ligne de journal à l''écran quand debugScreenLog est activé'
+aaSystemTemplates:
+  label: {en: AA system templates, fr: Modèles de systèmes AA}
+  description:
+    en: 'Each AA system built from crates, one entry per system: its elements, the crate that builds each one, and where each unit stands and faces relative to the main defence axis (the heading of the aircraft that unpacks or delivers it)'
+    fr: 'Chaque système AA construit à partir de caisses, une entrée par système : ses éléments, la caisse qui construit chacun, et la place et le cap de chaque unité par rapport à l''axe de défense principal (le cap de l''appareil qui le déballe ou le livre)'
 capabilitiesByType:
   label: {en: Aircraft capabilities, fr: Capacités des appareils}
   description:
@@ -1352,8 +1352,8 @@ aiZones:
   label: {en: AI transport zones, fr: Zones de transport IA}
   group: zones
   description:
-    en: Zones where AI transports pick up or drop off. A list of records, each with dcsZoneName, coalition (RED/BLUE/NEUTRAL), isPickup, isDropoff, cargoType (T=troops, V=vehicles, TV=both) and aiDropMode (G=ground, P=parachute, GP=either), plus optional troopStock / vehicleStock tables mapping a name to a count (-1 = unlimited, All = every entry) and troopTemplates / vehicleTypes lists restricting what the zone handles.
-    fr: Zones où les transports IA embarquent ou débarquent. Une liste d'enregistrements comportant dcsZoneName, coalition (RED/BLUE/NEUTRAL), isPickup, isDropoff, cargoType (T=troupes, V=véhicules, TV=les deux) et aiDropMode (G=au sol, P=parachute, GP=les deux), plus, en option, des tables troopStock / vehicleStock associant un nom à un nombre (-1 = illimité, All = toutes les entrées) et des listes troopTemplates / vehicleTypes restreignant ce que la zone traite.
+    en: Zones where AI transports pick up or drop off. A list of records, each with dcsZoneName, coalition (RED/BLUE/NEUTRAL), isPickup, isDropoff, cargoType (T=troops, V=vehicles, TV=both) and aiDropMode (G=ground, P=parachute, GP=either), an optional aaAxis (on a drop-off zone, the defence axis of a delivered AA system, magnetic degrees), plus optional troopStock / vehicleStock tables mapping a name to a count (-1 = unlimited, All = every entry) and troopTemplates / vehicleTypes lists restricting what the zone handles.
+    fr: Zones où les transports IA embarquent ou débarquent. Une liste d'enregistrements comportant dcsZoneName, coalition (RED/BLUE/NEUTRAL), isPickup, isDropoff, cargoType (T=troupes, V=véhicules, TV=les deux) et aiDropMode (G=au sol, P=parachute, GP=les deux), un aaAxis facultatif (sur une zone de dépose, l'axe de défense d'un système AA livré, en degrés magnétiques), plus, en option, des tables troopStock / vehicleStock associant un nom à un nombre (-1 = illimité, All = toutes les entrées) et des listes troopTemplates / vehicleTypes restreignant ce que la zone traite.
 JTAC_laseIntervalSeconds:
   label: {en: Lasing interval, fr: Intervalle de lasing}
   unit: s

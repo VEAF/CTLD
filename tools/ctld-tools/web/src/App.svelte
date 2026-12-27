@@ -3,6 +3,9 @@
   import {
     getCatalog,
     getDcsTypes,
+    addAaTemplates,
+    applyAaTemplate,
+    type AaRole,
     getDefaults,
     getEngineLoaders,
     getSchema,
@@ -38,6 +41,8 @@
   import HelpPanel from './lib/HelpPanel.svelte'
   import AiZonesEditor from './lib/AiZonesEditor.svelte'
   import CrateModelsEditor from './lib/CrateModelsEditor.svelte'
+  import AaTemplatesEditor from './lib/AaTemplatesEditor.svelte'
+  import type { Template as AaTemplate } from './lib/aaLayout'
   import JsonEditor from './lib/JsonEditor.svelte'
   import KeyValueEditor from './lib/KeyValueEditor.svelte'
   import PositionalEditor from './lib/PositionalEditor.svelte'
@@ -95,6 +100,26 @@
   let dcsTypes = $state<string[]>([])
   // type → GROUND | AIRPLANE | HELICOPTER; resolves the `AIR` authoring choice on save.
   let spawnAsByType = $state<Record<string, string>>({})
+  let aaRoles = $state<Record<string, AaRole>>({})
+  let displayNames = $state<Record<string, string>>({})
+
+  // A duplicate or an import comes with its own crates: both lists change on the server at once.
+  async function applyAa(name: string, template: AaTemplate) {
+    return aaResult(await applyAaTemplate(name, template))
+  }
+  async function addAa(templates: Record<string, AaTemplate>) {
+    return aaResult(await addAaTemplates(templates))
+  }
+  async function aaResult(r: { names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }) {
+    if (snapshot)
+      snapshot = {
+        ...snapshot,
+        values: { ...snapshot.values, aaSystemTemplates: r.aaSystemTemplates, spawnableCrates: r.spawnableCrates },
+      }
+    dirty = true
+    await doValidate()
+    return { names: r.names, templates: r.aaSystemTemplates as Record<string, AaTemplate> }
+  }
   let gap = $state<VersionGap | null>(null)
   // What config completion added to the configuration just opened; the summary stays until dismissed.
   let completion = $state<CompletionAddition[]>([])
@@ -185,6 +210,8 @@
       const dcs = await getDcsTypes()
       dcsTypes = dcs.types
       spawnAsByType = dcs.spawnAs
+      aaRoles = dcs.aaRoles ?? {}
+      displayNames = dcs.displayNames ?? {}
       defaults = (await getDefaults()).values
       // Not vital: the help panel hides the version and falls back to the `dev` docs. A tool that
       // refuses to start because it could not name itself would be worse than one that says less.
@@ -756,6 +783,17 @@
                   <CrateModelsEditor
                     models={snapshot.values.spawnableCratesModels as Record<string, Record<string, unknown>>}
                     onchange={(v) => saveData('spawnableCratesModels', v)}
+                  />
+                {:else if key === 'aaSystemTemplates'}
+                  <AaTemplatesEditor
+                    templates={snapshot.values.aaSystemTemplates as Record<string, AaTemplate>}
+                    defaults={(defaults.aaSystemTemplates ?? {}) as Record<string, AaTemplate>}
+                    roles={aaRoles}
+                    onadd={addAa}
+                    onapply={applyAa}
+                    {dcsTypes}
+                    {displayNames}
+                    onchange={(v) => saveData('aaSystemTemplates', v)}
                   />
                 {:else if key === 'groundVehicleWeights'}
                   <KeyValueEditor

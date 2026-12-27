@@ -266,6 +266,23 @@ function ctld.utils.getRelativeBearing(
 end
 
 --------------------------------------------------------------------------------------------------------
+--- The magnetic declination at a point, radians, positive east, or nil when DCS does not give it.
+-- Read from the magvar module of DCS (the one the Mission Editor uses) in the GUI state through net.dostring_in:
+-- the mission state of a stock install has no `require`, the GUI state has (FEAT-AA-SYSTEM-TEMPLATES).
+-- @param point vec3
+-- @return number|nil
+function ctld.utils.getMagneticDeclination(point)
+    if not (point and net and net.dostring_in and coord and coord.LOtoLL) then return nil end
+    local ok, lat, lon = pcall(coord.LOtoLL, { x = point.x, y = point.y or 0, z = point.z })
+    if not ok or type(lat) ~= "number" or type(lon) ~= "number" then return nil end
+    local code = string.format(
+        "local m = require('magvar') return tostring(m.get_mag_decl(%.6f, %.6f))", lat, lon)
+    local called, result = pcall(net.dostring_in, "gui", code)
+    if not called then return nil end
+    return tonumber(result)
+end
+
+--------------------------------------------------------------------------------------------------------
 --- Returns magnetic variation of given DCS point (vec2 or vec3).
 -- borrowed from mist
 function ctld.utils.getNorthCorrectionInRadians(caller, vec2OrVec3Point) --gets the correction needed for true north (magnetic variation)

@@ -2,7 +2,7 @@
 # Sections mm_facing / advanced are for readability; the generator merges them.
 # configVersion: the schema/catalogue version this document is authored against. A
 # configUser carries it too, so the tool can detect a version gap on a CTLD upgrade.
-configVersion: "2.8.0"
+configVersion: "2.9.0"
 mm_facing:
   AASystemCrateStacking: false
   AASystemLimitBLUE: 20
@@ -20,6 +20,315 @@ mm_facing:
   JTAC_targetDeconfliction: true
   aaAssemblyDistance: 500
   aaRearmDistance: 300
+  aaSystemTemplates:
+    HAWK AA System:
+      side: 2
+      active: true
+      overCrating: reinforce
+      minSpacing: 10
+      depthStep: 30
+      clearance: 50
+      elements:
+      - unit: Hawk ln
+        desc: HAWK Launcher
+        crateWeight: 1004.01
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 120
+          distance: 50
+          heading: 120
+        - angle: -120
+          distance: 50
+          heading: -120
+      - unit: Hawk sr
+        desc: HAWK Search Radar
+        crateWeight: 1004.02
+        radar: true
+        traverse: 360
+        units:
+        - angle: 90
+          distance: 22
+          heading: 90
+        - angle: 141
+          distance: 22
+          heading: 141
+      - unit: Hawk tr
+        desc: HAWK Track Radar
+        crateWeight: 1004.03
+        radar: true
+        traverse: 360
+        units:
+        - angle: -167
+          distance: 22
+          heading: -167
+        - angle: -116
+          distance: 22
+          heading: -116
+      - unit: Hawk pcp
+        desc: HAWK PCP
+        noCrate: true
+        traverse: 360
+        units:
+        - angle: -64
+          distance: 22
+          heading: -64
+      - unit: Hawk cwar
+        desc: HAWK CWAR
+        noCrate: true
+        radar: true
+        traverse: 360
+        units:
+        - angle: -13
+          distance: 22
+          heading: -13
+        - angle: 39
+          distance: 22
+          heading: 39
+    NASAMS AA System:
+      side: 2
+      active: true
+      overCrating: reinforce
+      minSpacing: 10
+      depthStep: 30
+      clearance: 50
+      elements:
+      - unit: NASAMS_LN_C
+        desc: NASAMS Launcher 120C
+        crateWeight: 1004.11
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 120
+          distance: 50
+          heading: 120
+        - angle: -120
+          distance: 50
+          heading: -120
+      - unit: NASAMS_Radar_MPQ64F1
+        desc: NASAMS Search/Track Radar
+        crateWeight: 1004.12
+        radar: true
+        traverse: 360
+        units:
+        - angle: 90
+          distance: 22
+          heading: 90
+      - unit: NASAMS_Command_Post
+        desc: NASAMS Command Post
+        crateWeight: 1004.13
+        traverse: 360
+        units:
+        - angle: -90
+          distance: 22
+          heading: -90
+    BUK AA System:
+      side: 1
+      active: true
+      overCrating: reinforce
+      minSpacing: 10
+      depthStep: 30
+      clearance: 50
+      elements:
+      - unit: SA-11 Buk LN 9A310M1
+        desc: BUK Launcher
+        crateWeight: 1004.31
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 120
+          distance: 50
+          heading: 120
+        - angle: -120
+          distance: 50
+          heading: -120
+      - unit: SA-11 Buk SR 9S18M1
+        desc: BUK Search Radar
+        crateWeight: 1004.32
+        radar: true
+        traverse: 360
+        units:
+        - angle: 90
+          distance: 22
+          heading: 90
+      - unit: SA-11 Buk CC 9S470M1
+        desc: BUK CC Radar
+        crateWeight: 1004.33
+        traverse: 360
+        units:
+        - angle: -90
+          distance: 22
+          heading: -90
+    KUB AA System:
+      side: 1
+      active: true
+      overCrating: reinforce
+      minSpacing: 10
+      depthStep: 30
+      clearance: 50
+      elements:
+      - unit: Kub 2P25 ln
+        desc: KUB Launcher
+        crateWeight: 1004.21
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+        - angle: 120
+          distance: 50
+          heading: 120
+        - angle: -120
+          distance: 50
+          heading: -120
+      - unit: Kub 1S91 str
+        desc: KUB Radar
+        crateWeight: 1004.22
+        radar: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 0
+          heading: 0
+    Patriot AA System:
+      side: 2
+      active: true
+      overCrating: reinforce
+      minSpacing: 10
+      depthStep: 30
+      clearance: 50
+      elements:
+      - unit: Patriot ln
+        desc: Patriot Launcher
+        crateWeight: 1005.01
+        launcher: true
+        traverse: 220
+        units:
+        - angle: -37
+          distance: 50
+          heading: 0
+        - angle: 143
+          distance: 50
+          heading: 180
+        - angle: -12
+          distance: 50
+          heading: 0
+        - angle: 168
+          distance: 50
+          heading: 180
+        - angle: 13
+          distance: 50
+          heading: 0
+        - angle: -167
+          distance: 50
+          heading: 180
+        - angle: 38
+          distance: 50
+          heading: 0
+        - angle: -142
+          distance: 50
+          heading: 180
+      - unit: Patriot str
+        desc: Patriot Radar
+        crateWeight: 1005.02
+        radar: true
+        traverse: 110
+        units:
+        - angle: 0
+          distance: 22
+          heading: 0
+        - angle: 180
+          distance: 22
+          heading: 180
+      - unit: Patriot ECS
+        desc: Patriot ECS
+        crateWeight: 1005.03
+        traverse: 360
+        units:
+        - angle: 90
+          distance: 22
+          heading: 90
+      - unit: Patriot AMG
+        desc: Patriot AMG (optional)
+        noCrate: true
+        traverse: 360
+        units:
+        - angle: -90
+          distance: 22
+          heading: -90
+    S-300 AA System:
+      side: 1
+      active: true
+      overCrating: reinforce
+      minSpacing: 10
+      depthStep: 30
+      clearance: 50
+      elements:
+      - unit: S-300PS 5P85C ln
+        desc: S-300 Grumble TEL C
+        crateWeight: 1005.11
+        launcher: true
+        traverse: 360
+        units:
+        - angle: 0
+          distance: 50
+          heading: 0
+      - unit: S-300PS 5P85D ln
+        desc: S-300 Grumble TEL D
+        noCrate: true
+        traverse: 360
+        units:
+        - angle: 60
+          distance: 50
+          heading: 60
+        - angle: 90
+          distance: 50
+          heading: 90
+      - unit: S-300PS 40B6M tr
+        desc: S-300 Grumble Flap Lid-A TR
+        crateWeight: 1005.12
+        radar: true
+        traverse: 360
+        units:
+        - angle: 120
+          distance: 50
+          heading: 120
+      - unit: S-300PS 40B6MD sr
+        desc: S-300 Grumble Clam Shell SR
+        crateWeight: 1005.13
+        radar: true
+        traverse: 360
+        units:
+        - angle: 180
+          distance: 50
+          heading: 180
+      - unit: S-300PS 64H6E sr
+        desc: S-300 Grumble Big Bird SR
+        crateWeight: 1005.14
+        radar: true
+        traverse: 360
+        units:
+        - angle: -120
+          distance: 50
+          heading: -120
+      - unit: S-300PS 54K6 cp
+        desc: S-300 Grumble C2
+        crateWeight: 1005.15
+        traverse: 360
+        units:
+        - angle: -60
+          distance: 50
+          heading: -60
   addPlayerAircraftByType: true
   aiZones: []
   allowRandomAiTeamPickups: false
@@ -1150,7 +1459,6 @@ advanced:
   RIFLE_WEIGHT: 5
   RPG_WEIGHT: 7.6
   SOLDIER_WEIGHT: 80
-  aaLaunchers: 3
   autoUnpackRadiusParachute: 1000
   beaconRefreshInterval: 60
   beaconRemovalRadius: 500

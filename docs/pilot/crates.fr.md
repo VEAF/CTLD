@@ -88,6 +88,13 @@ incomplet et ne peut pas être unpacké. Si aucun ensemble n'est complet, vous v
 **Conditions :** Au sol, avec le nombre requis de crates correspondantes dans un rayon de
 300 m.
 
+### Systèmes AA { #aa-systems }
+
+Un système AA (HAWK, Patriot, S-300…) se construit **devant votre appareil, tourné selon votre cap** quand vous
+déballez sa dernière caisse : pointez le nez vers la menace avant de déballer. CTLD vous indique l'axe de défense
+principal retenu, en degrés magnétiques comme votre compas. Un système désactivé par le concepteur de mission répond qu'il n'est pas disponible dans cette
+mission.
+
 ## List Nearby Crates
 
 **Utilité :** Affiche un relevé de toutes les crates dans un rayon de 300 m sans rien toucher.

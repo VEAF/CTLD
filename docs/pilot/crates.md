@@ -79,6 +79,12 @@ shows as incomplete and cannot be unpacked. If no set is complete you see
 
 **Conditions:** On the ground, with the required number of matching crates within 300 m.
 
+### AA systems
+
+An AA system (HAWK, Patriot, S-300…) is built **ahead of your aircraft, facing your heading** when you unpack its
+last crate: point the nose towards the threat before unpacking. CTLD tells you the main defence axis it used, in magnetic degrees like your compass. A
+system the mission maker switched off answers that it is not available in this mission.
+
 ## List Nearby Crates
 
 **Utility:** Prints a readout of every crate within 300 m without touching anything.

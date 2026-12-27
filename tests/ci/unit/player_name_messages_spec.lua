@@ -219,6 +219,17 @@ describe("coalition messages name the player (#326)", function()
             assert.is_true(saidContaining("UH-1H successfully deployed a full HAWK AA System"))
         end)
 
+        it("a deployed system announces its main defence axis, the pilot's heading (FEAT-AA-SYSTEM-TEMPLATES)", function()
+            ctld.utils.getHeadingInRadians = function() return math.rad(270) end
+            assembleHawk(makeHeli("Zip"))
+            assert.is_true(saidContaining("Main defence axis: 270°"))
+        end)
+
+        it("an AI delivery announces its main defence axis, the transport's heading", function()
+            m:spawnSystemAt("HAWK AA System", { x = 0, y = 0, z = 0 }, coalition.side.BLUE, 2, math.rad(90))
+            assert.is_true(saidContaining("Main defence axis: 90°"))
+        end)
+
         it("a rearmed system names the player, or the type", function()
             nearHawkGroup()
             m:_rearm(makeHeli("Zip"), { crateName = "launcher" }, {}, hawk)

@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from ctld_tools import resources
 from ctld_tools.catalog import Catalog
 from ctld_tools.mission_mods import MissionMods, scan_mission
-from ctld_tools.validate import has_errors, validate
+from ctld_tools.validate import duplicate_weights, has_errors, validate
 from ctld_tools.versiongap import version_gap
 from ctld_tools.web.state import session
 
@@ -42,6 +42,30 @@ class SettingRequest(BaseModel):
 
 class SaveRequest(BaseModel):
     path: str
+
+
+class LibraryFolderRequest(BaseModel):
+    path: str
+    move: bool = False
+
+
+class LibraryAddRequest(BaseModel):
+    name: str
+    template: dict[str, Any]
+
+
+class LibraryDefaultRequest(BaseModel):
+    name: str
+    on: bool
+
+
+class ApplyTemplateRequest(BaseModel):
+    name: str
+    template: dict[str, Any]
+
+
+class AddTemplatesRequest(BaseModel):
+    templates: dict[str, dict[str, Any]]
 
 
 class InjectRequest(BaseModel):
@@ -251,10 +275,15 @@ def dcs_types() -> dict[str, Any]:
     engine hands DCS. It is computed here rather than in the frontend so the datamine-category
     mapping exists once, in Python, next to the data it reads.
     """
-    from ctld_tools.datamine import known_dcs_types, spawn_category
+    from ctld_tools.datamine import aa_roles, display_names, known_dcs_types, spawn_category
 
     types = sorted(known_dcs_types())
-    return {"types": types, "spawnAs": {name: spawn_category(name) for name in types}}
+    return {
+        "types": types,
+        "spawnAs": {name: spawn_category(name) for name in types},
+        "aaRoles": aa_roles(),
+        "displayNames": display_names(),
+    }
 
 
 @app.post("/api/catalog/load")
@@ -355,6 +384,11 @@ def delete_entry_field(container: str, entry: str, field: str) -> dict[str, Any]
 @app.post("/api/catalog/save")
 def save_catalog(req: SaveRequest) -> dict[str, str]:
     try:
+        # Two crates sharing a weight would build the wrong thing: refuse, naming both (FEAT-AA-SYSTEM-TEMPLATES).
+        dups = duplicate_weights(session.catalog)
+        if dups:
+            detail = "; ".join(f"crate weight {w} is used by {a} and by {b}" for w, a, b in dups)
+            raise HTTPException(status_code=422, detail=f"not saved: {detail}")
         _stamp_version(session.catalog)
         session.catalog.save(req.path)
     except LookupError as exc:
@@ -658,6 +692,106 @@ def inject(req: InjectRequest) -> dict[str, Any]:
         "changedSettings": changed,
         "sounds": report.sounds,
         "modWarnings": [f.message for f in findings if f.key.startswith("validate.mod.")],
+    }
+
+
+# ── AA system template library (FEAT-AA-SYSTEM-TEMPLATES tickets 07 and 11) ──
+def _library() -> Path:
+    from ctld_tools import aa_library
+
+    return aa_library.folder(aa_library.settings_path(), aa_library.default_folder())
+
+
+def _library_state() -> dict[str, Any]:
+    from ctld_tools import aa_library
+
+    lib = _library()
+    shipped = session.default_catalog()
+    aa_library.ensure(lib, _plain(shipped.get("aaSystemTemplates") or {}), str(shipped.get("configVersion")))
+    entries = aa_library.entries(lib)
+    return {
+        "folder": str(lib),
+        "templates": {
+            n: {"defaultSet": e["defaultSet"], "template": _plain(e["template"])} for n, e in entries.items()
+        },
+    }
+
+
+@app.get("/api/aa-library")
+def get_aa_library() -> dict[str, Any]:
+    return _library_state()
+
+
+@app.put("/api/aa-library/folder")
+def put_aa_library_folder(req: LibraryFolderRequest) -> dict[str, Any]:
+    from ctld_tools import aa_library
+
+    new = Path(req.path)
+    if req.move and _library().exists():
+        aa_library.move(_library(), new)
+    aa_library.set_folder(aa_library.settings_path(), new)
+    return _library_state()
+
+
+@app.post("/api/aa-library/add")
+def add_to_aa_library(req: LibraryAddRequest) -> dict[str, Any]:
+    from ctld_tools import aa_library
+
+    try:
+        aa_library.add(_library(), req.name, req.template, str(session.default_catalog().get("configVersion")))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return _library_state()
+
+
+@app.put("/api/aa-library/default")
+def set_aa_library_default(req: LibraryDefaultRequest) -> dict[str, Any]:
+    from ctld_tools import aa_library
+
+    try:
+        aa_library.set_default(_library(), req.name, req.on)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"not in the library: {req.name}") from exc
+    return _library_state()
+
+
+@app.post("/api/aa/apply")
+def apply_aa_template(req: ApplyTemplateRequest) -> dict[str, Any]:
+    """Apply one template of the editor, creating the crates of its new elements (or of a new template)."""
+    from ctld_tools import aa_library
+
+    try:
+        cat = session.catalog
+    except LookupError as exc:
+        raise HTTPException(status_code=409, detail="no catalogue loaded") from exc
+    try:
+        aa_library.apply_template(cat, req.name, req.template)
+    except aa_library.SeriesFull as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "names": [req.name],
+        "aaSystemTemplates": _plain(cat.get("aaSystemTemplates")),
+        "spawnableCrates": _plain(cat.get("spawnableCrates")),
+    }
+
+
+@app.post("/api/aa/add")
+def add_aa_templates(req: AddTemplatesRequest) -> dict[str, Any]:
+    """Add templates to the open configuration, each with its own crates (a duplicate, or an import)."""
+    from ctld_tools import aa_library
+
+    try:
+        cat = session.catalog
+    except LookupError as exc:
+        raise HTTPException(status_code=409, detail="no catalogue loaded") from exc
+    try:
+        names = aa_library.add_to_catalog(cat, req.templates)
+    except aa_library.SeriesFull as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "names": names,
+        "aaSystemTemplates": _plain(cat.get("aaSystemTemplates")),
+        "spawnableCrates": _plain(cat.get("spawnableCrates")),
     }
 
 

@@ -142,7 +142,33 @@ export const deleteEntryField = (container: string, entry: string, field: string
 export const getValidate = () => fetch('/api/validate').then((r) => json<ValidateResult>(r))
 /** `spawnAs` maps every known type to GROUND / AIRPLANE / HELICOPTER — see /api/dcs-types. */
 export const getDcsTypes = () =>
-  fetch('/api/dcs-types').then((r) => json<{ types: string[]; spawnAs: Record<string, string> }>(r))
+  fetch('/api/dcs-types').then((r) =>
+    json<{
+      types: string[]
+      spawnAs: Record<string, string>
+      aaRoles: Record<string, AaRole>
+      displayNames: Record<string, string>
+    }>(r),
+  )
+
+// ── AA system templates (FEAT-AA-SYSTEM-TEMPLATES tickets 07 and 11) ──
+export type AaRole = { launcher: boolean; radar: boolean; traverse: number }
+export type AaLibrary = { folder: string; templates: Record<string, { defaultSet: boolean; template: unknown }> }
+export const getAaLibrary = () => fetch('/api/aa-library').then((r) => json<AaLibrary>(r))
+export const setAaLibraryFolder = (path: string, move: boolean) =>
+  put('/api/aa-library/folder', { path, move }).then((r) => json<AaLibrary>(r))
+export const addToAaLibrary = (name: string, template: unknown) =>
+  post('/api/aa-library/add', { name, template }).then((r) => json<AaLibrary>(r))
+export const setAaLibraryDefault = (name: string, on: boolean) =>
+  put('/api/aa-library/default', { name, on }).then((r) => json<AaLibrary>(r))
+export const applyAaTemplate = (name: string, template: unknown) =>
+  post('/api/aa/apply', { name, template }).then((r) =>
+    json<{ names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }>(r),
+  )
+export const addAaTemplates = (templates: Record<string, unknown>) =>
+  post('/api/aa/add', { templates }).then((r) =>
+    json<{ names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }>(r),
+  )
 export const openDialog = (kind: 'open' | 'save' | 'miz') =>
   fetch(`/api/dialog/${kind}`).then((r) => json<{ path: string | null }>(r))
 

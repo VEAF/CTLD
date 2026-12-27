@@ -42,6 +42,20 @@ def type_category(name: str) -> str | None:
     return _types().get(name)
 
 
+@lru_cache(maxsize=1)
+def aa_roles() -> dict[str, dict]:
+    """Air defence types mapped to {launcher, radar, traverse}, from the same datamine run (tools/dcs-data)."""
+    data = files("ctld_tools").joinpath("data", "aa_roles.json").read_text(encoding="utf-8")
+    return json.loads(data)
+
+
+@lru_cache(maxsize=1)
+def display_names() -> dict[str, str]:
+    """Ground unit type id -> the name the Mission Editor shows, from the same datamine run (tools/dcs-data)."""
+    data = files("ctld_tools").joinpath("data", "dcs_display_names.json").read_text(encoding="utf-8")
+    return json.loads(data)
+
+
 def spawn_category(name: str) -> str:
     """Resolve a unit type to the `spawnAs` value the engine expects.
 

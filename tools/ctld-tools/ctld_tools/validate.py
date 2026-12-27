@@ -69,8 +69,54 @@ def _iter_crates(catalog: Catalog):
             yield section_name, entry
 
 
+def duplicate_weights(catalog: Catalog) -> list[tuple[Any, str, str]]:
+    """Every crate weight used twice, as (weight, first crate, second crate) (FEAT-AA-SYSTEM-TEMPLATES ticket 04).
+
+    A crate is told from the others by its weight alone, so two crates sharing one would build the wrong thing.
+    Covers the spawnable crates and the crate weights of the AA system templates (two templates naming the same
+    crate). Fat Cow crates are left out: their weight is their real mass and the engine moves a taken one to a free
+    slot.
+    """
+    seen: dict[Any, str] = {}
+    dups: list[tuple[Any, str, str]] = []
+
+    def note(weight: Any, name: str) -> None:
+        if weight is None or isinstance(weight, bool):
+            return
+        if weight in seen:
+            dups.append((weight, seen[weight], name))
+        else:
+            seen[weight] = name
+
+    for section, entry in _iter_crates(catalog):
+        note(entry.get("weight"), f"spawnableCrates.{section}[{entry.get('desc', entry.get('weight'))}]")
+    aa_seen: dict[Any, str] = {}
+    for name, tpl in (catalog.get("aaSystemTemplates") or {}).items():
+        for el in (tpl or {}).get("elements") or []:
+            w = el.get("crateWeight")
+            where = f"aaSystemTemplates.{name}[{el.get('desc', el.get('unit'))}]"
+            if w is None:
+                continue
+            if w in aa_seen:
+                dups.append((w, aa_seen[w], where))
+            else:
+                aa_seen[w] = where
+    return dups
+
+
+def _validate_aa_units(catalog: Catalog, out: list[Finding]) -> None:
+    """An AA template holds each DCS type once: the engine keys a template's parts by type."""
+    for name, tpl in (catalog.get("aaSystemTemplates") or {}).items():
+        seen: set[Any] = set()
+        for el in (tpl or {}).get("elements") or []:
+            unit = el.get("unit")
+            if unit in seen:
+                out.append(Finding(ERROR, f"aaSystemTemplates.{name}", "validate.aa.duplicate_unit", {"unit": unit}))
+            seen.add(unit)
+
+
 def _validate_crates(catalog: Catalog, types: set[str], out: list[Finding]) -> None:
-    weights: dict[Any, str] = {}  # weight -> section (uniqueness)
+    weights: dict[Any, str] = {}  # weight -> first crate holding it (uniqueness)
     section_weights: dict[str, set] = {}  # section -> {weights present}
 
     for section, entry in _iter_crates(catalog):
@@ -82,8 +128,9 @@ def _validate_crates(catalog: Catalog, types: set[str], out: list[Finding]) -> N
         # A weighted crate: known unit + unique weight.
         if weight is not None:
             if weight in weights:
-                out.append(Finding(ERROR, where, "validate.crate.weight_collision", {"weight": weight}))
-            weights[weight] = section
+                params = {"weight": weight, "other": weights[weight]}
+                out.append(Finding(ERROR, where, "validate.crate.weight_collision", params))
+            weights[weight] = where
             section_weights[section].add(weight)
             # Repair crates (_repairFor) and mixedSets have no unit; only real crates do.
             if unit is not None and unit not in types:
@@ -171,10 +218,21 @@ def _validate_vehicle_stock_keys(catalog: Catalog, types: set[str], out: list[Fi
         for _, e in _iter_crates(catalog)
         if isinstance(e, dict) and isinstance(e.get("_repairFor"), str)
     }
+    # FEAT-AA-SYSTEM-TEMPLATES ticket 12: an inactive AA template is gone from the mission.
+    inactive = {
+        name
+        for name, tpl in (catalog.get("aaSystemTemplates") or {}).items()
+        if isinstance(tpl, dict) and tpl.get("active") is False
+    }
     for zone in _iter_ai_zones(catalog):
         if not isinstance(zone, dict) or not isinstance(zone.get("vehicleStock"), dict):
             continue
         for key in zone["vehicleStock"]:
+            if key in inactive:
+                where = f"aiZones[{zone.get('dcsZoneName')}].vehicleStock"
+                params = {"name": zone.get("dcsZoneName"), "key": key}
+                out.append(Finding(WARNING, where, "validate.aizone.vehicle_stock_inactive", params))
+                continue
             if key == "All" or key in types or key in aa_systems:
                 continue
             where = f"aiZones[{zone.get('dcsZoneName')}].vehicleStock"
@@ -302,6 +360,14 @@ def _validate_ai_zones(catalog: Catalog, out: list[Finding]) -> None:
       though this validator has no severity below `WARNING`.
     """
     for entry in _iter_ai_zones(catalog):
+        axis = entry.get("aaAxis")
+        if axis is not None and not (
+            isinstance(axis, (int, float)) and not isinstance(axis, bool) and 0 <= axis <= 360
+        ):
+            # FEAT-AA-SYSTEM-TEMPLATES: the engine ignores it and keeps the transport's heading.
+            dzn = entry.get("dcsZoneName", "?")
+            params = {"name": dzn, "value": axis}
+            out.append(Finding(WARNING, f"aiZones[{dzn}]", "validate.aizone.aa_axis_invalid", params))
         if entry.get("isPickup") is not True:
             continue
         dzn = entry.get("dcsZoneName", "?")
@@ -496,6 +562,7 @@ def validate(
     resolved |= {t for t in (catalog.get("modTypes") or []) if isinstance(t, str)}
     out: list[Finding] = []
     _validate_crates(catalog, resolved, out)
+    _validate_aa_units(catalog, out)
     _validate_type_lists(catalog, resolved, out)
     _validate_config_types(catalog, resolved, out)
     _validate_vehicle_stock_keys(catalog, resolved, out)

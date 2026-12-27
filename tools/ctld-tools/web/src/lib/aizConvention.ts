@@ -3,6 +3,8 @@
 // parses this; it is purely an authoring shortcut this app uses to pre-fill `aiZones` entries.
 //
 // Format: AIZ_<name>_<coalition:R|B|N>_<P|D>_<cargoType-or-aiDropMode>[_<trailing...>]
+// On a drop-off zone a fifth field that is a whole number from 0 to 360 is the AA defence axis (`aaAxis`, magnetic
+// degrees, FEAT-AA-SYSTEM-TEMPLATES): `AIZ_front_B_D_G_270`. On a pickup zone the fifth field stays ignored.
 // Parsed strictly left-to-right and positionally (not right-anchored like EXZ_'s `<name>`,
 // ADR 0016): `name` is exactly the second `_`-delimited segment, because — unlike EXZ_'s fixed
 // two-field tail — anything after the 4th field here is an arbitrary-length trailing suffix
@@ -20,6 +22,7 @@ export interface AizParsed {
   isDropoff: boolean
   cargoType?: string
   aiDropMode?: string
+  aaAxis?: number
 }
 
 const COALITION_CODES: Record<string, Coalition> = { R: 'RED', B: 'BLUE', N: 'NEUTRAL' }
@@ -54,12 +57,15 @@ export function parseAizZoneName(dcsZoneName: string): AizParsed | null {
   const fourth = parts[4]
   if (isPickup ? !CARGO_TYPES.has(fourth) : !DROP_MODES.has(fourth)) return null
 
+  const fifth = parts[5]
+  const axis = !isPickup && fifth !== undefined && /^\d+$/.test(fifth) ? Number(fifth) : NaN
   return {
     dcsZoneName,
     coalition,
     isPickup,
     isDropoff: !isPickup,
     ...(isPickup ? { cargoType: fourth } : { aiDropMode: fourth }),
+    ...(axis >= 0 && axis <= 360 ? { aaAxis: axis } : {}),
   }
 }
 

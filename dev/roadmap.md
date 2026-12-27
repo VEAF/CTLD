@@ -13,6 +13,36 @@ can be replaced by scenes driven by `CTLDSceneManager`. Scenes already handle th
 spawn; the question is about the *assembly* mechanism (progressive build from
 crates): can scenes absorb it, or is a separate layer unavoidable?
 
+## AA system — defence axis of an AI delivery set by script
+
+Context: discussed on 2026-12-27 while closing the lot `FEAT-AA-SYSTEM-TEMPLATES`. An AI transport deploys an AA
+system facing its heading at landing, which is usually into the wind, not towards the threat.
+
+Idea: a public function, for instance `ctld.setAIDeployAxis("<AI unit name>", 270)`, called from a Mission Editor
+waypoint action ("Perform command > Run script", the same pattern as the AI paradrop lot), stores a magnetic heading
+for that aircraft; `nil` clears it. At the drop, the axis is chosen in this order: the scripted heading, else the
+drop zone's defence axis (if that zone field exists by then), else the aircraft's heading at landing.
+
+Already settled: headings are magnetic, like the deployment message. The declination is read with the `magvar`
+module of DCS through `net.dostring_in("gui", ...)`, which works on a stock (sanitized) install; if reading it fails,
+the heading is taken from map north and a log line says so. Open point: the scripted heading stays valid until
+changed or cleared (proposed: one route delivering several sites keeps the same axis), or applies to the next
+delivery only. Estimated cost once the axis machinery exists: one function, a few busted tests (priority, clearing,
+unknown unit name in the log), a paragraph of mission-maker docs EN + FR, one more MT-14 step in live DCS.
+
+## AA system — re-orient a deployed site
+
+Context: taken out of the lot `FEAT-AA-SYSTEM-TEMPLATES` on 2026-12-26 (its tickets 01 and 05, stories 12-19 and 35).
+A pilot landed near a deployed AA site could turn it from the CTLD menu ("Rotate 45° left / right", "Align on my
+heading"), for templates the mission maker ticks re-orientable.
+
+What is known: a rotation has to re-create the site, and a re-created launcher comes back full, so a rotation would
+be a free rearm unless refused while the site is not full. Measured on 2026-12-26 (DCS 2.9, single player): `getAmmo`
+reads a launcher's missiles (Patriot 4, HAWK 3, none once fired); no reload seen within 5.5 minutes; extra ammunition
+fields in the spawn data make the spawn fail; no scripting call sets a unit's ammunition, position or heading. A
+deeper study of what DCS allows is under way; formalise once its conclusions are in. Splitting a site into one group
+per unit would allow per-unit routes, but launchers are reported to fire only with radars of their own group.
+
 <!-- ctld-tools — deprecation of the asset-check companion: handled by the lot
      `.backlog/archive/REFACTOR-REMOVE-ASSET-CHECK-COMPANION.md` — ctld-tools validation extended, companion removed,
      addendum to ADR 0007. -->

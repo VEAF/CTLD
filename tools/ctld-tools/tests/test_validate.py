@@ -587,3 +587,46 @@ def test_the_drop_order_finding_is_translated():
     with language("fr"):
         text = findings[0].message
     assert "attackEverything" in text and "validate.field" not in text
+
+
+def test_a_vehicle_stock_naming_an_inactive_aa_template_is_a_warning():
+    # FEAT-AA-SYSTEM-TEMPLATES ticket 12: an inactive template is gone from the mission.
+    aa = (
+        "  spawnableCrates:\n    SAM:\n    - desc: HAWK Repair\n      weight: 1004.06\n      _repairFor: HAWK AA System\n"
+        "  aaSystemTemplates:\n    HAWK AA System:\n      side: 2\n      active: false\n      elements: []\n"
+    )
+    findings = validate(cat(ZONE.format(vtype="Ural-375", skey="'HAWK AA System'") + aa), EMPTY, TYPES)
+    warned = [f for f in findings if f.key == "validate.aizone.vehicle_stock_inactive"]
+    assert [(f.severity, f.params) for f in warned] == [(WARNING, {"name": "depot", "key": "HAWK AA System"})]
+    assert not has_errors(findings)
+
+
+def test_an_ai_zone_aa_axis_out_of_0_360_is_a_warning():
+    # FEAT-AA-SYSTEM-TEMPLATES (maintainer, 2026-12-27): the AA defence axis of a drop-off zone, magnetic degrees.
+    def findings(axis):
+        c = cat(
+            f"mm_facing:\n  aiZones:\n  - dcsZoneName: lz\n    coalition: BLUE\n    isDropoff: true\n    aaAxis: {axis}\n"
+        )
+        return [f for f in validate(c, EMPTY, TYPES) if f.key == "validate.aizone.aa_axis_invalid"]
+
+    assert findings(270) == []
+    assert findings(0) == [] and findings(360) == []
+    assert len(findings(400)) == 1
+    assert len(findings("east")) == 1
+
+
+def test_an_aa_template_with_two_elements_of_one_type_is_an_error():
+    # The engine keys a template's parts by DCS type: two elements of one type collide.
+    c = cat(
+        BASE
+        + """  aaSystemTemplates:
+    HAWK AA System:
+      elements:
+      - unit: M 818
+        crateWeight: 3001.01
+      - unit: M 818
+        crateWeight: 3001.02
+"""
+    )
+    findings = validate(c, EMPTY, TYPES)
+    assert any(f.key == "validate.aa.duplicate_unit" and f.severity == ERROR for f in findings)

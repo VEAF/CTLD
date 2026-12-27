@@ -1,0 +1,267 @@
+{
+"2S6 Tunguska": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"5p73 s-125 ln": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"CHAP_IRISTSLM_LN": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"CHAP_IRISTSLM_STR": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"CHAP_PGZ09": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"CHAP_PantsirS1": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"CHAP_TorM2": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Dog Ear radar": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Gepard": {
+"launcher": false,
+"radar": true,
+"traverse": 270
+},
+"HEMTT_C-RAM_Phalanx": {
+"launcher": false,
+"radar": true,
+"traverse": 144
+},
+"HQ-7_LN_P": {
+"launcher": true,
+"radar": true,
+"traverse": 360
+},
+"HQ-7_LN_SP": {
+"launcher": true,
+"radar": true,
+"traverse": 360
+},
+"HQ-7_STR_SP": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Hawk cwar": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Hawk ln": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"Hawk sr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Hawk tr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Kub 1S91 str": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Kub 2P25 ln": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"NASAMS_LN_B": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"NASAMS_LN_C": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"NASAMS_Radar_MPQ64F1": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Osa 9A33 ln": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"P14_SR": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Patriot ln": {
+"launcher": true,
+"radar": false,
+"traverse": 220
+},
+"Patriot str": {
+"launcher": false,
+"radar": true,
+"traverse": 110
+},
+"RD_75": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"RLS_19J6": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"RPC_5N62V": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Roland ADS": {
+"launcher": true,
+"radar": true,
+"traverse": 360
+},
+"Roland Radar": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"S-200_Launcher": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"S-300PS 40B6M tr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"S-300PS 40B6MD sr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"S-300PS 40B6MD sr_19J6": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"S-300PS 5H63C 30H6_tr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"S-300PS 5P85C ln": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"S-300PS 5P85D ln": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"S-300PS 64H6E sr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"SA-11 Buk LN 9A310M1": {
+"launcher": true,
+"radar": true,
+"traverse": 360
+},
+"SA-11 Buk SR 9S18M1": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"SNR_75V": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"SON_9": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"S_75M_Volhov": {
+"launcher": true,
+"radar": false,
+"traverse": 360
+},
+"Strela-10M3": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Tor 9A331": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"Vulcan": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"ZSU-23-4 Shilka": {
+"launcher": false,
+"radar": true,
+"traverse": 300
+},
+"p-19 s-125 sr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"rapier_fsa_blindfire_radar": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"rapier_fsa_launcher": {
+"launcher": true,
+"radar": true,
+"traverse": 360
+},
+"rapier_fsa_optical_tracker_unit": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+},
+"snr s-125 tr": {
+"launcher": false,
+"radar": true,
+"traverse": 360
+}
+}

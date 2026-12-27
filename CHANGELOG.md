@@ -6,6 +6,40 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- AA system templates (`aaSystemTemplates`, catalogue 2.9.0): every AA system is laid out from a template, ahead of
+  the aircraft and turned by its heading, the main defence axis, for a pilot unpack and an AI delivery alike. The
+  six shipped templates are laid out with radars near the centre and launchers around them; the S-300 keeps the
+  CTLD 2 ring.
+- Extra crate sets (`AASystemCrateStacking`): per template or element, "Reinforce the sector", "Cover the opposite
+  sector" or "Stagger in depth"; drawn units never move, extra units keep `minSpacing`.
+- Per-template `active` flag: an inactive AA system is gone from the mission (no crate, no unpack, no AI delivery).
+- Per-template `clearance` between the aircraft and the site.
+- ctld-tools: AA template editor (top view, coverage cones, free placement, Propose a layout, Place on the ring,
+  new and duplicated templates with their own crates, elements added from a DCS type picker with roles and coverage
+  angles from the datamine), and a personal template library with a default set for new configurations.
+- ctld-tools refuses to save two crates sharing a weight; CTLD logs a warning at start.
+- AI drop-off zones take an optional `aaAxis` (magnetic degrees): an AA system an AI delivers there faces that axis
+  instead of the transport's heading. ctld-tools: the field in the AI zones editor, and a fifth field of the AIZ_
+  naming convention on a drop-off zone (`AIZ_front_B_D_G_270`).
+- The deployment message gives the main defence axis in magnetic degrees (map north when DCS gives no declination).
+
+### Changed
+
+- AA systems no longer ignore the aircraft heading (#391).
+- `OnAASystemDeployed` of an AI delivery gives the site centre in `position`, like a pilot unpack (was the landing
+  point). ctld-tools refuses two elements of the same DCS type in one AA template.
+- With extra crate sets, an AA unpack destroys only the crates of the sets it builds: a crate left over from an
+  incomplete set of an element needing several crates stays on the ground (CTLD 2 destroyed it).
+
+### Removed
+
+- `aaLaunchers`: the number of launchers now comes from each template; an older configuration is converted when it
+  is opened in ctld-tools or loaded by CTLD.
+
 ## [2.3.0] — 2026-12-23
 
 ### Fixed — "Parachute All" below the minimum altitude froze the mission (FIX-PARACHUTE-ALL-LOOP, #385)
