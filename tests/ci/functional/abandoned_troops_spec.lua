@@ -6,7 +6,7 @@
 
 describe("abandoned aircraft: troops", function()
 
-    local tm, jm, aircraft, exists, airborne, keep, spawned, unloaded, deregistered
+    local tm, jm, aircraft, exists, airborne, keep, spawned, unloaded, deregistered, ordered
     local orig = {}
 
     local function makeAircraft()
@@ -37,6 +37,7 @@ describe("abandoned aircraft: troops", function()
     before_each(function()
         exists, airborne, keep = true, false, false
         spawned, unloaded, deregistered = {}, {}, {}
+        ordered = 0
         CTLDTroopManager._instance = nil
         EventDispatcher._instance = nil
         tm = CTLDTroopManager.getInstance()
@@ -61,7 +62,7 @@ describe("abandoned aircraft: troops", function()
             return { getName = function() return name end, isExist = function() return true end,
                      getUnits = function() return {} end }
         end
-        tm._orderDropped = function() end
+        tm._orderDropped = function() ordered = ordered + 1 end
         EventDispatcher.getInstance():subscribe("OnTroopsUnloaded", function(p) unloaded[#unloaded + 1] = p end)
     end)
 
@@ -107,6 +108,7 @@ describe("abandoned aircraft: troops", function()
         board(); board()
         abandon()
         assert.equals(2, #spawned)
+        assert.equals(0, ordered, "they stay where they are put")
         for _, p in ipairs(spawned) do
             assert.is_true(math.sqrt((p.x - 1000) ^ 2 + (p.z - 2000) ^ 2) >= 15, "clear of the aircraft")
         end

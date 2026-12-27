@@ -1229,7 +1229,7 @@ function CTLDTroopManager:disembark(unit)
 end
 
 --- Spawns the DCS group of a carried group around (spawnX, spawnZ), records it as dropped, then orders it.
--- @param orderFrom table  point the drop order is given from
+-- @param orderFrom table|nil  point the drop order is given from; nil = the group stays where it is
 -- @return boolean
 function CTLDTroopManager:_putOnGround(group, spawnX, spawnZ, hdg, orderFrom)
     local spreadR = ctld.gs("spawnDistanceInCircle")
@@ -1273,7 +1273,7 @@ function CTLDTroopManager:_putOnGround(group, spawnX, spawnZ, hdg, orderFrom)
     local grpName = dcsGroup:getName()
 
     -- The template's drop order: a waypoint zone, an enemy, a random walk (FEAT-TROOP-DROP-ORDER, ADR 0029).
-    self:_orderDropped(grpName, orderFrom, group.coalitionId, group.dropOrder)
+    if orderFrom then self:_orderDropped(grpName, orderFrom, group.coalitionId, group.dropOrder) end
     return true
 end
 
@@ -1683,8 +1683,8 @@ function CTLDTroopManager:_abandonGroup(unitName, group)
             -- No closer than a normal disembark: the whole circle clear of the aircraft.
             local clearance = math.max(0, (snap.safe or 10) - snap.distance) + spread
             local pos = ctld.carrier.positions(snap, { 2 * spread }, clearance)[1]
-            kept = self:_putOnGround(group, pos.x, pos.z, snap.heading,
-                { x = snap.ref.x, y = pos.y, z = snap.ref.y })
+            -- No order: they wait where they are put, to be picked up again.
+            kept = self:_putOnGround(group, pos.x, pos.z, snap.heading)
         end
         if kept then
             self:_publishGesture("OnTroopsUnloaded", { getName = function() return unitName end }, group, {

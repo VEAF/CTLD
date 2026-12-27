@@ -115,6 +115,9 @@ describe("abandoned aircraft: vehicles", function()
 
             it("left on the ground, option on: one vehicle where the aircraft was, loadable, JTAC working", function()
                 keep = true
+                local ordered = 0
+                local tm = CTLDTroopManager.getInstance()
+                tm._orderDropped = function() ordered = ordered + 1 end
                 local veh = loadedVehicle(method)
                 abandon()
                 assert.equals(1, #added)
@@ -127,6 +130,8 @@ describe("abandoned aircraft: vehicles", function()
                 assert.is_false(unitAlive)
                 assert.equals(0, #dead)
                 assert.equals("abandoned", unloaded[1].method)
+                tm._orderDropped = nil
+                assert.equals(0, ordered, "it stays where it is put")
                 assert.same({ "AV_grp" }, resumed)
             end)
         end)

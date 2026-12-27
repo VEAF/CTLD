@@ -188,6 +188,7 @@ left the slot. CTLD then deals at once with its crates (F10, DCS cargo system an
 | Slot left in flight | destroyed | destroyed |
 | Slot left on the ground | destroyed | put down beside the place where the aircraft was, ready to be loaded again |
 
+Vehicles and troops put down this way stay where they are: they get no march order.
 The object DCS keeps (it moves what was loaded through its cargo system to the map origin) is removed, and the next pilot
 of the slot starts empty. Troops put down in an extraction zone count towards its objective, as after a normal
 disembark. A destroyed JTAC frees its laser code. A crew member leaving an aircraft that still flies changes nothing.

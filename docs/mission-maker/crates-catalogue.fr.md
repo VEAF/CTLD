@@ -195,6 +195,7 @@ ses véhicules et ses troupes :
 | Slot quitté en vol | détruit | détruit |
 | Slot quitté au sol | détruit | posé à côté de l'endroit où était l'appareil, prêt à être rechargé |
 
+Les véhicules et les troupes posés ainsi restent sur place : ils ne reçoivent aucun ordre de marche.
 L'objet que DCS conserve (il déplace à l'origine de la carte ce qui a été chargé par son système cargo) est supprimé, et
 le pilote suivant du slot part à vide. Des troupes posées dans une zone d'extraction comptent pour son objectif, comme
 après un débarquement normal. Un JTAC détruit libère son code laser. Un membre d'équipage qui quitte un appareil toujours

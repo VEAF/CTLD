@@ -55,7 +55,8 @@ The option is one mission-wide setting, `keepCargoOnGroundAbandon`.
 - **One rule, one place** for the decision (destroy or leave), used by crates, vehicles and troops.
 - **Destroy first.** The DCS object, wherever DCS moved it, is destroyed; a kept item is then recreated at the
   remembered position by the ordinary ground unload placement. Never two copies.
-- **Kept items** become ordinary items on the ground: crates landed, vehicles waiting, troops disembarked as a group.
+- **Kept items** become ordinary items on the ground: crates landed, vehicles waiting, troops disembarked as a group. Vehicles and troops
+  get no march order: they stay put, to be picked up again (decided during the live check).
 - **Lost items** leave CTLD's tracking. Vehicles publish their existing death event; no new event.
 - **No pilot message**: the pilot is gone.
 - **Catalogue**: new key `keepCargoOnGroundAbandon`, default off, `configVersion` incremented, shape file and schema

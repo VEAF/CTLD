@@ -711,7 +711,6 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
     veh:setState(CTLDVehicle.STATE.WAITING)
     if unit then self._unitToVehicle[unit:getName()] = id end
     if sd.groupName then
-        CTLDTroopManager.getInstance():_orderDropped(sd.groupName, position, sd.coalitionId, nil)
         CTLDJTACManager.getInstance():resumeJTAC(sd.groupName)
     end
     EventDispatcher.getInstance():publish("OnVehicleUnloaded", {
