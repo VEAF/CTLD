@@ -30,6 +30,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - AA systems no longer ignore the aircraft heading (#391).
+- `OnAASystemDeployed` of an AI delivery gives the site centre in `position`, like a pilot unpack (was the landing
+  point). ctld-tools refuses two elements of the same DCS type in one AA template.
 - With extra crate sets, an AA unpack destroys only the crates of the sets it builds: a crate left over from an
   incomplete set of an element needing several crates stays on the ground (CTLD 2 destroyed it).
 

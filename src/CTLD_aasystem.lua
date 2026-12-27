@@ -402,7 +402,7 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
         groupName  = spawnedGroup:getName(),
         heli       = nil,
         coalition  = coa,
-        position   = point,
+        position   = centre,
         timestamp  = timer.getAbsTime(),
     })
 

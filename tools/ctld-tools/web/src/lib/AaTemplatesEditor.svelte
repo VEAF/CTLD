@@ -106,6 +106,11 @@
     if (!unit) return
     const r = roles[unit]
     const els = work[cur].elements
+    // The engine keys a template's parts by DCS type: a type appears once per template.
+    if (els.some((e) => e.unit === unit)) {
+      alert(t('web.aa.duplicate_unit', { unit }))
+      return
+    }
     const a = norm(Math.round((360 * els.length) / (els.length + 1)))
     const el: Element = { unit, desc: displayNames[unit] ?? unit, traverse: r?.traverse ?? 360, units: [{ angle: a, distance: RING, heading: a }] }
     if (r?.launcher) el.launcher = true

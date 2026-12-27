@@ -312,6 +312,7 @@ export const EN_STRINGS: Record<string, string> = {
   'web.aa.add_element': "Add an element",
   'web.aa.add_element_placeholder': "DCS type (air defence types first)",
   'web.aa.remove_element': "Remove {name} from the template",
+  'web.aa.duplicate_unit': 'The template already has an element of the DCS type {unit}: each type can appear once.',
   'web.aa.remove_element_confirm': "Remove the element {name} and all its units from the template {template}? Nothing reaches the mission until you click Apply.",
   'web.aa.no_crate_tick': "No crate: spawns with the site",
   'web.aa.kind.aa': "Air defence",

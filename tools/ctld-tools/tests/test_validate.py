@@ -613,3 +613,20 @@ def test_an_ai_zone_aa_axis_out_of_0_360_is_a_warning():
     assert findings(0) == [] and findings(360) == []
     assert len(findings(400)) == 1
     assert len(findings("east")) == 1
+
+
+def test_an_aa_template_with_two_elements_of_one_type_is_an_error():
+    # The engine keys a template's parts by DCS type: two elements of one type collide.
+    c = cat(
+        BASE
+        + """  aaSystemTemplates:
+    HAWK AA System:
+      elements:
+      - unit: M 818
+        crateWeight: 3001.01
+      - unit: M 818
+        crateWeight: 3001.02
+"""
+    )
+    findings = validate(c, EMPTY, TYPES)
+    assert any(f.key == "validate.aa.duplicate_unit" and f.severity == ERROR for f in findings)

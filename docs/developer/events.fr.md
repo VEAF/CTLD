@@ -808,7 +808,7 @@ Un système AA est entièrement assemblé.
 | `crateNames` | string[] ou nil | Noms des crates consommées par l'assemblage. `nil` si déployé par l'IA (aucune crate) |
 | `heli` | Unit ou nil | `nil` si déployé par l'IA |
 | `coalition` | number | |
-| `position` | vec3 | |
+| `position` | vec3 | Centre du site |
 
 **Published by** : `CTLDCrateAssemblyManager:spawnSystemAt()`, `:_assemble()`
 

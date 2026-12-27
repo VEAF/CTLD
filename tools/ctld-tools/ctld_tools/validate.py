@@ -104,6 +104,17 @@ def duplicate_weights(catalog: Catalog) -> list[tuple[Any, str, str]]:
     return dups
 
 
+def _validate_aa_units(catalog: Catalog, out: list[Finding]) -> None:
+    """An AA template holds each DCS type once: the engine keys a template's parts by type."""
+    for name, tpl in (catalog.get("aaSystemTemplates") or {}).items():
+        seen: set[Any] = set()
+        for el in (tpl or {}).get("elements") or []:
+            unit = el.get("unit")
+            if unit in seen:
+                out.append(Finding(ERROR, f"aaSystemTemplates.{name}", "validate.aa.duplicate_unit", {"unit": unit}))
+            seen.add(unit)
+
+
 def _validate_crates(catalog: Catalog, types: set[str], out: list[Finding]) -> None:
     weights: dict[Any, str] = {}  # weight -> first crate holding it (uniqueness)
     section_weights: dict[str, set] = {}  # section -> {weights present}
@@ -551,6 +562,7 @@ def validate(
     resolved |= {t for t in (catalog.get("modTypes") or []) if isinstance(t, str)}
     out: list[Finding] = []
     _validate_crates(catalog, resolved, out)
+    _validate_aa_units(catalog, out)
     _validate_type_lists(catalog, resolved, out)
     _validate_config_types(catalog, resolved, out)
     _validate_vehicle_stock_keys(catalog, resolved, out)

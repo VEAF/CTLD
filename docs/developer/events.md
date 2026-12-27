@@ -806,7 +806,7 @@ An AA system is fully assembled.
 | `crateNames` | string[] or nil | Names of the crates the assembly consumed. `nil` if AI-deployed (no crate) |
 | `heli` | Unit or nil | `nil` if AI-deployed |
 | `coalition` | number | |
-| `position` | vec3 | |
+| `position` | vec3 | Centre of the site |
 
 **Published by**: `CTLDCrateAssemblyManager:spawnSystemAt()`, `:_assemble()`
 
