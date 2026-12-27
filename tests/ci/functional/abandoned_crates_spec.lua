@@ -198,4 +198,33 @@ describe("abandoned aircraft: crates", function()
         pass()
         assert.equals(0, count(cm.crates))
     end)
+
+    it("loaded again by another aircraft after its former one is gone: stays aboard", function()
+        local crate = loadedCrate("moved", "virtual")
+        pass()
+        crate:unload({ x = 1010, y = 0, z = 2010 })
+        aircraft = makeUnit(2)   -- the pilot changed slot: the former unit is gone
+        local other = makeUnit(3)
+        other.getName, other.isExist = function() return "ab_other" end, function() return true end
+        Unit.getByName = function(n) if n == "ab_other" then return other end end
+        crate:load(other)
+        pass()
+        assert.equals(crate, cm.crates.moved)
+        assert.is_true(crate:isLoaded())
+    end)
+
+    it("the player now in that slot gets the crate menu rebuilt", function()
+        local pm = CTLDPlayerManager.getInstance()
+        local previous, refreshed = pm._players.ab_player, 0
+        pm._players.ab_player = { unitName = "ab_player", groupId = 1 }
+        cm.refreshLoadCrateSection = function() refreshed = refreshed + 1 end
+        cm.refreshUnpackSectionForUnit = function() end
+        cm.refreshRequestEquipmentSection = function() end
+        loadedCrate("menu", "virtual")
+        pass()
+        exists = false
+        pass()
+        pm._players.ab_player = previous
+        assert.equals(1, refreshed)
+    end)
 end)

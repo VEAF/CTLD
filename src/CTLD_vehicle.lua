@@ -692,7 +692,9 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
         pcall(function() if veh.unit:isExist() then veh.unit:destroy() end end)
     end
     local keeps = sd and ctld.carrier.keeps(snap)
-    local position = keeps and ctld.carrier.positions(snap, { 8 })[1] or nil
+    -- Clear of the hull by its whole length, as the troops are: the slot may be taken again at once.
+    local position = keeps
+        and ctld.carrier.positions(snap, { 8 }, math.max(0, (snap.safe or 10) - snap.distance) + 4)[1] or nil
     veh.loadTransport, veh.carrierSnapshot = nil, nil
 
     local respawned, unit = false, nil
@@ -701,6 +703,7 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
         veh.unit = nil
         local lostAt = snap and { x = snap.ref.x, y = 0, z = snap.ref.y } or { x = 0, y = 0, z = 0 }
         self:_dropLostVehicle(id, veh, lostAt)
+        self:refreshVehicleMenuSectionsForUnit(transportName)
         ctld.utils.log("INFO", string.format("CTLDVehicleSpawner: abandoned aircraft %s — vehicle %s (%s) destroyed",
             tostring(transportName), id, veh.vehicleType))
         return
@@ -723,6 +726,7 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
         position          = position,
         timestamp         = timer.getAbsTime(),
     })
+    self:refreshVehicleMenuSectionsForUnit(transportName)
     ctld.utils.log("INFO", string.format(
         "CTLDVehicleSpawner: abandoned aircraft %s — vehicle %s (%s) left where it was", tostring(transportName), id,
         veh.vehicleType))

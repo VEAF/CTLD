@@ -88,6 +88,7 @@ function CTLDCrate:load(transport)
     self.loadTime      = timer.getAbsTime()
     self.fromParachute = false   -- reset: a new load clears any prior parachute flag
     self.droppedBy     = nil
+    self.carrierSnapshot = nil   -- never judge a new carrier by where the former one was (#390)
     -- A load is virtual carry unless the DCS-native entry path says otherwise right after this
     -- call: a flag left by an earlier native carry must not hide the crate from CTLD's actions.
     self.loadedByDCSNative = false
@@ -1507,6 +1508,13 @@ function CTLDCrateManager:_checkAbandonedCrates()
         local positions = ctld.carrier.keeps(snap) and ctld.carrier.positions(snap, sizes) or nil
         for i, crate in ipairs(crates) do
             self:_abandonCrate(crate, positions and positions[i], snap)
+        end
+        -- The slot may already be taken again: its menu was built before these crates left it.
+        local playerObj = snap and CTLDPlayerManager.getInstance()._players[snap.name]
+        if playerObj then
+            self:refreshUnpackSectionForUnit(snap.name)
+            self:refreshLoadCrateSection(playerObj)
+            self:refreshRequestEquipmentSection(playerObj)
         end
     end
 end

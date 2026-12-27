@@ -1642,6 +1642,9 @@ function CTLDTroopManager:cleanupDeadTransports()
         if #gone > 0 then
             self._inTransit[unitName] = #staying > 0 and staying or nil
             for _, grp in ipairs(gone) do self:_abandonGroup(unitName, grp) end
+            -- The slot may already be taken again: its menu was built before these troops left it.
+            local playerObj = CTLDPlayerManager.getInstance():getPlayer(unitName)
+            if playerObj then self:refreshMenuSection(playerObj) end
         end
     end
 end

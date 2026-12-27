@@ -135,4 +135,15 @@ describe("abandoned aircraft: troops", function()
         tm:cleanupDeadTransports()
         assert.equals(1, #tm._inTransit.at_player)
     end)
+
+    it("the player now in that slot gets the troop menu rebuilt", function()
+        local pm = CTLDPlayerManager.getInstance()
+        local previous, refreshed = pm._players.at_player, 0
+        pm._players.at_player = { unitName = "at_player", groupId = 1 }
+        tm.refreshMenuSection = function() refreshed = refreshed + 1 end
+        board()
+        abandon()
+        pm._players.at_player = previous
+        assert.equals(1, refreshed)
+    end)
 end)

@@ -151,4 +151,22 @@ describe("abandoned aircraft: vehicles", function()
         vs:_checkNativeLoading()
         assert.equals(CTLDVehicle.STATE.LOADED, veh.state)
     end)
+
+    it("put down as far from the aircraft as the troops are, its own half length added (UH-1H)", function()
+        keep = true
+        aircraft.getTypeName = function() return "UH-1H" end
+        local safe = ctld.utils.getSecureDistanceFromUnit("av_player") or 10
+        loadedVehicle("menu_ctld")
+        abandon()
+        local u = added[1].units[1]
+        assert.is_true(math.sqrt((u.x - 1000) ^ 2 + (u.y - 2000) ^ 2) >= safe + 4)
+    end)
+
+    it("the player now in that slot gets the vehicle menu rebuilt", function()
+        local refreshed = {}
+        vs.refreshVehicleMenuSectionsForUnit = function(_, n) refreshed[#refreshed + 1] = n end
+        loadedVehicle("menu_ctld")
+        abandon()
+        assert.same({ "av_player" }, refreshed)
+    end)
 end)
