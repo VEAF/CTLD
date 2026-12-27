@@ -580,10 +580,9 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
                 cm:destroyCrate(c.crateName)
             end
         else
-            local amountFactor = stacking
-                and (sp.found - sp.found % sp.required)
-                or 1
-            local toDelete  = amountFactor * sp.required
+            -- Only the crates of the sets built: a crate left over from an incomplete set stays on the ground
+            -- (CTLD 2 multiplied the crates found by the crates per set and destroyed them all).
+            local toDelete  = sets[part.DCSTypename] * sp.required
             local deleted   = 0
             for _, c in ipairs(sp.crates) do
                 if deleted >= toDelete then break end

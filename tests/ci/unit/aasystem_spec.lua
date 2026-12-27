@@ -580,6 +580,41 @@ describe("CTLDCrateAssemblyManager _assemble destroys real crates found for NoCr
             "the required (non-NoCrate) crates should still be consumed as before")
     end)
 
+    it("with extra crate sets, keeps the crates that do not make a whole set of an element", function()
+        -- An element needing 2 crates, 3 laid down: one extra set is not complete, so 2 crates
+        -- build the element and the third stays on the ground (CTLD 2 destroyed all three).
+        local cfg = CTLDConfig.get()
+        local saved = cfg.settings["AASystemCrateStacking"]
+        cfg.settings["AASystemCrateStacking"] = true
+
+        local tmpl = findTemplate("HAWK AA System")
+        local allCrates, clicked = registerRequiredCrates(tmpl, {})
+        local srCrates = {}
+        for name, c in pairs(allCrates) do
+            if c.descriptor.unit == "Hawk sr" then srCrates[#srCrates + 1] = name end
+        end
+        for _, name in ipairs(srCrates) do allCrates[name].descriptor.cratesRequired = 2 end
+        for i = 1, 3 - #srCrates do
+            local extra = {
+                crateName  = "test_sr_" .. i,
+                position   = { x = 1050 + i, y = 0, z = 2050 },
+                coalition  = coalition.side.BLUE,
+                descriptor = { unit = "Hawk sr", cratesRequired = 2 },
+                isOnGround = function() return true end,
+                destroy    = function() end,
+            }
+            cm.crates[extra.crateName] = extra
+            allCrates[extra.crateName] = extra
+        end
+
+        m:_assemble(makeFakeHeli(), clicked, allCrates, tmpl, 500)
+        cfg.settings["AASystemCrateStacking"] = saved
+
+        local remaining = {}
+        for name in pairs(cm.crates) do remaining[#remaining + 1] = name end
+        assert.equals(1, #remaining, "one Hawk sr crate should remain: " .. table.concat(remaining, ", "))
+    end)
+
     it("does not touch a non-NoCrate part's amountFactor cap (regression guard)", function()
         -- With AASystemCrateStacking=false, only `required` crates of a normal part are
         -- destroyed even if more are present — this must be unaffected by the NoCrate fix.

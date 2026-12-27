@@ -26,3 +26,6 @@ Status: in progress · HITL · Blocked by: 01-09 · Stories: all
 - Maintainer's go: the six layouts validated in game (ticket 08). The real flight test is done after the merge by a
   friend of the maintainer, not before.
 - The re-orientation entries were moved to the roadmap with tickets 01 and 05.
+- Ticket 13 (zone defence axis): `tests/dcs/noPlayer/scenario_aa_ai_zone_axis.lua` PASS 14/14 (a convention-named zone
+  and a free-named zone); MT-14 with the zone axis 270: the delivered site's first launcher at 270.0 magnetic.
+- After the leftover-crate fix, on the rebuilt engine: layout PASS 77/77, unpack PASS 68/68, zone axis PASS 14/14.
