@@ -189,7 +189,7 @@ redefined terms are added here in the same move as the decision that introduces 
   parses at all — distinct from "auto-discovered" above, where the engine itself does the
   parsing. A zone named this way behaves, from the engine's point of view, exactly like any other
   zone with that same config entry; the pattern is purely a Mission-Maker typing shortcut inside
-  the tool. First case: a partial `AIZ_<name>_<coalition>_<P|D>_<cargoType>` convention `ctld-tools`
+  the tool. First case: a partial `AIZ_<name>_<coalition>_<P|D>_<cargoType>[_<aaAxis>]` convention `ctld-tools`
   scans a `.miz` for to auto-populate/reconcile `aiZones` entries, leaving the per-template/
   per-type stock tables for the Mission Maker to fill in — deliberately kept out of the engine to
   avoid two sources of truth for the same zone (`dev/roadmap.md`, "`ctld-tools` — lire les zones

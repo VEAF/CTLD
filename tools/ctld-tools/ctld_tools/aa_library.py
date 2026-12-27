@@ -29,7 +29,7 @@ _BAD = set('<>:"/\\|?*')
 def _yaml() -> YAML:
     y = YAML(typ="safe", pure=True)
     y.default_flow_style = False
-    y.sort_base_mapping_type_on_output = False
+    y.sort_base_mapping_type_on_output = False  # type: ignore[assignment]
     y.allow_unicode = True
     return y
 

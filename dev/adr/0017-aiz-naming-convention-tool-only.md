@@ -68,3 +68,11 @@ confirmation recap and is ticket 04's job, not this one.
 - `ctld-tools` becomes the one place two zone-naming philosophies coexist by design: an
   engine-parsed convention (`TRZ_`/`LGZ_`/`WPZ_`/`EXZ_`) and a tool-parsed one (`AIZ_`) — a
   developer reading `CTLD_zone.lua` finds no trace of the latter, by design (see `CONTEXT.md`).
+
+## Addendum (FEAT-AA-SYSTEM-TEMPLATES, 2026-12-27): fifth field on a drop-off zone
+
+On a drop-off zone (`D`), a fifth field that is a whole number from 0 to 360 pre-fills `aaAxis`, the main defence
+axis of an AA system an AI delivers there, in magnetic degrees (`AIZ_front_B_D_G_270`). The decision above stands:
+the tool writes `aaAxis` into the `aiZones` entry and the engine reads only that entry, never the name, so a
+free-named zone with `aaAxis` set in `ctld-tools` behaves the same. On a pickup zone the trailing content stays
+ignored, so the legacy stock suffix (`AIZ_depot_B_P_V_10`) is never read as an axis.
