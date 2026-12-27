@@ -1396,6 +1396,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../aa-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AA systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../minefield/" class="md-nav__link">
         
   
@@ -3225,12 +3253,15 @@ here means "any coalition", silently.</p>
 But if you already name your zones something like <code>AIZ_depot_B_P_V</code>, <code>ctld-tools</code> can read that
 back: scanning your mission (the <strong>Zones</strong> editor's "Choose mission to scan…" button) recognises
 the pattern</p>
-<div class="highlight"><pre><span></span><code>AIZ_&lt;name&gt;_&lt;coalition:R|B|N&gt;_&lt;P|D&gt;_&lt;cargoType-or-aiDropMode&gt;
+<div class="highlight"><pre><span></span><code>AIZ_&lt;name&gt;_&lt;coalition:R|B|N&gt;_&lt;P|D&gt;_&lt;cargoType-or-aiDropMode&gt;[_&lt;aaAxis&gt;]
 </code></pre></div>
 <p>— <code>R</code>/<code>B</code>/<code>N</code> for coalition, <code>P</code>/<code>D</code> for pickup/drop-off, then <code>T</code>/<code>V</code>/<code>TV</code> (pickup) or
 <code>G</code>/<code>P</code>/<code>GP</code> (drop-off) — and pre-fills a new <code>aiZones</code> entry with those four fields already set,
-so you don't retype facts your zone name already states. Anything after the fourth field is
-ignored, so an existing name like <code>AIZ_depot_B_P_V_10</code> still parses fine.</p>
+so you don't retype facts your zone name already states. On a drop-off zone, a fifth field that is
+a whole number from 0 to 360 pre-fills <code>aaAxis</code>, the defence axis of a delivered AA system in magnetic degrees:
+<code>AIZ_front_B_D_G_270</code>. Anything else after the fourth field is ignored, so an existing name like
+<code>AIZ_depot_B_P_V_10</code> still parses fine. The axis lives in the configuration like the other fields: a zone with a
+free name gets the same result with <code>aaAxis</code> set in <code>ctld-tools</code>.</p>
 <p><strong>Keep the pattern complete if you want the pre-fill.</strong> A name missing a field, or not matching the
 pattern at all, is not an error — the zone still works exactly the same in DCS — but <code>ctld-tools</code>
 cannot recognise it, so you get a blank entry from the manual <strong>+ AI zone</strong> button instead, with
@@ -3297,6 +3328,12 @@ below for what a freshly created troop-cargo entry starts with.</p>
 <td><code>"G"</code> / <code>"P"</code> / <code>"GP"</code></td>
 <td>drop-off</td>
 <td><code>G</code> ground, <code>P</code> parachute, <code>GP</code> either. Default <code>"GP"</code></td>
+</tr>
+<tr>
+<td><code>aaAxis</code></td>
+<td>number 0-360</td>
+<td>drop-off</td>
+<td>Main defence axis of an AA system an AI delivers here, magnetic degrees. Empty = the transport's heading at landing</td>
 </tr>
 <tr>
 <td><code>troopTemplates</code></td>

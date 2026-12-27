@@ -1028,6 +1028,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../mission-maker/aa-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Systèmes AA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../mission-maker/minefield/" class="md-nav__link">
         
   
@@ -2168,67 +2196,28 @@ systèmes pris en charge — <strong>HAWK, Patriot, NASAMS, BUK, KUB, S-300</str
 qui suit chaque système qu'il a spawné afin de pouvoir ensuite les compter, les rearm ou les
 réparer.</p>
 <h2 id="templates">Templates<a class="headerlink" href="#templates" title="Permanent link">&para;</a></h2>
-<p>Les templates sont déclarés dans <code>CTLD_config.lua</code> (à l'intérieur de <code>CTLDConfig:load()</code>), qui
-écrase le placeholder <code>CTLDCrateAssemblyManager.TEMPLATES = {}</code> avant l'exécution de toute init
-de manager. Un mission maker peut surcharger <code>CTLDCrateAssemblyManager.TEMPLATES</code> avant l'init
-si nécessaire. Chaque template décrit un système :</p>
+<p>Les templates sont dans le catalogue, <code>aaSystemTemplates</code> (catalogue 2.9.0) : une entrée par système, indexée par son
+display name, décrite pour les mission makers dans <a href="../../../mission-maker/aa-systems/">Systèmes AA</a>. Au chargement de
+la config, <code>CTLDCrateAssemblyManager.buildTemplates(map)</code> les transforme en <code>CTLDCrateAssemblyManager.TEMPLATES</code>,
+triés par nom :</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nv">name</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK AA System"</span><span class="p">,</span><span class="w">   </span><span class="c1">-- display name, used as the system identity</span>
-<span class="w">    </span><span class="nv">count</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">                   </span><span class="c1">-- unique part types required = "complete"</span>
-<span class="w">    </span><span class="nv">side</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">                   </span><span class="c1">-- coalition.side.* (1 = RED, 2 = BLUE)</span>
-<span class="w">    </span><span class="nv">sectionName</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"SAM mid range"</span><span class="p">,</span><span class="w">     </span><span class="c1">-- spawnableCrates section to inject crate entries into</span>
-<span class="w">    </span><span class="nv">allCratesLabel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK - All crates"</span><span class="p">,</span><span class="w"> </span><span class="c1">-- i18n key for the auto-generated "All crates" mixedSet</span>
+<span class="w">    </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK AA System"</span><span class="p">,</span><span class="w"> </span><span class="nv">side</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nv">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">   </span><span class="c1">-- count = nombre de pièces</span>
+<span class="w">    </span><span class="nv">overCrating</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"reinforce"</span><span class="p">,</span><span class="w"> </span><span class="nv">minSpacing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nv">depthStep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="nv">clearance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="nv">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">    </span><span class="nv">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk ln"</span><span class="p">,</span><span class="w">   </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Launcher"</span><span class="p">,</span><span class="w">     </span><span class="nv">launcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.01</span><span class="w"> </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk sr"</span><span class="p">,</span><span class="w">   </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Search Radar"</span><span class="p">,</span><span class="w"> </span><span class="nv">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">      </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.02</span><span class="w"> </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk tr"</span><span class="p">,</span><span class="w">   </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Track Radar"</span><span class="p">,</span><span class="w">  </span><span class="nv">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">      </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.03</span><span class="w"> </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk pcp"</span><span class="p">,</span><span class="w">  </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK PCP"</span><span class="p">,</span><span class="w">          </span><span class="nv">NoCrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">  </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.04</span><span class="w"> </span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk cwar"</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK CWAR"</span><span class="p">,</span><span class="w">         </span><span class="nv">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nv">NoCrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.05</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk ln"</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Launcher"</span><span class="p">,</span><span class="w"> </span><span class="nv">crateWeight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.01</span><span class="p">,</span><span class="w"> </span><span class="nv">launcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">          </span><span class="nv">traverse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">360</span><span class="p">,</span><span class="w"> </span><span class="nv">units</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nv">distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="nv">heading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="p">...</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="nv">repair</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Repair"</span><span class="p">,</span><span class="w"> </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.06</span><span class="w"> </span><span class="p">},</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Champs d'une pièce :</p>
-<table>
-<thead>
-<tr>
-<th>Champ</th>
-<th>Signification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>DCSTypename</code></td>
-<td>Type name DCS de l'unité au sol spawnée à l'assemblage (le champ <code>unit</code> du descripteur de crate)</td>
-</tr>
-<tr>
-<td><code>desc</code></td>
-<td>Clé i18n utilisée à la fois pour l'entrée de menu du crate et pour les messages de pièce manquante</td>
-</tr>
-<tr>
-<td><code>weight</code></td>
-<td>Poids du crate ; une pièce <strong>sans</strong> <code>weight</code> n'a pas de crate autonome</td>
-</tr>
-<tr>
-<td><code>launcher</code></td>
-<td><code>true</code> marque la pièce dont le crate déclenche la détection de rearm</td>
-</tr>
-<tr>
-<td><code>amount</code></td>
-<td>Unités spawnées par système (par défaut 1 ; les launchers utilisent par défaut <code>aaLaunchers</code>)</td>
-</tr>
-<tr>
-<td><code>NoCrate</code></td>
-<td><code>true</code> = pièce toujours présente à l'assemblage, non comptée dans le <code>mixedSet</code> auto-généré</td>
-</tr>
-<tr>
-<td><code>cratesRequired</code></td>
-<td>Crates nécessaires pour cette pièce (lu depuis le descripteur de crate à l'assemblage, par défaut 1)</td>
-</tr>
-</tbody>
-</table>
-<p><code>count</code> est le nombre de <strong>types de pièces uniques</strong> qui doivent être vivants pour que le système
-soit considéré comme complet ; il est vérifié par <code>countComplete()</code> et <code>_rearm()</code>.</p>
+<p><code>units</code> suit la convention polaire des étapes de scène : <code>angle</code> 0 dans l'axe de défense principal, 90 à sa droite,
+<code>distance</code> depuis le centre du site, <code>heading</code> relatif à l'axe. <code>traverse</code> est l'angle de couverture de la pièce.
+<code>buildTemplates</code> journalise un avertissement quand deux templates partagent un poids de caisse. Une ancienne config
+sans <code>aaSystemTemplates</code> garde les templates livrés, et son <code>aaLaunchers</code> numérique redimensionne leurs launchers via
+<code>resizeLaunchers(map, n)</code> (espacement de CTLD 2).</p>
+<p>Un template inactif (<code>active = false</code>) disparaît de la mission : <code>inactiveWeights()</code> retire ses caisses de Request
+Equipment, <code>tryUnpackOrRepair</code> répond qu'il n'est pas disponible, la sélection des zones IA l'ignore et
+<code>spawnSystemAt</code> le refuse.</p>
 <h2 id="crate-injection-into-spawnablecrates">Les crates AA dans <code>spawnableCrates</code><a class="headerlink" href="#crate-injection-into-spawnablecrates" title="Permanent link">&para;</a></h2>
 <p>Les crates AA déployables sont des <strong>entrées de catalogue ordinaires</strong> dans <code>src/CTLD_config.yaml</code>,
 sous les sections <code>SAM mid range</code> et <code>SAM long range</code>. Elles ne sont plus générées à l'exécution :
@@ -2244,8 +2233,9 @@ n'importe quelle autre crate.</p>
 <li>l'entrée du crate de réparation, taguée avec le flag interne <code>_repairFor = &lt;nom du template&gt;</code>
    (ce n'est pas un type name DCS).</li>
 </ol>
-<p><code>CTLDCrateAssemblyManager.TEMPLATES</code> porte toujours les <strong>règles d'assemblage</strong> dont le runtime a
-besoin — pièces, count, launcher — déclarées statiquement dans <code>CTLD_aasystem.lua</code>. Une section peut
+<p><code>CTLDCrateAssemblyManager.TEMPLATES</code> porte les <strong>règles d'assemblage</strong> dont le runtime a besoin —
+pièces, count, launcher, disposition — construites depuis <code>aaSystemTemplates</code> ; chaque pièce désigne sa caisse
+par <code>crateWeight</code>. Une section peut
 contenir à la fois des entrées AA et des entrées de crate ordinaires ; ce qui change, c'est
 seulement que plus rien n'injecte les entrées AA à votre insu.</p>
 <h2 id="assembly-rearm-and-repair">Assemblage, rearm et réparation<a class="headerlink" href="#assembly-rearm-and-repair" title="Permanent link">&para;</a></h2>
@@ -2269,22 +2259,24 @@ template et qui se trouvent dans le rayon d'assemblage (<code>radius</code>, par
 500 m) de l'origine de référence, vérifie la complétude par pièce (<code>found &gt;= required</code>) et — si la
 limite de systèmes de la coalition l'autorise — détruit les crates consommés et spawn le groupe.
 Les pièces manquantes produisent un message <code>Cannot build …</code> par groupe, listant chaque manque.</p>
-<p>Lorsque <code>AASystemCrateStacking</code> est activé, les crates de launcher excédentaires multiplient le
-nombre de launchers spawnés (<code>amountFactor = found - found % required</code>) ; les crates restants en
-dessous d'un multiple complet sont conservés.</p>
+<p>Lorsque <code>AASystemCrateStacking</code> est activé, chaque pièce est construite <code>max(1, floor(found / required))</code> fois
+(jeux de caisses complets) ; les pièces <code>NoCrate</code> suivent un seul jeu. L'emplacement des jeux en plus vient de
+<code>layout(template, sets)</code>, ci-dessous.</p>
 <p><strong><code>_rearm</code></strong> capture les positions, types et caps actuels du système complet existant, le détruit,
 le respawn entièrement rearm dans la même disposition, puis détruit le crate de launcher.</p>
 <p><strong><code>_repair</code></strong> utilise les <code>details</code> persistés (positions/types/caps capturés au spawn) pour
 respawner sur place un système endommagé, puis détruit le crate de réparation. Si aucun système
 endommagé du template ne se trouve à moins de <code>_REARM_DIST</code>, elle signale <code>Cannot repair …</code>.</p>
 <h2 id="spawn-geometry">Géométrie de spawn<a class="headerlink" href="#spawn-geometry" title="Permanent link">&para;</a></h2>
-<p>Toutes les pièces sont placées relativement au <strong>transport de déballage</strong>, et non par rapport aux
-positions dispersées des crates (même schéma que <code>CTLD_fob.lua</code>). <code>_computeOrigin(transport)</code>
-renvoie un point de référence à 100 m à 12 heures du transport ; <code>_buildSpawnArrays()</code> dispose
-ensuite les pièces sur un cercle de rayon <code>_SPAWN_RADIUS</code> (50 m) autour de cette origine, donnant à
-chaque pièce du template un segment d'arc égal afin que les unités ne s'empilent pas. <code>_spawnGroup()</code>
-construit un groupe <code>Group.Category.GROUND</code> via <code>ctld.utils.dynAdd</code> (en utilisant la convention
-dynAdd <code>y == world Z</code>) et renvoie le <code>Group</code> DCS résultant.</p>
+<p>Le site est construit <strong>devant le transport de déballage, tourné selon son cap</strong> (l'axe de défense principal) : le
+centre est à <code>centreDistance(template, sets)</code> mètres devant (<code>max(100, unité la plus éloignée + clearance)</code>), et
+<code>computeSite(template, centre, axis, sets)</code> tourne chaque unité de <code>layout(template, sets)</code> selon l'axe.</p>
+<p><code>layout</code> renvoie un <code>{ type, angle, distance, heading }</code> par unité. Un seul jeu donne le dessin. Les jeux en plus
+suivent l'<code>overCrating</code> de la pièce, sinon celui du template : <code>reinforce</code> intercale les unités en plus entre celles
+du dessin (empilement de CTLD 2), <code>opposite</code> tourne la pièce de <code>360 * j / sets</code>, <code>depth</code> éloigne chaque unité en
+plus de <code>depthStep</code> mètres. Les unités du dessin ne bougent jamais ; chaque unité en plus s'éloigne ensuite du
+centre, mètre par mètre, jusqu'à être à <code>minSpacing</code> de toutes les unités déjà placées. <code>_spawnGroup()</code> construit le
+groupe <code>Group.Category.GROUND</code> via <code>ctld.utils.dynAdd</code>.</p>
 <h2 id="system-limits">Limites de systèmes<a class="headerlink" href="#system-limits" title="Permanent link">&para;</a></h2>
 <p><code>countComplete(coalitionId)</code> compte les systèmes vivants dans <code>_completeSystems</code> qui contiennent
 encore au moins <code>template.count</code> types de pièces uniques vivants. <code>getAllowedCount(coalitionId)</code>
@@ -2299,11 +2291,6 @@ renvoie le plafond par coalition défini dans la config :</p>
 </thead>
 <tbody>
 <tr>
-<td><code>aaLaunchers</code></td>
-<td>launchers spawnés lorsqu'une pièce launcher n'a pas d'<code>amount</code> explicite</td>
-<td>3</td>
-</tr>
-<tr>
 <td><code>AASystemLimitBLUE</code></td>
 <td>nombre max de systèmes complets pour BLUE</td>
 <td>20</td>
@@ -2315,7 +2302,7 @@ renvoie le plafond par coalition défini dans la config :</p>
 </tr>
 <tr>
 <td><code>AASystemCrateStacking</code></td>
-<td>les crates de launcher excédentaires ajoutent des launchers supplémentaires</td>
+<td>des jeux complets de caisses en plus construisent un site plus grand (<code>layout</code>)</td>
 <td><code>false</code></td>
 </tr>
 </tbody>
@@ -2330,11 +2317,11 @@ via le <code>vehicleStock</code> d'une zone :</p>
 </code></pre></div>
 <p>Dans <code>CTLDCoreManager:onAILand</code>, lorsque l'entrée sélectionnée porte <code>isAASystem</code>, la branche de
 dropoff appelle :</p>
-<div class="highlight"><pre><span></span><code><span class="nv">CTLDCrateAssemblyManager</span><span class="p">.</span><span class="nf">getInstance</span><span class="p">():</span><span class="nf">spawnSystemAt</span><span class="p">(</span><span class="nv">vEntry</span><span class="p">.</span><span class="py">type</span><span class="p">,</span><span class="w"> </span><span class="nv">pt</span><span class="p">,</span><span class="w"> </span><span class="nv">coa</span><span class="p">,</span><span class="w"> </span><span class="nv">u</span><span class="p">:</span><span class="nf">getCountry</span><span class="p">())</span>
+<div class="highlight"><pre><span></span><code><span class="nv">CTLDCrateAssemblyManager</span><span class="p">.</span><span class="nf">getInstance</span><span class="p">():</span><span class="nf">spawnSystemAt</span><span class="p">(</span><span class="nv">vEntry</span><span class="p">.</span><span class="py">type</span><span class="p">,</span><span class="w"> </span><span class="nv">pt</span><span class="p">,</span><span class="w"> </span><span class="nv">coa</span><span class="p">,</span><span class="w"> </span><span class="nv">u</span><span class="p">:</span><span class="nf">getCountry</span><span class="p">(),</span><span class="w"> </span><span class="nv">axis</span><span class="p">)</span>
 </code></pre></div>
-<p><code>spawnSystemAt(templateName, point, coa, countryId)</code> résout le template par son display name,
-applique la même limite de coalition, construit la disposition en cercle autour de <code>point</code>, spawn
-le groupe, l'enregistre dans <code>_completeSystems</code> et publie <code>OnAASystemDeployed</code>.</p>
+<p><code>spawnSystemAt(templateName, point, coa, countryId, axis)</code> résout le template par son display name,
+applique la même limite de coalition, construit le site devant <code>point</code> tourné selon <code>axis</code> (le cap du transport),
+spawn le groupe, l'enregistre dans <code>_completeSystems</code> et publie <code>OnAASystemDeployed</code>.</p>
 <h2 id="events">Événements<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
 <p>Le manager publie sur le <a href="../../events/">bus d'événements</a> via
 <code>EventDispatcher.getInstance():publish(...)</code> :</p>

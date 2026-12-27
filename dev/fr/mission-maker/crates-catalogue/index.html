@@ -16,7 +16,7 @@
         <link rel="prev" href="../scenes-fob/">
       
       
-        <link rel="next" href="../minefield/">
+        <link rel="next" href="../aa-systems/">
       
       
         
@@ -1206,45 +1206,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Systèmes AA">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#part-fields" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Champs de pièce
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#built-in-aa-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Templates AA intégrés
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#aa-settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Réglages AA
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -1279,6 +1240,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aa-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Systèmes AA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2306,45 +2295,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Systèmes AA">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#part-fields" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Champs de pièce
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#built-in-aa-templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Templates AA intégrés
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#aa-settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Réglages AA
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -2526,11 +2476,11 @@ côté d'un appareil à cargo natif. Un modèle sans <code>size</code> n'a pas d
 </tr>
 <tr>
 <td><code>SAM mid range</code></td>
-<td>Crates de systèmes AA <em>auto-injectés</em> : HAWK, NASAMS (BLUE), BUK, KUB (RED)</td>
+<td>Caisses de <a href="../aa-systems/">systèmes AA</a> : HAWK, NASAMS (BLUE), BUK, KUB (RED)</td>
 </tr>
 <tr>
 <td><code>SAM long range</code></td>
-<td>Crates de systèmes AA <em>auto-injectés</em> : Patriot (BLUE), S-300 (RED)</td>
+<td>Caisses de <a href="../aa-systems/">systèmes AA</a> : Patriot (BLUE), S-300 (RED)</td>
 </tr>
 <tr>
 <td><code>Drone</code></td>
@@ -2873,171 +2823,9 @@ que le <code>size</code> des modèles de crate, avec les valeurs par défaut ci-
 (<a href="../ctld-tools/#when-ctld-is-updated">détails</a>).</p>
 </div>
 <h2 id="aa-systems">Systèmes AA<a class="headerlink" href="#aa-systems" title="Permanent link">&para;</a></h2>
-<p>Les systèmes AA sont des <strong>kits multi-crates</strong> : un mission maker déclare le système une fois dans
-<code>CTLDCrateAssemblyManager.TEMPLATES</code>, et CTLD injecte automatiquement les crates de pièces
-correspondants ainsi qu'un jeu « All crates » dans <code>spawnableCrates</code> au démarrage. <strong>N'ajoutez pas</strong>
-à la main des entrées de pièces AA dans <code>spawnableCrates</code> — elles apparaîtraient en double.</p>
-<p>Un template ressemble à ceci :</p>
-<div class="highlight"><pre><span></span><code><span class="nv">CTLDCrateAssemblyManager</span><span class="p">.</span><span class="py">TEMPLATES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="nv">name</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK AA System"</span><span class="p">,</span><span class="w">   </span><span class="c1">-- display name in messages/events</span>
-<span class="w">        </span><span class="nv">count</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">                    </span><span class="c1">-- unique part types required for a complete system</span>
-<span class="w">        </span><span class="nv">side</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">                    </span><span class="c1">-- 2 = BLUE, 1 = RED</span>
-<span class="w">        </span><span class="nv">sectionName</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"SAM mid range"</span><span class="p">,</span><span class="w">      </span><span class="c1">-- spawnableCrates section to inject into</span>
-<span class="w">        </span><span class="nv">allCratesLabel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK - All crates"</span><span class="p">,</span><span class="w">  </span><span class="c1">-- label for the auto-generated combined set (optional)</span>
-<span class="w">        </span><span class="nv">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk ln"</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Launcher"</span><span class="p">,</span><span class="w">     </span><span class="nv">launcher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.01</span><span class="w"> </span><span class="p">},</span>
-<span class="w">            </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk sr"</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Search Radar"</span><span class="p">,</span><span class="w"> </span><span class="nv">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">      </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.02</span><span class="w"> </span><span class="p">},</span>
-<span class="w">            </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk tr"</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Track Radar"</span><span class="p">,</span><span class="w">  </span><span class="nv">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">      </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.03</span><span class="w"> </span><span class="p">},</span>
-<span class="w">            </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk pcp"</span><span class="p">,</span><span class="w">  </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK PCP"</span><span class="p">,</span><span class="w">  </span><span class="nv">NoCrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.04</span><span class="w"> </span><span class="p">},</span>
-<span class="w">            </span><span class="p">{</span><span class="w"> </span><span class="nv">DCSTypename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hawk cwar"</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK CWAR"</span><span class="p">,</span><span class="w"> </span><span class="nv">NoCrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nv">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.05</span><span class="w"> </span><span class="p">},</span>
-<span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="nv">repair</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HAWK Repair"</span><span class="p">,</span><span class="w"> </span><span class="nv">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1004.06</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="c1">-- more systems...</span>
-<span class="p">}</span>
-</code></pre></div>
-<h3 id="part-fields">Champs de pièce<a class="headerlink" href="#part-fields" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Champ</th>
-<th>Signification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>DCSTypename</code></td>
-<td>Type name DCS de l'unité terrestre spawnée à l'assemblage.</td>
-</tr>
-<tr>
-<td><code>desc</code></td>
-<td>Clé i18n utilisée pour le libellé du menu de crate <em>et</em> le message d'assemblage « Missing X ».</td>
-</tr>
-<tr>
-<td><code>weight</code></td>
-<td>Poids de crate unique (kg) — même double rôle que n'importe quel crate. <strong>À omettre</strong> pour une pièce <code>NoCrate</code> sans crate autonome.</td>
-</tr>
-<tr>
-<td><code>launcher</code></td>
-<td><code>true</code> marque la pièce qui déclenche la détection de rearm.</td>
-</tr>
-<tr>
-<td><code>amount</code></td>
-<td>Nombre d'unités de cette pièce spawnées par système (défaut <code>1</code> ; les launchers utilisent par défaut <code>aaLaunchers</code>).</td>
-</tr>
-<tr>
-<td><code>NoCrate</code></td>
-<td><code>true</code> = la pièce est toujours spawnée à l'assemblage et n'est <strong>pas</strong> comptée dans le jeu « All crates ». Elle peut tout de même porter un <code>weight</code> pour être spawnable en crate autonome.</td>
-</tr>
-<tr>
-<td><code>cratesRequired</code></td>
-<td>Crates de ce type de pièce nécessaires pour la débloquer (défaut <code>1</code>).</td>
-</tr>
-<tr>
-<td><code>repair</code></td>
-<td>Un crate de réparation séparé (<code>desc</code> + <code>weight</code> unique) qui fait respawner un système endommagé à pleine santé.</td>
-</tr>
-</tbody>
-</table>
-<p><code>count</code> est le nombre de <strong>types de pièces uniques</strong> qui doivent être présents pour que le système
-soit considéré comme complet.</p>
-<h3 id="built-in-aa-templates">Templates AA intégrés<a class="headerlink" href="#built-in-aa-templates" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Système</th>
-<th>Side</th>
-<th><code>count</code></th>
-<th>Section</th>
-<th>Pièces en crate (à apporter)</th>
-<th>Pièces <code>NoCrate</code> (auto à l'assemblage)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HAWK AA System</td>
-<td>BLUE</td>
-<td>5</td>
-<td><code>SAM mid range</code></td>
-<td>Launcher, Search Radar ×2, Track Radar ×2</td>
-<td>PCP, CWAR ×2</td>
-</tr>
-<tr>
-<td>NASAMS AA System</td>
-<td>BLUE</td>
-<td>3</td>
-<td><code>SAM mid range</code></td>
-<td>Launcher 120C, Search/Track Radar, Command Post</td>
-<td>—</td>
-</tr>
-<tr>
-<td>BUK AA System</td>
-<td>RED</td>
-<td>3</td>
-<td><code>SAM mid range</code></td>
-<td>Launcher, Search Radar, CC Radar</td>
-<td>—</td>
-</tr>
-<tr>
-<td>KUB AA System</td>
-<td>RED</td>
-<td>2</td>
-<td><code>SAM mid range</code></td>
-<td>Launcher, Radar</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Patriot AA System</td>
-<td>BLUE</td>
-<td>4</td>
-<td><code>SAM long range</code></td>
-<td>Launcher ×8, Radar ×2, ECS</td>
-<td>AMG</td>
-</tr>
-<tr>
-<td>S-300 AA System</td>
-<td>RED</td>
-<td>6</td>
-<td><code>SAM long range</code></td>
-<td>TEL C (launcher), Flap Lid-A TR, Clam Shell SR, Big Bird SR, C2</td>
-<td>TEL D ×2</td>
-</tr>
-</tbody>
-</table>
-<p>Chaque template injecte aussi un <strong>crate de réparation</strong> dans sa section.</p>
-<h3 id="aa-settings">Réglages AA<a class="headerlink" href="#aa-settings" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Paramètre</th>
-<th>Défaut</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>AASystemLimitBLUE</code></td>
-<td><code>20</code></td>
-<td>Nombre max de systèmes AA complets simultanés pour BLUE.</td>
-</tr>
-<tr>
-<td><code>AASystemLimitRED</code></td>
-<td><code>20</code></td>
-<td>Nombre max de systèmes AA complets simultanés pour RED.</td>
-</tr>
-<tr>
-<td><code>AASystemCrateStacking</code></td>
-<td><code>false</code></td>
-<td>Autorise des jeux de crates supplémentaires à ajouter des launchers à un système existant.</td>
-</tr>
-<tr>
-<td><code>aaLaunchers</code></td>
-<td><code>3</code></td>
-<td>Launchers ajoutés par système quand une pièce n'a pas d'<code>amount</code> explicite.</td>
-</tr>
-</tbody>
-</table>
+<p>Les systèmes AA (HAWK, Patriot, S-300…) se construisent avec une caisse par élément et se disposent d'après un
+modèle : voir <a href="../aa-systems/">Systèmes AA</a> pour les modèles, l'éditeur de ctld-tools, les jeux de caisses en plus et
+les réglages AA.</p>
 <h2 id="jtac-units">Unités JTAC<a class="headerlink" href="#jtac-units" title="Permanent link">&para;</a></h2>
 <p>Un JTAC n'est qu'un descripteur de crate marqué <strong><code>isJTAC = true</code></strong> — il n'y a pas de liste de type
 JTAC séparée. N'importe quelle unité (véhicule ou drone) peut être un JTAC :</p>
