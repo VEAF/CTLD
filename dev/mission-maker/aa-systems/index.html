@@ -2227,8 +2227,19 @@ site. The template's option (or the element's) says where the extra units go:</p
   to rotate it.</li>
 <li><strong>Components of the template</strong> — the frame on the right. <strong>Add an element</strong> picks a DCS type (air defence types
   first, with their Mission Editor name); its role and coverage angle are filled from the DCS data and can be
-  corrected. In each element: the role list, <strong>No crate: spawns with the site</strong>, the coverage angle, the extra crate
+  corrected. In each element: <strong>Crates per set</strong>, the role list, the coverage angle, the extra crate
   set option, <strong>+</strong> and <strong>−</strong> for the number of units, and the red trash can to remove it (after confirmation).</li>
+<li><strong>Crates of the template</strong> — the editor manages them:<ul>
+<li><strong>Crates per set</strong> — how many crates make one of the element; 0 means no crate (<code>noCrate</code>): the element
+  appears with the site. A template with every element at 0 is an error.</li>
+<li><strong>Crate section</strong> — the F10 <em>Request Equipment</em> section of the template's crates, an existing one or a new one.</li>
+<li><strong>Offer "All crates"</strong> — one menu entry that spawns every crate needed to build the system once. If you changed
+  that entry by hand, <strong>Apply</strong> asks before replacing it.</li>
+<li>In the <strong>Crates</strong> editor these crates are read-only, with a link back to the template.</li>
+<li>A template you created has a red trash can on its line: it removes the template and its crates. A shipped
+  template is only switched off.</li>
+</ul>
+</li>
 <li><strong>Buttons</strong> —<ul>
 <li><strong>Apply</strong> puts your changes into the configuration and creates the crates of new elements (a new template gets
   its own weight series, for example 1005.01, 1005.02…); the crates no template uses any more are removed.

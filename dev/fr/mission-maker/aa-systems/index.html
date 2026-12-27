@@ -2229,9 +2229,22 @@ toutes les autres.</p>
   la molette au-dessus d'elle pour la faire pivoter.</li>
 <li><strong>Composants du modèle</strong> — le cadre à droite. <strong>Ajouter un élément</strong> choisit un type DCS (défense aérienne en
   premier, avec son nom du Mission Editor) ; son rôle et son angle de couverture sont remplis d'après les données DCS
-  et restent modifiables. Dans chaque élément : la liste « Rôle », <strong>Sans caisse : apparaît avec le site</strong>, l'angle de
+  et restent modifiables. Dans chaque élément : <strong>Caisses par jeu</strong>, la liste « Rôle », l'angle de
   couverture, l'option des jeux de caisses en plus, <strong>+</strong> et <strong>−</strong> pour le nombre d'unités, et la corbeille rouge pour
   le retirer (après confirmation).</li>
+<li><strong>Caisses du modèle</strong> — l'éditeur les gère :<ul>
+<li><strong>Caisses par jeu</strong> — le nombre de caisses qui constituent l'élément ; 0 signifie sans caisse (<code>noCrate</code>) :
+  l'élément apparaît avec le site. Un modèle dont tous les éléments sont à 0 est une erreur.</li>
+<li><strong>Section des caisses</strong> — la section du menu F10 <em>Request Equipment</em> où vont les caisses du modèle, existante
+  ou nouvelle.</li>
+<li><strong>Proposer « Toutes les caisses »</strong> — une entrée de menu qui fait apparaître toutes les caisses nécessaires pour
+  monter le système une fois. Si vous avez modifié cette entrée à la main, <strong>Appliquer</strong> demande avant de la
+  remplacer.</li>
+<li>Dans l'éditeur des <strong>caisses</strong>, ces caisses sont en lecture seule, avec un lien vers le modèle.</li>
+<li>Un modèle que vous avez créé porte une corbeille rouge sur sa ligne : elle supprime le modèle et ses caisses.
+  Un modèle livré se désactive seulement.</li>
+</ul>
+</li>
 <li><strong>Boutons</strong> —<ul>
 <li><strong>Appliquer</strong> enregistre vos modifications dans la configuration et crée les caisses des nouveaux éléments (un
   nouveau modèle reçoit sa propre série de poids, par exemple 1005.01, 1005.02…) ; les caisses qu'aucun modèle
