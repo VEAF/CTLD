@@ -41,3 +41,14 @@ test('the settings never reach aaSystemTemplates', () => {
   const out = strip({ HAWK: hydrate(TPL, 'HAWK', crates([1004.01])) }).HAWK
   expect(out).toEqual(TPL)
 })
+
+test('a crate sharing its weight stays editable so the collision can be fixed', () => {
+  const c = { SAM: [{ weight: 1004.01 }, { weight: 1004.01, desc: 'typo' }] }
+  expect(c.SAM.map(ownerOf({ HAWK: TPL }, c))).toEqual([undefined, undefined])
+})
+
+test('a template without crates is offered as "All crates", one without elements does not throw', () => {
+  expect(hydrate({ elements: [] }, 'Mine', {}).allCrates).toBe(true)
+  const bare = { side: 2 } as unknown as Template
+  expect(ownerOf({ Mine: bare }, { SAM: [{ weight: 1 }] })({ weight: 1 })).toBeUndefined()
+})

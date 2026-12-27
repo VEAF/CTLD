@@ -769,8 +769,8 @@ def apply_aa_template(req: ApplyTemplateRequest) -> dict[str, Any]:
     except LookupError as exc:
         raise HTTPException(status_code=409, detail="no catalogue loaded") from exc
     try:
-        aa_library.apply_template(cat, req.name, req.template)
-    except aa_library.SeriesFull as exc:
+        aa_library.apply_template(cat, req.name, req.template, shipped=session.default_catalog())
+    except (aa_library.SeriesFull, aa_library.SetInTheWay) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {
         "names": [req.name],

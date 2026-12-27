@@ -84,9 +84,14 @@
   const sy = (a: number, d: number) => -toXY(a, d)[1] * S
 
   // Apply goes through the server when it can: a new template or a new element gets its crates there.
-  function take(r: Result, name: string) {
+  function take(r: Result, name: string, chosen?: Template) {
     if (r.crates) held = clone(r.crates)
     applied[name] = hydrate(r.templates[name], name, held)
+    // Without a crate the configuration holds neither choice: keep them until an element brings one.
+    if (chosen && !applied[name].elements.some((e) => !e.noCrate)) {
+      applied[name].section = chosen.section
+      applied[name].allCrates = chosen.allCrates
+    }
     work[name] = clone(applied[name])
   }
   async function apply() {
@@ -98,7 +103,8 @@
       // A hand-changed "All crates" entry is replaced, or removed: ask first.
       if (before && handChanged(before, cur, held) && !confirm(t('web.aa.all_crates_confirm', { name: cur }))) return
       try {
-        take(await onapply(cur, sent), cur)
+        const chosen = clone(work[cur])
+        take(await onapply(cur, sent), cur, chosen)
         ownSection = false
         message = null
       } catch (e) {
@@ -112,6 +118,10 @@
 
   const sections = $derived(Object.keys(held))
   let ownSection = $state(false)
+  $effect(() => {
+    void cur
+    ownSection = false
+  })
   function pickSection(v: string) {
     ownSection = v === NEW_SECTION
     setTpl('section', ownSection ? '' : v)

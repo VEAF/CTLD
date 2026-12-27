@@ -172,3 +172,36 @@ def test_the_optional_crate_goes_to_the_first_template_that_has_the_unit():
         lib.apply_template(cat, name, tpl)
     assert _tpl(cat, "HAWK")["elements"][2]["crateWeight"] == 1004.04
     assert _tpl(cat, copy_name)["elements"][2]["crateWeight"] != 1004.04
+
+
+def test_a_section_change_that_would_split_a_mixed_set_is_refused():
+    cat = _cat()
+    crates = _crates(cat)
+    crates["SAM mid range"] += [
+        {"unit": "Hawk pcp", "weight": 1004.04},
+        {"desc": "With PCP", "mixedSet": [1004.01, 1004.04]},
+    ]
+    cat.set("spawnableCrates", crates)
+    before = _crates(cat)
+    tpl = _tpl(cat)
+    tpl["section"] = "Other"
+    with pytest.raises(lib.SetInTheWay, match="With PCP"):
+        lib.apply_template(cat, "HAWK", tpl)
+    assert _crates(cat) == before
+
+
+def test_a_shipped_optional_crate_survives_a_return_to_zero():
+    cat = _cat()
+    crates = _crates(cat)
+    crates["SAM mid range"].append({"unit": "Hawk pcp", "weight": 1004.04, "cratesRequired": 1, "side": 2})
+    cat.set("spawnableCrates", crates)
+    shipped = Catalog.loads(cat.dumps())
+    for n in (2, 0):
+        tpl = _tpl(cat)
+        tpl["elements"][2]["cratesPerSet"] = n
+        tpl["allCrates"] = True
+        lib.apply_template(cat, "HAWK", tpl, shipped=shipped)
+    assert _by_weight(cat, 1004.04)["cratesRequired"] == 1
+    assert "crateWeight" not in _tpl(cat)["elements"][2]
+    (entry,) = _sets(cat)
+    assert entry["mixedSet"] == [1004.01, 1004.02]

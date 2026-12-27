@@ -211,3 +211,22 @@ test('only a template that is not shipped has a delete button', async () => {
   expect(ondelete).toHaveBeenCalledWith('Mine')
   expect(screen.queryByText('Mine')).toBeNull()
 })
+
+test('"New section" does not follow to another template', async () => {
+  setupCrates()
+  const select = screen.getByLabelText('Crate section') as HTMLSelectElement
+  await fireEvent.change(select, { target: { value: '\u0000new' } })
+  expect(screen.getByLabelText('Section name')).toBeTruthy()
+  await fireEvent.click(screen.getByText('Patriot AA System'))
+  expect(screen.queryByLabelText('Section name')).toBeNull()
+})
+
+test('an empty new template keeps its section and "All crates" through Apply', async () => {
+  const { onapply } = setupCrates()
+  await fireEvent.click(screen.getByText('Mine'))
+  await fireEvent.change(screen.getByLabelText('Crate section'), { target: { value: '\u0000new' } })
+  await fireEvent.change(screen.getByLabelText('Section name'), { target: { value: 'My SAM' } })
+  await fireEvent.click(screen.getByText('Apply'))
+  expect(onapply).toHaveBeenCalled()
+  await vi.waitFor(() => expect((screen.getByLabelText('Crate section') as HTMLSelectElement).value).toBe('My SAM'))
+})

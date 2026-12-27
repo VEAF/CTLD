@@ -12,7 +12,7 @@ const all = (crates: Crates) => Object.values(crates).flat()
 /** Weight keys of a template's crates: those its elements name, and its repair crate. */
 function own(t: Template, name: string, crates: Crates): Set<number> {
   const out = new Set<number>()
-  for (const e of t.elements) {
+  for (const e of t?.elements ?? []) {
     const k = key(e.crateWeight)
     if (!e.noCrate && k !== undefined) out.add(k)
   }
@@ -31,7 +31,7 @@ function isSetOf(c: Crate, weights: Set<number>): boolean {
 const crateOf = (crates: Crates, w: unknown) => all(crates).find((c) => key(c.weight) === key(w) && key(w) !== undefined)
 
 export function sectionOf(t: Template, crates: Crates): string {
-  for (const e of t.elements) {
+  for (const e of t?.elements ?? []) {
     if (e.noCrate) continue
     const found = Object.keys(crates).find((s) => crates[s].some((c) => key(c.weight) === key(e.crateWeight)))
     if (found) return found
@@ -43,12 +43,13 @@ export function hydrate(t: Template, name: string, crates: Crates): Template {
   const weights = own(t, name, crates)
   return {
     ...structuredCopy(t),
-    elements: t.elements.map((e) => ({
+    elements: (t?.elements ?? []).map((e) => ({
       ...structuredCopy(e),
       cratesPerSet: e.noCrate ? 0 : Number(crateOf(crates, e.crateWeight)?.cratesRequired ?? 1),
     })),
     section: sectionOf(t, crates),
-    allCrates: all(crates).some((c) => isSetOf(c, weights)),
+    // Nothing to read yet: offered, as a new template is.
+    allCrates: !weights.size || all(crates).some((c) => isSetOf(c, weights)),
   }
 }
 
@@ -71,14 +72,20 @@ export function handChanged(t: Template, name: string, crates: Crates): boolean 
 /** Which template manages a crate entry, if any. */
 export function ownerOf(templates: Record<string, Template>, crates: Crates): (c: Crate) => string | undefined {
   const owned = Object.entries(templates).map(([name, t]) => [name, own(t, name, crates)] as const)
-  return (c) => owned.find(([, w]) => (c.mixedSet ? isSetOf(c, w) : w.has(key(c.weight)!)))?.[0]
+  // Two crates of one weight are a collision: both stay editable, so it can be fixed.
+  const seen = all(crates).map((c) => key(c.weight))
+  const shared = new Set(seen.filter((k, i) => k !== undefined && seen.indexOf(k) !== i))
+  return (c) => {
+    if (shared.has(key(c.weight))) return undefined
+    return owned.find(([, w]) => (c.mixedSet ? isSetOf(c, w) : w.has(key(c.weight)!)))?.[0]
+  }
 }
 
 export function strip(templates: Record<string, Template>): Record<string, Template> {
   const out: Record<string, Template> = {}
   for (const [name, t] of Object.entries(templates)) {
     const { section: _s, allCrates: _a, ...rest } = structuredCopy(t)
-    out[name] = { ...rest, elements: rest.elements.map(({ cratesPerSet: _n, ...e }) => e) }
+    out[name] = { ...rest, elements: (rest.elements ?? []).map(({ cratesPerSet: _n, ...e }) => e) }
   }
   return out
 }
