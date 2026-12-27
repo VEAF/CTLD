@@ -240,6 +240,15 @@ function CTLDTroopManager:init()
     self:_loadUserConfig()
     self:_initWeightConfig()
     self._templateCount = #self._templates
+    -- Every second: remember where the loaded aircraft are, deal with those that are gone (#390).
+    ctld.scheduler.schedule(function(_, t)
+        local inst = CTLDTroopManager._instance
+        if inst then
+            local ok, err = pcall(inst.cleanupDeadTransports, inst)
+            if not ok then ctld.utils.log("WARN", "CTLDTroopManager: abandoned-cargo check failed: %s", tostring(err)) end
+        end
+        return t + 1
+    end, nil, timer.getTime() + 1)
     CTLDPlayerManager.getInstance():registerMenuSection({
         key    = "troops",
         manager = self,
@@ -1106,8 +1115,7 @@ function CTLDTroopManager:embarkFromTroopZone(unit, zone, template)
         dropOrder      = self:_dropOrderOf(template),
     })
     troopGroup.dcsGroup = nil
-    if not self._inTransit[unitName] then self._inTransit[unitName] = {} end
-    table.insert(self._inTransit[unitName], troopGroup)
+    self:_board(unit, troopGroup)
 
     -- Consume pickup stock (TRZ native API; no-op for unlimited zones)
     zone:consumeStock(template.total)
@@ -1192,47 +1200,7 @@ function CTLDTroopManager:disembark(unit)
         local spawnX    = pt.x + math.sin(randAngle) * centerDist
         local spawnZ    = pt.z + math.cos(randAngle) * centerDist
 
-        local skill = group.skill or self:_troopSkill()   -- an extracted group keeps its own
-        local dcsGroup = CTLDObjectRegistry.spawnObject(
-            group.templateKey,
-            group.coalitionId,
-            group.countryId,
-            spawnX, spawnZ, hdg,
-            { circleRadius = spreadR, skill = skill }
-        )
-
-        if not dcsGroup then
-            ctld.utils.log("ERROR", "deploy: spawnObject failed for key '%s'", group.templateKey)
-            return false
-        end
-
-        group:deploy(dcsGroup)
-        table.insert(self._droppedGroups[group.coalitionId], dcsGroup:getName())
-        -- Store both key and display name to restore templateName correctly after field pickup (BUG-06)
-        -- Store original weight and total for accurate weight estimation after unit losses (BUG-07)
-        self._droppedTemplates[dcsGroup:getName()] = {
-            key            = group.templateKey,
-            name           = group.templateName,
-            weight         = group.weight,
-            total          = group.unitTotal,
-            dropOrder      = group.dropOrder,
-        }
-        self._groupSkills[dcsGroup:getName()] = skill
-
-        if group:hasAliveJtac() then
-            local jm = CTLDJTACManager.getInstance()
-            for jtacName, _ in pairs(group._jtacUnits) do
-                -- JTACs are tracked at unit level (unitName) within a composite group.
-                -- Use startLaseTroopUnit (Unit.getByName) — not startLase (Group.getByName).
-                jm:startLaseTroopUnit(jtacName)
-                ctld.utils.log("INFO", "deploy: startLaseTroopUnit('%s') for JTAC unit", jtacName)
-            end
-        end
-
-        local grpName = dcsGroup:getName()
-
-        -- The template's drop order: a waypoint zone, an enemy, a random walk (FEAT-TROOP-DROP-ORDER, ADR 0029).
-        self:_orderDropped(grpName, pt, group.coalitionId, group.dropOrder)
+        if not self:_putOnGround(group, spawnX, spawnZ, hdg, pt) then return false end
     end
 
     table.remove(list, 1)
@@ -1257,6 +1225,55 @@ function CTLDTroopManager:disembark(unit)
     trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
         ctld.tr("%1 [%2] %3.", method, group.templateName, dest), 10)
 
+    return true
+end
+
+--- Spawns the DCS group of a carried group around (spawnX, spawnZ), records it as dropped, then orders it.
+-- @param orderFrom table  point the drop order is given from
+-- @return boolean
+function CTLDTroopManager:_putOnGround(group, spawnX, spawnZ, hdg, orderFrom)
+    local spreadR = ctld.gs("spawnDistanceInCircle")
+    local skill = group.skill or self:_troopSkill()   -- an extracted group keeps its own
+    local dcsGroup = CTLDObjectRegistry.spawnObject(
+        group.templateKey,
+        group.coalitionId,
+        group.countryId,
+        spawnX, spawnZ, hdg,
+        { circleRadius = spreadR, skill = skill }
+    )
+
+    if not dcsGroup then
+        ctld.utils.log("ERROR", "deploy: spawnObject failed for key '%s'", group.templateKey)
+        return false
+    end
+
+    group:deploy(dcsGroup)
+    table.insert(self._droppedGroups[group.coalitionId], dcsGroup:getName())
+    -- Store both key and display name to restore templateName correctly after field pickup (BUG-06)
+    -- Store original weight and total for accurate weight estimation after unit losses (BUG-07)
+    self._droppedTemplates[dcsGroup:getName()] = {
+        key            = group.templateKey,
+        name           = group.templateName,
+        weight         = group.weight,
+        total          = group.unitTotal,
+        dropOrder      = group.dropOrder,
+    }
+    self._groupSkills[dcsGroup:getName()] = skill
+
+    if group:hasAliveJtac() then
+        local jm = CTLDJTACManager.getInstance()
+        for jtacName, _ in pairs(group._jtacUnits) do
+            -- JTACs are tracked at unit level (unitName) within a composite group.
+            -- Use startLaseTroopUnit (Unit.getByName) — not startLase (Group.getByName).
+            jm:startLaseTroopUnit(jtacName)
+            ctld.utils.log("INFO", "deploy: startLaseTroopUnit('%s') for JTAC unit", jtacName)
+        end
+    end
+
+    local grpName = dcsGroup:getName()
+
+    -- The template's drop order: a waypoint zone, an enemy, a random walk (FEAT-TROOP-DROP-ORDER, ADR 0029).
+    self:_orderDropped(grpName, orderFrom, group.coalitionId, group.dropOrder)
     return true
 end
 
@@ -1414,7 +1431,6 @@ function CTLDTroopManager:embarkFromField(unit)
         ctld.utils.log("INFO", "embarkFromField: deregisterJTAC('%s') called before group destroy", jtacName)
     end
 
-    if not self._inTransit[unitName] then self._inTransit[unitName] = {} end
     local extractedGroup = CTLDTroopGroup:new({
         templateKey    = stored.key,
         templateName   = stored.name or nearest.groupName,  -- restore original template name (BUG-06)
@@ -1428,7 +1444,7 @@ function CTLDTroopManager:embarkFromField(unit)
         dropOrder      = stored.dropOrder,
         skill          = skill,
     })
-    table.insert(self._inTransit[unitName], extractedGroup)
+    self:_board(unit, extractedGroup)
 
     self:_removeFromDropped(coalition, nearest.groupName)
     self._marches[nearest.groupName] = nil   -- its carried mortar went aboard with it (counted above)
@@ -1609,20 +1625,82 @@ function CTLDTroopGroup:getLogicalCount()
 end
 
 function CTLDTroopManager:cleanupDeadTransports()
-    local jm = CTLDJTACManager.getInstance()
-    for unitName, list in pairs(self._inTransit) do
-        local u = Unit.getByName(unitName)
-        if not u or not u:isExist() then
-            for _, grp in ipairs(list) do
-                for jtacName, _ in pairs(grp._jtacUnits or {}) do
-                    jm:deregisterJTAC(jtacName)
-                    ctld.utils.log("INFO", "cleanupDeadTransports: JTAC '%s' deregistered (orphan)", jtacName)
-                end
+    local names = {}
+    for unitName in pairs(self._inTransit) do names[#names + 1] = unitName end
+    table.sort(names)
+    for _, unitName in ipairs(names) do
+        local staying, gone = {}, {}
+        for _, grp in ipairs(self._inTransit[unitName]) do
+            local carrier = grp.carrier or Unit.getByName(unitName)
+            if ctld.carrier.isGone(carrier, grp.carrierSnapshot) then
+                gone[#gone + 1] = grp
+            else
+                self:_watchCarrier(grp, carrier)
+                staying[#staying + 1] = grp
             end
-            self._inTransit[unitName] = nil
-            ctld.utils.log("INFO", "cleanupDeadTransports: removed stale entry for '%s'", unitName)
+        end
+        if #gone > 0 then
+            self._inTransit[unitName] = #staying > 0 and staying or nil
+            for _, grp in ipairs(gone) do self:_abandonGroup(unitName, grp) end
         end
     end
+end
+
+--- Records a group as aboard `unit`, with what is needed to deal with it if that aircraft is abandoned.
+function CTLDTroopManager:_board(unit, group)
+    local unitName = unit:getName()
+    if not self._inTransit[unitName] then self._inTransit[unitName] = {} end
+    table.insert(self._inTransit[unitName], group)
+    group.carrier, group.carrierSnapshot = unit, nil
+    self:_watchCarrier(group, unit)
+end
+
+--- Remembers where the aircraft of a group is: nothing can be read once it is gone (#390).
+function CTLDTroopManager:_watchCarrier(group, carrier)
+    local snapshot = ctld.carrier.snapshot(carrier)
+    if not snapshot then return end
+    local ok, zone = pcall(function()
+        return CTLDZoneManager.getInstance():isUnitInZone(snapshot.name, "extract")
+    end)
+    snapshot.extractZone = ok and zone or nil
+    group.carrier, group.carrierSnapshot = carrier, snapshot
+end
+
+--- A group whose aircraft is gone: lost with its JTACs, or disembarked where the aircraft was (#390).
+function CTLDTroopManager:_abandonGroup(unitName, group)
+    local snap = group.carrierSnapshot
+    group.carrier, group.carrierSnapshot = nil, nil
+    local kept = false
+    if ctld.carrier.keeps(snap) then
+        local zone = snap.extractZone
+        if zone then
+            local current = trigger.misc.getUserFlag(zone.objectiveFlag) or 0
+            trigger.action.setUserFlag(zone.objectiveFlag, current + group.unitTotal)
+            group:deploy(nil)
+            kept = true
+        else
+            local spread = ctld.gs("spawnDistanceInCircle")
+            -- No closer than a normal disembark: the whole circle clear of the aircraft.
+            local clearance = math.max(0, (snap.safe or 10) - snap.distance) + spread
+            local pos = ctld.carrier.positions(snap, { 2 * spread }, clearance)[1]
+            kept = self:_putOnGround(group, pos.x, pos.z, snap.heading,
+                { x = snap.ref.x, y = pos.y, z = snap.ref.y })
+        end
+        if kept then
+            self:_publishGesture("OnTroopsUnloaded", { getName = function() return unitName end }, group, {
+                method      = "abandoned",
+                destination = zone and { type = "extraction_zone", troopZone = zone.zoneName }
+                                   or  { type = "combat", troopZone = nil },
+            })
+        end
+    end
+    if not kept then
+        for jtacName in pairs(group._jtacUnits or {}) do
+            CTLDJTACManager.getInstance():deregisterJTAC(jtacName)
+        end
+    end
+    ctld.utils.log("INFO", "CTLDTroopManager: abandoned aircraft %s - troops [%s] %s", unitName,
+        tostring(group.templateName), kept and "left where it was" or "destroyed")
 end
 
 --- Called from CTLDDCSEventBridge on S_EVENT_DEAD (transport aircraft).
@@ -2746,7 +2824,8 @@ function CTLDTroopManager:preLoadTransport(unitName, number, troops)
         end
     end
 
-    self._inTransit[unitName] = { CTLDTroopGroup:new({
+    self._inTransit[unitName] = nil
+    self:_board(unit, CTLDTroopGroup:new({
         templateKey  = tmpl._dbKey,
         templateName = tmpl.name,
         unitTotal    = tmpl.total,
@@ -2757,7 +2836,7 @@ function CTLDTroopManager:preLoadTransport(unitName, number, troops)
         _aliveUnits  = _aliveUnits,
         _jtacUnits   = _jtacUnits,
         dropOrder    = self:_dropOrderOf(tmpl),
-    }) }
+    }))
     self:_updateWeight(unitName)
     ctld.utils.log("INFO", "CTLDTroopManager:preLoadTransport — '%s' loaded [%s]", unitName, tmpl.name)
     return true

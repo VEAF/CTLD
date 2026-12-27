@@ -68,6 +68,7 @@ function ctld.carrier.snapshot(unit)
             axis      = axis,
             distance  = distance,
             rowLength = rowLength,
+            safe      = ctld.utils.getSecureDistanceFromUnit(unit:getName()) or 10,
         }
     end)
     return ok and snap or nil
@@ -86,8 +87,9 @@ end
 -- request). Crates, vehicles and troops of one aircraft are placed by separate calls: each goes further out than the
 -- previous one, so that none overlaps another or an aircraft taking the same slot.
 -- @param sizes table  largest horizontal extent of each item, metres
+-- @param clearance number|nil  extra distance for items placed by their centre (a troop group)
 -- @return table  one {x, y, z} per item
-function ctld.carrier.positions(snapshot, sizes)
+function ctld.carrier.positions(snapshot, sizes, clearance)
     local gap = tonumber(ctld.gs("crateSpawnGap")) or 0.5
     local now = timer.getTime()
     local key = tostring(snapshot.name) .. "/" .. tostring(snapshot.id)
@@ -96,7 +98,7 @@ function ctld.carrier.positions(snapshot, sizes)
     local largest = 0
     for _, size in ipairs(sizes) do largest = math.max(largest, size) end
     -- The first row of a later call starts half its own size beyond what is already there.
-    local start = snapshot.distance + (depth > 0 and depth + largest / 2 or 0)
+    local start = snapshot.distance + (clearance or 0) + (depth > 0 and depth + largest / 2 or 0)
     local rows = ctld.utils.getCrateRowPositions(snapshot.ref, snapshot.heading, snapshot.axis, start, sizes,
         gap, snapshot.rowLength)
     local axis = snapshot.heading + math.rad(snapshot.axis)
