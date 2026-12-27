@@ -2,7 +2,7 @@
 # Sections mm_facing / advanced are for readability; the generator merges them.
 # configVersion: the schema/catalogue version this document is authored against. A
 # configUser carries it too, so the tool can detect a version gap on a CTLD upgrade.
-configVersion: "2.9.0"
+configVersion: "2.10.0"
 mm_facing:
   AASystemCrateStacking: false
   AASystemLimitBLUE: 20
@@ -734,6 +734,7 @@ mm_facing:
   fobMinDistanceFromZones: 500
   fobTroopPickupRadius: 150
   forbidUnpackInLogisticZone: false
+  keepCargoOnGroundAbandon: false
   groundVehicleWeights:
     BTR_D: 8000
     Hummer: 2400

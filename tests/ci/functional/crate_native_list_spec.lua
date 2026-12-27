@@ -20,6 +20,7 @@ describe("CTLDCrateManager native cargo detection (on-board cargo list)", functi
     local function makeStatic(name)
         return {
             getName  = function() return name end,
+            destroy  = function() end,
             isExist  = function() return true end,
             getPoint = function() return { x = 5000, y = 0, z = 5000 } end,   -- nowhere near the aircraft
         }
@@ -255,12 +256,11 @@ describe("CTLDCrateManager native cargo detection (on-board cargo list)", functi
             assert.is_true(crate:isLoaded())
         end)
 
-        it("transport no longer existing: the crate is reset to the ground", function()
-            local crate = loadNative("nc6_crate_k")
+        it("transport no longer existing: the crate is destroyed (#390)", function()
+            loadNative("nc6_crate_k")
             aircraft.isExist = function() return false end
             cm:_checkNativeDCSCargo()
-            assert.equals(CTLDCrate.STATE.LANDED, crate.state)
-            assert.is_nil(crate.loadedBy)
+            assert.is_nil(cm.crates["nc6_crate_k"])
         end)
 
     end)
@@ -318,17 +318,17 @@ describe("CTLDCrateManager native cargo detection (on-board cargo list)", functi
             return false
         end
 
-        it("carrier gone, the crate's object re-created under its name: rebound and back on the ground there", function()
+        -- The carrier gone: the abandoned aircraft rule (#390, abandoned_crates_spec.lua) replaces the #332 one.
+        it("carrier gone, the crate's object re-created under its name: that object is destroyed", function()
             local crate = loadNative("ul_a")
             objectGone(crate)
-            local obj = recreate("ul_a", { x = 77, y = 0, z = 88 })
+            local destroyed = false
+            recreate("ul_a", { x = 77, y = 0, z = 88 }).destroy = function() destroyed = true end
             aircraft.isExist = function() return false end
             cm:_checkNativeDCSCargo()
-            assert.equals(CTLDCrate.STATE.LANDED, crate.state)
-            assert.is_nil(crate.loadedBy)
-            assert.equals(obj, crate.dcsStatic)
-            assert.same({ x = 77, y = 0, z = 88 }, crate.position)
-            assert.is_true(logged("INFO", "ul_a", "rebound"))
+            assert.is_true(destroyed)
+            assert.is_nil(cm.crates["ul_a"])
+            assert.is_true(logged("INFO", "ul_a", "abandoned"))
         end)
 
         it("carrier gone and no object of the crate's name: removed from tracking, with a line", function()
@@ -337,16 +337,8 @@ describe("CTLDCrateManager native cargo detection (on-board cargo list)", functi
             aircraft.isExist = function() return false end
             cm:_checkNativeDCSCargo()
             assert.is_nil(cm.crates["ul_b"])
-            assert.is_true(logged("INFO", "ul_b"))
+            assert.is_true(logged("INFO", "ul_b", "abandoned"))
             assert.equals(0, #unloaded)
-        end)
-
-        it("carrier gone with the crate's object still there: back on the ground, as before", function()
-            local crate = loadNative("ul_c")
-            aircraft.isExist = function() return false end
-            cm:_checkNativeDCSCargo()
-            assert.equals(CTLDCrate.STATE.LANDED, crate.state)
-            assert.is_true(logged("INFO", "ul_c", "transport lost"))
         end)
 
         it("name gone from the list, object re-created: rebound and released as a ground unload, offered in Unpack", function()
@@ -404,7 +396,6 @@ describe("CTLDCrateManager native cargo detection (on-board cargo list)", functi
             aircraft.isExist = function() return false end
             cm:_checkNativeDCSCargo()
             assert.is_nil(cm.crates["ul_g"])
-            assert.is_true(crate:isLoaded(), "the crate object itself is left as it was: only tracking ends")
         end)
 
         it("a crate still on the list is left alone, even when its object is gone", function()

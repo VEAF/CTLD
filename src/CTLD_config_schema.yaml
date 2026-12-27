@@ -131,6 +131,13 @@ enableCrates:
   description:
     en: Master switch for crate spawning and unpacking
     fr: Interrupteur maître pour le spawn et le déballage des crate
+keepCargoOnGroundAbandon:
+  group: crates
+  standard: true
+  label: {en: Keep the cargo of an aircraft left on the ground, fr: Conserver le chargement d'un appareil abandonné au sol}
+  description:
+    en: When a pilot leaves the slot of an aircraft on the ground, its crates, vehicles and troops are put down where it was. Off, they are destroyed. A crash or a slot left in flight always destroys them
+    fr: Quand un pilote quitte la place d'un appareil au sol, ses caisses, véhicules et troupes sont posés là où il était. Désactivé, ils sont détruits. Un crash ou une place quittée en vol les détruit toujours
 enableAllCrates:
   group: crates
   standard: true

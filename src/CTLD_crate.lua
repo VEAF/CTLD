@@ -330,6 +330,8 @@ function CTLDCrateManager.getInstance()
         local ok, bridge = pcall(CTLDDCSEventBridge.getInstance)
         if ok and bridge then
             bridge:register(_cmInstance, world.event.S_EVENT_DEAD, "onCrateDead")
+            bridge:register(ctld.carrier, world.event.S_EVENT_DEAD, "onDead")
+            bridge:register(ctld.carrier, world.event.S_EVENT_CRASH, "onDead")
         end
         -- Pre-process spawnableCrates config (two-pass: singleCrates + auto singleTypeSets + mixedSets validation)
         _cmInstance:_processSpawnableCrates()
@@ -1201,6 +1203,8 @@ function CTLDCrateManager:checkHoverStatus()
         CTLDCrateManager.getInstance():checkHoverStatus()
     end, {}, timer.getTime() + 1)
 
+    ctld.utils.protectedCall("CTLDCrateManager: abandoned aircraft", function() self:_checkAbandonedCrates() end)
+
     -- Scan for crates destroyed by combat (S_EVENT_DEAD not reliable for statics).
     -- isOnGround() now checks dcsStatic:isExist(), so a stale SPAWNED crate whose
     -- static was destroyed will return false — unregister it and refresh nearby menus.
@@ -1432,12 +1436,11 @@ function CTLDCrateManager:_checkNativeDCSCargo()
 
     -- ── Release: a native-carry crate that has left its transport's list ───────────
     -- Every case ends with a log line naming the crate (#332): a crate is never left loaded in silence.
+    self:_checkAbandonedCrates()
     for name, crate in pairs(self.crates) do
         if crate:isLoaded() and crate.loadedByDCSNative then
             local transport = crate.loadedBy
-            if not transport or not transport:isExist() then
-                self:_onNativeCarrierLost(name, crate)
-            else
+            if not ctld.carrier.isGone(transport, crate.carrierSnapshot) then
                 -- A transport whose list was not read this tick (unreadable) releases nothing.
                 local names = namesOnBoard[transport:getName()]
                 if names and names[crate.crateName] then
@@ -1474,24 +1477,58 @@ function CTLDCrateManager:_nativeCrateObject(crate)
     return nil
 end
 
---- The carrier of a native-carry crate no longer exists (crash, destruction, the pilot leaving the slot): the crate goes
--- back to the ground where its object lies, or leaves tracking when no object of its name exists (#332).
-function CTLDCrateManager:_onNativeCarrierLost(name, crate)
+--- Every pass: remember where each loaded aircraft is, and deal with the crates of those that are gone (#390). The DCS
+-- object, wherever DCS moved it, is destroyed first: a kept crate is then re-created where the aircraft was.
+function CTLDCrateManager:_checkAbandonedCrates()
+    local order = {}
+    local names = {}
+    for name, crate in pairs(self.crates) do
+        if crate:isLoaded() then names[#names + 1] = name end
+    end
+    table.sort(names)
+    local byCarrier = {}
+    for _, name in ipairs(names) do
+        local crate = self.crates[name]
+        if ctld.carrier.isGone(crate.loadedBy, crate.carrierSnapshot) then
+            local key = crate.carrierSnapshot and crate.carrierSnapshot.name or name
+            if not byCarrier[key] then
+                byCarrier[key] = {}
+                order[#order + 1] = key
+            end
+            table.insert(byCarrier[key], crate)
+        else
+            crate.carrierSnapshot = ctld.carrier.snapshot(crate.loadedBy) or crate.carrierSnapshot
+        end
+    end
+    for _, key in ipairs(order) do
+        local crates, sizes = byCarrier[key], {}
+        for i, crate in ipairs(crates) do sizes[i] = self:getCrateSize(crate.modelKey) or 2 end
+        local snap = crates[1].carrierSnapshot
+        local positions = ctld.carrier.keeps(snap) and ctld.carrier.positions(snap, sizes) or nil
+        for i, crate in ipairs(crates) do
+            self:_abandonCrate(crate, positions and positions[i], snap)
+        end
+    end
+end
+
+--- @param position vec3|nil  where to put the crate down; nil destroys it
+function CTLDCrateManager:_abandonCrate(crate, position, snap)
+    local name = crate.crateName
     local object = self:_nativeCrateObject(crate)
-    if not object then
-        self:_unregister(name)
-        ctld.utils.log("INFO",
-            "CTLDCrateManager: DCS native carrier lost and no DCS object of that name — crate=%s unregistered", name)
+    if object then object:destroy() end
+    crate.dcsStatic = nil
+    crate.loadedBy = nil
+    crate.carrierSnapshot = nil
+    crate.inTransitOnSlingload = false
+    crate._awaitingHandOver, crate._missingSince, crate._missingWarned = nil, nil, nil
+    if not position then
+        ctld.utils.log("INFO", "CTLDCrateManager: abandoned aircraft — crate=%s destroyed", name)
+        self:destroyCrate(name)
         return
     end
-    crate.position      = object:getPoint()
-    crate.state         = CTLDCrate.STATE.LANDED
-    crate.loadedBy      = nil
-    crate.loadTime      = nil
     crate.fromParachute = false
-    crate._awaitingHandOver = nil
-    crate._missingSince, crate._missingWarned = nil, nil
-    ctld.utils.log("INFO", "CTLDCrateManager: DCS native UNLOAD (transport lost) — crate=%s", crate.crateName)
+    self:unloadCrate(name, position, "abandoned", snap.heading)
+    ctld.utils.log("INFO", "CTLDCrateManager: abandoned aircraft — crate=%s left where it was", crate.crateName)
 end
 
 --- A native-carry crate has left its carrier's list but no DCS object of its name exists: it stays loaded and is looked
@@ -2424,12 +2461,12 @@ end
 -- @param crateName string
 -- @param position  vec3
 -- @param method    string  "menu_ctld" | "dcs_native_unload"
-function CTLDCrateManager:unloadCrate(crateName, position, method)
+function CTLDCrateManager:unloadCrate(crateName, position, method, heading)
     local crate = self.crates[crateName]
     if not crate then return end
     -- Capture transport name before unload clears loadedBy
     local transportName = crate.loadedBy and crate.loadedBy:getName()
-    local heading       = self:_aircraftHeading(crate.loadedBy)   -- the crate stands parallel to its carrier
+    heading             = heading or self:_aircraftHeading(crate.loadedBy) -- the crate stands parallel to its carrier
     crate:unload(position)
     if transportName then ctld.utils.updateTransportWeight(transportName) end
     -- Recreate DCS static on the ground (was destroyed when loaded)

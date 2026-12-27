@@ -1,6 +1,6 @@
 # 01 - Abandoned crates are destroyed, or left where the aircraft was
 
-Status: ready-for-agent | AFK | Blocked by: -
+Status: done | AFK | Blocked by: -
 
 ## What to build
 
@@ -11,8 +11,8 @@ schema).
 
 ## Acceptance criteria
 
-- [ ] busted first: crash, left in flight, ground option off: object destroyed, crate untracked, one log line.
-- [ ] busted first: ground option on: one crate on the ground at the remembered position, loadable again.
-- [ ] A crew member leaving an aircraft that still exists changes nothing.
-- [ ] A new occupant of the slot carries nothing.
-- [ ] Catalogue shape test passes.
+- [x] busted first: crash, left in flight, ground option off: object destroyed, crate untracked, one log line.
+- [x] busted first: ground option on: one crate on the ground at the remembered position, loadable again.
+- [x] A crew member leaving an aircraft that still exists changes nothing.
+- [x] A new occupant of the slot carries nothing.
+- [x] Catalogue shape test passes.
