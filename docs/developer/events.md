@@ -204,7 +204,7 @@ A crate is dropped or unloaded (not unpacked).
 | `crateName` | string | |
 | `coalition` | number | |
 | `descriptor` | table | |
-| `method` | string or nil | `"dcs_native"` if native, absent for slingload |
+| `method` | string or nil | `"dcs_native"`, `"menu_ctld"`, `"slingload_cut"` or `"abandoned"` (put down from an abandoned aircraft); absent for a slingload release |
 
 **Published by**: `CTLDCrateManager:unloadCrate()`, `:cutSlingload()`, `:_checkNativeDCSCargo()`
 
@@ -347,6 +347,8 @@ A vehicle is loaded into a transport.
 #### `OnVehicleUnloaded`
 A vehicle is unloaded from a transport. Same fields as `OnVehicleLoaded`.
 
+For the vehicles of an abandoned aircraft, `method` is `"abandoned"` and `transportUnitObject` and `player` are absent.
+
 **Published by**: `CTLDVehicleSpawner:unloadVehicle()`
 
 #### `OnVehiclePacked`
@@ -462,7 +464,7 @@ publishes nothing.
 | `troops` | CTLDTroopGroup | The group dropped |
 | `carrierUnitName` | string | |
 | `player` | string or nil | Slot unit name of a player transport; `nil` for an AI transport |
-| `method` | string | `"ground"` or `"fast_rope"` |
+| `method` | string | `"ground"`, `"fast_rope"`, or `"abandoned"` (put down from an abandoned aircraft; `player` is nil) |
 | `destination` | table | `{ type="combat", troopZone=nil }`, or `{ type="extraction_zone", troopZone=<zone name> }` |
 | `timestamp` | number | |
 

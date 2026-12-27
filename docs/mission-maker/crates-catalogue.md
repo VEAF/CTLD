@@ -174,10 +174,25 @@ What each aircraft does through the **DCS cargo system**, as checked in a live m
 | Mi-24P | not verified in game | not verified | not verified | not verified | not verified | no (default) |
 | Il-76 | AI-flown only, no native cargo | | | | | |
 
-If the aircraft disappears with crates aboard (destroyed, crashed, or its pilot leaves the slot), each crate goes back to
-the ground where DCS left it, or leaves CTLD's tracking when DCS removed it, always with a line in the log. If DCS
-re-creates a crate's object, CTLD finds it again by its name. A crate that DCS takes off the on-board list without
-leaving an object of that name stays loaded for CTLD, and a warning line says so after 10 s.
+A crate that DCS takes off the on-board list without leaving an object of that name stays loaded for CTLD, and a
+warning line says so after 10 s.
+
+## Cargo of an abandoned aircraft { #abandoned-aircraft }
+
+An aircraft is abandoned when it no longer exists while it carries something: it crashed, it was destroyed, or its pilot
+left the slot. CTLD then deals at once with its crates (F10, DCS cargo system and slingload alike), vehicles and troops:
+
+| How the aircraft was abandoned | `keepCargoOnGroundAbandon: false` (default) | `true` |
+|---|---|---|
+| Crash or destruction | destroyed | destroyed |
+| Slot left in flight | destroyed | destroyed |
+| Slot left on the ground | destroyed | put down beside the place where the aircraft was, ready to be loaded again |
+
+The object DCS keeps (it moves what was loaded through its cargo system to the map origin) is removed, and the next pilot
+of the slot starts empty. Troops put down in an extraction zone count towards its objective, as after a normal
+disembark. A destroyed JTAC frees its laser code. A crew member leaving an aircraft that still flies changes nothing.
+The position is refreshed about every second: an aircraft landed and abandoned within the same second may still be
+remembered as in flight.
 
 An item that CTLD does not track (cargo created by the loadmaster tablet, editor crates of an unknown type) is
 ignored. If DCS cannot give the list for a type, CTLD warns once for that type and stops watching it; it never

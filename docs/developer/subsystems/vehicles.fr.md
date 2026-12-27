@@ -178,10 +178,10 @@ Un véhicule en carry natif est lu dans la liste que DCS déclare à bord de l'a
   ensuite l'unité (vivante pendant toute la chute) jusqu'à ce que `ctld.utils.hasLanded` la dise au sol
   (critère des caisses parachutées), puis reprend son JTAC. Une unité disparue est abandonnée comme tout
   véhicule perdu (`_dropLostVehicle` : JTAC désenregistré, `OnVehicleDead`).
-- **Transport disparu** (changement de slot, despawn : pas d'événement de mort) : un véhicule en carry natif
-  dont le transport enregistré n'existe plus subit le même `_dropLostVehicle` qu'un transport détruit, une fois.
-  Un transport dont la liste n'a pas été lue à ce tick ne libère rien. Un véhicule déjà `FALLING` n'est pas
-  affecté.
+- **Appareil abandonné** (crash, destruction, slot quitté : souvent sans événement de mort) : tout véhicule `LOADED`,
+  virtuel ou en carry natif, suit la règle de `CTLD_carrier.lua` : détruit (`_dropLostVehicle`), ou recréé là où était
+  l'appareil (`method = "abandoned"` sur `OnVehicleUnloaded`). Un transport dont la liste n'a pas été lue à ce tick ne
+  libère rien. Un véhicule déjà `FALLING` n'est pas concerné.
 
 Un véhicule libéré ne peut pas être rechargé par CTLD : il n'est rechargé qu'en réapparaissant dans la liste.
 

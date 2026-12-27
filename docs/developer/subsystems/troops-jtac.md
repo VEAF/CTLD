@@ -169,7 +169,7 @@ is delayed +1 s and simply re-polls.
 | `disembark()` (re-deploy after field) | → `DEPLOYED` | `startLaseTroopUnit(unitName)` for every key in `_jtacUnits` |
 | `returnToTroopZone()` | instance discarded | `deregisterJTAC(unitName)` for every key in `_jtacUnits` |
 | disembark into extract zone with `objectiveFlag` | → `DEPLOYED` (no DCS group) | None — no group spawned, no JTAC ever instantiated |
-| Transport destroyed while `FIELD_LOADED` | entry removed | All `_jtacUnits` orphans → `deregisterJTAC()` in `cleanupDeadTransports()` |
+| Abandoned aircraft (`cleanupDeadTransports()`, every second) | destroyed, or → `DEPLOYED` | Destroyed: `deregisterJTAC()` per key in `_jtacUnits`. Kept: as `disembark()` |
 
 The **deregister-before-destroy** ordering in `embarkFromField()` is the key correctness invariant:
 `group:destroy()` fires `S_EVENT_DEAD` for each JTAC unit, and without prior deregistration that
