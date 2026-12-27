@@ -779,7 +779,9 @@ ctld.i18n["es"]["Target: %1 (selected)."] = "Objetivo: %1 (seleccionado)."
 ctld.i18n["es"]["Target: %1."] = "Objetivo: %1."
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
-ctld.i18n["es"]["Main defence axis: %1°"] = "Eje de defensa principal: %1°"
+ctld.i18n["es"]["Main defence axis: %1° magnetic"] = "Eje de defensa principal: %1° magnético"
+ctld.i18n["es"]["Main defence axis: %1° (map north)"] = "Eje de defensa principal: %1° (norte del mapa)"
+ctld.i18n["es"]["  AIZ[%1] WARN '%2': invalid aaAxis '%3' (expected 0-360) — the transport's heading is used"] = "  AIZ[%1] WARN '%2': aaAxis '%3' no válido (se espera 0-360) — se usa el rumbo del transporte"
 ctld.i18n["es"]["S-300 Grumble TEL D"] = "S-300 Grumble TEL D - Lanzador"
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-26

@@ -126,3 +126,31 @@ test('findOrphanedAizZones never flags a freely-named entry, even if its zone is
   expect(findOrphanedAizZones([], existing)).toEqual([])
   expect(findOrphanedAizZones(['TRZ_pz1'], existing)).toEqual([])
 })
+
+// FEAT-AA-SYSTEM-TEMPLATES (maintainer, 2026-12-27): a fifth field gives a drop-off zone its AA defence axis.
+test('a drop-off zone name carries the AA defence axis as a fifth field, magnetic degrees', () => {
+  expect(parseAizZoneName('AIZ_front_B_D_G_270')).toEqual({
+    dcsZoneName: 'AIZ_front_B_D_G_270',
+    coalition: 'BLUE',
+    isPickup: false,
+    isDropoff: true,
+    aiDropMode: 'G',
+    aaAxis: 270,
+  })
+})
+
+test('no axis when the fifth field is missing, not a whole number or out of 0-360', () => {
+  expect(parseAizZoneName('AIZ_front_B_D_G')).not.toHaveProperty('aaAxis')
+  expect(parseAizZoneName('AIZ_front_B_D_G_east')).not.toHaveProperty('aaAxis')
+  expect(parseAizZoneName('AIZ_front_B_D_G_400')).not.toHaveProperty('aaAxis')
+  expect(parseAizZoneName('AIZ_front_B_D_G_27.5')).not.toHaveProperty('aaAxis')
+})
+
+test('a pickup zone keeps ignoring its fifth field (the legacy stock number)', () => {
+  expect(parseAizZoneName('AIZ_depot_B_P_V_10')).not.toHaveProperty('aaAxis')
+})
+
+test('a zone found in the mission by its name gets its axis in the new entry', () => {
+  const out = addMissingAizZones(['AIZ_front_B_D_G_270'], [])
+  expect(out[0]).toMatchObject({ dcsZoneName: 'AIZ_front_B_D_G_270', isDropoff: true, aaAxis: 270 })
+})

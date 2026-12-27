@@ -349,6 +349,14 @@ def _validate_ai_zones(catalog: Catalog, out: list[Finding]) -> None:
       though this validator has no severity below `WARNING`.
     """
     for entry in _iter_ai_zones(catalog):
+        axis = entry.get("aaAxis")
+        if axis is not None and not (
+            isinstance(axis, (int, float)) and not isinstance(axis, bool) and 0 <= axis <= 360
+        ):
+            # FEAT-AA-SYSTEM-TEMPLATES: the engine ignores it and keeps the transport's heading.
+            dzn = entry.get("dcsZoneName", "?")
+            params = {"name": dzn, "value": axis}
+            out.append(Finding(WARNING, f"aiZones[{dzn}]", "validate.aizone.aa_axis_invalid", params))
         if entry.get("isPickup") is not True:
             continue
         dzn = entry.get("dcsZoneName", "?")

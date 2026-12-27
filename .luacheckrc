@@ -22,7 +22,7 @@ exclude_files = {
 read_globals = {
     -- DCS singleton namespaces
     "env", "world", "coalition", "country", "timer", "trigger",
-    "land", "atmosphere", "coord", "radio", "spot", "missionCommands",
+    "land", "atmosphere", "coord", "radio", "spot", "missionCommands", "net",
     -- DCS object constructors / class tables
     "Unit", "Group", "StaticObject", "Airbase", "Object", "Controller",
     "Weapon", "Runway", "Warehouse", "AI", "Spot",

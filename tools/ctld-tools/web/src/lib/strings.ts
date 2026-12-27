@@ -150,6 +150,7 @@ export const EN_STRINGS: Record<string, string> = {
   'web.crate_model.sling': "Slung underneath",
   'web.crate_model.type': "DCS static type",
   'web.crate_model.type_tip': "The DCS static object a crate is drawn as in this mode.",
+  'web.field.aaAxis': 'Defence axis (° magnetic)',
   'web.field.aiDropMode': "Delivery mode",
   'web.field.cargoType': "Cargo type",
   'web.field.coalition': "Coalition",

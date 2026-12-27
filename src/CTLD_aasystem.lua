@@ -196,9 +196,39 @@ local function _axisOf(transport)
     return ctld.utils.getHeadingInRadians("CTLDCrateAssemblyManager._axisOf", transport, true)
 end
 
---- The message line announcing a site's main defence axis, in whole degrees.
-local function _axisLine(axis)
-    return ctld.tr("Main defence axis: %1°", math.floor(math.deg(axis) + 0.5) % 360)
+--- The message line announcing a site's main defence axis, in whole magnetic degrees (the pilot's compass), or
+-- from map north when DCS gives no declination (maintainer, 2026-12-27).
+-- @param axis  number  map-frame heading, radians
+-- @param point vec3    where the site stands
+local function _axisLine(axis, point)
+    local decl = ctld.utils.getMagneticDeclination(point)
+    if decl then
+        local mag = axis + ctld.utils.getNorthCorrectionInRadians("CTLDCrateAssemblyManager._axisLine", point) - decl
+        return ctld.tr("Main defence axis: %1° magnetic", math.floor(math.deg(mag) + 0.5) % 360)
+    end
+    return ctld.tr("Main defence axis: %1° (map north)", math.floor(math.deg(axis) + 0.5) % 360)
+end
+
+--- The main defence axis of a system an AI transport delivers, map frame, radians: the drop-off zone's axis
+-- (`aaAxis`, magnetic degrees) when it has one, else the transport's heading at landing (maintainer, 2026-12-27).
+-- Without a declination the zone's axis is taken from map north, and a log line says so.
+-- @param zone      table|nil  the AI drop-off zone (aiAaAxis)
+-- @param transport Unit
+-- @param point     vec3       where the transport landed
+-- @return number
+function CTLDCrateAssemblyManager.deliveryAxis(zone, transport, point)
+    if zone and zone.aiAaAxis then
+        local rad = math.rad(zone.aiAaAxis)
+        local decl = ctld.utils.getMagneticDeclination(point)
+        if not decl then
+            ctld.utils.log("WARN", "CTLDCrateAssemblyManager: no magnetic declination, the axis %s of zone '%s' is taken from map north",
+                tostring(zone.aiAaAxis), tostring(zone.dcsName or zone.zoneName))
+            return rad % (2 * math.pi)
+        end
+        local grid = rad + decl - ctld.utils.getNorthCorrectionInRadians("CTLDCrateAssemblyManager.deliveryAxis", point)
+        return grid % (2 * math.pi)
+    end
+    return _axisOf(transport)
 end
 
 --- Compute the reference spawn origin: 100 m at 12 o'clock from the transport.
@@ -379,7 +409,7 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
     trigger.action.outTextForCoalition(
         coa,
         ctld.tr("AI deployed a full %1.\n\nAA Active System limit: %2\nActive: %3",
-            template.name, allowed, active + 1) .. "\n" .. _axisLine(axis),
+            template.name, allowed, active + 1) .. "\n" .. _axisLine(axis, centre),
         10)
 
     ctld.utils.log("INFO",
@@ -582,7 +612,7 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
     trigger.action.outTextForCoalition(
         coalitionId,
         ctld.tr("%1 successfully deployed a full %2 in the field.\n\nAA Active System limit: %3\nActive: %4",
-            ctld.utils.getPlayerNameOrType(heli), template.name, allowed, active + 1) .. "\n" .. _axisLine(axis),
+            ctld.utils.getPlayerNameOrType(heli), template.name, allowed, active + 1) .. "\n" .. _axisLine(axis, centre),
         10)
 
     ctld.utils.log("INFO", string.format(

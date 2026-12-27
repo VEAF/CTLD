@@ -235,6 +235,24 @@
         </select>
       </label>
 
+      {#if zone.isDropoff === true}
+        <label title={tip('aaAxis')}>
+          {fieldLabel('aaAxis')}
+          <input
+            class="axis"
+            type="number"
+            min="0"
+            max="360"
+            step="1"
+            value={zone.aaAxis === undefined ? '' : String(zone.aaAxis)}
+            onchange={(e) => {
+              const raw = e.currentTarget.value.trim()
+              setField(i, 'aaAxis', raw === '' ? undefined : Number(raw))
+            }}
+          />
+        </label>
+      {/if}
+
       <label class="flag" title={tip('isPickup')}>
         {fieldLabel('isPickup')}
         <input type="checkbox" checked={zone.isPickup === true} onchange={(e) => setField(i, 'isPickup', e.currentTarget.checked)} />

@@ -22,6 +22,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   new and duplicated templates with their own crates, elements added from a DCS type picker with roles and coverage
   angles from the datamine), and a personal template library with a default set for new configurations.
 - ctld-tools refuses to save two crates sharing a weight; CTLD logs a warning at start.
+- AI drop-off zones take an optional `aaAxis` (magnetic degrees): an AA system an AI delivers there faces that axis
+  instead of the transport's heading. ctld-tools: the field in the AI zones editor, and a fifth field of the AIZ_
+  naming convention on a drop-off zone (`AIZ_front_B_D_G_270`).
+- The deployment message gives the main defence axis in magnetic degrees (map north when DCS gives no declination).
 
 ### Changed
 

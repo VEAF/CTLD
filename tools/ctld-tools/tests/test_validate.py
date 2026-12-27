@@ -599,3 +599,17 @@ def test_a_vehicle_stock_naming_an_inactive_aa_template_is_a_warning():
     warned = [f for f in findings if f.key == "validate.aizone.vehicle_stock_inactive"]
     assert [(f.severity, f.params) for f in warned] == [(WARNING, {"name": "depot", "key": "HAWK AA System"})]
     assert not has_errors(findings)
+
+
+def test_an_ai_zone_aa_axis_out_of_0_360_is_a_warning():
+    # FEAT-AA-SYSTEM-TEMPLATES (maintainer, 2026-12-27): the AA defence axis of a drop-off zone, magnetic degrees.
+    def findings(axis):
+        c = cat(
+            f"mm_facing:\n  aiZones:\n  - dcsZoneName: lz\n    coalition: BLUE\n    isDropoff: true\n    aaAxis: {axis}\n"
+        )
+        return [f for f in validate(c, EMPTY, TYPES) if f.key == "validate.aizone.aa_axis_invalid"]
+
+    assert findings(270) == []
+    assert findings(0) == [] and findings(360) == []
+    assert len(findings(400)) == 1
+    assert len(findings("east")) == 1

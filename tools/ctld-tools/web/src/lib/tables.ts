@@ -33,6 +33,7 @@ const LABELLED_FIELDS = new Set([
   'cargoType',
   'dropOrder',
   'aiDropMode',
+  'aaAxis',
   'aa',
   'at',
   'canPickup',

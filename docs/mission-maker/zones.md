@@ -417,13 +417,16 @@ back: scanning your mission (the **Zones** editor's "Choose mission to scan…" 
 the pattern
 
 ```
-AIZ_<name>_<coalition:R|B|N>_<P|D>_<cargoType-or-aiDropMode>
+AIZ_<name>_<coalition:R|B|N>_<P|D>_<cargoType-or-aiDropMode>[_<aaAxis>]
 ```
 
 — `R`/`B`/`N` for coalition, `P`/`D` for pickup/drop-off, then `T`/`V`/`TV` (pickup) or
 `G`/`P`/`GP` (drop-off) — and pre-fills a new `aiZones` entry with those four fields already set,
-so you don't retype facts your zone name already states. Anything after the fourth field is
-ignored, so an existing name like `AIZ_depot_B_P_V_10` still parses fine.
+so you don't retype facts your zone name already states. On a drop-off zone, a fifth field that is
+a whole number from 0 to 360 pre-fills `aaAxis`, the defence axis of a delivered AA system in magnetic degrees:
+`AIZ_front_B_D_G_270`. Anything else after the fourth field is ignored, so an existing name like
+`AIZ_depot_B_P_V_10` still parses fine. The axis lives in the configuration like the other fields: a zone with a
+free name gets the same result with `aaAxis` set in `ctld-tools`.
 
 **Keep the pattern complete if you want the pre-fill.** A name missing a field, or not matching the
 pattern at all, is not an error — the zone still works exactly the same in DCS — but `ctld-tools`
@@ -447,6 +450,7 @@ below for what a freshly created troop-cargo entry starts with.
 | `troopStock` | table `{ [name] = N }` | pickup + troops | Per-template stock. `N = -1` unlimited, `N > 0` limited. Special key `All` = every compatible template. **Must be present to enable troop pickup.** |
 | `vehicleStock` | table `{ [type] = N }` | pickup + vehicles | Per-type stock, same `-1` / `N` / `All` rules. **Must be present to enable vehicle pickup.** |
 | `aiDropMode` | `"G"` / `"P"` / `"GP"` | drop-off | `G` ground, `P` parachute, `GP` either. Default `"GP"` |
+| `aaAxis` | number 0-360 | drop-off | Main defence axis of an AA system an AI delivers here, magnetic degrees. Empty = the transport's heading at landing |
 | `troopTemplates` | `{ "Name1", ... }` | optional | Whitelist of troop templates eligible at this zone |
 | `vehicleTypes` | `{ "TypeName", ... }` | optional | Whitelist of DCS vehicle type names eligible for loading |
 

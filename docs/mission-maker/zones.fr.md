@@ -436,13 +436,16 @@ ci-dessus reste vraie. Mais si vous nommez déjà vos zones sur le modèle `AIZ_
 l'éditeur **Zones**) reconnaît le motif
 
 ```
-AIZ_<nom>_<coalition:R|B|N>_<P|D>_<cargoType-ou-aiDropMode>
+AIZ_<nom>_<coalition:R|B|N>_<P|D>_<cargoType-ou-aiDropMode>[_<aaAxis>]
 ```
 
 — `R`/`B`/`N` pour la coalition, `P`/`D` pour pickup/drop-off, puis `T`/`V`/`TV` (pickup) ou
 `G`/`P`/`GP` (drop-off) — et pré-remplit une nouvelle entrée `aiZones` avec ces quatre champs déjà
-renseignés, pour ne pas ressaisir ce que le nom de la zone dit déjà. Tout ce qui suit le quatrième
-champ est ignoré, donc un nom déjà utilisé comme `AIZ_depot_B_P_V_10` reste parsé correctement.
+renseignés, pour ne pas ressaisir ce que le nom de la zone dit déjà. Sur une zone de dépose, un
+cinquième champ qui est un nombre entier de 0 à 360 pré-remplit `aaAxis`, l'axe de défense d'un système AA livré, en
+degrés magnétiques : `AIZ_front_B_D_G_270`. Tout le reste après le quatrième champ est ignoré, donc un nom déjà
+utilisé comme `AIZ_depot_B_P_V_10` reste parsé correctement. L'axe est stocké dans la configuration comme les autres
+champs : une zone au nom libre obtient le même résultat avec `aaAxis` renseigné dans `ctld-tools`.
 
 **Gardez le motif complet si vous voulez le pré-remplissage.** Un nom auquel il manque un champ, ou
 qui ne correspond pas du tout au motif, n'est pas une erreur — la zone fonctionne exactement de la
@@ -468,6 +471,7 @@ contient dès le départ.
 | `troopStock` | table `{ [name] = N }` | pickup + troupes | Stock par template. `N = -1` illimité, `N > 0` limité. Clé spéciale `All` = tous les templates compatibles. **Doit être présent pour activer le pickup de troupes.** |
 | `vehicleStock` | table `{ [type] = N }` | pickup + véhicules | Stock par type, mêmes règles `-1` / `N` / `All`. **Doit être présent pour activer le pickup de véhicules.** |
 | `aiDropMode` | `"G"` / `"P"` / `"GP"` | drop-off | `G` sol, `P` parachute, `GP` l'un ou l'autre. Défaut `"GP"` |
+| `aaAxis` | nombre 0-360 | drop-off | Axe de défense principal d'un système AA livré ici par l'IA, en degrés magnétiques. Vide = le cap du transport à l'atterrissage |
 | `troopTemplates` | `{ "Name1", ... }` | optionnel | Liste blanche des templates de troupes éligibles à cette zone |
 | `vehicleTypes` | `{ "TypeName", ... }` | optionnel | Liste blanche des noms de type de véhicule DCS éligibles au chargement |
 

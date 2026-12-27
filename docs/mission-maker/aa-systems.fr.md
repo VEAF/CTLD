@@ -3,7 +3,10 @@
 Un système AA (HAWK, Patriot, S-300…) se construit à partir de plusieurs caisses, une par élément (lanceur,
 radars…). Quand un pilote déballe la dernière caisse, CTLD construit tout le site **devant l'appareil, tourné selon
 son cap** : ce cap devient l'**axe de défense principal** du site. Un transport IA qui livre un système fait de même
-avec son propre cap.
+avec son propre cap, sauf si sa zone de dépose donne un **axe de défense** (`aaAxis`, en degrés magnétiques, voir
+[Zones IA](zones.md)) : le site est alors tourné selon cet axe, quel que soit le sens d'atterrissage de l'IA. Le
+message de déploiement donne l'axe en degrés magnétiques, ceux du compas ; quand DCS ne donne pas la déclinaison
+magnétique, il indique « (nord de la carte) ».
 
 Chaque système est décrit par un **modèle** (template) dans la configuration (`aaSystemTemplates`). CTLD livre six
 modèles : HAWK, NASAMS, Patriot (BLUE), BUK, KUB, S-300 (RED). Cinq sont disposés comme les donne **Proposer un

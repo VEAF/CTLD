@@ -2,7 +2,10 @@
 
 An AA system (HAWK, Patriot, S-300…) is built from several crates, one per element (launcher, radars…). When a
 pilot unpacks the last crate, CTLD builds the whole site **ahead of the aircraft, facing its heading**: the heading is
-the site's **main defence axis**. An AI transport that delivers a system does the same with its own heading.
+the site's **main defence axis**. An AI transport that delivers a system does the same with its own heading, unless
+its drop-off zone gives a **defence axis** (`aaAxis`, magnetic degrees, see
+[AI zones](zones.md)): the site then faces that axis, whatever way the AI landed. The deployment message gives the
+axis in magnetic degrees, the pilot's compass; when DCS does not give the magnetic declination, it says "(map north)".
 
 Each system is described by a **template** in the configuration (`aaSystemTemplates`). CTLD ships six templates:
 HAWK, NASAMS, Patriot (BLUE), BUK, KUB, S-300 (RED). Five are laid out as **Propose a layout** gives them (radars
