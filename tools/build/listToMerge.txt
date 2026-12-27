@@ -10,6 +10,8 @@ CTLD_i18n_ko.lua
 CTLD_config_default_yaml.lua
 CTLD_config_list_since.lua
 CTLD_utils.lua
+-- Abandoned aircraft: one rule for crates, vehicles and troops (#390)
+CTLD_carrier.lua
 CTLD_menu.lua
 core/CTLD_objectRegistry.lua
 core/CTLD_typeCollector.lua

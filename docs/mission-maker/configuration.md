@@ -137,6 +137,7 @@ used, defaults that moved — without ever merging anything behind your back.
 | `crateSpacing` | `5` | Distance (m) between the crates of one request when they are placed around the aircraft (types with no crate spawn plan), and between the objects a scene lays in a row |
 | `spawnableCratesModels` | `{...}` | The DCS static object used for crates, per way of carrying them: dynamic (aircraft using the DCS native cargo system, `slingLoad` off), sling (`slingLoad` on), load (otherwise); each gives its DCS type, shape and size (m, used to space crates set in a row) |
 | `forbidUnpackInLogisticZone` | `false` | When `true`, an ordinary crate (a vehicle, an AA system) cannot be unpacked inside a friendly logistic zone (the pilot is told "You can't unpack that here!"), and a parachuted equipment crate that lands there is not unpacked by itself. FOB and FARP crates keep their own rules. Replaces the v1 `minimumDeployDistance` |
+| `keepCargoOnGroundAbandon` | `false` | When `true`, the cargo of an aircraft whose slot is left on the ground is put down where it was instead of being destroyed. See [Cargo of an abandoned aircraft](crates-catalogue.md#abandoned-aircraft) |
 
 ### Distances (metres)
 

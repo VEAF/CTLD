@@ -19,7 +19,7 @@ describe("CTLDConfig: AA templates for a snapshot older than 2.9.0", function()
             end
             if not skipping then out[#out + 1] = line end
         end
-        local yaml = table.concat(out, "\n"):gsub('configVersion: "2.9.0"', 'configVersion: "2.8.0"')
+        local yaml = table.concat(out, "\n"):gsub('configVersion: "[%d%.]+"', 'configVersion: "2.8.0"')
         if launchers then
             yaml = yaml:gsub("mm_facing:\n", "mm_facing:\n  aaLaunchers: " .. launchers .. "\n", 1)
         end

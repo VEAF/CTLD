@@ -180,10 +180,27 @@ bord.
 | Mi-24P | non vérifié en jeu | non vérifié | non vérifié | non vérifié | non vérifié | non (par défaut) |
 | Il-76 | piloté par l'IA seulement, pas de cargo natif | | | | | |
 
-Si l'appareil disparaît avec des caisses à bord (détruit, crashé, ou son pilote quitte le slot), chaque caisse revient
-au sol là où DCS l'a laissée, ou cesse d'être suivie par CTLD si DCS l'a supprimée, toujours avec une ligne dans le
-journal. Si DCS recrée l'objet d'une caisse, CTLD le retrouve par son nom. Une caisse que DCS retire de la liste de
-bord sans laisser d'objet de ce nom reste chargée pour CTLD, et une ligne d'avertissement le signale au bout de 10 s.
+Une caisse que DCS retire de la liste de bord sans laisser d'objet de ce nom reste chargée pour CTLD, et une ligne
+d'avertissement le signale au bout de 10 s.
+
+## Chargement d'un appareil abandonné { #abandoned-aircraft }
+
+Un appareil est abandonné quand il n'existe plus alors qu'il transporte quelque chose : il s'est écrasé, il a été
+détruit, ou son pilote a quitté le slot. CTLD traite alors aussitôt ses caisses (F10, système cargo de DCS et élingage),
+ses véhicules et ses troupes :
+
+| Comment l'appareil a été abandonné | `keepCargoOnGroundAbandon: false` (défaut) | `true` |
+|---|---|---|
+| Crash ou destruction | détruit | détruit |
+| Slot quitté en vol | détruit | détruit |
+| Slot quitté au sol | détruit | posé à côté de l'endroit où était l'appareil, prêt à être rechargé |
+
+Les véhicules et les troupes posés ainsi restent sur place : ils ne reçoivent aucun ordre de marche.
+L'objet que DCS conserve (il déplace à l'origine de la carte ce qui a été chargé par son système cargo) est supprimé, et
+le pilote suivant du slot part à vide. Des troupes posées dans une zone d'extraction comptent pour son objectif, comme
+après un débarquement normal. Un JTAC détruit libère son code laser. Un membre d'équipage qui quitte un appareil toujours
+en vol ne change rien. La position est rafraîchie environ toutes les secondes : un appareil posé puis abandonné dans la
+même seconde peut encore être considéré comme en vol.
 
 Un objet que CTLD ne suit pas (cargo créé par la tablette de loadmaster, caisses d'éditeur d'un type inconnu)
 est ignoré. Si DCS ne peut pas fournir la liste d'un type, CTLD avertit une fois pour ce type et cesse de le

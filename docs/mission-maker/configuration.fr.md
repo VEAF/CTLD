@@ -143,6 +143,7 @@ réglages devenus inutiles, valeurs par défaut déplacées — sans jamais rien
 | `crateSpacing` | `5` | Distance (m) entre les caisses d'une même demande quand elles sont placées autour de l'appareil (types sans plan de placement), et entre les objets qu'une scène pose en ligne |
 | `spawnableCratesModels` | `{...}` | L'objet statique DCS utilisé pour les caisses, selon la façon de les transporter : dynamic (appareils utilisant le cargo natif DCS, `slingLoad` désactivé), sling (`slingLoad` activé), load (sinon) ; chacun donne son type DCS, sa forme et sa taille (m, utilisée pour espacer les caisses posées en ligne) |
 | `forbidUnpackInLogisticZone` | `false` | Si `true`, une caisse ordinaire (véhicule, système AA) ne peut pas être déballée dans une zone logistique amie (le pilote lit « You can't unpack that here! »), et une caisse d'équipement larguée qui y atterrit ne se déballe pas toute seule. Les caisses FOB et FARP gardent leurs propres règles. Remplace le `minimumDeployDistance` de la v1 |
+| `keepCargoOnGroundAbandon` | `false` | Si `true`, le chargement d'un appareil dont le slot est quitté au sol est posé là où il était au lieu d'être détruit. Voir [Chargement d'un appareil abandonné](crates-catalogue.md#abandoned-aircraft) |
 
 ### Distances (mètres)
 

@@ -839,6 +839,7 @@ describe("CTLDVehicleSpawner", function()
             local function transportVanishes()
                 CTLDPlayerManager.getInstance()._players["nc3_player"] = nil
                 Unit.getByName = function() return nil end
+                aircraft.isExist = function() return false end   -- DCS: a unit that is gone does not exist
             end
 
             it("transport gone without a death event: vehicle dropped, JTAC deregistered, OnVehicleDead once", function()
@@ -872,7 +873,7 @@ describe("CTLDVehicleSpawner", function()
                 assert.equals(1, #dead)
             end)
 
-            it("a virtual-carry vehicle is left alone when its transport vanishes", function()
+            it("a virtual-carry vehicle is lost with its vanished transport too (#390)", function()
                 local veh = CTLDVehicle:new({
                     id = "nc5_v", vehicleType = "M1045 HMMWV TOW", unit = nil,
                     spawnData = { groupName = "nc5_v", unitName = "nc5_unit_v",
@@ -884,9 +885,8 @@ describe("CTLDVehicleSpawner", function()
                 waitingVehicle("nc5_w", "nc5_unit_w")   -- keep the tick from returning early
                 transportVanishes()
                 vs:_checkNativeLoading()
-                assert.is_not_nil(vs._vehicles["nc5_v"])
-                assert.equals(CTLDVehicle.STATE.LOADED, veh:getState())
-                assert.equals(0, #dead)
+                assert.is_nil(vs._vehicles["nc5_v"])
+                assert.equals(1, #dead)
             end)
             it("released on the ground with no live unit left: dropped as lost, not left WAITING without a unit", function()
                 local veh = loadThroughList("nc4_i", "nc4_unit_i")

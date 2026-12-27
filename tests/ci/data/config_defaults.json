@@ -762,7 +762,7 @@
       "useNativeDcsCargoSystem": false
     }
   },
-  "configVersion": "2.9.0",
+  "configVersion": "2.10.0",
   "crateDropExtraDistance": 2,
   "crateSpacing": 5,
   "crateSpawnGap": 0.5,
@@ -1091,6 +1091,7 @@
   "hoverTime": 10,
   "jtacLaserCodeMax": 1688,
   "jtacLaserCodeMin": 1111,
+  "keepCargoOnGroundAbandon": false,
   "loadCrateFromMenu": true,
   "loadCrateSearchRadius": 50,
   "loadableGroups": [

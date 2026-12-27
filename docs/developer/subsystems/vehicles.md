@@ -170,9 +170,10 @@ A native-carry vehicle is read from the list DCS reports on board the aircraft, 
   `_scheduleNativeLandingPoll` then follows the unit (alive all the way down) until `ctld.utils.hasLanded`
   says it is on the ground (the criterion the parachuted crates use), and resumes its JTAC. A unit that is gone
   is dropped like any lost vehicle (`_dropLostVehicle`: JTAC deregistered, `OnVehicleDead`).
-- **Transport gone** (slot change, despawn: no death event): a native-carry vehicle whose recorded transport no
-  longer exists gets the same `_dropLostVehicle` handling as a destroyed transport, once. A transport whose list
-  was not read this tick releases nothing. A vehicle already `FALLING` is not affected.
+- **Abandoned aircraft** (crash, destruction, slot left: often no death event): every `LOADED` vehicle, virtual or
+  native-carry, follows the rule of `CTLD_carrier.lua`: destroyed (`_dropLostVehicle`), or re-created where the aircraft
+  was (`method = "abandoned"` on `OnVehicleUnloaded`). A transport whose list was not read this tick releases nothing. A
+  vehicle already `FALLING` is not affected.
 
 A released vehicle cannot be reloaded by CTLD: it is loaded again only by reappearing on the list.
 

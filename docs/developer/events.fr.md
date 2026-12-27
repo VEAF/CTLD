@@ -207,7 +207,7 @@ Une crate est larguée ou déchargée (pas unpacked).
 | `crateName` | string | |
 | `coalition` | number | |
 | `descriptor` | table | |
-| `method` | string ou nil | `"dcs_native"` si natif, absent pour le slingload |
+| `method` | string ou nil | `"dcs_native"`, `"menu_ctld"`, `"slingload_cut"` ou `"abandoned"` (posée depuis un appareil abandonné) ; absent pour le largage d'élingue |
 
 **Published by** : `CTLDCrateManager:unloadCrate()`, `:cutSlingload()`, `:_checkNativeDCSCargo()`
 
@@ -350,6 +350,8 @@ Un véhicule est chargé dans un transport.
 #### `OnVehicleUnloaded`
 Un véhicule est déchargé d'un transport. Mêmes champs que `OnVehicleLoaded`.
 
+Pour les véhicules d'un appareil abandonné, `method` vaut `"abandoned"` et `transportUnitObject` comme `player` sont absents.
+
 **Published by** : `CTLDVehicleSpawner:unloadVehicle()`
 
 #### `OnVehiclePacked`
@@ -464,7 +466,7 @@ ne publie rien.
 | `troops` | CTLDTroopGroup | Le groupe déposé |
 | `carrierUnitName` | string | |
 | `player` | string ou nil | Nom d'unité du slot d'un transport joueur ; `nil` pour un transport IA |
-| `method` | string | `"ground"` ou `"fast_rope"` |
+| `method` | string | `"ground"`, `"fast_rope"`, ou `"abandoned"` (posées depuis un appareil abandonné ; `player` vaut nil) |
 | `destination` | table | `{ type="combat", troopZone=nil }`, ou `{ type="extraction_zone", troopZone=<nom de la zone> }` |
 | `timestamp` | number | |
 

@@ -169,7 +169,7 @@ est décalé de +1 s et se contente de re-sonder.
 | `disembark()` (re-déploiement après field) | → `DEPLOYED` | `startLaseTroopUnit(unitName)` pour chaque clé de `_jtacUnits` |
 | `returnToTroopZone()` | instance jetée | `deregisterJTAC(unitName)` pour chaque clé de `_jtacUnits` |
 | disembark dans une extract zone avec `objectiveFlag` | → `DEPLOYED` (pas de DCS group) | Aucune — aucun groupe spawné, aucun JTAC jamais instancié |
-| Transport détruit alors que `FIELD_LOADED` | entrée retirée | Tous les orphelins `_jtacUnits` → `deregisterJTAC()` dans `cleanupDeadTransports()` |
+| Appareil abandonné (`cleanupDeadTransports()`, toutes les secondes) | détruit, ou → `DEPLOYED` | Détruit : `deregisterJTAC()` pour chaque clé de `_jtacUnits`. Conservé : comme `disembark()` |
 
 L'ordonnancement **deregister-before-destroy** dans `embarkFromField()` est l'invariant de correction clé :
 `group:destroy()` déclenche `S_EVENT_DEAD` pour chaque unité JTAC, et sans deregister préalable cet

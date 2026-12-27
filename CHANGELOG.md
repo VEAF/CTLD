@@ -8,6 +8,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - cargo of an abandoned aircraft (#390)
+
+- When an aircraft crashed or its pilot left the slot, its cargo was not treated consistently: vehicles stayed at the map
+  origin, crates were declared landed, F10 cargo was inherited by the next pilot. Crates, vehicles and troops are now
+  destroyed at once.
+- New setting `keepCargoOnGroundAbandon` (default `false`, catalogue 2.10.0): when a slot is left on the ground, the
+  cargo is put down where the aircraft was instead.
+
 ### Added
 
 - ctld-tools: the AA template editor manages the crates of a template: crates per set for each element, the crate
