@@ -120,6 +120,10 @@ redefined terms are added here in the same move as the decision that introduces 
   Drone…); each becomes one submenu of the pilot's Request Equipment menu. A section can be **hidden** from
   that menu while its crates stay valid everywhere else (unpacking, AA systems, scripts). _Avoid_:
   "category" (for the menu grouping), "vehicle section".
+- **AA element** - one kind of unit of an AA system template (a launcher, a radar...), one DCS type. _Avoid_:
+  "part", "component".
+- **Crates per set** - how many crates of an element make one of it; 0 = delivered with the site, without a crate.
+- **Crate set** - the crates that build a system once: each element's crates per set.
 - **Pack / unpack** — the sanctioned verbs for crate assembly/disassembly. The old term
   **"repack" is banned**.
 - **Vehicle transport** — carrying a whole vehicle (spawn/load/unload/parachute/pack).
