@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - a crate parachuted by DCS is followed until it lands (#395)
+
+- A crate dropped in flight through the DCS cargo system was declared landed after 120 s even while still in the air,
+  so it was unpacked under its release point. It is now followed until it reaches the ground, or stops descending for 10 s.
+- The log says how many crates were found when a parachuted recipe is incomplete.
+
 ### Fixed - cargo of an abandoned aircraft (#390)
 
 - When an aircraft crashed or its pilot left the slot, its cargo was not treated consistently: vehicles stayed at the map

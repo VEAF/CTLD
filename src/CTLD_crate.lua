@@ -2923,29 +2923,20 @@ end
 -- say) in flight, i.e. DCS released it with its own parachute. DCS physically animates the
 -- descent; CTLD must NOT auto-unpack before the static actually touches the ground.
 --
--- Polls every 1 s. Declares the crate landed when ctld.utils.hasLanded says so (AGL ≤ 3 m), then
--- calls _checkAutoUnpack.
--- Falls back to a 120-second timeout in case of degenerate AGL (unlikely terrain artefacts).
+-- Polls every 1 s and follows the object: there is no timeout, a drop from high up lasts minutes (#395). The crate
+-- has landed when ctld.utils.hasLanded says so (AGL <= 3 m), or when it has not gone down for 10 s (roof, bridge,
+-- moving ship, trees). Then calls _checkAutoUnpack.
 --
 -- @param crate CTLDCrate   crate in STATE.FALLING with a live dcsStatic
 function CTLDCrateManager:_scheduleParachuteLandingPoll(crate)
     local POLL_INTERVAL = 1.0   -- seconds between altitude checks
-    local MAX_WAIT      = 120   -- safety timeout (seconds)
-    local startTime     = timer.getTime()
+    local STILL_TIME    = 10    -- seconds without going down: at rest above the ground
+    local STILL_DROP    = 1     -- metres
+    local anchorY, anchorTime   -- height and time of the last descent seen
 
     local function poll(_, t)
         -- Crate already transitioned out of FALLING (unpacked, reloaded, destroyed…)
         if crate.state ~= CTLDCrate.STATE.FALLING then return nil end
-
-        -- Safety timeout — declare landed at last known position
-        if (timer.getTime() - startTime) > MAX_WAIT then
-            ctld.utils.log("WARN",
-                "CTLDCrateManager:_scheduleParachuteLandingPoll: timeout — declaring %s landed",
-                crate.crateName)
-            crate.state = CTLDCrate.STATE.LANDED
-            CTLDCrateManager.getInstance():_checkAutoUnpack(crate)
-            return nil
-        end
 
         -- DCS static destroyed mid-fall (e.g. enemy fire) — silently abandon
         if not (crate.dcsStatic and crate.dcsStatic:isExist()) then
@@ -2958,10 +2949,14 @@ function CTLDCrateManager:_scheduleParachuteLandingPoll(crate)
 
         local p = crate.dcsStatic:getPoint()
         local landed, agl = ctld.utils.hasLanded(p)
+        crate.position = { x = p.x, y = p.y, z = p.z }
+        -- Height only: a crate resting on a ship still moves with it.
+        if not anchorY or anchorY - p.y > STILL_DROP then
+            anchorY, anchorTime = p.y, t
+        end
 
-        if landed then
-            crate.state    = CTLDCrate.STATE.LANDED
-            crate.position = { x = p.x, y = p.y, z = p.z }
+        if landed or t - anchorTime >= STILL_TIME then
+            crate.state = CTLDCrate.STATE.LANDED
             ctld.utils.log("INFO",
                 "CTLDCrateManager:_scheduleParachuteLandingPoll: %s landed at (%.0f,%.0f) AGL=%.1f m",
                 crate.crateName, p.x, p.z, agl)
@@ -3020,7 +3015,11 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
         end
     end
 
-    if #candidates < required then return end
+    if #candidates < required then
+        ctld.utils.log("INFO", "CTLDCrateManager: auto-unpack of %s waits: %d of %d crate(s) within %d m of %s",
+            tostring(desc.unit), #candidates, required, radius, tostring(landedCrate.crateName))
+        return
+    end
 
     -- Take the first N crates (required count)
     local toUnpack = {}
