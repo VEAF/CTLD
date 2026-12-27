@@ -64,8 +64,17 @@ In ctld-tools, family **AA system**, section **AA system templates**.
   to rotate it.
 - **Components of the template** — the frame on the right. **Add an element** picks a DCS type (air defence types
   first, with their Mission Editor name); its role and coverage angle are filled from the DCS data and can be
-  corrected. In each element: the role list, **No crate: spawns with the site**, the coverage angle, the extra crate
+  corrected. In each element: **Crates per set**, the role list, the coverage angle, the extra crate
   set option, **+** and **−** for the number of units, and the red trash can to remove it (after confirmation).
+- **Crates of the template** — the editor manages them:
+    - **Crates per set** — how many crates make one of the element; 0 means no crate (`noCrate`): the element
+      appears with the site. A template with every element at 0 is an error.
+    - **Crate section** — the F10 *Request Equipment* section of the template's crates, an existing one or a new one.
+    - **Offer "All crates"** — one menu entry that spawns every crate needed to build the system once. If you changed
+      that entry by hand, **Apply** asks before replacing it.
+    - In the **Crates** editor these crates are read-only, with a link back to the template.
+    - A template you created has a red trash can on its line: it removes the template and its crates. A shipped
+      template is only switched off.
 - **Buttons** —
     - **Apply** puts your changes into the configuration and creates the crates of new elements (a new template gets
       its own weight series, for example 1005.01, 1005.02…); the crates no template uses any more are removed.

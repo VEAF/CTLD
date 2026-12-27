@@ -113,6 +113,9 @@ def _validate_aa_units(catalog: Catalog, out: list[Finding]) -> None:
             if unit in seen:
                 out.append(Finding(ERROR, f"aaSystemTemplates.{name}", "validate.aa.duplicate_unit", {"unit": unit}))
             seen.add(unit)
+        elements = (tpl or {}).get("elements") or []
+        if elements and all(el.get("noCrate") for el in elements):
+            out.append(Finding(ERROR, f"aaSystemTemplates.{name}", "validate.aa.no_crate_at_all", {"name": name}))
 
 
 def _validate_crates(catalog: Catalog, types: set[str], out: list[Finding]) -> None:

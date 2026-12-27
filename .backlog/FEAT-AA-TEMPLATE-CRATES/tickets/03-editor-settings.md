@@ -1,6 +1,6 @@
 # 03 — Editor: counter, section, box, warning
 
-Status: ready · AFK · Blocked by: 01, 02
+Status: done · AFK · Blocked by: 01, 02
 
 ## What to build
 
@@ -8,5 +8,5 @@ Per element "Crates per set" (replaces the no-crate tick); per template the sect
 
 ## Acceptance criteria
 
-- [ ] vitest first for each control and the warning.
-- [ ] EN and FR strings.
+- [x] vitest first for each control and the warning.
+- [x] EN and FR strings.

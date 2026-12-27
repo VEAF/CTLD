@@ -66,9 +66,20 @@ Dans ctld-tools, famille **Système AA**, section **Modèles de systèmes AA**.
   la molette au-dessus d'elle pour la faire pivoter.
 - **Composants du modèle** — le cadre à droite. **Ajouter un élément** choisit un type DCS (défense aérienne en
   premier, avec son nom du Mission Editor) ; son rôle et son angle de couverture sont remplis d'après les données DCS
-  et restent modifiables. Dans chaque élément : la liste « Rôle », **Sans caisse : apparaît avec le site**, l'angle de
+  et restent modifiables. Dans chaque élément : **Caisses par jeu**, la liste « Rôle », l'angle de
   couverture, l'option des jeux de caisses en plus, **+** et **−** pour le nombre d'unités, et la corbeille rouge pour
   le retirer (après confirmation).
+- **Caisses du modèle** — l'éditeur les gère :
+    - **Caisses par jeu** — le nombre de caisses qui constituent l'élément ; 0 signifie sans caisse (`noCrate`) :
+      l'élément apparaît avec le site. Un modèle dont tous les éléments sont à 0 est une erreur.
+    - **Section des caisses** — la section du menu F10 *Request Equipment* où vont les caisses du modèle, existante
+      ou nouvelle.
+    - **Proposer « Toutes les caisses »** — une entrée de menu qui fait apparaître toutes les caisses nécessaires pour
+      monter le système une fois. Si vous avez modifié cette entrée à la main, **Appliquer** demande avant de la
+      remplacer.
+    - Dans l'éditeur des **caisses**, ces caisses sont en lecture seule, avec un lien vers le modèle.
+    - Un modèle que vous avez créé porte une corbeille rouge sur sa ligne : elle supprime le modèle et ses caisses.
+      Un modèle livré se désactive seulement.
 - **Boutons** —
     - **Appliquer** enregistre vos modifications dans la configuration et crée les caisses des nouveaux éléments (un
       nouveau modèle reçoit sa propre série de poids, par exemple 1005.01, 1005.02…) ; les caisses qu'aucun modèle

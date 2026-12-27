@@ -1,6 +1,6 @@
 # 01 — Crates per set and section reach the configuration
 
-Status: ready · AFK · Blocked by: —
+Status: done · AFK · Blocked by: —
 
 ## What to build
 
@@ -8,6 +8,6 @@ Applying, adding, duplicating and importing a template takes three settings carr
 
 ## Acceptance criteria
 
-- [ ] pytest first: counts written to the crates, 0 removes the crate, back to 1 creates one.
-- [ ] pytest first: the section moves every crate of the template, or creates the section.
-- [ ] A template without these settings behaves as before.
+- [x] pytest first: counts written to the crates, 0 removes the crate, back to 1 creates one.
+- [x] pytest first: the section moves every crate of the template, or creates the section.
+- [x] A template without these settings behaves as before.

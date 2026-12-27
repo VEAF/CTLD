@@ -77,3 +77,13 @@ def test_the_dcs_types_carry_the_air_defence_roles():
     roles = client.get("/api/dcs-types").json()["aaRoles"]
     assert roles["Patriot str"]["traverse"] == 110
     assert client.get("/api/dcs-types").json()["displayNames"]["Patriot str"] == "SAM Patriot STR"
+
+
+def test_delete_through_the_api_refuses_a_shipped_template():
+    session.load_default()
+    hawk = session.catalog.get("aaSystemTemplates")["HAWK AA System"]
+    name = client.post("/api/aa/add", json={"templates": {"HAWK AA System": dict(hawk)}}).json()["names"][0]
+    assert client.post("/api/aa/delete", json={"name": "HAWK AA System"}).status_code == 422
+    out = client.post("/api/aa/delete", json={"name": name}).json()
+    assert name not in out["aaSystemTemplates"]
+    assert client.post("/api/aa/delete", json={"name": name}).status_code == 404

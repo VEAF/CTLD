@@ -1,6 +1,6 @@
 # 05 — Crates tab: AA crates read-only
 
-Status: ready · AFK · Blocked by: 02
+Status: done · AFK · Blocked by: 02
 
 ## What to build
 
@@ -8,4 +8,4 @@ Crates owned by a template are shown read-only with "Managed by <template>" and 
 
 ## Acceptance criteria
 
-- [ ] vitest first.
+- [x] vitest first.

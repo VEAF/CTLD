@@ -29,6 +29,10 @@ _WEB_PREFIX = "web."
 
 
 # ── request bodies ─────────────────────────────────────────────────
+class DeleteTemplateRequest(BaseModel):
+    name: str
+
+
 class LoadRequest(BaseModel):
     path: str | None = None
     text: str | None = None
@@ -790,6 +794,27 @@ def add_aa_templates(req: AddTemplatesRequest) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {
         "names": names,
+        "aaSystemTemplates": _plain(cat.get("aaSystemTemplates")),
+        "spawnableCrates": _plain(cat.get("spawnableCrates")),
+    }
+
+
+@app.post("/api/aa/delete")
+def delete_aa_template(req: DeleteTemplateRequest) -> dict[str, Any]:
+    """Delete a template the mission maker created, with its crates; a shipped one can only be switched off."""
+    from ctld_tools import aa_library
+
+    try:
+        cat = session.catalog
+    except LookupError as exc:
+        raise HTTPException(status_code=409, detail="no catalogue loaded") from exc
+    if req.name in (session.default_catalog().get("aaSystemTemplates") or {}):
+        raise HTTPException(status_code=422, detail=f"a shipped template cannot be deleted: {req.name}")
+    if req.name not in (cat.get("aaSystemTemplates") or {}):
+        raise HTTPException(status_code=404, detail=f"no such template: {req.name}")
+    aa_library.delete_template(cat, req.name)
+    return {
+        "names": [],
         "aaSystemTemplates": _plain(cat.get("aaSystemTemplates")),
         "spawnableCrates": _plain(cat.get("spawnableCrates")),
     }

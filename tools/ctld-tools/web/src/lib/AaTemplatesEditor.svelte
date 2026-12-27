@@ -26,8 +26,12 @@
     type OverCrating,
     type Template,
   } from './aaLayout'
+  import { handChanged, hydrate, strip, type Crates } from './aaCrates'
+
+  const NEW_SECTION = '\u0000new'
 
   type Map = Record<string, Template>
+  type Result = { names: string[]; templates: Map; crates?: Crates }
 
   let {
     templates,
@@ -35,7 +39,10 @@
     roles = {},
     dcsTypes = [],
     displayNames = {},
+    crates = {},
+    initial = '',
     onadd,
+    ondelete,
     onapply,
     onchange,
   }: {
@@ -44,19 +51,26 @@
     roles?: Record<string, AaRole>
     dcsTypes?: string[]
     displayNames?: Record<string, string>
-    onadd?: (t: Map) => Promise<{ names: string[]; templates: Map }>
-    onapply?: (name: string, t: Template) => Promise<{ names: string[]; templates: Map }>
+    crates?: Crates
+    initial?: string
+    onadd?: (t: Map) => Promise<Result>
+    onapply?: (name: string, t: Template) => Promise<Result>
+    ondelete?: (name: string) => Promise<Result>
     onchange: (v: Map) => void
   } = $props()
 
   const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
+  const hydrateAll = (m: Map, c: Crates): Map => Object.fromEntries(Object.entries(m).map(([n, x]) => [n, hydrate(x, n, c)]))
+  // The crates as the configuration holds them: every change returns them with the templates.
   // svelte-ignore state_referenced_locally
-  let applied = $state<Map>(clone(templates ?? {}))
+  let held = $state<Crates>(clone(crates))
   // svelte-ignore state_referenced_locally
-  let work = $state<Map>(clone(templates ?? {}))
+  let applied = $state<Map>(hydrateAll(templates ?? {}, crates))
+  // svelte-ignore state_referenced_locally
+  let work = $state<Map>(hydrateAll(templates ?? {}, crates))
   const names = $derived(Object.keys(work).sort())
   // svelte-ignore state_referenced_locally
-  let cur = $state<string>(Object.keys(templates ?? {}).sort()[0] ?? '')
+  let cur = $state<string>(initial && templates?.[initial] ? initial : (Object.keys(templates ?? {}).sort()[0] ?? ''))
   let selEl = $state(0)
   let previewSets = $state(1)
   let showHelp = $state(false)
@@ -70,12 +84,22 @@
   const sy = (a: number, d: number) => -toXY(a, d)[1] * S
 
   // Apply goes through the server when it can: a new template or a new element gets its crates there.
+  function take(r: Result, name: string) {
+    if (r.crates) held = clone(r.crates)
+    applied[name] = hydrate(r.templates[name], name, held)
+    work[name] = clone(applied[name])
+  }
   async function apply() {
     if (onapply) {
+      const sent = clone(work[cur])
+      const before = applied[cur]
+      // Only a changed section moves the crates.
+      if (before && sent.section === before.section) delete sent.section
+      // A hand-changed "All crates" entry is replaced, or removed: ask first.
+      if (before && handChanged(before, cur, held) && !confirm(t('web.aa.all_crates_confirm', { name: cur }))) return
       try {
-        const r = await onapply(cur, clone(work[cur]))
-        applied[cur] = clone(r.templates[cur])
-        work[cur] = clone(r.templates[cur])
+        take(await onapply(cur, sent), cur)
+        ownSection = false
         message = null
       } catch (e) {
         message = String(e)
@@ -83,7 +107,32 @@
       return
     }
     applied[cur] = clone(work[cur])
-    onchange(clone(applied))
+    onchange(strip(applied))
+  }
+
+  const sections = $derived(Object.keys(held))
+  let ownSection = $state(false)
+  function pickSection(v: string) {
+    ownSection = v === NEW_SECTION
+    setTpl('section', ownSection ? '' : v)
+  }
+  // Only a template the Mission Maker created can be deleted; a shipped one is switched off.
+  const deletable = (name: string) => !!ondelete && !defaults?.[name]
+  async function removeTemplate(name: string) {
+    if (!confirm(t('web.aa.delete_confirm', { name }))) return
+    try {
+      if (applied[name]) {
+        const r = await ondelete!(name)
+        if (r.crates) held = clone(r.crates)
+        delete applied[name]
+      }
+      delete work[name]
+      if (cur === name) cur = Object.keys(work).sort()[0] ?? ''
+      selEl = 0
+      message = null
+    } catch (e) {
+      message = String(e)
+    }
   }
 
   // A template from scratch, and elements added or removed.
@@ -93,7 +142,8 @@
   function createTemplate() {
     const name = newName.trim()
     if (!name || work[name]) return
-    work[name] = { side: newSide, active: true, overCrating: 'reinforce', minSpacing: 10, depthStep: 30, clearance: 50, elements: [] }
+    work[name] = { side: newSide, active: true, overCrating: 'reinforce', minSpacing: 10, depthStep: 30, clearance: 50, allCrates: true, section: sections.find((s) => s.includes('SAM')) ?? sections[0] ?? 'SAM', elements: [] }
+    ownSection = false
     cur = name
     selEl = 0
     newName = ''
@@ -112,7 +162,7 @@
       return
     }
     const a = norm(Math.round((360 * els.length) / (els.length + 1)))
-    const el: Element = { unit, desc: displayNames[unit] ?? unit, traverse: r?.traverse ?? 360, units: [{ angle: a, distance: RING, heading: a }] }
+    const el: Element = { unit, desc: displayNames[unit] ?? unit, traverse: r?.traverse ?? 360, cratesPerSet: 1, units: [{ angle: a, distance: RING, heading: a }] }
     if (r?.launcher) el.launcher = true
     if (r?.radar) el.radar = true
     els.push(el)
@@ -129,12 +179,14 @@
     if (applied[cur]) work[cur] = clone(applied[cur])
   }
   function resetToDefault() {
-    if (defaults?.[cur]) work[cur] = clone(defaults[cur])
+    if (!defaults?.[cur]) return
+    const d = clone(defaults[cur])
+    work[cur] = { ...d, elements: d.elements.map((e) => ({ ...e, cratesPerSet: e.noCrate ? 0 : 1 })), section: work[cur].section, allCrates: true }
   }
   function setActive(name: string, on: boolean) {
     work[name].active = on
     applied[name] = { ...clone(applied[name] ?? work[name]), active: on }
-    onchange(clone(applied))
+    onchange(strip(applied))
   }
   function setTpl(field: keyof Template, value: unknown) {
     ;(work[cur] as Record<string, unknown>)[field] = value
@@ -143,6 +195,11 @@
     const e = work[cur].elements[ei] as Record<string, unknown>
     if (value === '' || value === undefined) delete e[field]
     else e[field] = value
+  }
+  function setCrates(ei: number, value: string) {
+    const n = Math.max(0, Math.round(Number(value) || 0))
+    setEl(ei, 'cratesPerSet', n)
+    setEl(ei, 'noCrate', n === 0 || undefined)
   }
   function addUnit(ei: number) {
     const e = work[cur].elements[ei]
@@ -226,11 +283,8 @@
 
   // Duplicate, and the personal library.
   let message = $state<string | null>(null)
-  async function added(r: { names: string[]; templates: Map }) {
-    for (const n of r.names) {
-      applied[n] = clone(r.templates[n])
-      work[n] = clone(r.templates[n])
-    }
+  async function added(r: Result) {
+    for (const n of r.names) take(r, n)
     cur = r.names[r.names.length - 1] ?? cur
   }
   async function duplicate() {
@@ -325,6 +379,12 @@
           onclick={() => starFromList(name)}>{library?.templates[name]?.defaultSet ? '\u2605' : '\u2606'}</button>
         <button class="name" onclick={() => { cur = name; selEl = 0 }}>{name}</button>
         {#if changed(name)}<span class="pending">{t('web.aa.not_applied')}</span>{/if}
+        {#if deletable(name)}
+          <button class="trash" title={t('web.aa.delete', { name })} aria-label={t('web.aa.delete', { name })} onclick={() => removeTemplate(name)}
+          ><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+            ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg
+          ></button>
+        {/if}
       </div>
     {/each}
   </div>
@@ -410,6 +470,21 @@
 
     <div class="side">
       <label>
+        {t('web.aa.section')}
+        <select value={ownSection ? NEW_SECTION : (tpl.section ?? '')} onchange={(e) => pickSection(e.currentTarget.value)}>
+          {#each sections as s (s)}<option value={s}>{s}</option>{/each}
+          {#if !ownSection && tpl.section && !sections.includes(tpl.section)}<option value={tpl.section}>{tpl.section}</option>{/if}
+          <option value={NEW_SECTION}>{t('web.aa.section_new')}</option>
+        </select>
+      </label>
+      {#if ownSection}
+        <label>{t('web.aa.section_name')} <input value={tpl.section ?? ''} onchange={(e) => setTpl('section', e.currentTarget.value.trim())} /></label>
+      {/if}
+      <label title={t('web.aa.all_crates_tip')}>
+        {t('web.aa.all_crates')}
+        <input type="checkbox" checked={tpl.allCrates === true} onchange={(e) => setTpl('allCrates', e.currentTarget.checked)} />
+      </label>
+      <label>
         {t('web.aa.over_default')}
         <select value={tpl.overCrating ?? 'reinforce'} onchange={(e) => setTpl('overCrating', e.currentTarget.value)}>
           {#each OVER_CRATING as o (o)}<option value={o}>{optLabel(o)}</option>{/each}
@@ -448,7 +523,10 @@
                 ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg
               ></button>
             </legend>
-            <label><input type="checkbox" checked={e.noCrate === true} onchange={(ev) => setEl(ei, 'noCrate', ev.currentTarget.checked || undefined)} /> {t('web.aa.no_crate_tick')}</label>
+            <label title={t('web.aa.crates_per_set_tip')}>
+              {t('web.aa.crates_per_set')}
+              <input type="number" min="0" step="1" aria-label={t('web.aa.crates_per_set_of', { name: e.unit })} value={e.cratesPerSet ?? 1} onchange={(ev) => setCrates(ei, ev.currentTarget.value)} />
+            </label>
             <div class="meta">{e.unit} · {e.noCrate ? t('web.aa.no_crate') : t('web.aa.crate', { w: e.crateWeight ?? '' })}</div>
             <label title={t('web.aa.role_tip', { datamine: datamineRole(e) })}>
               {t('web.aa.role')}
@@ -548,6 +626,7 @@
   .qty { font-weight: 600; }
   .trash { background: none; border: none; cursor: pointer; padding: 0 2px; color: #d9302c; vertical-align: middle; }
   .trash:hover { color: #ff4d47; }
+  .list .trash { margin-left: auto; }
   .legend { font-size: 11px; opacity: 0.85; margin-bottom: 6px; border-bottom: 1px solid #8884; padding-bottom: 4px; }
   .legend .tick { font-size: 14px; }
   .legend .star { font-size: 14px; }

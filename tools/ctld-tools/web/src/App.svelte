@@ -5,6 +5,7 @@
     getDcsTypes,
     addAaTemplates,
     applyAaTemplate,
+    deleteAaTemplate,
     type AaRole,
     getDefaults,
     getEngineLoaders,
@@ -43,6 +44,7 @@
   import CrateModelsEditor from './lib/CrateModelsEditor.svelte'
   import AaTemplatesEditor from './lib/AaTemplatesEditor.svelte'
   import type { Template as AaTemplate } from './lib/aaLayout'
+  import type { Crates as AaCrates } from './lib/aaCrates'
   import JsonEditor from './lib/JsonEditor.svelte'
   import KeyValueEditor from './lib/KeyValueEditor.svelte'
   import PositionalEditor from './lib/PositionalEditor.svelte'
@@ -118,7 +120,20 @@
       }
     dirty = true
     await doValidate()
-    return { names: r.names, templates: r.aaSystemTemplates as Record<string, AaTemplate> }
+    return {
+      names: r.names,
+      templates: r.aaSystemTemplates as Record<string, AaTemplate>,
+      crates: r.spawnableCrates as AaCrates,
+    }
+  }
+  async function deleteAa(name: string) {
+    return aaResult(await deleteAaTemplate(name))
+  }
+  // The template the Crates tab sends the Mission Maker to.
+  let aaOpen = $state('')
+  function openAaTemplate(name: string) {
+    aaOpen = name
+    goto('aaSystemTemplates')
   }
   let gap = $state<VersionGap | null>(null)
   // What config completion added to the configuration just opened; the summary stays until dismissed.
@@ -733,6 +748,8 @@
                     hidden={(snapshot.values.hiddenCrateSections as string[] | undefined) ?? []}
                     onchange={(v) => saveData('spawnableCrates', v)}
                     onhiddenchange={(v) => saveData('hiddenCrateSections', v)}
+                    templates={(snapshot.values.aaSystemTemplates ?? {}) as Record<string, AaTemplate>}
+                    onopentemplate={openAaTemplate}
                   />
                 {:else if key === 'loadableGroups'}
                   <RecordListEditor
@@ -790,6 +807,9 @@
                     defaults={(defaults.aaSystemTemplates ?? {}) as Record<string, AaTemplate>}
                     roles={aaRoles}
                     onadd={addAa}
+                    ondelete={deleteAa}
+                    crates={(snapshot.values.spawnableCrates ?? {}) as AaCrates}
+                    initial={aaOpen}
                     onapply={applyAa}
                     {dcsTypes}
                     {displayNames}

@@ -8,5 +8,5 @@ Mission-maker docs EN and FR, CHANGELOG, and one live DCS check: "All crates" wi
 
 ## Acceptance criteria
 
-- [ ] Docs and CHANGELOG.
+- [x] Docs and CHANGELOG.
 - [ ] Live DCS check (with the maintainer).

@@ -10,6 +10,8 @@ export type Element = {
   desc?: string
   crateWeight?: number
   noCrate?: boolean
+  /** Editor only, see aaCrates. */
+  cratesPerSet?: number
   launcher?: boolean
   radar?: boolean
   traverse?: number
@@ -25,6 +27,9 @@ export type Template = {
   depthStep?: number
   clearance?: number
   elements: Element[]
+  /** Editor only, see aaCrates. */
+  section?: string
+  allCrates?: boolean
 }
 export type Placed = Unit & { element: number; extra: boolean }
 
