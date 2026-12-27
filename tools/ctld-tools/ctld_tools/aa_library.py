@@ -38,6 +38,10 @@ class SeriesFull(ValueError):
     """No free crate weight left in a series."""
 
 
+class SetInTheWay(ValueError):
+    """A section change would separate the crates of a set the template does not own."""
+
+
 # ── library folder ─────────────────────────────────────────────────
 def default_folder() -> Path:
     return Path.home() / "Documents" / "CTLD" / "AA templates"
@@ -197,7 +201,169 @@ def _new_series(taken: set[float]) -> float:
     return float(top + 1)
 
 
-def apply_template(cat: Catalog, name: str, template: dict) -> None:
+# ── crate settings of the editor (FEAT-AA-TEMPLATE-CRATES) ─────────
+# A template handed to `apply_template` or `add_to_catalog` may carry three settings that are written to the crates,
+# never to `aaSystemTemplates`: `cratesPerSet` per element (0 = no crate), `section` and `allCrates` per template.
+def _settings(tpl: dict) -> tuple[str | None, bool | None, dict[int, int]]:
+    """Take the settings off `tpl`; a count of 0 becomes the element's no-crate flag."""
+    section = str(tpl.pop("section", "") or "").strip() or None
+    all_crates = tpl.pop("allCrates", None)
+    counts: dict[int, int] = {}
+    for i, el in enumerate(tpl.get("elements") or []):
+        n = el.pop("cratesPerSet", None)
+        if n is None:
+            continue
+        counts[i] = max(0, int(n))
+        if counts[i] == 0:
+            el["noCrate"] = True
+        else:
+            el.pop("noCrate", None)
+    return section, all_crates, counts
+
+
+def _weight(v: Any) -> float | None:
+    return round(float(v), 2) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _element_weights(tpl: dict) -> list[float]:
+    out = []
+    for el in (tpl or {}).get("elements") or []:
+        w = _weight(el.get("crateWeight"))
+        if w is not None and not el.get("noCrate"):
+            out.append(w)
+    return out
+
+
+def _own_weights(crates: dict, name: str, tpl: dict) -> set[float]:
+    """The crates of a template: those its elements name, and its repair crate."""
+    out = set(_element_weights(tpl))
+    for entries_ in crates.values():
+        for c in entries_ or []:
+            w = _weight(c.get("weight"))
+            if c.get("_repairFor") == name and w is not None:
+                out.add(w)
+    return out
+
+
+def _is_set_of(c: dict, own: set[float]) -> bool:
+    """A set entry made only of these crates."""
+    members = c.get("mixedSet")
+    return isinstance(members, list) and bool(members) and all(_weight(m) in own for m in members)
+
+
+def _set_counts(crates: dict, tpl: dict, counts: dict[int, int]) -> None:
+    for i, el in enumerate(tpl.get("elements") or []):
+        if not counts.get(i):
+            continue
+        for entries_ in crates.values():
+            for c in entries_:
+                if _weight(c.get("weight")) == _weight(el.get("crateWeight")):
+                    c["cratesRequired"] = counts[i]
+
+
+def _move(crates: dict, name: str, tpl: dict, section: str) -> None:
+    own = _own_weights(crates, name, tpl)
+    # A set only works in the section of its crates: one that mixes these with others would break.
+    for other, entries_ in crates.items():
+        if other == section:
+            continue
+        here = own & {_weight(c.get("weight")) for c in entries_}
+        for c in entries_:
+            members = c.get("mixedSet")
+            if isinstance(members, list) and not _is_set_of(c, own):
+                if any(_weight(m) in here for m in members):
+                    raise SetInTheWay(
+                        f'the set "{c.get("desc")}" mixes crates of {name} with others: change or remove it first'
+                    )
+    target = crates.setdefault(section, [])
+    for other, entries_ in crates.items():
+        if other == section:
+            continue
+        mine = [c for c in entries_ if _weight(c.get("weight")) in own or _is_set_of(c, own)]
+        target.extend(mine)
+        crates[other] = [c for c in entries_ if c not in mine]
+
+
+def _offer_all(crates: dict, name: str, tpl: dict, offered: bool, section: str) -> None:
+    """Keep one entry holding one complete set of the template, or none."""
+    own = _own_weights(crates, name, tpl)
+    per_set = {_weight(c.get("weight")): int(c.get("cratesRequired") or 1) for es in crates.values() for c in es}
+    standard = [w for w in _element_weights(tpl) for _ in range(per_set.get(w, 1))]
+    kept = None
+    for key, entries_ in crates.items():
+        out = []
+        for c in entries_:
+            if _is_set_of(c, own):
+                if not offered or not standard or kept is not None:
+                    continue
+                c["mixedSet"] = list(standard)
+                kept = c
+            out.append(c)
+        crates[key] = out
+    if offered and standard and kept is None:
+        entry: dict[str, Any] = {"desc": f"{name} - All crates"}
+        if tpl.get("side") is not None:
+            entry["side"] = tpl["side"]
+        entry["mixedSet"] = list(standard)
+        crates.setdefault(section, []).append(entry)
+
+
+def _optional_crate(templates: dict, entries_: list, name: str, el: dict, side: Any) -> dict | None:
+    """The crate of the element's unit that no template names, for the first template that has that unit at 0."""
+    unit = el.get("unit")
+    having = [n for n, t in templates.items() if any(x.get("unit") == unit for x in (t or {}).get("elements") or [])]
+    if not having or having[0] != name:
+        return None
+    if not any(x.get("unit") == unit and x.get("noCrate") for x in templates[name]["elements"]):
+        return None
+    claimed = {w for t in templates.values() for w in _element_weights(t)}
+    return next(
+        (
+            c
+            for c in entries_
+            if c.get("unit") == unit and c.get("side") == side and _weight(c.get("weight")) not in claimed | {None}
+        ),
+        None,
+    )
+
+
+def _shipped_optional(shipped: Catalog | None) -> dict[float | None, int]:
+    """weight -> cratesRequired of the shipped crates that no shipped template element names (e.g. the HAWK PCP)."""
+    if shipped is None:
+        return {}
+    templates = _plain(shipped.get("aaSystemTemplates") or {})
+    named = {w for t in templates.values() for w in _element_weights(t)}
+    return {
+        _weight(c["weight"]): int(c.get("cratesRequired") or 1)
+        for es in _plain(shipped.get("spawnableCrates") or {}).values()
+        for c in es
+        if c.get("unit") and _weight(c.get("weight")) not in named | {None}
+    }
+
+
+def delete_template(cat: Catalog, name: str) -> None:
+    """Remove a template with its crates, its repair crate and the set entries that held them."""
+    templates = _plain(cat.get("aaSystemTemplates") or {})
+    crates = _plain(cat.get("spawnableCrates") or {})
+    tpl = templates.pop(name)
+    others = {w for t in templates.values() for w in _element_weights(t)}
+    gone = _own_weights(crates, name, tpl) - others
+    for section, entries_ in list(crates.items()):
+        kept = []
+        for c in entries_:
+            if _weight(c.get("weight")) in gone:
+                continue
+            if isinstance(c.get("mixedSet"), list):
+                c["mixedSet"] = [m for m in c["mixedSet"] if _weight(m) not in gone]
+                if not c["mixedSet"]:
+                    continue
+            kept.append(c)
+        crates[section] = kept
+    cat.set("aaSystemTemplates", templates)
+    cat.set("spawnableCrates", crates)
+
+
+def apply_template(cat: Catalog, name: str, template: dict, shipped: Catalog | None = None) -> None:
     """Put `template` into the configuration under `name`, creating the crates its elements still lack.
 
     An element without `noCrate` whose crate weight is missing, or names no crate of the configuration, gets the
@@ -207,6 +373,7 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
     it (out of the mixed sets as well), and so does the repair crate of a template left with no crate.
     """
     tpl = _plain(template)
+    wanted_section, all_crates, counts = _settings(tpl)
     templates = _plain(cat.get("aaSystemTemplates") or {})
     crates = _plain(cat.get("spawnableCrates") or {})
 
@@ -219,6 +386,21 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
 
     others = set().union(*(weights_of(t) for n, t in templates.items() if n != name)) if templates else set()
     gone = weights_of(templates.get(name) or {}) - weights_of(tpl) - others
+    # A shipped optional crate an element had taken is given back, not deleted: it only leaves the template's sets.
+    optional = _shipped_optional(shipped)
+    given_back = gone & set(optional)
+    gone -= given_back
+    if given_back:
+        own = _own_weights(crates, name, templates[name])
+        for entries_ in crates.values():
+            for c in entries_:
+                if _is_set_of(c, own):
+                    c["mixedSet"] = [m for m in c["mixedSet"] if _weight(m) not in given_back]
+                if _weight(c.get("weight")) in given_back:
+                    c["cratesRequired"] = optional[_weight(c.get("weight"))]
+        for el in tpl.get("elements") or []:
+            if el.get("noCrate") and _weight(el.get("crateWeight")) in given_back:
+                del el["crateWeight"]
     if gone:
         for section, entries_ in list(crates.items()):
             kept = []
@@ -232,6 +414,9 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
                         continue
                 kept.append(c)
             crates[section] = kept
+        for el in tpl.get("elements") or []:
+            if el.get("noCrate") and _weight(el.get("crateWeight")) in gone:
+                del el["crateWeight"]
     # Read from the local copies: the configuration changes only at the end, once nothing can fail (review).
     existing = _weights_of_crates(crates)
     taken = (
@@ -249,11 +434,20 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
     section = _section_in(crates, series) if series is not None else None
     if section is None or series is None:
         section = next((n for n in crates if "SAM" in n), next(iter(crates), "SAM"))
-    for el in elements:
+    for i, el in enumerate(elements):
         if el.get("noCrate"):
             continue
         w = el.get("crateWeight")
         if isinstance(w, (int, float)) and round(float(w), 2) in existing:
+            continue
+        # A shipped element going from 0 to n takes its optional crate (e.g. the HAWK PCP) when there is one.
+        free = (
+            _optional_crate(templates, [c for es in crates.values() for c in es], name, el, side)
+            if counts.get(i)
+            else None
+        )
+        if free is not None:
+            el["crateWeight"] = free["weight"]
             continue
         if series is None:
             series = _new_series(taken)
@@ -275,6 +469,11 @@ def apply_template(cat: Catalog, name: str, template: dict) -> None:
             repair["side"] = side
         repair["_repairFor"] = name
         crates.setdefault(section, []).append(repair)
+    _set_counts(crates, tpl, counts)
+    if wanted_section:
+        _move(crates, name, tpl, wanted_section)
+    if all_crates is not None:
+        _offer_all(crates, name, tpl, bool(all_crates), wanted_section or section)
     templates[name] = tpl
     cat.set("aaSystemTemplates", templates)
     cat.set("spawnableCrates", crates)
@@ -288,23 +487,28 @@ def add_to_catalog(cat: Catalog, incoming: dict[str, dict]) -> list[str]:
     given: list[str] = []
     for wanted, tpl in incoming.items():
         tpl = _plain(tpl)
+        wanted_section, all_crates, counts = _settings(tpl)
         name, n = wanted, 2
         while name in templates:
             name, n = f"{wanted} ({n})", n + 1
         side = tpl.get("side")
         series = None
         source_repair = None
-        for el in tpl.get("elements") or []:
-            if el.get("noCrate") or not isinstance(el.get("crateWeight"), (int, float)):
+        section = wanted_section
+        for i, el in enumerate(tpl.get("elements") or []):
+            old = _weight(el.get("crateWeight"))
+            if el.get("noCrate") or (old is None and not counts.get(i)):
                 continue
-            old = round(float(el["crateWeight"]), 2)
+            if section is None:
+                section = _section_for(cat, el.get("unit"), old)
+            if old is None:
+                old = _free(series or _new_series(taken), taken)
             series = series or old
-            section = _section_for(cat, el.get("unit"), old)
             w = old if old not in taken else _free(old, taken)
             taken.add(w)
             el["crateWeight"] = w
             crate = {"unit": el.get("unit"), "desc": f"{name} - {el.get('desc') or el.get('unit')}", "weight": w}
-            crate["cratesRequired"] = 1
+            crate["cratesRequired"] = counts.get(i) or 1
             if side is not None:
                 crate["side"] = side
             crates.setdefault(section, []).append(crate)
@@ -319,8 +523,11 @@ def add_to_catalog(cat: Catalog, incoming: dict[str, dict]) -> list[str]:
             if side is not None:
                 repair["side"] = side
             repair["_repairFor"] = name
-            section = _section_for(cat, "", source_repair.get("weight") if source_repair else series)
-            crates.setdefault(section, []).append(repair)
+            repair_section = wanted_section or _section_for(
+                cat, "", source_repair.get("weight") if source_repair else series
+            )
+            crates.setdefault(repair_section, []).append(repair)
+            _offer_all(crates, name, tpl, all_crates is not False, section or repair_section)
         templates[name] = tpl
         given.append(name)
     cat.set("aaSystemTemplates", templates)

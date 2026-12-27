@@ -169,6 +169,10 @@ export const addAaTemplates = (templates: Record<string, unknown>) =>
   post('/api/aa/add', { templates }).then((r) =>
     json<{ names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }>(r),
   )
+export const deleteAaTemplate = (name: string) =>
+  post('/api/aa/delete', { name }).then((r) =>
+    json<{ names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }>(r),
+  )
 export const openDialog = (kind: 'open' | 'save' | 'miz') =>
   fetch(`/api/dialog/${kind}`).then((r) => json<{ path: string | null }>(r))
 

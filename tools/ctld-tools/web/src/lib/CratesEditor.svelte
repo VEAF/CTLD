@@ -1,6 +1,8 @@
 <script lang="ts">
   // Editor for spawnableCrates: { section → [crate entry, …] }. Owns a local editable
   // copy and emits the whole structure on every change (single-user, coarse-grained PUT).
+  import { ownerOf } from './aaCrates'
+  import type { Template } from './aaLayout'
   import type { TableField } from './api'
   import { isFolded } from './fold.svelte'
   import FoldToggle from './FoldToggle.svelte'
@@ -16,7 +18,12 @@
     hidden = [],
     onchange,
     onhiddenchange = () => {},
+    templates = {},
+    onopentemplate = () => {},
   }: {
+    /** aaSystemTemplates: their crates are managed by the template editor. */
+    templates?: Record<string, Template>
+    onopentemplate?: (name: string) => void
     crates: Record<string, Crate[]>
     fields: Record<string, TableField>
     /** type name → GROUND | AIRPLANE | HELICOPTER, from /api/dcs-types. */
@@ -33,6 +40,7 @@
   // svelte-ignore state_referenced_locally
   let model = $state<Record<string, Crate[]>>($state.snapshot(crates) as Record<string, Crate[]>)
   const sections = $derived(Object.keys(model))
+  const owner = $derived(ownerOf(templates, model))
 
   function commit() {
     onchange($state.snapshot(model) as Record<string, Crate[]>)
@@ -52,9 +60,10 @@
   // Empty the section in one click (FEAT-CRATE-SECTION-VISIBILITY): the section itself stays, with
   // its add button. One confirmation, the same for every section.
   function emptySection(section: string) {
-    const n = model[section].length
+    const kept = model[section].filter((c) => owner(c) !== undefined)
+    const n = model[section].length - kept.length
     if (!confirm(plural('web.table.empty_section_confirm', n, { section }))) return
-    model[section] = []
+    model[section] = kept
     commit()
   }
 
@@ -122,7 +131,7 @@
         />
         {t('web.table.hide_on_f10')}
       </label>
-      {#if model[section].length}
+      {#if model[section].some((c) => owner(c) === undefined)}
         <button
           class="danger rm-all"
           title={t('web.table.empty_section', { section })}
@@ -132,8 +141,13 @@
     </legend>
     <div class="sbody" hidden={isFolded(`crates:${section}`)}>
       {#each model[section] as crate, i (i)}
+        {@const by = owner(crate)}
         <div class="crate">
-          {#if crate.mixedSet}
+          {#if by !== undefined}
+            <span class="mixed">{String(crate.desc ?? '')}</span>
+            <span class="mixed">{crate.mixedSet ? t('web.table.component_weights', { weights: (crate.mixedSet as unknown[]).join(', ') }) : `${fieldLabel('weight')} ${crate.weight} \u00b7 ${fieldLabel('cratesRequired')} ${crate.cratesRequired ?? 1}`}</span>
+            <button class="managed" onclick={() => onopentemplate(by)}>{t('web.table.managed_by', { template: by })}</button>
+          {:else if crate.mixedSet}
             <span class="badge">{t('web.table.mixed_set')}</span>
             <label>{fieldLabel('desc')}<input value={String(crate.desc ?? '')} onchange={(e) => setField(section, i, 'desc', e.currentTarget.value)} /></label>
             <label title={tip('side')}>{fieldLabel('side')}
@@ -165,7 +179,7 @@
               <input type="checkbox" checked={crate.isJTAC === true} onchange={(e) => setField(section, i, 'isJTAC', e.currentTarget.checked || undefined)} />
             </label>
           {/if}
-          {@render removeButton(section, i, String(crate.desc || t('web.table.this_crate')))}
+          {#if by === undefined}{@render removeButton(section, i, String(crate.desc || t('web.table.this_crate')))}{/if}
         </div>
       {/each}
       <button class="add" onclick={() => addCrate(section)}>{t('web.table.add_crate')}</button>
@@ -253,6 +267,14 @@
   }
   .rm {
     align-self: center;
+  }
+  .managed {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
   }
   .add {
     margin-top: 0.6rem;

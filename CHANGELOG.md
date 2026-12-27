@@ -10,6 +10,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- ctld-tools: the AA template editor manages the crates of a template: crates per set for each element, the crate
+  section, the "All crates" entry (also kept up to date for new, duplicated and imported templates), and the deletion
+  of a template you created. These crates are read-only in the Crates editor.
 - AA system templates (`aaSystemTemplates`, catalogue 2.9.0): every AA system is laid out from a template, ahead of
   the aircraft and turned by its heading, the main defence axis, for a pilot unpack and an AI delivery alike. The
   six shipped templates are laid out with radars near the centre and launchers around them; the S-300 keeps the

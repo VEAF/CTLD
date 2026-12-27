@@ -241,3 +241,19 @@ test('a section folds to its title line and unfolds again, its controls still on
   // Folding is not an edit.
   expect(onchange).not.toHaveBeenCalled()
 })
+
+test('the crates of an AA template are read-only, with a link to it', async () => {
+  const onopentemplate = vi.fn()
+  const onchange = vi.fn()
+  render(CratesEditor, {
+    crates: { SAM: [{ desc: 'Launcher', unit: 'Hawk ln', weight: 1004.01 }] },
+    fields: {},
+    templates: { HAWK: { elements: [{ unit: 'Hawk ln', crateWeight: 1004.01, units: [] }] } },
+    onopentemplate,
+    onchange,
+  })
+  expect(screen.queryByDisplayValue('Launcher')).toBeNull()
+  expect(screen.queryByTitle('Remove Launcher')).toBeNull()
+  await fireEvent.click(screen.getByText('Managed by HAWK'))
+  expect(onopentemplate).toHaveBeenCalledWith('HAWK')
+})

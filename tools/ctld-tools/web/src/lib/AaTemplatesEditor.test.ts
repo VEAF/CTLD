@@ -160,6 +160,73 @@ test('the Help guide explains Apply, the list, the view, the components and the 
   setup()
   await fireEvent.click(screen.getByText('Help'))
   const text = screen.getByRole('dialog').textContent ?? ''
-  for (const words of ['(not applied)', 'Install into mission', 'default set', 'Coverage angle', 'No crate', 'trash', 'Clearance', 'Preview with crate sets', 'My library'])
+  for (const words of ['(not applied)', 'Install into mission', 'default set', 'Coverage angle', 'Crates per set', 'trash', 'Clearance', 'Preview with crate sets', 'My library'])
     expect(text, words).toContain(words)
+})
+
+// FEAT-AA-TEMPLATE-CRATES: the crate settings.
+const CRATES = {
+  'SAM mid range': [
+    { weight: 1000.1, cratesRequired: 2 },
+    { weight: 1000.2, cratesRequired: 1 },
+    { desc: 'HAWK - All crates', mixedSet: [1000.1, 1000.2] },
+  ],
+}
+
+function setupCrates() {
+  const onapply = vi.fn(async (name: string, t: Template) => ({ names: [name], templates: { [name]: t } }))
+  const ondelete = vi.fn(async () => ({ names: [], templates: {} }))
+  const templates = { ...structuredClone(TEMPLATES), Mine: { elements: [] } }
+  render(AaTemplatesEditor, { templates, defaults: TEMPLATES, crates: CRATES, onapply, ondelete, onchange: vi.fn() })
+  return { onapply, ondelete }
+}
+
+test('crates per set, section and "All crates" are read from the crates and sent on Apply', async () => {
+  const { onapply } = setupCrates()
+  const count = screen.getByLabelText('Crates per set of Hawk ln') as HTMLInputElement
+  expect(count.value).toBe('2')
+  await fireEvent.change(count, { target: { value: '0' } })
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  await fireEvent.click(screen.getByText('Apply'))
+  const sent = onapply.mock.calls[0][1]
+  expect(sent.elements[0]).toMatchObject({ cratesPerSet: 0, noCrate: true })
+  expect(sent.allCrates).toBe(true)
+  expect(sent.section).toBeUndefined()
+})
+
+test('a hand-changed "All crates" entry is replaced only after a confirmation', async () => {
+  const { onapply } = setupCrates()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  await fireEvent.change(screen.getByLabelText('Crates per set of Hawk sr'), { target: { value: '3' } })
+  await fireEvent.click(screen.getByText('Apply'))
+  expect(confirm).toHaveBeenCalled()
+  expect(onapply).not.toHaveBeenCalled()
+})
+
+test('only a template that is not shipped has a delete button', async () => {
+  const { ondelete } = setupCrates()
+  expect(screen.queryByLabelText('Delete HAWK AA System')).toBeNull()
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  await fireEvent.click(screen.getByLabelText('Delete Mine'))
+  expect(ondelete).toHaveBeenCalledWith('Mine')
+  expect(screen.queryByText('Mine')).toBeNull()
+})
+
+test('"New section" does not follow to another template', async () => {
+  setupCrates()
+  const select = screen.getByLabelText('Crate section') as HTMLSelectElement
+  await fireEvent.change(select, { target: { value: '\u0000new' } })
+  expect(screen.getByLabelText('Section name')).toBeTruthy()
+  await fireEvent.click(screen.getByText('Patriot AA System'))
+  expect(screen.queryByLabelText('Section name')).toBeNull()
+})
+
+test('an empty new template keeps its section and "All crates" through Apply', async () => {
+  const { onapply } = setupCrates()
+  await fireEvent.click(screen.getByText('Mine'))
+  await fireEvent.change(screen.getByLabelText('Crate section'), { target: { value: '\u0000new' } })
+  await fireEvent.change(screen.getByLabelText('Section name'), { target: { value: 'My SAM' } })
+  await fireEvent.click(screen.getByText('Apply'))
+  expect(onapply).toHaveBeenCalled()
+  await vi.waitFor(() => expect((screen.getByLabelText('Crate section') as HTMLSelectElement).value).toBe('My SAM'))
 })

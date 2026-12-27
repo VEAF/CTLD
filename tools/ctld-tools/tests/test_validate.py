@@ -630,3 +630,17 @@ def test_an_aa_template_with_two_elements_of_one_type_is_an_error():
     )
     findings = validate(c, EMPTY, TYPES)
     assert any(f.key == "validate.aa.duplicate_unit" and f.severity == ERROR for f in findings)
+
+
+def test_an_aa_template_with_no_crate_at_all_is_an_error():
+    c = cat(
+        BASE
+        + """  aaSystemTemplates:
+    HAWK AA System:
+      elements:
+      - unit: M 818
+        noCrate: true
+"""
+    )
+    findings = validate(c, EMPTY, TYPES)
+    assert any(f.key == "validate.aa.no_crate_at_all" and f.severity == ERROR for f in findings)
