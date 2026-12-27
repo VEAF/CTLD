@@ -126,6 +126,9 @@ redefined terms are added here in the same move as the decision that introduces 
 - **Crate set** - the crates that build a system once: each element's crates per set.
 - **Pack / unpack** — the sanctioned verbs for crate assembly/disassembly. The old term
   **"repack" is banned**.
+- **Abandoned aircraft** - a transport that no longer exists while CTLD held cargo for it: crashed,
+  destroyed, or its slot left by the pilot. A crew member leaving an aircraft that still exists is not an
+  abandonment.
 - **Vehicle transport** — carrying a whole vehicle (spawn/load/unload/parachute/pack).
 - **Virtual carry** — cargo (crate or whole vehicle) held by CTLD through its F10 menu: the DCS
   object is removed and CTLD simulates the weight; loading, unloading and parachuting all go through
