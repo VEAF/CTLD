@@ -14,6 +14,7 @@ authored **per lot, when the lot is started** (not in batch).
 
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
+| [`DOC-README-CREDITS`](DOC-README-CREDITS/PRD.md) | merged (PR #399) | The README names who develops and maintains CTLD 2 | `feature/DOC-README-CREDITS` |
 | [`FIX-CRATE-PARACHUTE-TIMEOUT`](FIX-CRATE-PARACHUTE-TIMEOUT/PRD.md) | merged (PR #398) | GitHub issue #395: a crate parachuted by the DCS cargo system is declared landed after 120 s while still in the air; it is followed until it lands | `fix/FIX-CRATE-PARACHUTE-TIMEOUT` |
 | [`FEAT-ABANDONED-CARGO`](FEAT-ABANDONED-CARGO/PRD.md) | merged (PR #397) | GitHub issue #390: the cargo of an abandoned aircraft (crates, vehicles, troops) is destroyed, or left where it was with a new setting | `feature/FEAT-ABANDONED-CARGO` |
 | [`FEAT-AA-TEMPLATE-CRATES`](FEAT-AA-TEMPLATE-CRATES/PRD.md) | merged (PR #396) | The AA template editor manages its crates: crates per set, section, "All crates" entry, deletion of own templates, AA crates read-only in the Crates tab. | `feature/FEAT-AA-TEMPLATE-CRATES` |

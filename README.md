@@ -149,9 +149,15 @@ toolchain, the quality gates and the pull-request workflow.
 
 ---
 
-## License
+## Credits
 
-Originally created by Ciribob, maintained by Zip and the [VEAF Team](https://www.veaf.org).
+- CTLD was originally created by Ciribob.
+- CTLD 2 is developed and maintained by FullGas (lead developer), with Zip (David Pierron) and the
+  [VEAF Team](https://www.veaf.org).
+
+---
+
+## License
 
 Open-source and free (use, modify, fork, even commercial profit). Credit is appreciated.
 Reach out to [Zip on Discord](https://discordapp.com/users/421317390807203850) to participate.
