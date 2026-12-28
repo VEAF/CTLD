@@ -1,6 +1,6 @@
 # DOC-README-CREDITS - the README names who develops CTLD 2
 
-Status: in progress
+Status: merged (PR #399)
 
 ## Problem
 
