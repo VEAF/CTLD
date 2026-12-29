@@ -970,6 +970,20 @@ end
 -- Private
 -- ──────────────────────────────────────────────────
 
+--- The unit a group's JTAC observes and lases from: the first live one that is not inside an aircraft (DCS cargo
+-- leaves a carried vehicle in its group).
+-- @return Unit|nil, boolean  nil with true when every live unit is carried
+function CTLDJTACManager:_groupObserver(group)
+    local carried = false
+    for _, unit in ipairs(group:getUnits()) do
+        if unit:isExist() then
+            if not CTLDVehicleSpawner.getInstance():isNativelyCarried(unit:getName()) then return unit, false end
+            carried = true
+        end
+    end
+    return nil, carried
+end
+
 --- The auto-lase loop of one registry entry: it stops as soon as the entry under its name is absent or another one,
 -- so a JTAC deregistered then registered again under the same name runs a single loop, its new one (#333).
 -- @param jtac      CTLDJTAC  the entry the loop was started for
@@ -1026,20 +1040,14 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
             self:killJTAC(groupName, nil)
             return nil
         end
-        -- The first live unit that is not inside an aircraft: DCS cargo leaves a carried vehicle in its group.
-        local carriedOnly = false
-        for _, unit in ipairs(dcsGroup:getUnits()) do
-            if unit:isExist() then
-                if CTLDVehicleSpawner.getInstance():isNativelyCarried(unit:getName()) then
-                    carriedOnly = true
-                else
-                    jtacUnit = unit
-                    break
-                end
-            end
-        end
+        local carriedOnly
+        jtacUnit, carriedOnly = self:_groupObserver(dcsGroup)
         if not jtacUnit then
-            if carriedOnly then return t + searchInterval end
+            if carriedOnly then
+                -- Nothing left to lase from until a vehicle lands: no spot nor claim is left behind.
+                if jtac.currentTarget then self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.IN_TRANSIT) end
+                return t + searchInterval
+            end
             -- Unit gone but group still reported alive — treat as dead
             self:killJTAC(groupName, nil)
             return nil
@@ -1946,7 +1954,7 @@ function CTLDJTACManager:_listTargetTypes(jtac)
         jtacUnit = Unit.getByName(jtac.unitName)
     else
         local g = Group.getByName(jtac.groupName)
-        jtacUnit = g and g:getUnits()[1]
+        jtacUnit = g and (self:_groupObserver(g))
     end
     if jtacUnit and jtacUnit:isExist() then
         local byType = {}

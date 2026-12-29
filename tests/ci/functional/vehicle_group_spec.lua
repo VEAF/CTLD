@@ -191,4 +191,14 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
             assert.equals(left and 0 or 1, removed)
         end)
     end
+
+    it("observes from the first live vehicle that is not in a hold", function()
+        local group = { getUnits = function() return { unit("convoy_b"), unit("convoy_a") } end }
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        local jm = CTLDJTACManager.getInstance()
+        assert.equals("convoy_a", jm:_groupObserver(group):getName())
+        local seen, carried = jm:_groupObserver({ getUnits = function() return { unit("convoy_b") } end })
+        assert.is_nil(seen)
+        assert.is_true(carried)
+    end)
 end)
