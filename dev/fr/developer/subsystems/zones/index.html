@@ -3145,7 +3145,7 @@ deux ensembles de zones (positions, stock, progression d'objectif, couleurs).</p
 </tr>
 <tr>
 <td><code>OnTroopZoneUpdated</code></td>
-<td>À la création dynamique d'une troop zone (<code>createTroopZoneAtObject</code>, <code>createExtractZone</code>, découverte TRZ sur objet dynamique) ou à sa suppression (<code>removeExtractZone</code>, mort de l'ancre) — jamais à la découverte à l'init de l'éditeur de mission</td>
+<td>À la création dynamique d'une troop zone (<code>createTroopZoneAtObject</code>, <code>createExtractZone</code>, découverte TRZ sur objet dynamique) ou à sa suppression (<code>removeExtractZone</code>, mort de l'ancre), et à son activation ou désactivation (<code>setTroopZoneActive</code>) ; la découverte à l'init des zones de l'éditeur de mission ne publie rien</td>
 </tr>
 </tbody>
 </table>

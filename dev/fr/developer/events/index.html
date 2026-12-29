@@ -5253,7 +5253,7 @@ publie rien.</p>
 <tr>
 <td><code>reason</code></td>
 <td>string</td>
-<td><code>"target_dead"</code>, <code>"out_of_range"</code>, <code>"manual"</code></td>
+<td><code>"target_lost"</code>, <code>"target_destroyed"</code>, <code>"standby_mode"</code>, <code>"code_changed"</code>, <code>"target_selection"</code>. Seuls les deux premiers affichent un message aux pilotes. Un JTAC qui meurt publie <code>OnJTACDead</code> à la place ; embarqué ou remballé, il ne publie aucun évènement d'arrêt</td>
 </tr>
 </tbody>
 </table>
@@ -6020,7 +6020,7 @@ libellé d'affichage et n'est porté par aucun payload.</p>
 </table>
 <p><strong>Published by</strong> : <code>CTLDZoneManager:_publishLogisticZoneUpdated()</code></p>
 <h4 id="ontroopzoneupdated"><code>OnTroopZoneUpdated</code><a class="headerlink" href="#ontroopzoneupdated" title="Permanent link">&para;</a></h4>
-<p>Une troop zone est créée ou retirée à l'exécution (jamais pour une zone découverte à l'init de l'éditeur de mission).</p>
+<p>Une troop zone est créée, retirée, activée ou désactivée à l'exécution (la découverte à l'init des zones de l'éditeur de mission ne publie rien).</p>
 <table>
 <thead>
 <tr>
@@ -6033,17 +6033,17 @@ libellé d'affichage et n'est porté par aucun payload.</p>
 <tr>
 <td><code>zones</code></td>
 <td>table</td>
-<td>Toutes les troop zones après mise à jour (<code>name</code> = clé de registre, <code>type</code>, <code>linkedUnit</code>, <code>position</code>, <code>coalition</code>)</td>
+<td>Toutes les troop zones après mise à jour (<code>name</code> = clé de registre, <code>type</code>, <code>linkedUnit</code>, <code>position</code>, <code>coalition</code>, <code>active</code>). Une zone désactivée y reste, avec <code>active = false</code></td>
 </tr>
 <tr>
 <td><code>unitsAdded</code></td>
 <td>table</td>
-<td>Entrées <code>{ name, coalition }</code> des zones venant d'être créées</td>
+<td>Entrées <code>{ name, coalition }</code> des zones venant d'être créées ou activées</td>
 </tr>
 <tr>
 <td><code>unitsRemoved</code></td>
 <td>table</td>
-<td>Entrées <code>{ name, coalition, reason }</code> des zones retirées (<code>reason</code> : <code>dead</code>, <code>removed</code>)</td>
+<td>Entrées <code>{ name, coalition, reason }</code> des zones retirées ou désactivées (<code>reason</code> : <code>dead</code>, <code>removed</code>, <code>deactivated</code>)</td>
 </tr>
 </tbody>
 </table>
