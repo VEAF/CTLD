@@ -203,7 +203,8 @@ end
 local function _axisLine(axis, point)
     local decl = ctld.utils.getMagneticDeclination(point)
     if decl then
-        local mag = axis + ctld.utils.getNorthCorrectionInRadians("CTLDCrateAssemblyManager._axisLine", point) - decl
+        -- the compasses of DCS count from map north: no correction towards true north
+        local mag = axis - decl
         return ctld.tr("Main defence axis: %1° magnetic", math.floor(math.deg(mag) + 0.5) % 360)
     end
     return ctld.tr("Main defence axis: %1° (map north)", math.floor(math.deg(axis) + 0.5) % 360)
@@ -225,8 +226,7 @@ function CTLDCrateAssemblyManager.deliveryAxis(zone, transport, point)
                 tostring(zone.aiAaAxis), tostring(zone.dcsName or zone.zoneName))
             return rad % (2 * math.pi)
         end
-        local grid = rad + decl - ctld.utils.getNorthCorrectionInRadians("CTLDCrateAssemblyManager.deliveryAxis", point)
-        return grid % (2 * math.pi)
+        return (rad + decl) % (2 * math.pi)
     end
     return _axisOf(transport)
 end

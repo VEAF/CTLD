@@ -6,6 +6,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed - AA defence axis off by the map's angle to true north
+
+- The main defence axis announced for an AA system differed from the pilot's compass (about 6° on the Caucasus), and
+  an AI drop-off zone's `aaAxis` laid the site out with the same error.
+
 ## [2.4.0] — 2026-12-29
 
 ### Fixed - defects found by the code review (engine)
