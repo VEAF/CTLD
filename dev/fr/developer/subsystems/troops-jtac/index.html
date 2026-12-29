@@ -2831,7 +2831,10 @@ l'unité DCS, parce que l'unité est intentionnellement absente de la carte (dé
 cachée à l'intérieur de l'aéronef au load natif DCS). <code>deregisterJTAC()</code> est le chemin <strong>silencieux</strong>
 (véhicule repacké en crates) : il arrête le lasage, libère les revendications de cible, libère le laser code,
 retire l'entrée du registre, et ne publie <strong>pas</strong> <code>OnJTACDead</code> — un pack n'est pas une mort au combat.
-Les drones ne peuvent pas être loaded, donc <code>IN_TRANSIT</code> ne s'applique jamais à eux.</p>
+Les drones ne peuvent pas être loaded, donc <code>IN_TRANSIT</code> ne s'applique jamais à eux.
+Un <strong>groupe</strong> JTAC de plusieurs véhicules garde son JTAC tant que l'un d'eux est au sol, et lase depuis la première de
+ces unités. Un véhicule emporté alors qu'un autre reste au sol quitte son groupe pour de bon, qu'il soit chargé par le menu F10 (recréé dans son propre groupe à la dépose) ou par la soute DCS (à sa sortie). Seul le dernier véhicule emporté rend donc le JTAC. Le JTAC est suspendu quand le dernier est emporté, retiré sans message quand le dernier est emballé, et perdu —
+<code>killJTAC()</code> : message et <code>OnJTACDead</code> — quand le dernier est détruit ou perdu avec son appareil.</p>
 <h2 id="s_event_dead-synchronisation">Synchronisation <code>S_EVENT_DEAD</code><a class="headerlink" href="#s_event_dead-synchronisation" title="Permanent link">&para;</a></h2>
 <p>Chaque mort d'une unité dans un troop group déployé est routée depuis <code>CTLDDCSEventBridge</code> vers
 <code>CTLDTroopManager:onUnitDead(unitName)</code> :</p>
