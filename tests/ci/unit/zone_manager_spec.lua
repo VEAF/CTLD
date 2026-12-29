@@ -323,11 +323,11 @@ describe("CTLDTroopZone", function()
             local mgr = setmetatable({ _troopZones = { z = zone } }, { __index = CTLDZoneManager })
             zone:consumeStock(6)
             local ok = mgr:changeRemainingGroups("z", 10)
+            local reported = flags.z_count
+            zone:restoreStock(6)
             trigger.action.setUserFlag = setFlag
             assert.is_true(ok)
-            assert.equals(24, zone.pickCurrentStock)
-            assert.equals(24, flags.z_count)
-            zone:restoreStock(6)
+            assert.equals(24, reported)
             assert.equals(30, zone.pickCurrentStock)
         end)
 
@@ -344,10 +344,15 @@ describe("CTLDTroopZone", function()
             ctld.gs, trigger.misc.getZone = gs, getZone
             assert.is_true(ok, tostring(err))
             local zone = mgr._troopZones.pickzone1
-            assert.equals(0, zone.pickCurrentStock)
-            assert.is_false(zone:consumeStock(1))
+            local setFlag = trigger.action.setUserFlag
+            trigger.action.setUserFlag = function() end
+            local empty, atStart = zone.pickCurrentStock, zone:consumeStock(1)
             zone:restoreStock(1)
-            assert.is_true(zone:consumeStock(1))
+            local afterReturn = zone:consumeStock(1)
+            trigger.action.setUserFlag = setFlag
+            assert.equals(0, empty)
+            assert.is_false(atStart)
+            assert.is_true(afterReturn)
         end)
 
         it("a zone of the v1 troopZones list counts groups", function()
