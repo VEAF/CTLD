@@ -1,6 +1,6 @@
 # FIX-CTLD-TOOLS-UPKEEP - ctld-tools and release upkeep
 
-Status: in review
+Status: merged (PR #436)
 
 ## Scope
 
