@@ -140,4 +140,41 @@ describe("FIX-ISSUES-BATCH-6", function()
             assert.equals(coalition.side.RED, toCoalition[1].side)
         end)
     end)
+
+    describe("#455 a slingload lost by flying too fast", function()
+        it("leaves no weight on the helicopter", function()
+            CTLDCrateManager._instance = nil
+            local m = CTLDCrateManager.getInstance()
+            local transport = {
+                getName = function() return "heli" end,
+                isExist = function() return true end,
+                getVelocity = function() return { x = 80, y = 0, z = 0 } end,
+                getTypeName = function() return "UH-1H" end,
+                getCoalition = function() return coalition.side.BLUE end,
+            }
+            local settings = { enableHoverSlingload = true, maxSlingloadSpeed = 26,
+                               capabilitiesByType = { ["UH-1H"] = { canSlingload = true } } }
+            swap(ctld, "gs", (function(orig) return function(k)
+                if settings[k] ~= nil then return settings[k] end
+                return orig(k)
+            end end)(ctld.gs), restores)
+            swap(Unit, "getByName", function() return transport end, restores)
+            swap(ctld.utils, "inAir", function() return true end, restores)
+            swap(ctld.scheduler, "schedule", function() end, restores)
+            swap(CTLDPlayerManager.getInstance(), "_players",
+                { heli = { typeName = "UH-1H", groupId = 1 } }, restores)
+            m.crates.lost = { crateName = "lost", inTransitOnSlingload = true, loadedBy = transport,
+                              descriptor = { desc = "Humvee" }, destroy = function() end,
+                              isLoaded = function() return true end, isOnGround = function() return false end }
+            local carriedAtUpdate
+            swap(ctld.utils, "updateTransportWeight", function()
+                carriedAtUpdate = m.crates.lost ~= nil
+            end, restores)
+
+            m:checkHoverStatus()
+
+            assert.is_false(carriedAtUpdate)
+            CTLDCrateManager._instance = nil
+        end)
+    end)
 end)
