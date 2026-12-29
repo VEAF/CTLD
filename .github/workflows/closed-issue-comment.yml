@@ -1,0 +1,34 @@
+name: Comments on closed issues
+
+# A tester often answers on an issue that the fix already closed, where nobody looks any more. Label it, so that it
+# shows up in the issue list and in the release checklist; a maintainer's reply takes the label off.
+on:
+  issue_comment:
+    types: [created]
+
+# Nothing is checked out: the job only labels. Comment text is never read.
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    name: needs-reply label
+    if: github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      STATE: ${{ github.event.issue.state }}
+      MAINTAINER: ${{ contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) }}
+      LABELLED: ${{ contains(github.event.issue.labels.*.name, 'needs-reply') }}
+    steps:
+      - name: Add or remove the label
+        run: |
+          if [ "$MAINTAINER" = "false" ] && [ "$STATE" = "closed" ]; then
+            gh label create needs-reply --color D93F0B --description "Someone answered on a closed issue" --force
+            gh api "repos/$GH_REPO/issues/$NUMBER/labels" -f "labels[]=needs-reply" > /dev/null
+          elif [ "$MAINTAINER" = "true" ] && [ "$LABELLED" = "true" ]; then
+            gh api -X DELETE "repos/$GH_REPO/issues/$NUMBER/labels/needs-reply" > /dev/null
+          fi

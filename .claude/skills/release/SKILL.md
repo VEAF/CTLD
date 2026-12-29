@@ -27,6 +27,19 @@ operations or push without an explicit go.
    `CHANGELOG.md`. Ask the user for the target version (propose a semver bump from the current
    `ctld.VERSION`, or an `x.y.z-rcN` pre-release when iterating toward an unreleased version).
 
+   **Then read what others wrote since the last stable release**, on closed issues and pull requests too: a tester
+   often answers where the fix already closed the thread (a report on #391 was missed this way before 2.4.0).
+
+   ```bash
+   since=$(gh api repos/VEAF/CTLD/releases/latest --jq .published_at)
+   gh api --paginate "repos/VEAF/CTLD/issues/comments?since=$since&per_page=100" \
+     --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | "\(.created_at) \(.user.login) \(.html_url)"'
+   gh issue list --repo VEAF/CTLD --state all --label needs-reply
+   ```
+
+   Read each comment in full. Show the user those that report a defect or await a reply, and **wait for their call**
+   before going on.
+
 2. **Consolidation interview** (3 questions):
    - Major theme of this release (one line)?
    - Any breaking changes or regressions mission makers must know about?
