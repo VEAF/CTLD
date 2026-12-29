@@ -142,10 +142,10 @@ def with_crate_settings(templates: dict, crates: dict) -> dict[str, dict]:
         own = _own_weights(crates, name, tpl)
         for el in tpl.get("elements") or []:
             w = _weight(el.get("crateWeight"))
-            found = next(
-                (c for es in crates.values() for c in es if w is not None and _weight(c.get("weight")) == w), {}
+            crate = next(
+                (c for es in crates.values() for c in es if w is not None and _weight(c.get("weight")) == w), None
             )
-            el["cratesPerSet"] = 0 if el.get("noCrate") else int(found.get("cratesRequired") or 1)
+            el["cratesPerSet"] = 0 if el.get("noCrate") else int((crate or {}).get("cratesRequired") or 1)
         weights = _element_weights(tpl)
         tpl["section"] = next((s for w in weights if (s := _section_in(crates, w))), "")
         tpl["allCrates"] = not own or any(_is_set_of(c, own) for es in crates.values() for c in es)
