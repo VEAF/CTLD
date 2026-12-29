@@ -158,9 +158,11 @@ class Session:
                     aa_library.apply_template(cat, name, {**entries[name]["template"], "active": active(name)})
                 except (ValueError, TypeError, KeyError, AttributeError):
                     logging.getLogger(__name__).warning("AA template %s of the folder could not be applied", name)
-        new = {n: {**entries[n]["template"], "active": True} for n in favourites if n not in templates}
-        if new:
-            aa_library.add_to_catalog(cat, dict(sorted(new.items())))
+        for name in sorted(favourites - set(templates)):
+            try:
+                aa_library.add_to_catalog(cat, {name: {**entries[name]["template"], "active": True}})
+            except (ValueError, TypeError, KeyError, AttributeError):
+                logging.getLogger(__name__).warning("AA template %s of the folder could not be added", name)
 
     # ── custom beacon sounds ───────────────────────────────────────
     def set_sound(self, setting: str, data: bytes) -> None:

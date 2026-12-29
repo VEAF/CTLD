@@ -57,6 +57,15 @@ def test_a_file_that_cannot_be_applied_does_not_stop_a_new_configuration():
     assert session.catalog.get("aaSystemTemplates")["HAWK AA System"]["clearance"] != 77
 
 
+def test_a_favourite_that_cannot_be_added_does_not_stop_a_new_configuration():
+    mine = _shipped("HAWK AA System")
+    mine["elements"][0]["cratesPerSet"] = "two"
+    _save("Bad", mine)
+    _star("Bad", True)
+    session.load_default()
+    assert "Bad" not in session.catalog.get("aaSystemTemplates")
+
+
 def test_deleting_my_template_brings_the_ctld_one_back():
     mine = _shipped("HAWK AA System")
     mine["clearance"] = 77
