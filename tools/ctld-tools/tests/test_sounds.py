@@ -25,7 +25,7 @@ MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"  # frozen
 
 pytestmark = pytest.mark.skipif(not (REPO / "CTLD.lua").is_file(), reason="CTLD.lua not built in this checkout")
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1")
 
 #: A minimal but genuine Ogg header — enough for the signature check, and not an .mp3 in disguise.
 OGG = b"OggS" + b"\x00" * 60

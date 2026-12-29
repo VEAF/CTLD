@@ -32,6 +32,7 @@ reads `ctld.configUser` as it loads.
 
 from __future__ import annotations
 
+import shutil
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -229,6 +230,9 @@ class InstallReport:
     #: One entry per beacon sound: `{"setting", "file", "size", "custom"}`. The Mission Maker has
     #: no other way to check that the file they picked is the one that landed.
     sounds: list[dict] = field(default_factory=list)
+    #: The pre-install copy's file name, when one was made (see `_write_miz`); `None` the first
+    #: time this mission is written to, when there is nothing yet to copy.
+    backup: str | None = None
 
 
 def engine_version(engine: bytes) -> str | None:
@@ -384,7 +388,7 @@ def install(
         # not keep them alongside the new configuration-only one.
         replaced = rebuild_triggers(mission, ours=ours, markers={CONFIG_MARKER, ENGINE_MARKER, SOUNDS_MARKER})
         payload[MAP_RESOURCE] = ("mapResource = \n" + luadata.serialize(map_resource, indent="\t")).encode("utf-8")
-        _write_miz(mission, miz_path, out_path, payload)
+        backup = _write_miz(mission, miz_path, out_path, payload)
         return InstallReport(
             miz=out_path.name,
             engine_version=None,
@@ -392,6 +396,7 @@ def install(
             triggers=["configuration"],
             replaced_previous=replaced,
             sounds=[],
+            backup=backup.name if backup else None,
         )
 
     engine = resources.read_engine()
@@ -414,7 +419,7 @@ def install(
         payload[f"{L10N}/{name}"] = data
     payload[MAP_RESOURCE] = ("mapResource = \n" + luadata.serialize(map_resource, indent="\t")).encode("utf-8")
 
-    _write_miz(mission, miz_path, out_path, payload)
+    backup = _write_miz(mission, miz_path, out_path, payload)
 
     written = {
         setting: (custom_sound_name(catalog, setting) or spec["default"]) if catalog is not None else spec["default"]
@@ -435,15 +440,21 @@ def install(
             }
             for setting, name in written.items()
         ],
+        backup=backup.name if backup else None,
     )
 
 
-def _write_miz(mission: dict, in_path: Path, out_path: Path, payload: dict[str, bytes]) -> None:
+def _write_miz(mission: dict, in_path: Path, out_path: Path, payload: dict[str, bytes]) -> Path | None:
     """Rewrite the archive with a new `mission` plus every entry of `payload`.
 
     Entries in `payload` replace same-named ones rather than being appended: a zip may legally hold
     two members with one name, and DCS reads whichever it finds first — which would make a
     re-install look like it did nothing.
+
+    Returns the path of a `<name>.miz.bak` copy of what `out_path` held just before being
+    overwritten, or `None` when there was nothing there yet (`out_path` did not exist). The copy
+    is made only once the new archive is fully built, so a failed build never overwrites a good
+    backup with one of a mission that in fact never installed.
     """
     body = ("mission = \n" + luadata.serialize(mission, indent="\t")).encode("utf-8")
     replaced = {"mission", *payload}
@@ -455,4 +466,9 @@ def _write_miz(mission: dict, in_path: Path, out_path: Path, payload: dict[str, 
         zout.writestr("mission", body)
         for name, data in payload.items():
             zout.writestr(name, data)
+    backup = None
+    if out_path.exists():
+        backup = out_path.with_suffix(out_path.suffix + ".bak")
+        shutil.copy2(out_path, backup)
     tmp.replace(out_path)
+    return backup

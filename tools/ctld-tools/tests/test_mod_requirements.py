@@ -27,7 +27,7 @@ from ctld_tools.web.state import session
 MIZ = Path(__file__).resolve().parent / "data" / "mission_fixture.miz"  # frozen copy: see conftest.py
 PAD = "FG_small_Helipad"
 PAD_UC = "FG_small_Helipad_Under_Construction"
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1")
 
 
 @pytest.fixture(autouse=True)

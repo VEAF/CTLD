@@ -80,6 +80,7 @@ def resolve_action(argv: list[str]) -> str:
 
 def serve(host: str = "127.0.0.1", port: int | None = None, open_browser: bool = True) -> None:
     """Boot uvicorn on a local port and open the browser; the console is the lifecycle window."""
+    import secrets
     import socket
     import webbrowser
 
@@ -91,11 +92,16 @@ def serve(host: str = "127.0.0.1", port: int | None = None, open_browser: bool =
         with socket.socket() as probe:
             probe.bind((host, 0))
             port = probe.getsockname()[1]
-    url = f"http://{host}:{port}"
+    # One value per run, shared with the page this process opens.
+    token = secrets.token_urlsafe(32)
+    fastapi_app.state.api_token = token
+    url = f"http://{host}:{port}/#token={token}"
     if is_double_clicked():
         print(f"CTLD tools is running at {url} — close this window to quit.")
     else:
         print(f"CTLD tools serving at {url} (Ctrl+C to stop).")
+    # Read by the release smoke-check; flushed because a redirected stdout is block-buffered.
+    print(f"CTLD_TOOLS_TOKEN={token}", flush=True)
     if open_browser:
         webbrowser.open(url)
     # Pass the app object (not an import string) so uvicorn does not re-import in the frozen exe.

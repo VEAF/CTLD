@@ -8,6 +8,19 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - ctld-tools: installing keeps a copy of the mission, an emptied number field no longer becomes 0
+
+- Installing into a mission first copies it to `<name>.miz.bak`, and the result message says so.
+- Clearing a number field keeps its previous value instead of writing 0.
+
+### Changed - releases carry SHA-256 checksums
+
+- `SHA256SUMS.txt` and `ctld-tools.exe.SHA256SUMS.txt` are attached to each release.
+
+### Changed - ctld-tools: local app internals
+
+- Internal updates to the local web app; no change in how it is used.
+
 ### Fixed - a crate parachuted by DCS is followed until it lands (#395)
 
 - A crate dropped in flight through the DCS cargo system was declared landed after 120 s even while still in the air,

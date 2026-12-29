@@ -37,6 +37,12 @@
   const unit = $derived(settingUnit(meta?.unit, meta?.description))
   const changed = $derived(isChanged(value, fallback))
   const id = $derived(`f_${settingKey}`)
+
+  // An emptied number field has nothing to save: put the current value back on screen.
+  function editNumber(input: HTMLInputElement) {
+    if (input.value === '') input.value = String(value)
+    else onedit(settingKey, input.value, type)
+  }
 </script>
 
 <div class="row" class:changed>
@@ -60,7 +66,7 @@
       </select>
     {:else if type === 'number' || type === 'integer'}
       <span class="numfield">
-        <input {id} type="number" step={type === 'integer' ? '1' : 'any'} value={value as number} onchange={(e) => onedit(settingKey, e.currentTarget.value, type)} />
+        <input {id} type="number" step={type === 'integer' ? '1' : 'any'} value={value as number} onchange={(e) => editNumber(e.currentTarget)} />
         {#if unit}<span class="unit">{unit}</span>{/if}
       </span>
     {:else}

@@ -82,6 +82,7 @@ export const EN_STRINGS: Record<string, string> = {
   'web.outcome.injected_config_only':
     'Installed your configuration into {miz} ({changed} setting(s) changed). One MISSION START trigger was written — the engine and beacon sounds were left untouched.',
   'web.outcome.installed_replaced': 'A previous CTLD install was replaced.',
+  'web.outcome.backup_kept': 'The mission as it was before is kept as {file}.',
   'web.outcome.saved_to': 'Saved to {path}',
   'web.outcome.inject_blocked': 'Fix the problems listed below, then inject again.',
   'web.outcome.boot_failed':

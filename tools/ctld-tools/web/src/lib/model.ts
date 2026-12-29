@@ -90,9 +90,15 @@ export function editorType(meta: SchemaKey | undefined, value: unknown): EditorT
 }
 
 // Coerce an editor's raw output back to the value type before sending it to the backend.
-export function coerce(raw: string | boolean, type: EditorType): unknown {
+//
+// `Number('')` is `0`, not NaN — left unhandled, clearing a number field would silently write 0
+// with no warning. `previous` is what the field held before this edit (the caller's own value,
+// not looked up here): an emptied number field keeps it rather than becoming 0; an emptied text
+// field has no such trap and keeps emptying to `''`.
+export function coerce(raw: string | boolean, type: EditorType, previous?: unknown): unknown {
   if (type === 'boolean') return Boolean(raw)
   if (type === 'number' || type === 'integer') {
+    if (raw === '') return previous
     const n = Number(raw)
     if (Number.isNaN(n)) return raw
     return type === 'integer' ? Math.round(n) : n

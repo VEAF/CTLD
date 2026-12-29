@@ -343,6 +343,7 @@
   "web.outcome.injected": "Installed into {miz}: CTLD {version}, the beacon sounds and your configuration ({changed} setting(s) changed). Two MISSION START triggers were written — configuration, then engine.",
   "web.outcome.injected_config_only": "Installed your configuration into {miz} ({changed} setting(s) changed). One MISSION START trigger was written — the engine and beacon sounds were left untouched.",
   "web.outcome.installed_replaced": "A previous CTLD install was replaced.",
+  "web.outcome.backup_kept": "The mission as it was before is kept as {file}.",
   "web.outcome.saved_to": "Saved to {path}",
   "web.search.empty": "No setting matches. Try a shorter word, or a term from the CTLD documentation.",
   "web.search.in": "in",
