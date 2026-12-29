@@ -43,6 +43,7 @@ describe('FR catalog', () => {
     // A handful of strings are legitimately identical across the two languages. Each one is listed
     // deliberately, so a genuinely untranslated string cannot slip in unnoticed:
     //   web.aa.role.radar              - "Radar" is spelled the same
+    //   web.aa.column.mission          - "Mission" is spelled the same
     //   web.aizone.add_restriction — "restriction" is spelled the same
     //   web.field.coalition       — likewise "Coalition"
     //   web.field.isJTAC          — an acronym
@@ -55,6 +56,7 @@ describe('FR catalog', () => {
     const identical = Object.keys(en).filter((key) => en[key] === fr[key])
     expect(identical).toEqual(
       [
+        'web.aa.column.mission',
         'web.aa.new_side',
         'web.aa.role.radar',
         'web.aizone.add_restriction',

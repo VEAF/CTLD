@@ -27,46 +27,98 @@ def _tpl(unit: str, w: float, side: int = 2) -> dict:
 DEFAULTS = {"HAWK AA System": _tpl("Hawk ln", 1004.01), "KUB AA System": _tpl("Kub 2P25 ln", 1004.21)}
 
 
-def test_a_new_library_holds_the_defaults_in_the_default_set(tmp_path):
+def test_saving_writes_my_templates_only(tmp_path):
     folder = tmp_path / "lib"
-    lib.ensure(folder, DEFAULTS, "2.9.0")
-    entries = lib.entries(folder)
-    assert set(entries) == set(DEFAULTS)
-    assert all(e["defaultSet"] for e in entries.values())
-    data = YAML(typ="safe").load((folder / "HAWK AA System.yaml").read_text(encoding="utf-8"))
-    assert data["name"] == "HAWK AA System" and data["formatVersion"] == "2.9.0" and data["defaultSet"] is True
-    assert data["elements"][0]["crateWeight"] == 1004.01
+    mine = _tpl("Hawk sr", 1004.02)
+    assert lib.save(folder, {**DEFAULTS, "My HAWK": mine}, DEFAULTS, "2.9.0", False) == []
+    assert set(lib.entries(folder)) == {"My HAWK"}
+    data = YAML(typ="safe").load((folder / "My HAWK.yaml").read_text(encoding="utf-8"))
+    assert data["name"] == "My HAWK" and data["formatVersion"] == "2.9.0" and data["defaultSet"] is False
+    assert "active" not in data
 
 
-def test_an_existing_library_is_never_reseeded(tmp_path):
+def test_saving_does_not_change_a_file_without_asking(tmp_path):
     folder = tmp_path / "lib"
-    lib.ensure(folder, DEFAULTS, "2.9.0")
-    (folder / "KUB AA System.yaml").unlink()
-    lib.ensure(folder, DEFAULTS, "2.9.0")
-    assert set(lib.entries(folder)) == {"HAWK AA System"}
-
-
-def test_add_and_mark_default(tmp_path):
-    folder = tmp_path / "lib"
-    lib.ensure(folder, DEFAULTS, "2.9.0")
-    lib.add(folder, "My HAWK", _tpl("Hawk ln", 1004.01), "2.9.0")
-    assert lib.entries(folder)["My HAWK"]["defaultSet"] is False
+    lib.save(folder, {"My HAWK": _tpl("Hawk ln", 1004.01)}, DEFAULTS, "2.9.0", False)
     lib.set_default(folder, "My HAWK", True)
-    lib.set_default(folder, "KUB AA System", False)
-    assert set(lib.default_set(folder)) == {"HAWK AA System", "My HAWK"}
+    other = {"My HAWK": _tpl("Hawk sr", 1004.01), "Second": _tpl("Kub 2P25 ln", 1004.3)}
+    assert lib.save(folder, other, DEFAULTS, "2.9.0", False) == ["My HAWK"]
+    assert set(lib.entries(folder)) == {"My HAWK"}
+    assert lib.save(folder, other, DEFAULTS, "2.9.0", True) == []
+    entry = lib.entries(folder)["My HAWK"]
+    assert entry["template"]["elements"][0]["unit"] == "Hawk sr" and entry["defaultSet"] is True
+
+
+def test_a_file_in_the_way_is_never_replaced_without_asking(tmp_path):
+    # Review: another name inside, unreadable YAML, or another case of letters all ended in a silent overwrite.
+    folder = tmp_path / "lib"
+    lib._write(folder, "Other", _tpl("Hawk ln", 1004.01), "2.9.0", False, folder / "trial.yaml")
+    (folder / "broken.yaml").write_text("{ not yaml", encoding="utf-8")
+    before = {f.name: f.read_bytes() for f in folder.glob("*.yaml")}
+    new = {"trial": _tpl("x", 1004.5), "broken": _tpl("y", 1004.6)}
+    assert lib.save(folder, new, DEFAULTS, "2.9.0", False) == ["broken", "trial"]
+    assert {f.name: f.read_bytes() for f in folder.glob("*.yaml")} == before
+
+
+def test_two_names_that_differ_only_by_their_capitals_are_refused(tmp_path):
+    with pytest.raises(ValueError):
+        lib.save(tmp_path, {"Sam": _tpl("x", 1.0), "sam": _tpl("y", 2.0)}, DEFAULTS, "2.9.0", False)
+    assert not list(tmp_path.glob("*.yaml"))
+
+
+def test_a_template_is_written_back_to_the_file_it_came_from(tmp_path):
+    folder = tmp_path / "lib"
+    lib._write(folder, "Mine", _tpl("Hawk ln", 1004.01), "2.9.0", False, folder / "old name.yaml")
+    lib.set_default(folder, "Mine", True)
+    assert lib.save(folder, {"Mine": _tpl("Hawk sr", 1004.01)}, DEFAULTS, "2.9.0", True) == []
+    assert [f.name for f in folder.glob("*.yaml")] == ["old name.yaml"]
+    assert lib.entries(folder)["Mine"]["defaultSet"] is True
+
+
+def test_a_crate_setting_the_file_does_not_have_is_saved(tmp_path):
+    folder = tmp_path / "lib"
+    lib.save(folder, {"Mine": _tpl("Hawk ln", 1004.01)}, DEFAULTS, "2.9.0", False)
+    more = {**_tpl("Hawk ln", 1004.01), "section": "SAM"}
+    assert lib.save(folder, {"Mine": more}, DEFAULTS, "2.9.0", False) == ["Mine"]
+    assert lib.save(folder, {"Mine": more}, DEFAULTS, "2.9.0", True) == []
+    assert lib.entries(folder)["Mine"]["template"]["section"] == "SAM"
+
+
+def test_an_element_does_not_take_another_units_crate():
+    cat = _cat()
+    lib.apply_template(cat, "HAWK AA System", _tpl("Hawk ln", 1004.01))
+    other = {c.get("weight") for c in _crates(cat) if c.get("unit") != "Hawk ln"} - {None}
+    foreign = sorted(other)[0]
+    lib.apply_template(cat, "HAWK AA System", _tpl("Some radar", foreign))
+    el = cat.get("aaSystemTemplates")["HAWK AA System"]["elements"][0]
+    assert el["crateWeight"] != foreign
+
+
+def test_the_tick_and_the_crate_weight_do_not_make_a_template_different():
+    a = _tpl("Hawk ln", 1004.01)
+    b = {**_tpl("Hawk ln", 1004.55), "active": False, "section": "SAM", "allCrates": True}
+    assert lib.same(a, b)
+    assert not lib.same(a, _tpl("Hawk sr", 1004.01))
+    two = {**a, "elements": [{**a["elements"][0], "cratesPerSet": 2}]}
+    one = {**a, "elements": [{**a["elements"][0], "cratesPerSet": 1}]}
+    assert not lib.same(two, one)
+
+
+def test_a_copy_left_by_an_earlier_version_is_not_mine_and_passes_its_star_on(tmp_path):
+    folder, settings = tmp_path / "lib", tmp_path / "settings.json"
+    lib._write(folder, "HAWK AA System", DEFAULTS["HAWK AA System"], "2.9.0", True)
+    lib._write(folder, "KUB AA System", _tpl("Kub 1S91 str", 1004.21), "2.9.0", True)
+    before = {f.name: f.read_bytes() for f in folder.glob("*.yaml")}
+    assert set(lib.my_entries(folder, DEFAULTS)) == {"KUB AA System"}
+    assert lib.shipped_stars(settings, folder, DEFAULTS) == {"HAWK AA System"}
+    lib.set_shipped_star(settings, "HAWK AA System", False)
+    assert lib.shipped_stars(settings, folder, DEFAULTS) == set()
+    assert {f.name: f.read_bytes() for f in folder.glob("*.yaml")} == before
 
 
 def test_a_name_that_is_not_a_file_name_is_refused(tmp_path):
     with pytest.raises(ValueError):
-        lib.add(tmp_path, "a/b", _tpl("x", 1.0), "2.9.0")
-
-
-def test_moving_the_library(tmp_path):
-    old, new = tmp_path / "old", tmp_path / "other disk" / "lib"
-    lib.ensure(old, DEFAULTS, "2.9.0")
-    lib.move(old, new)
-    assert set(lib.entries(new)) == set(DEFAULTS)
-    assert not list(old.glob("*.yaml"))
+        lib.save(tmp_path, {"a/b": _tpl("x", 1.0)}, DEFAULTS, "2.9.0", False)
 
 
 def test_the_chosen_folder_is_remembered(tmp_path):

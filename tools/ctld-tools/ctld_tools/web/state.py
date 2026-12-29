@@ -7,6 +7,7 @@ process = one MM = one session (ADR 0011: no DB, ephemeral).
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 from ctld_tools import resources
@@ -125,33 +126,43 @@ class Session:
         self.dirty = False
 
     def _apply_aa_default_set(self) -> None:
-        """A new configuration gets the mission maker's default set of AA templates (FEAT-AA-SYSTEM-TEMPLATES 11).
+        """A new configuration with the mission maker's AA templates (FEAT-AA-TEMPLATE-LIST).
 
-        Only when a library exists: without one, the shipped templates stay as they are. A shipped template outside
-        the set is made inactive (gone from the mission, its crates kept for a later change of mind); a template of
-        the set replaces the shipped one of the same name, or is added with its own crates.
+        Mine always wins: one of my templates named like a CTLD one takes its place, favourite or not. The favourites
+        decide what is ticked: with none, the CTLD systems stay ticked and my other templates are not added; otherwise
+        a system that is no favourite is made inactive (gone from the mission, its crates kept for a later change of
+        mind), and my favourites under their own name are added with their crates.
         """
         from ctld_tools import aa_library
 
         lib = aa_library.folder(aa_library.settings_path(), aa_library.default_folder())
-        if not lib.exists():
-            return
-        wanted = aa_library.default_set(lib)
-        if not wanted:
-            return
         cat = self.catalog
         templates = json.loads(json.dumps(cat.get("aaSystemTemplates") or {}))
+        shipped = aa_library.with_crate_settings(templates, json.loads(json.dumps(cat.get("spawnableCrates") or {})))
+        entries = aa_library.my_entries(lib, shipped)
+        favourites = {n for n, e in entries.items() if e["defaultSet"]}
+        ticked = favourites | aa_library.shipped_stars(aa_library.settings_path(), lib, shipped)
+
+        def active(name: str) -> bool:
+            return not ticked or name in ticked
+
         for name in templates:
-            if name not in wanted:
+            if not active(name):
                 templates[name]["active"] = False
         cat.set("aaSystemTemplates", templates)
-        # A template of the set replacing a shipped one gets the crates it lacks (review, 2026-12-27).
+        # Mine replacing a CTLD one gets the crates it lacks (review, 2026-12-27).
         for name in templates:
-            if name in wanted:
-                aa_library.apply_template(cat, name, wanted[name])
-        new = {n: t for n, t in wanted.items() if n not in templates}
-        if new:
-            aa_library.add_to_catalog(cat, new)
+            if name in entries:
+                # A file that cannot be applied (edited by hand) leaves the CTLD template: it must not stop the tool.
+                try:
+                    aa_library.apply_template(cat, name, {**entries[name]["template"], "active": active(name)})
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    logging.getLogger(__name__).warning("AA template %s of the folder could not be applied", name)
+        for name in sorted(favourites - set(templates)):
+            try:
+                aa_library.add_to_catalog(cat, {name: {**entries[name]["template"], "active": True}})
+            except (ValueError, TypeError, KeyError, AttributeError):
+                logging.getLogger(__name__).warning("AA template %s of the folder could not be added", name)
 
     # ── custom beacon sounds ───────────────────────────────────────
     def set_sound(self, setting: str, data: bytes) -> None:

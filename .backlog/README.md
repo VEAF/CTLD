@@ -15,6 +15,7 @@ authored **per lot, when the lot is started** (not in batch).
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
 | [`TOOLING-CLOSED-ISSUE-COMMENTS`](TOOLING-CLOSED-ISSUE-COMMENTS/PRD.md) | merged (PR #442) | Comments on closed issues are no longer missed | `tooling/TOOLING-CLOSED-ISSUE-COMMENTS` |
+| [`FEAT-AA-TEMPLATE-LIST`](FEAT-AA-TEMPLATE-LIST/PRD.md) | merged (PR #444) | One list for the AA system templates in ctld-tools (#416) | `feature/FEAT-AA-TEMPLATE-LIST` |
 | [`FIX-ISSUES-BATCH-2-ENGINE`](FIX-ISSUES-BATCH-2-ENGINE/PRD.md) | merged (PR #443) | Second batch of code review defects (#426, #415, #414, #408) | `fix/FIX-ISSUES-BATCH-2-ENGINE` |
 | [`FIX-ISSUES-BATCH-3`](FIX-ISSUES-BATCH-3/PRD.md) | merged (PR #445) | Light defects found by the code review (#401, #411, #412, #405, #404, #400) | `fix/FIX-ISSUES-BATCH-3` |
 | [`FIX-AA-AXIS-MAGNETIC`](FIX-AA-AXIS-MAGNETIC/PRD.md) | merged (PR #441) | The AA defence axis follows the pilot's compass | `fix/FIX-AA-AXIS-MAGNETIC` |

@@ -185,16 +185,21 @@ export const getDcsTypes = () =>
 
 // ── AA system templates (FEAT-AA-SYSTEM-TEMPLATES tickets 07 and 11) ──
 export type AaRole = { launcher: boolean; radar: boolean; traverse: number }
-export type AaLibrary = { folder: string; templates: Record<string, { defaultSet: boolean; template: unknown }> }
+export type AaLibrary = {
+  folder: string
+  templates: Record<string, { defaultSet: boolean; template: unknown }>
+  shippedStars: string[]
+  favouritesOnly?: boolean
+}
+export const setAaFavouritesOnly = (favouritesOnly: boolean) =>
+  put('/api/aa-library/filter', { favouritesOnly }).then((r) => json<AaLibrary>(r))
 export const getAaLibrary = () => apiFetch('/api/aa-library').then((r) => json<AaLibrary>(r))
-export const setAaLibraryFolder = (path: string, move: boolean) =>
-  put('/api/aa-library/folder', { path, move }).then((r) => json<AaLibrary>(r))
-export const getAaLibraryFolder = (path: string) =>
-  apiFetch(`/api/aa-library/folder?${new URLSearchParams({ path })}`).then((r) => json<{ templates: number }>(r))
-export const addToAaLibrary = (name: string, template: unknown) =>
-  post('/api/aa-library/add', { name, template }).then((r) => json<AaLibrary>(r))
-export const setAaLibraryDefault = (name: string, on: boolean) =>
-  put('/api/aa-library/default', { name, on }).then((r) => json<AaLibrary>(r))
+export const setAaLibraryFolder = (path: string) => put('/api/aa-library/folder', { path }).then((r) => json<AaLibrary>(r))
+export const deleteFromAaLibrary = (name: string) => post('/api/aa-library/delete', { name }).then((r) => json<AaLibrary>(r))
+export const saveAaLibrary = (templates: Record<string, unknown>, overwrite: boolean) =>
+  post('/api/aa-library/save', { templates, overwrite }).then((r) => json<AaLibrary & { conflicts: string[] }>(r))
+export const setAaLibraryDefault = (name: string, on: boolean, shipped: boolean) =>
+  put('/api/aa-library/default', { name, on, shipped }).then((r) => json<AaLibrary>(r))
 export const applyAaTemplate = (name: string, template: unknown) =>
   post('/api/aa/apply', { name, template }).then((r) =>
     json<{ names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }>(r),
