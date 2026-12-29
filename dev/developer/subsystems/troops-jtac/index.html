@@ -2933,7 +2933,8 @@ stops them from all lasing the same target through a shared claim table:</p>
 <li><code>CTLDJTACDetector.findAllVisibleEnemies()</code> returns every LOS-visible enemy within
    <code>JTAC_maxDistance</code>, sorted by priority then distance. Priority tiers: <code>hpriority</code> (1) &gt;
    <code>priority</code> (2) &gt; Air Defence (3) &gt; standard (4). LOS uses <code>land.isVisible</code> with a +2 m height
-   offset on both endpoints.</li>
+   offset on both endpoints. Aircraft in flight and inactive units are never candidates (#461), and the
+   lased target is dropped once it is airborne or farther than <code>JTAC_maxDistance</code> (#462).</li>
 <li>Iterate the candidates, skipping any <code>candidate.unitName</code> already in <code>_claimedTargets</code>.</li>
 <li>The first unclaimed candidate is claimed <strong>before</strong> DCS spots are created — preventing a
    concurrent JTAC loop from grabbing the same target within the same scheduler tick — then lasing

@@ -2938,7 +2938,8 @@ les empêche de tous laser la même cible via une table de revendications partag
 <li><code>CTLDJTACDetector.findAllVisibleEnemies()</code> renvoie tout ennemi visible en LOS dans
    <code>JTAC_maxDistance</code>, trié par priorité puis distance. Paliers de priorité : <code>hpriority</code> (1) &gt;
    <code>priority</code> (2) &gt; Air Defence (3) &gt; standard (4). La LOS utilise <code>land.isVisible</code> avec un décalage de hauteur de +2 m
-   sur les deux extrémités.</li>
+   sur les deux extrémités. Les aéronefs en vol et les unités inactives ne sont jamais candidats (#461), et la
+   cible lasée est abandonnée dès qu'elle vole ou dépasse <code>JTAC_maxDistance</code> (#462).</li>
 <li>Itérer les candidats, en sautant tout <code>candidate.unitName</code> déjà présent dans <code>_claimedTargets</code>.</li>
 <li>Le premier candidat non revendiqué est revendiqué <strong>avant</strong> que les spots DCS ne soient créés — empêchant une
    boucle JTAC concurrente de saisir la même cible dans le même tick de scheduler — puis le lasage

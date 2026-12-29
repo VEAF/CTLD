@@ -2440,7 +2440,7 @@ scripting des troops IA.</em></p>
 <tr>
 <td><code>spawnGroupAtTrigger</code></td>
 <td><code>(side, number, triggerName, radius)</code></td>
-<td>Fait spawn un groupe d'infanterie extractible dans une zone de trigger. <code>side</code> : <code>"blue"</code> / <code>"red"</code>. Retourne le nom du groupe.</td>
+<td>Fait spawn un groupe d'infanterie extractible dans une zone de trigger. <code>side</code> : <code>"blue"</code> / <code>"red"</code> ou <code>coalition.side.BLUE</code> / <code>RED</code> (de même pour les autres fonctions de spawn). Retourne le nom du groupe.</td>
 </tr>
 <tr>
 <td><code>spawnGroupAtPoint</code></td>
@@ -2835,7 +2835,7 @@ scripting des troops IA.</em></p>
 <tr>
 <td><code>createAtZone</code></td>
 <td><code>(zoneName, coalitionStr, batteryLife, name)</code></td>
-<td>Fait spawn un beacon dans une zone de trigger nommée. <code>coalitionStr</code> : <code>"blue"</code> / <code>"red"</code>. <code>batteryLife</code> : minutes. <code>name</code> (optionnel) : libellé affiché dans la liste F10. Annonce à la coalition et publie <code>OnBeaconDropped</code>.</td>
+<td>Fait spawn un beacon dans une zone de trigger nommée. <code>coalitionStr</code> : <code>"blue"</code> / <code>"red"</code> ou <code>coalition.side.BLUE</code> / <code>RED</code>. <code>batteryLife</code> : minutes. <code>name</code> (optionnel) : libellé affiché dans la liste F10. Annonce à la coalition et publie <code>OnBeaconDropped</code>.</td>
 </tr>
 <tr>
 <td><code>getBeaconsForCoalition</code></td>

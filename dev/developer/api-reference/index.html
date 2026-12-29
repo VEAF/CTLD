@@ -2439,7 +2439,7 @@ event.</em></p>
 <tr>
 <td><code>spawnGroupAtTrigger</code></td>
 <td><code>(side, number, triggerName, radius)</code></td>
-<td>Spawn an extractable infantry group at a trigger zone. <code>side</code>: <code>"blue"</code> / <code>"red"</code>. Returns the group name.</td>
+<td>Spawn an extractable infantry group at a trigger zone. <code>side</code>: <code>"blue"</code> / <code>"red"</code> or <code>coalition.side.BLUE</code> / <code>RED</code> (same for the other spawn functions). Returns the group name.</td>
 </tr>
 <tr>
 <td><code>spawnGroupAtPoint</code></td>
@@ -2834,7 +2834,7 @@ event.</em></p>
 <tr>
 <td><code>createAtZone</code></td>
 <td><code>(zoneName, coalitionStr, batteryLife, name)</code></td>
-<td>Spawn a beacon at a named trigger zone. <code>coalitionStr</code>: <code>"blue"</code> / <code>"red"</code>. <code>batteryLife</code>: minutes. <code>name</code> (optional): label shown in the F10 list. Announces to the coalition and publishes <code>OnBeaconDropped</code>.</td>
+<td>Spawn a beacon at a named trigger zone. <code>coalitionStr</code>: <code>"blue"</code> / <code>"red"</code> or <code>coalition.side.BLUE</code> / <code>RED</code>. <code>batteryLife</code>: minutes. <code>name</code> (optional): label shown in the F10 list. Announces to the coalition and publishes <code>OnBeaconDropped</code>.</td>
 </tr>
 <tr>
 <td><code>getBeaconsForCoalition</code></td>
