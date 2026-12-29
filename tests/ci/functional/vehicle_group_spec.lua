@@ -36,6 +36,10 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         local carried = unit("convoy_b")
         others = { unit("convoy_a"), carried }
         carried.getGroup = function() return { getUnits = function() return others end } end
+        swap(Group, "getByName", function(name)
+            if name == "convoy" then return { getUnits = function() return others end,
+                                              getUnit = function() return others[1] end } end
+        end)
         vehicle = CTLDVehicle:new({ id = "v457", vehicleType = "Hummer", unit = carried,
             spawnData = { groupName = "convoy", unitName = "convoy_b", vehicleType = "Hummer",
                           countryId = 2, coalitionId = coalition.side.BLUE } })
@@ -73,9 +77,39 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         local carried = vehicle.unit
         vs:loadVehicle(vehicle, transport, nil, "dcs_native")
         swap(Unit, "getByName", function(n) if n == "convoy_b" then return carried end end)
-        swap(Group, "getByName", function() return { getUnit = function() return others[1] end } end)
         swap(CTLDTroopManager.getInstance(), "_orderDropped", function() end)
         vs:unloadVehicle(vehicle, transport, nil, "dcs_native")
         assert.equals(carried, vehicle.unit)
+    end)
+
+    it("keeps its group, and that group's JTAC is suspended, on a native carry", function()
+        local asked = {}
+        swap(CTLDJTACManager.getInstance(), "setJTACInTransit", function(_, name) asked[#asked + 1] = name end)
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        assert.equals("convoy", vehicle.spawnData.groupName)
+        assert.equals("convoy", asked[1])
+    end)
+
+    it("does not send the group marching when released from a native carry", function()
+        local carried, ordered = vehicle.unit, 0
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        swap(Unit, "getByName", function(n) if n == "convoy_b" then return carried end end)
+        swap(CTLDTroopManager.getInstance(), "_orderDropped", function() ordered = ordered + 1 end)
+        vs:unloadVehicle(vehicle, transport, nil, "dcs_native")
+        assert.equals(0, ordered)
+    end)
+
+    it("leaves its group when its aircraft is abandoned after a native carry", function()
+        local resumed, madeUnder = {}, nil
+        swap(CTLDJTACManager.getInstance(), "resumeJTAC", function(_, name) resumed[#resumed + 1] = name end)
+        swap(ctld.carrier, "keeps", function() return true end)
+        swap(ctld.carrier, "positions", function() return { { x = 0, y = 0, z = 0 } } end)
+        swap(vs, "_respawnVehicle", function(_, veh) madeUnder = veh.spawnData.groupName return true end)
+        swap(vs, "refreshVehicleMenuSectionsForUnit", function() end)
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        vehicle.carrierSnapshot = { ref = { x = 0, y = 0 }, distance = 0, heading = 0 }
+        vs:_abandonVehicle("v457", vehicle)
+        assert.are_not.equal("convoy", madeUnder)
+        assert.equals("convoy", resumed[1])
     end)
 end)

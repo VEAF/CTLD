@@ -56,6 +56,7 @@ local function finish()
             local u = alive(n)
             if u then groups[#groups + 1] = u:getGroup():getName() end
         end
+        for _, n in ipairs(NAMES) do vs._unitToVehicle[n] = nil end
         for _, n in ipairs(groups) do local g = Group.getByName(n); if g then g:destroy() end end
         for id, v in pairs(vs._vehicles) do
             if v.spawnData and v.spawnData.unitName:find("__scn_v457", 1, true) then vs._vehicles[id] = nil end
