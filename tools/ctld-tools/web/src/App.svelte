@@ -337,7 +337,7 @@
 
   async function edit(key: string, raw: string | boolean, type: EditorType) {
     try {
-      await applySetting(key, coerce(raw, type))
+      await applySetting(key, coerce(raw, type, snapshot?.values[key]))
     } catch (e) {
       error = String(e)
     }
@@ -442,7 +442,8 @@
       (installConfigOnly
         ? t('web.outcome.injected_config_only', { miz: r.mission, changed: r.changedSettings })
         : t('web.outcome.injected', { miz: r.mission, version: r.engineVersion ?? '?', changed: r.changedSettings })) +
-      (r.replacedPrevious ? ' ' + t('web.outcome.installed_replaced') : '')
+      (r.replacedPrevious ? ' ' + t('web.outcome.installed_replaced') : '') +
+      (r.backup ? ' ' + t('web.outcome.backup_kept', { file: r.backup }) : '')
   }
 
   async function doSelectMission() {

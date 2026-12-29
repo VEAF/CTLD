@@ -295,6 +295,40 @@ def test_the_report_says_what_was_written(tmp_path):
     assert report.engine_version and report.engine_version[0].isdigit()
 
 
+def test_a_fresh_output_path_gets_no_backup(tmp_path):
+    out = tmp_path / "out.miz"
+    report = install(MIZ, CONFIG, out)
+
+    assert report.backup is None
+    assert not (tmp_path / "out.miz.bak").exists()
+
+
+def test_overwriting_a_mission_keeps_a_copy_of_what_it_held_before(tmp_path):
+    target = tmp_path / "inplace.miz"
+    original = MIZ.read_bytes()
+    target.write_bytes(original)
+
+    report = install(target, CONFIG)
+
+    assert report.backup == "inplace.miz.bak"
+    backup_path = tmp_path / report.backup
+    assert backup_path.read_bytes() == original
+    # Installing already wrote CTLD.lua into `target` — the backup must be of what came before.
+    assert f"{L10N}/{ENGINE_FILE}" not in names(backup_path)
+
+
+def test_a_second_install_overwrites_the_backup_in_turn(tmp_path):
+    target = tmp_path / "inplace.miz"
+    target.write_bytes(MIZ.read_bytes())
+
+    install(target, CONFIG)
+    after_first = target.read_bytes()
+    report2 = install(target, CONFIG.replace("slingLoad: true", "slingLoad: false"))
+
+    assert report2.backup == "inplace.miz.bak"
+    assert (tmp_path / report2.backup).read_bytes() == after_first
+
+
 def _strip_l10n(src: Path, dest: Path) -> None:
     """Copy `src` to `dest` with every `l10n/DEFAULT/*` member dropped — a genuinely bare mission,
     unlike `MIZ` itself, which already carries sounds and a configuration from earlier, unrelated work."""

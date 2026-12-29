@@ -8,6 +8,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - ctld-tools: installing keeps a copy of the mission, an emptied number field no longer becomes 0
+
+- Installing into a mission first copies it to `<name>.miz.bak`, and the result message says so.
+- Clearing a number field keeps its previous value instead of writing 0.
+
+### Changed - releases carry SHA-256 checksums
+
+- `SHA256SUMS.txt` and `ctld-tools.exe.SHA256SUMS.txt` are attached to each release.
+
 ### Changed - ctld-tools: the local web app only answers requests meant for it
 
 - The local server now only accepts the loopback host name, and every call but `/api/health`

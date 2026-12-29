@@ -1,4 +1,6 @@
 # Documentation build dependencies (mkdocs site). Not part of the shipped Lua deliverable.
-mkdocs-material>=9.8.2,<10
-mkdocs-static-i18n>=1.3.1,<2
-mike>=2.2.0,<3
+# Pinned exactly (Dependabot keeps them current): a range let a new release reach `docs.yml`,
+# which publishes straight to `gh-pages`, with no review of what changed.
+mkdocs-material==9.8.3
+mkdocs-static-i18n==1.3.1
+mike==2.2.0

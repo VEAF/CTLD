@@ -14,21 +14,32 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Install ctld-tools (the build embeds the config YAML via `ctld-tools embed`)
         working-directory: tools/ctld-tools
         shell: bash
         run: |
-          pip install poetry
+          pip install "poetry==2.5.4"
           poetry install --without build
 
       - name: Build CTLD.lua
         run: powershell -ExecutionPolicy Bypass -File tools\build\merge_CTLD.ps1
         shell: pwsh
+
+      # Nothing before this point confirms this *tag's* commit is actually the one CI passed on
+      # (a release is cut by pushing a tag, a separate act from the PR merge CI ran against).
+      # ctld-tools' own suite (built CTLD.lua included — see python-quality.yml) is the gate this
+      # job can run with the toolchain it already has; the ubuntu-only `lua5.1`/busted load-check
+      # CI's `smoke` job runs is not reproduced here (no Lua 5.1 on windows-latest) and remains a
+      # gap — tracked, not solved, by this change.
+      - name: Tests (ctld-tools, pytest + coverage)
+        working-directory: tools/ctld-tools
+        shell: bash
+        run: poetry run pytest
 
       - name: Resolve version from tag
         id: ver
@@ -52,13 +63,17 @@ jobs:
           # rc-suffixed versions publish as a GitHub pre-release (not the default "Latest").
           pre=()
           [ "${{ steps.ver.outputs.prerelease }}" = "true" ] && pre=(--prerelease)
+          # Neither CTLD.lua nor the exe is signed, so this is the only way to check a download:
+          # the exe's own checksum follows in the build-exe job, once it exists.
+          sha256sum CTLD.lua dist/CTLD_userConfig.lua assets/beacon.ogg assets/beaconsilent.ogg \
+            > SHA256SUMS.txt
           # assets/*.ogg ship as release assets too: the engine plays them through
           # radioTransmission, so a mission without them has silent beacons. They used to be
           # repo-only, which made the manual install impossible to finish from the release page
           # alone (FEAT-ONE-CLICK-INSTALL). The exe bundles them as well, for the tool path.
           gh release create "${{ github.ref_name }}" \
             CTLD.lua dist/CTLD_userConfig.lua \
-            assets/beacon.ogg assets/beaconsilent.ogg \
+            assets/beacon.ogg assets/beaconsilent.ogg SHA256SUMS.txt \
             --title "CTLD v${{ steps.ver.outputs.version }}" \
             "${notes[@]}" "${pre[@]}"
 
@@ -79,7 +94,7 @@ jobs:
       # embeds byte-for-byte the CTLD.lua attached to this release, which a second independent
       # build could not guarantee.
       - name: Hand CTLD.lua to the exe build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ctld-engine
           path: CTLD.lua
@@ -101,18 +116,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
 
       # --add-data below bundles CTLD.lua from the repo root. It is git-ignored since PR #110,
       # so the checkout above does not provide it; the release job built it and passed it here.
       - name: Collect CTLD.lua from the release job
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ctld-engine
 
@@ -127,7 +142,7 @@ jobs:
         working-directory: tools/ctld-tools
         shell: bash
         run: |
-          pip install poetry
+          pip install "poetry==2.5.4"
           # --without dev (drops ruff/mypy/pytest); --with build adds pyinstaller.
           poetry install --without dev --with build
           poetry run pyinstaller --onefile --console --name ctld-tools \
@@ -208,4 +223,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.ref_name }}" tools/ctld-tools/dist/ctld-tools.exe
+        working-directory: tools/ctld-tools/dist
+        run: |
+          # Its own file, not folded into the release job's SHA256SUMS.txt: the exe does not
+          # exist yet when that one is written.
+          sha256sum ctld-tools.exe > ctld-tools.exe.SHA256SUMS.txt
+          gh release upload "${{ github.ref_name }}" ctld-tools.exe ctld-tools.exe.SHA256SUMS.txt

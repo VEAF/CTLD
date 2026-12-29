@@ -216,6 +216,8 @@ export type InstallResult = {
   files: string[]
   triggers: string[]
   replacedPrevious: boolean
+  /** The pre-install copy's file name (`<name>.miz.bak`), or null the first time this mission is written to. */
+  backup: string | null
   changedSettings: number
   sounds: InstalledSound[]
   /** Mod types in use that the mission written into does not require (warnings, never blocking). */

@@ -726,6 +726,7 @@ def inject(req: InjectRequest) -> dict[str, Any]:
         "files": report.files,
         "triggers": report.triggers,
         "replacedPrevious": report.replaced_previous,
+        "backup": report.backup,
         "changedSettings": changed,
         "sounds": report.sounds,
         "modWarnings": [f.message for f in findings if f.key.startswith("validate.mod.")],

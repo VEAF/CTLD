@@ -7,6 +7,11 @@ on:
     branches: [develop, master]
   workflow_dispatch:        # manual trigger from the Actions UI
 
+# None of these jobs push, comment or release — read-only is enough, and narrower than
+# whatever the repository's own default token permissions happen to be.
+permissions:
+  contents: read
+
 jobs:
   # ─────────────────────────────────────────────────────────────
   # Lua 5.1 syntax check (all src/**/*.lua) — luac5.1 -p (parse-only)
@@ -16,7 +21,7 @@ jobs:
     name: Lua 5.1 Syntax Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Lua 5.1
         run: sudo apt-get install -y lua5.1
       - name: Syntax-check src/ with luac5.1
@@ -42,14 +47,20 @@ jobs:
     name: Secret Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Install gitleaks
         run: |
+          set -euo pipefail
           VERSION=8.18.4
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin gitleaks
+          ASSET="gitleaks_${VERSION}_linux_x64.tar.gz"
+          # The project's own published checksum — pinned here, not fetched at run time (a
+          # compromised release could ship a matching, equally wrong, checksums file).
+          EXPECTED="ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d  $ASSET"
+          curl -sSfL -o "$ASSET" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${ASSET}"
+          echo "$EXPECTED" | sha256sum -c -
+          sudo tar -xzf "$ASSET" -C /usr/local/bin gitleaks
       - name: Run gitleaks
         run: gitleaks detect --source . --no-banner --redact -v
 
@@ -64,8 +75,8 @@ jobs:
       run:
         working-directory: tools/ctld-tools/web
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
           cache: npm
@@ -85,15 +96,15 @@ jobs:
     name: Merge Build
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Install ctld-tools (the build embeds the config YAML via `ctld-tools embed`)
         working-directory: tools/ctld-tools
         shell: bash
         run: |
-          pip install poetry
+          pip install "poetry==2.5.4"
           poetry install --without build
       - name: Build CTLD.lua
         run: powershell -ExecutionPolicy Bypass -File tools\build\merge_CTLD.ps1
@@ -104,7 +115,7 @@ jobs:
           if ((Get-Item CTLD.lua).Length -eq 0) { Write-Host "::error::CTLD.lua is empty"; exit 1 }
         shell: pwsh
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: CTLD
           path: |
@@ -124,8 +135,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: CTLD
       - name: Install Lua 5.1
@@ -145,7 +156,7 @@ jobs:
       # First measured coverage was 61.56%; floor seeded at measured - ~2.5 (ticket 04).
       COVERAGE_FLOOR: '59'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # No Python here: the round-trip parity oracle (tests/ci/data/config_defaults.json)
       # is committed and read via dkjson; its drift vs the YAML is guarded in python-quality.
       - name: Install Lua + LuaRocks + busted + luacov + dkjson
@@ -196,7 +207,7 @@ jobs:
       # deleted — see dev/roadmap.md.
       LUACHECK_WARNING_CEILING: '0'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Lua + LuaRocks + luacheck
         run: |
           sudo apt-get install -y lua5.1 liblua5.1-dev luarocks
@@ -237,7 +248,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Require a CHANGELOG entry when src/ changes
@@ -276,7 +287,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Check for i18n keys missing from a dictionary
@@ -288,7 +299,7 @@ jobs:
             Write-Host "::error::This PR introduces i18n key(s) missing from one or more dictionaries. Run tools/build/merge_CTLD.ps1 locally (or generate_i18n_dicts.ps1 -Apply) to add the stubs, then commit the result."
             exit 1
           }
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Check for newly-introduced empty i18n entries

@@ -25,6 +25,10 @@ on:
       - ".github/dependabot.yml"
       - ".github/workflows/python-quality.yml"
 
+# Read-only: this job only lints, type-checks and tests a checkout.
+permissions:
+  contents: read
+
 jobs:
   python-quality:
     name: ctld-tools quality gate
@@ -33,14 +37,14 @@ jobs:
       run:
         working-directory: tools/ctld-tools
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
 
       - name: Install Poetry
-        run: pip install poetry
+        run: pip install "poetry==2.5.4"
 
       - name: Install dependencies
         run: poetry install --without build
