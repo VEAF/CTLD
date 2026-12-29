@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from ctld_tools import aa_library
 from ctld_tools.web.app import app, session
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1")
 
 
 def test_opening_the_library_creates_it_with_the_shipped_templates_in_the_default_set():

@@ -13,6 +13,10 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from ctld_tools import resources
 from ctld_tools.catalog import Catalog
@@ -23,6 +27,23 @@ from ctld_tools.web.state import session
 
 # The API's version is CTLD's — one source of truth (ctld.VERSION), never a literal here.
 app = FastAPI(title="ctld-tools", version=resources.ctld_version())
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+
+class _RunHeader(BaseHTTPMiddleware):
+    """Checks the run's header on `/api/` calls, when the launcher has set one."""
+
+    async def dispatch(self, request: Request, call_next):
+        token = getattr(request.app.state, "api_token", None)
+        path = request.url.path
+        if token is not None and path.startswith("/api/") and path != "/api/health":
+            if request.headers.get("X-CTLD-Token") != token:
+                return JSONResponse({"detail": "missing or wrong X-CTLD-Token"}, status_code=403)
+        return await call_next(request)
+
+
+app.add_middleware(_RunHeader)
 
 # The web UI's slice of the i18n catalog (`tui.*` belongs to the retired TUI).
 _WEB_PREFIX = "web."
@@ -693,6 +714,7 @@ def inject(req: InjectRequest) -> dict[str, Any]:
         "files": report.files,
         "triggers": report.triggers,
         "replacedPrevious": report.replaced_previous,
+        "backup": report.backup,
         "changedSettings": changed,
         "sounds": report.sounds,
         "modWarnings": [f.message for f in findings if f.key.startswith("validate.mod.")],

@@ -33,3 +33,11 @@ test('editing a plain number setting reports its type as number', async () => {
   await fireEvent.change(screen.getByDisplayValue('10'), { target: { value: '6.01' } })
   expect(onedit).toHaveBeenCalledWith('numberOfTroops', '6.01', 'number')
 })
+
+test('an emptied number field shows its value again and saves nothing', async () => {
+  const { onedit } = setup({ ...BASE, type: 'integer' }, 10)
+  const input = screen.getByDisplayValue('10')
+  await fireEvent.change(input, { target: { value: '' } })
+  expect(input).toHaveValue(10)
+  expect(onedit).not.toHaveBeenCalled()
+})

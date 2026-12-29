@@ -134,6 +134,16 @@ describe('coerce', () => {
   it('leaves an unparseable integer input as the raw string, like number', () => {
     expect(coerce('not-a-number', 'integer')).toBe('not-a-number')
   })
+
+  it('keeps the previous value when a number/integer field is emptied, instead of 0', () => {
+    expect(coerce('', 'integer', 7)).toBe(7)
+    expect(coerce('', 'number', 3.5)).toBe(3.5)
+    expect(coerce('', 'integer')).not.toBe(0)
+  })
+
+  it('an emptied string field still becomes an empty string, not the previous value', () => {
+    expect(coerce('', 'string', 'was something')).toBe('')
+  })
 })
 
 describe('isChanged', () => {

@@ -84,7 +84,7 @@ def test_the_engine_ctld_tools_installs_is_not_another_loader(tmp_path):
 
 
 def test_the_endpoint_returns_the_loaders():
-    resp = TestClient(app).post("/api/mission/engine-loaders", json={"miz": str(MIZ)})
+    resp = TestClient(app, base_url="http://127.0.0.1").post("/api/mission/engine-loaders", json={"miz": str(MIZ)})
     assert resp.status_code == 200
     loaders = resp.json()["loaders"]
     assert [(lo["trigger"], lo["kind"]) for lo in loaders] == [(DEV_LOADER, "script")]
@@ -92,5 +92,7 @@ def test_the_endpoint_returns_the_loaders():
 
 
 def test_the_endpoint_says_when_the_mission_is_missing(tmp_path):
-    resp = TestClient(app).post("/api/mission/engine-loaders", json={"miz": str(tmp_path / "nowhere.miz")})
+    resp = TestClient(app, base_url="http://127.0.0.1").post(
+        "/api/mission/engine-loaders", json={"miz": str(tmp_path / "nowhere.miz")}
+    )
     assert resp.status_code == 404

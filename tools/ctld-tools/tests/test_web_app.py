@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from ctld_tools.web.app import app
 from ctld_tools.web.state import session
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1")
 
 #: Same repo-root expression as every other test module here (test_install, test_resources, …):
 #: no shared helper exists, so the convention is one constant per file rather than the path

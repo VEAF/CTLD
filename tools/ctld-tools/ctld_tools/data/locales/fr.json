@@ -343,6 +343,7 @@
   "web.outcome.injected": "Installé dans {miz} : CTLD {version}, les sons des balises et votre configuration ({changed} réglage(s) modifié(s)). Deux triggers MISSION START ont été écrits — la configuration, puis le moteur.",
   "web.outcome.injected_config_only": "Configuration installée dans {miz} ({changed} réglage(s) modifié(s)). Un trigger MISSION START a été écrit — le moteur et les sons de balise n'ont pas été touchés.",
   "web.outcome.installed_replaced": "Une installation CTLD précédente a été remplacée.",
+  "web.outcome.backup_kept": "La mission telle qu'elle était avant est conservée sous le nom {file}.",
   "web.outcome.saved_to": "Enregistré dans {path}",
   "web.search.empty": "Aucun réglage ne correspond. Essayez un mot plus court, ou un terme de la documentation CTLD.",
   "web.search.in": "dans",

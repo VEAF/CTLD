@@ -10,7 +10,7 @@ from ctld_tools.catalog import Catalog
 from ctld_tools.web.app import app
 from ctld_tools.web.state import session
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1")
 
 SPAWN_FIELDS = ("crateSpawnSector", "crateSpawnDistance")
 
