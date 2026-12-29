@@ -267,3 +267,109 @@ describe("parachuted AA system crates (#423)", function()
         assert.equals(1, spawned)
     end)
 end)
+
+describe("packing an enemy FARP", function()
+    local sm = setmetatable({
+        _models = { FARP = { onRepack = function() end } },
+        _active = {
+            mine   = { _modelName = "FARP", _refX = 0, _refZ = 0, _coalitionId = BLUE, _name = "mine" },
+            theirs = { _modelName = "FARP", _refX = 0, _refZ = 0, _coalitionId = RED, _name = "theirs" },
+        },
+    }, CTLDSceneManager)
+
+    it("is not offered", function()
+        local found = sm:findNearbyRepackableScenes(PT, 300, BLUE)
+        assert.equals(1, #found)
+        assert.equals("mine", found[1]._name)
+    end)
+end)
+
+describe("neutral FOB crates", function()
+    it("build a FOB, as the Unpack menu counts them", function()
+        local saved = { cm = CTLDCrateManager.getInstance, sm = CTLDSceneManager.getInstance,
+                        zm = CTLDZoneManager.getInstance, inAir = ctld.utils.inAir }
+        local destroyed = 0
+        local crates = {}
+        for i = 1, 3 do crates[i] = { crateName = "c" .. i, coalition = 0, descriptor = { unit = "FOB" } } end
+        CTLDCrateManager.getInstance = function()
+            return { getCratesInRange = function() return crates end,
+                     destroyCrate = function() destroyed = destroyed + 1 end }
+        end
+        CTLDSceneManager.getInstance = function()
+            return { getModel = function() return { crate = { fobCompatible = true, cratesRequired = 3 } } end }
+        end
+        CTLDZoneManager.getInstance = function()
+            return { getLogisticZoneAtPoint = function() return nil end,
+                     getLogisticZonesForCoalition = function() return {} end }
+        end
+        ctld.utils.inAir = function() return false end
+        local transport = { getPoint = function() return PT end, getCoalition = function() return BLUE end,
+                            getCountry = function() return 2 end, getName = function() return "T" end,
+                            getID = function() return 1 end, getGroup = function() return { getID = function() return 1 end } end,
+                            isExist = function() return true end, getTypeName = function() return "UH-1H" end,
+                            getPosition = function() return { p = PT, x = { x = 1, y = 0, z = 0 } } end }
+        -- only the crate collection matters here: the construction that follows is not mocked
+        pcall(CTLDFOBManager.unpackFOBCrates, setmetatable({}, CTLDFOBManager), transport, "T", "FOB")
+        CTLDCrateManager.getInstance, CTLDSceneManager.getInstance = saved.cm, saved.sm
+        CTLDZoneManager.getInstance, ctld.utils.inAir = saved.zm, saved.inAir
+        assert.equals(3, destroyed)
+    end)
+end)
+
+describe("troops extracted after losses", function()
+    local orig
+
+    before_each(function() orig = CTLDPlayerManager.getInstance
+        CTLDPlayerManager.getInstance = function() return { getPlayer = function() return nil end, registerMenuSection = function() end } end
+    end)
+
+    after_each(function() CTLDPlayerManager.getInstance = orig end)
+
+    local function soldier(name, unitType)
+        return { getName = function() return name end, getTypeName = function() return unitType end,
+                 isExist = function() return true end, getCountry = function() return 2 end }
+    end
+
+    local function extract(units, march, stored)
+        local group = { getName = function() return "G" end, getUnits = function() return units end,
+                        getUnit = function(_, i) return units[i] end, destroy = function() end }
+        local boarded
+        local tm = setmetatable({
+            _droppedTemplates = { G = stored }, _groupSkills = {}, _marches = { G = march },
+            _isInAir = function() return false end, _canEmbark = function() return true end,
+            _board = function(_, _, g) boarded = g end, _removeFromDropped = function() end,
+            _updateWeight = function() end, _publishGesture = function() end,
+        }, CTLDTroopManager)
+        local unit = { getName = function() return "T" end, getCoalition = function() return BLUE end,
+                       getTypeName = function() return "UH-1H" end, getID = function() return 1 end,
+                       getGroup = function() return { getID = function() return 1 end } end }
+        assert.is_true(tm:embarkFromField(unit, { groupName = "G", group = group }))
+        return boarded
+    end
+
+    local function composition(key)
+        local out = {}
+        for _, u in ipairs(CTLDObjectRegistry._db[key].units) do out[#out + 1] = u.namePrefix .. "=" .. u.unitType end
+        return table.concat(out, ",")
+    end
+
+    local stored = { key = "troop_Squad", name = "Squad", weight = 400, total = 4 }
+
+    it("only the survivors go back on the ground, in their roles", function()
+        local group = extract({ soldier("MG-2", "Soldier M249"), soldier("INF-7", "Soldier M4") }, nil, stored)
+        assert.equals("MG=Soldier M249,INF=Soldier M4", composition(group.templateKey))
+    end)
+
+    it("a carried mortar and a stand-in come back as what they are", function()
+        local march = { carried = { { name = "MORTAR-3", type = "2B11 mortar", servant = "SVNT-4" } },
+                        standIns = { ["MORTAR-5"] = "2B11 mortar" } }
+        local group = extract({ soldier("SVNT-4", "Soldier M4"), soldier("MORTAR-5", "Soldier M4") }, march, stored)
+        assert.equals("MORTAR=2B11 mortar,SVNT=Soldier M4,MORTAR=2B11 mortar", composition(group.templateKey))
+    end)
+
+    it("a group without losses keeps its template", function()
+        local group = extract({ soldier("INF-1", "Soldier M4"), soldier("INF-2", "Soldier M4"),
+            soldier("INF-3", "Soldier M4"), soldier("INF-4", "Soldier M4") }, nil, stored)
+        assert.equals("troop_Squad", group.templateKey)
+    end)
+end)

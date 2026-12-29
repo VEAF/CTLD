@@ -27,3 +27,8 @@ Each issue is fixed as it proposes, with a regression test.
 ## Out of scope
 
 #426, #430 and the other open review issues.
+
+## Found by the review of the branch
+
+Enemy FARPs offered by "Pack Equipt"; troops extracted after losses disembarked at full strength; neutral FOB
+crates refused by the FOB build.

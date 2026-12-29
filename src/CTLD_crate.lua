@@ -1032,7 +1032,7 @@ function CTLDCrateManager:refreshPackEquiptSection(playerObj, overrideInAir, noR
     local scenes = {}
     if farpEnabled then
         local sm = CTLDSceneManager.getInstance()
-        scenes = sm:findNearbyRepackableScenes(transport:getPoint(), 300)
+        scenes = sm:findNearbyRepackableScenes(transport:getPoint(), 300, transport:getCoalition())
     end
 
     -- Collect packable vehicles.

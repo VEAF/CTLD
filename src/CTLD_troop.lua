@@ -1363,25 +1363,47 @@ function CTLDTroopManager:returnToTroopZone(unit, zone)
     return true
 end
 
---- Records a group CTLD did not build from a template (Mission Editor group, third-party spawn), so that it can be
---- put on the ground again with the same unit types. Each call registers its own descriptor.
---- @param dcsGroup  DCS Group, still alive
---- @param groupName string
+--- Records a live group, so that it can be put on the ground again as it is: a group CTLD did not build from a
+--- template (Mission Editor group, third-party spawn), or one that lost soldiers since it was put down. A march is
+--- undone: a carried mortar comes back before its servant, a stand-in as the type it replaced.
+--- Each call registers its own descriptor.
+--- @param dcsGroup     DCS Group, still alive
+--- @param groupName    string
+--- @param templateName string|nil  the template the group was built from
 --- @return string  CTLDObjectRegistry key
-function CTLDTroopManager:_registerForeignGroup(dcsGroup, groupName)
-    local units = {}
-    for _, u in ipairs(dcsGroup:getUnits()) do
-        if u and u:isExist() then
-            local name = u:getName()
-            local role = (name:match("^JTAC") and "JTAC") or (name:match("^SVNT") and "SVNT") or "INF"
-            units[#units + 1] = { namePrefix = role, svntOf = role == "SVNT" or nil, unitType = u:getTypeName() }
+function CTLDTroopManager:_registerLiveGroup(dcsGroup, groupName, templateName)
+    local march = (self._marches or {})[groupName] or {}
+    local standIns, carried = march.standIns or {}, march.carried or {}
+    local units, added = {}, {}
+
+    local function add(name, unitType)
+        local role = name:match("^([%u%d_]+)%-") or (name:match("^JTAC") and "JTAC")
+            or (_isServantUnitName(name) and "SVNT") or "INF"
+        units[#units + 1] = { namePrefix = role, svntOf = role == "SVNT" or nil, unitType = unitType }
+    end
+
+    local function addCarried(servant)
+        for i, c in ipairs(carried) do
+            if not added[i] and (not servant or c.servant == servant) then
+                added[i] = true
+                add(c.name, c.type)
+            end
         end
     end
 
-    local key = "troop_foreign_" .. _sanitizeKey(groupName) .. "_" .. ctld.utils.getNextUniqId()
+    for _, u in ipairs(dcsGroup:getUnits()) do
+        if u and u:isExist() then
+            local name = u:getName()
+            addCarried(name)
+            add(name, standIns[name] or u:getTypeName())
+        end
+    end
+    addCarried() -- its servant died on the way
+
+    local key = "troop_live_" .. _sanitizeKey(groupName) .. "_" .. ctld.utils.getNextUniqId()
     CTLDObjectRegistry._db[key] = {
         groupType  = "GROUND",
-        namePrefix = _troopGroupPrefix(groupName),
+        namePrefix = _troopGroupPrefix(templateName or groupName),
         task       = "Ground Nothing",
         category   = Unit.Category.GROUND_UNIT,
         formation  = { type = "circle" },
@@ -1462,8 +1484,14 @@ function CTLDTroopManager:embarkFromField(unit, wanted)
         ctld.utils.log("INFO", "embarkFromField: deregisterJTAC('%s') called before group destroy", jtacName)
     end
 
+    -- The template only stands for the group while nobody is missing: after losses the survivors are recorded.
+    local templateKey = stored.key
+    if not templateKey or (stored.total and logicalCount < stored.total) then
+        templateKey = self:_registerLiveGroup(nearest.group, nearest.groupName, stored.name)
+    end
+
     local extractedGroup = CTLDTroopGroup:new({
-        templateKey    = stored.key or self:_registerForeignGroup(nearest.group, nearest.groupName),
+        templateKey    = templateKey,
         templateName   = stored.name or nearest.groupName,  -- restore original template name (BUG-06)
         unitTotal      = logicalCount,   -- logical count (no mortar servants) for capacity/stock
         weight         = weight,

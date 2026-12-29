@@ -23,6 +23,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   disembarked (#421).
 - Crates of the other side could be listed, loaded, hooked and unpacked (#422).
 - A parachuted AA system crate was unpacked on its own on landing: the system could never be assembled (#423).
+- "Pack Equipt" offered enemy FARPs and turned them into your own crates.
+- Troops extracted after losses were disembarked at full strength.
+- Neutral FOB crates were counted by the Unpack menu, then refused when building the FOB.
 
 ### Fixed - ctld-tools: installing keeps a copy of the mission, an emptied number field no longer becomes 0
 

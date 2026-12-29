@@ -133,7 +133,7 @@ local function _collectFOBCrates(position, coalitionId, radius, sceneName)
     local result = { crates = {}, total = 0 }
 
     for _, crate in ipairs(nearby) do
-        if crate.coalition == coalitionId then
+        if CTLDCrateManager.isUsableBy(crate, coalitionId) then
             local unit  = crate.descriptor and crate.descriptor.unit
             local model = unit and sm:getModel(unit)
             if model and model.crate and model.crate.fobCompatible
