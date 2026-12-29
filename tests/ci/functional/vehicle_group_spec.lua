@@ -87,7 +87,8 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         swap(CTLDJTACManager.getInstance(), "setJTACInTransit", function(_, name) asked[#asked + 1] = name end)
         vs:loadVehicle(vehicle, transport, nil, "dcs_native")
         assert.equals("convoy", vehicle.spawnData.groupName)
-        assert.equals("convoy", asked[1])
+        assert.equals(0, #asked)   -- convoy_a stays on the ground: the JTAC goes on working
+        assert.is_true(vs:isNativelyCarried("convoy_b"))
     end)
 
     it("does not send the group marching when released from a native carry", function()
@@ -154,4 +155,40 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
             assert.equals("convoy", removed[1])
         end)
     end)
+
+    it("suspends the JTAC when a native carry leaves no vehicle of the group on the ground", function()
+        local asked = {}
+        swap(CTLDJTACManager.getInstance(), "setJTACInTransit", function(_, name) asked[#asked + 1] = name end)
+        others[1] = others[2]
+        others[2] = nil
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        assert.equals("convoy", asked[1])
+    end)
+
+    for case, left in pairs({ ["keeps the JTAC of a group that keeps a vehicle"] = true,
+                              ["removes the JTAC with the last vehicle"] = false }) do
+        it("packing " .. case, function()
+            local removed, packed = 0, unit("convoy_b")
+            packed.getCoalition = function() return coalition.side.BLUE end
+            packed.getTypeName = function() return "Hummer" end
+            packed.getGroup = function()
+                return { getName = function() return "convoy" end,
+                         getUnits = function() return left and { unit("convoy_a"), packed } or { packed } end }
+            end
+            swap(Unit, "getByName", function(n)
+                if n == "convoy_b" then return packed end
+                if n == "truck" then
+                    return { isExist = function() return true end,
+                             getCoalition = function() return coalition.side.BLUE end }
+                end
+            end)
+            local crates = CTLDCrateManager.getInstance()
+            swap(crates, "findDescriptorByUnitType", function() return { desc = "Hummer", cratesRequired = 1 } end)
+            swap(crates, "spawnCratesAllOrNothing", function() return { {} }, 1 end)
+            swap(CTLDJTACManager.getInstance(), "deregisterJTAC", function() removed = removed + 1 end)
+            swap(ctld.scheduler, "schedule", function() end)
+            vs:packVehicle("truck", "convoy_b", { groupId = 1, unitName = "truck" })
+            assert.equals(left and 0 or 1, removed)
+        end)
+    end
 end)

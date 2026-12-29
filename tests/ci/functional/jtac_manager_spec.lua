@@ -604,6 +604,34 @@ describe("CTLDJTACManager", function()
             end)
         end
 
+        it("lases from the next vehicle when the one the spot came from left the group", function()
+            stubDrone("Reaper 1")
+            local origIR = Spot.createInfraRed
+            Spot.createLaser = function() return { destroy = function() end, setPoint = function() end } end
+            Spot.createInfraRed = Spot.createLaser
+            mgr:autoLase("Reaper 1", 1511, false, "all", 0)
+            mgr:_autoLaseLoop("Reaper 1", 0)
+            local jtac = mgr:getJTACByName("Reaper 1")
+            assert.equals("Reaper 1_Unit", jtac.laseSourceName)
+
+            local group = Group.getByName("Reaper 1")
+            local first = group:getUnits()[1]
+            local second = {}
+            for k, v in pairs(first) do second[k] = v end
+            second.getName = function() return "Reaper 1_second" end
+            first.isExist = function() return false end
+            group.getUnits = function() return { first, second } end
+            local origGet = Unit.getByName
+            local found = target().dcsUnit
+            found.isExist = function() return true end
+            found.getLife = function() return 10 end
+            Unit.getByName = function(n) if n == "BMP-2 #1" then return found end return origGet(n) end
+            mgr:_autoLaseLoop("Reaper 1", 1)
+            Unit.getByName, Spot.createInfraRed = origGet, origIR
+
+            assert.equals("Reaper 1_second", jtac.laseSourceName)
+        end)
+
         it("says so when DCS returns no laser spot", function()
             stubDrone("Reaper 1")
             Spot.createLaser = function() return nil end

@@ -452,6 +452,31 @@ local function _sharesGroup(vehicle)
     return false
 end
 
+--- True when the unit of this name is inside an aircraft, or falling from it, through DCS cargo: it stays in its DCS
+-- group all along.
+function CTLDVehicleSpawner:isNativelyCarried(unitName)
+    for _, veh in pairs(self._vehicles) do
+        if veh.loadMethod == "dcs_native" and veh.spawnData and veh.spawnData.unitName == unitName
+            and (veh:getState() == CTLDVehicle.STATE.LOADED or veh:getState() == CTLDVehicle.STATE.FALLING) then
+            return true
+        end
+    end
+    return false
+end
+
+--- True when the vehicle's group keeps another live unit on the ground: where its JTAC goes on working.
+local function _groupStaysOnGround(vehicle)
+    local sd = vehicle.spawnData
+    local group = sd and sd.groupName and Group.getByName(sd.groupName)
+    for _, other in ipairs(group and group.getUnits and group:getUnits() or {}) do
+        if other:isExist() and other:getName() ~= sd.unitName
+            and not CTLDVehicleSpawner.getInstance():isNativelyCarried(other:getName()) then
+            return true
+        end
+    end
+    return false
+end
+
 --- A vehicle about to be re-created out of a group that keeps other units gets a group name of its own (#457): it is
 -- re-created under spawnData.groupName, and DCS replaces a group that already has the name of the one added. Its unit
 -- name is kept, and a JTAC registered on the group stays with the group. Not for a native carry: DCS keeps that unit
@@ -509,7 +534,8 @@ function CTLDVehicleSpawner:loadVehicle(vehicle, transport, player, method)
     -- For menu_ctld: unit is about to be destroyed so lasing must stop immediately.
     -- For dcs_native: unit stays alive inside aircraft but lasing from inside a soute is nonsensical.
     local groupName = vehicle.spawnData and vehicle.spawnData.groupName
-    if groupName then
+    -- A JTAC group with another vehicle left on the ground goes on working from it.
+    if groupName and not _groupStaysOnGround(vehicle) then
         CTLDJTACManager.getInstance():setJTACInTransit(groupName,
             { unitName = transport:getName(), playerName = player })
     end
@@ -809,7 +835,7 @@ function CTLDVehicleSpawner:_deregisterJTACSilently(vehicle)
     if not jtac then return end
     if not _sharesGroup(vehicle) then
         jtacMgr:deregisterJTAC(gname)
-    elseif jtac.state == CTLDJTAC.STATE.IN_TRANSIT then
+    elseif jtac.state == CTLDJTAC.STATE.IN_TRANSIT and _groupStaysOnGround(vehicle) then
         jtacMgr:resumeJTAC(gname)
     end
 end

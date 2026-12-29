@@ -107,6 +107,18 @@ local function main()
         jm:autoLase(TEAM, 1511, false, "all", 0)
         step(6, function()
             lasesFrom("1", "the group lases from its first vehicle", NAMES[1])
+            -- The first vehicle goes into a hold by DCS cargo (stand-in transport: DCS does not move it).
+            vs:_registerMMVehicleUnit(Unit.getByName(NAMES[1]))
+            local carried = vs._vehicles[vs._unitToVehicle[NAMES[1]]]
+            vs:loadVehicle(carried, Unit.getByName(PACKER), nil, "dcs_native")
+
+            step(8, function()
+            lasesFrom("1b", "first vehicle carried: the JTAC goes on, from the next one", NAMES[2])
+            vs:unloadVehicle(carried, Unit.getByName(PACKER), nil, "dcs_native")
+
+            step(8, function()
+            lasesFrom("1c", "released: back to the first one", NAMES[1])
+            vs._unitToVehicle[NAMES[1]] = nil
             Unit.getByName(NAMES[1]):destroy()
 
             step(8, function()
@@ -128,6 +140,8 @@ local function main()
                 end)
             end)
         end)
+            end)
+            end)
     end)
 end
 

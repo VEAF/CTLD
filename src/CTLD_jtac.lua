@@ -709,6 +709,8 @@ end
 function CTLDJTACManager:resumeJTAC(groupName)
     local jtac = self.jtacs[groupName]
     if not jtac then return end
+    -- A group that kept working while one of its vehicles was carried has nothing to resume.
+    if jtac.state ~= CTLDJTAC.STATE.IN_TRANSIT then return end
     jtac.state = CTLDJTAC.STATE.IDLE
     self:startLase(groupName)
     ctld.utils.log("INFO", "CTLDJTACManager:resumeJTAC — '%s' resumed after unload", groupName)
@@ -1024,8 +1026,20 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
             self:killJTAC(groupName, nil)
             return nil
         end
-        jtacUnit = dcsGroup:getUnits()[1]
-        if not jtacUnit or not jtacUnit:isExist() then
+        -- The first live unit that is not inside an aircraft: DCS cargo leaves a carried vehicle in its group.
+        local carriedOnly = false
+        for _, unit in ipairs(dcsGroup:getUnits()) do
+            if unit:isExist() then
+                if CTLDVehicleSpawner.getInstance():isNativelyCarried(unit:getName()) then
+                    carriedOnly = true
+                else
+                    jtacUnit = unit
+                    break
+                end
+            end
+        end
+        if not jtacUnit then
+            if carriedOnly then return t + searchInterval end
             -- Unit gone but group still reported alive — treat as dead
             self:killJTAC(groupName, nil)
             return nil
