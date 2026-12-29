@@ -286,6 +286,9 @@ existence, because the unit is intentionally absent from the map (destroyed on v
 hidden inside the aircraft on DCS-native load). `deregisterJTAC()` is the **silent** path
 (vehicle packed back into crates): it stops lasing, releases target claims, frees the laser code,
 removes the registry entry, and does **not** publish `OnJTACDead` — packing is not a combat death.
+A JTAC **group** of several vehicles keeps its JTAC while one of them is on the ground, and lases from the first such
+unit. It is suspended when the last one is carried, removed silently when the last one is packed, and lost —
+`killJTAC()`: message and `OnJTACDead` — when the last one is destroyed or lost with its aircraft.
 Drones cannot be loaded, so `IN_TRANSIT` never applies to them.
 
 ## `S_EVENT_DEAD` synchronisation

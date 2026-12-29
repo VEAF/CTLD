@@ -825,26 +825,26 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
         veh.vehicleType))
 end
 
---- Silently deregister the JTAC of a vehicle that is lost (frees laser code + claim, no
--- OnJTACDead). No-op for a vehicle that is not a registered JTAC. A JTAC whose group keeps other units stays
--- with them, and goes back to work if the loss had found it in transit.
-function CTLDVehicleSpawner:_deregisterJTACSilently(vehicle)
+--- The vehicle is lost: its JTAC is lost with it, announced like any JTAC death (message, OnJTACDead). No-op for a
+-- vehicle that is not a registered JTAC. A JTAC whose group keeps other units stays with them, and goes back to work
+-- if the loss had found it in transit.
+function CTLDVehicleSpawner:_loseJTAC(vehicle)
     local gname   = vehicle.spawnData and vehicle.spawnData.groupName
     local jtacMgr = CTLDJTACManager.getInstance()
     local jtac = gname and jtacMgr.jtacs and jtacMgr.jtacs[gname]
     if not jtac then return end
     if not _sharesGroup(vehicle) then
-        jtacMgr:deregisterJTAC(gname)
+        jtacMgr:killJTAC(gname, nil)
     elseif jtac.state == CTLDJTAC.STATE.IN_TRANSIT and _groupStaysOnGround(vehicle) then
         jtacMgr:resumeJTAC(gname)
     end
 end
 
---- Remove a lost vehicle from tracking: JTAC deregistered, reverse lookup cleared, OnVehicleDead
+--- Remove a lost vehicle from tracking: JTAC lost with it, reverse lookup cleared, OnVehicleDead
 -- published (no live DCS ref).
 -- @param id string  @param veh CTLDVehicle  @param position vec3
 function CTLDVehicleSpawner:_dropLostVehicle(id, veh, position)
-    self:_deregisterJTACSilently(veh)
+    self:_loseJTAC(veh)
 
     -- Clear reverse lookup if still present (a native-carry load keeps the unit alive).
     if veh.unit then
@@ -1153,7 +1153,7 @@ function CTLDVehicleSpawner:onDead(event)
 
         -- A vehicle destroyed while falling is lost like any vehicle: its (suspended) JTAC goes too.
         if vehicle:getState() == CTLDVehicle.STATE.FALLING then
-            self:_deregisterJTACSilently(vehicle)
+            self:_loseJTAC(vehicle)
         end
 
         self._vehicles[vehicleId]    = nil

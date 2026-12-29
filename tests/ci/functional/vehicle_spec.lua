@@ -711,8 +711,10 @@ describe("CTLDVehicleSpawner", function()
                 origGroupGet = Group.getByName
                 jtacMgr = CTLDJTACManager.getInstance()
                 origResume, origDereg = jtacMgr.resumeJTAC, jtacMgr.deregisterJTAC
+                local origKill = jtacMgr.killJTAC
                 jtacMgr.resumeJTAC     = function(_, g) resumed[#resumed + 1] = g end
                 jtacMgr.deregisterJTAC = function(_, g) deregistered[#deregistered + 1] = g end
+                jtacMgr.killJTAC = function(_, g) deregistered[#deregistered + 1] = g end
                 jtacMgr.jtacs = jtacMgr.jtacs or {}
                 origSchedule = timer.scheduleFunction
                 timer.scheduleFunction = function(fn) polls[#polls + 1] = fn; return 0 end
@@ -727,6 +729,7 @@ describe("CTLDVehicleSpawner", function()
                 Group.getByName        = origGroupGet
                 jtacMgr.resumeJTAC     = origResume
                 jtacMgr.deregisterJTAC = origDereg
+                jtacMgr.killJTAC = origKill
                 jtacMgr.jtacs          = {}
                 timer.scheduleFunction = origSchedule
             end)

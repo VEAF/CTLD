@@ -129,13 +129,37 @@ local function main()
                     check("3", "the middle vehicle was packed", Unit.getByName(NAMES[2]) == nil
                         or not Unit.getByName(NAMES[2]):isExist())
                     lasesFrom("4", "packed one gone: the last vehicle lases", NAMES[3])
-                    vs:_deregisterJTACSilently({ spawnData = { groupName = TEAM, unitName = "carried elsewhere" } })
+                    vs:_loseJTAC({ spawnData = { groupName = TEAM, unitName = "carried elsewhere" } })
 
                     step(4, function()
                         lasesFrom("5", "a lost carried vehicle leaves the group its JTAC", NAMES[3])
-                        vs:_deregisterJTACSilently({ spawnData = { groupName = TEAM, unitName = NAMES[3] } })
-                        check("6", "with no other vehicle, the JTAC is removed", jm:getJTACByName(TEAM) == nil)
-                        finish()
+                        -- The last vehicle is carried: suspended; unloaded: at work again.
+                        vs:_registerMMVehicleUnit(Unit.getByName(NAMES[3]))
+                        local last = vs._vehicles[vs._unitToVehicle[NAMES[3]]]
+                        local transport = Unit.getByName(PACKER)
+                        vs:loadVehicle(last, transport, nil, "menu_ctld")
+                        local j = jm:getJTACByName(TEAM)
+                        check("6", "last vehicle carried: the JTAC is suspended",
+                            j and j.state == CTLDJTAC.STATE.IN_TRANSIT, j and j.state)
+
+                        step(3, function()
+                            vs:unloadVehicle(last, transport, nil, "menu_ctld")
+
+                            step(8, function()
+                                lasesFrom("7", "unloaded: the JTAC is at work again", NAMES[3])
+                                local said = {}
+                                local notify = ctld.utils.notifyCoalition
+                                ctld.utils.notifyCoalition = function(msg, ...)
+                                    said[#said + 1] = msg
+                                    return notify(msg, ...)
+                                end
+                                vs:_loseJTAC({ spawnData = { groupName = TEAM, unitName = NAMES[3] } })
+                                ctld.utils.notifyCoalition = notify
+                                check("8", "with no other vehicle, its loss is announced and the JTAC removed",
+                                    jm:getJTACByName(TEAM) == nil and #said == 1, said[1])
+                                finish()
+                            end)
+                        end)
                     end)
                 end)
             end)

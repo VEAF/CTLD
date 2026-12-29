@@ -16,7 +16,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   group, which is no longer sent marching when it is released.
 - Packing one vehicle of a JTAC group, or losing one with its aircraft, removed the JTAC of the whole group: it now
   stays while the group has a vehicle, and lases from the next one when the one it was lasing from is gone,
-  including while that one is carried by DCS cargo.
+  including while that one is carried by DCS cargo. A JTAC whose last vehicle
+  is lost with its aircraft is now announced ("JTAC ... KIA!") and publishes `OnJTACDead`, instead of vanishing.
 
 ### Fixed - messages, spawn side and JTAC targets
 

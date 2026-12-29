@@ -57,9 +57,11 @@ describe("abandoned aircraft: vehicles", function()
         aircraft = makeAircraft()
         jm = CTLDJTACManager.getInstance()
         orig.jtacs, orig.resume, orig.deregister = jm.jtacs, jm.resumeJTAC, jm.deregisterJTAC
+        orig.kill = jm.killJTAC
         jm.jtacs = { AV_grp = {} }
         jm.resumeJTAC = function(_, g) resumed[#resumed + 1] = g end
         jm.deregisterJTAC = function(_, g) deregistered[#deregistered + 1] = g end
+        jm.killJTAC = function(_, g) deregistered[#deregistered + 1] = g end
         orig.getByName = Unit.getByName
         Unit.getByName = function(n) if n == "av_player" and exists then return aircraft end end
         orig.gs = ctld.gs
@@ -84,6 +86,7 @@ describe("abandoned aircraft: vehicles", function()
 
     after_each(function()
         jm.jtacs, jm.resumeJTAC, jm.deregisterJTAC = orig.jtacs, orig.resume, orig.deregister
+        jm.killJTAC = orig.kill
         Unit.getByName, Group.getByName = orig.getByName, orig.group
         ctld.gs, ctld.utils.inAir, ctld.utils.dynAdd = orig.gs, orig.inAir, orig.dynAdd
     end)

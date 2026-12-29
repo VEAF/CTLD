@@ -292,6 +292,9 @@ cachée à l'intérieur de l'aéronef au load natif DCS). `deregisterJTAC()` est
 (véhicule repacké en crates) : il arrête le lasage, libère les revendications de cible, libère le laser code,
 retire l'entrée du registre, et ne publie **pas** `OnJTACDead` — un pack n'est pas une mort au combat.
 Les drones ne peuvent pas être loaded, donc `IN_TRANSIT` ne s'applique jamais à eux.
+Un **groupe** JTAC de plusieurs véhicules garde son JTAC tant que l'un d'eux est au sol, et lase depuis la première de
+ces unités. Il est suspendu quand le dernier est emporté, retiré sans message quand le dernier est emballé, et perdu —
+`killJTAC()` : message et `OnJTACDead` — quand le dernier est détruit ou perdu avec son appareil.
 
 ## Synchronisation `S_EVENT_DEAD` { #s_event_dead-synchronisation }
 
