@@ -1,6 +1,6 @@
 # FIX-CTLD-TOOLS-LOCAL-UPKEEP - ctld-tools local app and release upkeep
 
-Status: in review
+Status: merged (PR #435)
 
 ## Scope
 
