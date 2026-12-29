@@ -110,6 +110,17 @@ local function step(delay, fn)
     end, nil, timer.getTime() + delay)
 end
 
+-- The laser spot object in place now: a recreated unit needs a new one (an orphaned spot stays the same object).
+local function spot()
+    local j = jm:getJTACByName(JTAC)
+    return j and j.laserSpot
+end
+
+local function lasingAnew(before)
+    local is, detail = lasing()
+    return is and before ~= nil and spot() ~= before, detail .. (spot() == before and " (same spot)" or " (new spot)")
+end
+
 -- ── #430: two aircraft in one group (stand-in pilots on a group id nobody holds) ─────────────────
 local function menuPart()
     local gid = 990431
@@ -207,11 +218,14 @@ local ok, err = pcall(function()
         step(15, function()
             check("BATCH5.407.1", "the JTAC lases before the march", lasing())
             targetPart()
+            local spotAtDeparture = spot()
             tm:_orderDropped(TEAM, alive(JTAC):getPoint(), BLUE, "zoneOnly")
             step(20, function()
                 check("BATCH5.406.1", "departure: the mortar is carried", alive(MORTAR) == nil and tm._marches[TEAM] ~= nil)
-                check("BATCH5.407.2", "the JTAC lases again after the departure recreation", lasing())
+                check("BATCH5.407.2", "the JTAC lases from a new spot after the departure recreation",
+                    lasingAnew(spotAtDeparture))
                 -- DCS refusing the recreation: addGroup answers with nothing for this group only.
+                local spotBeforeArrival = spot()
                 coalition.addGroup = function(c, cat, data)
                     if data.name == TEAM then return nil end
                     return realAddGroup(c, cat, data)
@@ -226,7 +240,8 @@ local ok, err = pcall(function()
                         step(20, function()
                             check("BATCH5.406.3", "tried again: the mortar is back and the march is over",
                                 alive(MORTAR) ~= nil and tm._marches[TEAM] == nil)
-                            check("BATCH5.407.3", "the JTAC lases again after the arrival recreation", lasing())
+                            check("BATCH5.407.3", "the JTAC lases from a new spot after the arrival recreation",
+                                lasingAnew(spotBeforeArrival))
                             finish()
                         end)
                         return

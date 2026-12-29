@@ -422,7 +422,7 @@ le vehicle spawner et le crate manager publient tous deux `OnGroundUnitSpawned`.
 
 **Published by** :
 
-- `OnGroundUnitSpawned` : `CTLDVehicleSpawner:_spawnGroundUnit()`, `CTLDCrateManager:_spawnUnpacked()`
+- `OnGroundUnitSpawned` : `CTLDVehicleSpawner:_spawnGroundUnit()`, `CTLDCrateManager:_spawnUnpacked()`, `CTLDVehicleSpawner:spawnDeliveredVehicle()`
 - `OnGroundUnitRemoved` : `CTLDVehicleSpawner:loadVehicle()`, `:onDead()`, `:packVehicle()`
 
 ### Événements troop (6) { #troop-events-6 }
@@ -603,7 +603,7 @@ Un JTAC arrête de laser.
 | `target.unitName` | string ou nil | |
 | `target.unitType` | string | |
 | `target.lastKnownPosition` | vec3 | |
-| `reason` | string | `"target_lost"`, `"target_destroyed"`, `"standby_mode"`, `"code_changed"`, `"target_selection"`. Seuls les deux premiers affichent un message aux pilotes. Un JTAC qui meurt publie `OnJTACDead` à la place ; embarqué ou remballé, il ne publie aucun évènement d'arrêt |
+| `reason` | string | `"target_lost"`, `"target_destroyed"`, `"standby_mode"`, `"code_changed"`, `"target_selection"`, `"unit_replaced"` (son unité va être recréée, pendant une marche). Seuls les deux premiers affichent un message aux pilotes. Un JTAC qui meurt publie `OnJTACDead` à la place ; embarqué ou remballé, il ne publie aucun évènement d'arrêt |
 
 **Published by** : `CTLDJTACManager:_stopLaseAndPublish()`
 
