@@ -51,7 +51,8 @@ describe("inactive AA system templates (FEAT-AA-SYSTEM-TEMPLATES)", function()
         local said
         local orig = trigger.action.outTextForGroup
         trigger.action.outTextForGroup = function(_, text) said = text end
-        local heli = { getID = function() return 1 end, getGroup = function() return { getID = function() return 7 end } end }
+        local heli = { getID = function() return 1 end, getCoalition = function() return coalition.side.BLUE end,
+            getGroup = function() return { getID = function() return 7 end } end }
         local spyAssemble = spy.on(M.getInstance(), "_assemble")
         local handled = M.getInstance():tryUnpackOrRepair(heli,
             { descriptor = { unit = "Kub 2P25 ln", weight = 1004.21 } }, {}, 100)
