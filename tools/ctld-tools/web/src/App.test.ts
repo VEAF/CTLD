@@ -80,6 +80,7 @@ beforeEach(() => {
       return Promise.resolve(
         jsonResponse({ types: ['BMP-2', 'Ka-50', 'UH-1H'], spawnAs: { 'BMP-2': 'GROUND', 'Ka-50': 'HELICOPTER', 'UH-1H': 'HELICOPTER' } }),
       )
+    if (url.endsWith('/api/catalog') && !init?.method) return Promise.resolve(jsonResponse({ detail: 'none' }, 409))
     if (url.endsWith('/api/catalog/load-default')) return Promise.resolve(jsonResponse(SNAP))
     if (url.endsWith('/api/catalog/load')) return Promise.resolve(jsonResponse(SNAP))
     if (url.endsWith('/api/catalog/save')) return Promise.resolve(jsonResponse({ saved: '/out.yaml' }))
@@ -602,4 +603,22 @@ test('the aircraft type list holds aircraft only, the shared DCS type list keeps
   const options = (id: string) => [...container.querySelectorAll(`datalist#${id} option`)].map((o) => o.getAttribute('value'))
   await waitFor(() => expect(options('dcs-types')).toEqual(['BMP-2', 'Ka-50', 'UH-1H']))
   expect(options('dcs-aircraft')).toEqual(['Ka-50', 'UH-1H'])
+})
+
+test('a reload keeps the configuration the server holds instead of loading the defaults', async () => {
+  const served = global.fetch
+  global.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('/api/catalog') && !init?.method
+      ? Promise.resolve(jsonResponse({ ...SNAP, dirty: true, fromDefaults: false }))
+      : served(input, init),
+  ) as typeof fetch
+  render(App)
+  await screen.findByRole('button', { name: /Troops/ })
+  const calls = vi.mocked(global.fetch).mock.calls.map((c) => String(c[0]))
+  expect(calls.some((url) => url.endsWith('/api/catalog/load-default'))).toBe(false)
+  await waitFor(() => {
+    const leaving = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(leaving)
+    expect(leaving.defaultPrevented).toBe(true)
+  })
 })

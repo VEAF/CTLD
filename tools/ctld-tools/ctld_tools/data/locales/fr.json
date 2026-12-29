@@ -162,6 +162,8 @@
   "web.aa.library.add": "Ajouter à ma bibliothèque",
   "web.aa.library.added": "{name} ajouté à votre bibliothèque.",
   "web.aa.library.folder": "Dossier",
+  "web.aa.library.occupied": "Ce dossier contient déjà {count} modèle(s) : ils sont utilisés tels quels.",
+  "web.aa.library.use": "Utiliser ce dossier",
   "web.aa.library.hint": "Un fichier YAML par modèle, hors de toute mission. Cochez des modèles pour les importer dans cette mission ; l'étoile met un modèle dans votre jeu par défaut, utilisé par toute nouvelle configuration.",
   "web.aa.library.import": "Importer dans cette mission",
   "web.aa.library.move": "Déplacer la bibliothèque ici",

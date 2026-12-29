@@ -27,6 +27,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Troops extracted after losses were disembarked at full strength.
 - Neutral FOB crates were counted by the Unpack menu, then refused when building the FOB.
 
+### Fixed - defects found by the code review (ctld-tools)
+
+- Installing CTLD into a mission could rewrite the `[n]` indices inside the mission maker's own DO SCRIPT code when
+  renumbering the triggers (#431). A mission already altered this way has its compiled scripts rebuilt by saving it
+  once in the Mission Editor.
+- Reloading the page, or opening a second tab, replaced the unsaved configuration with the defaults; closing the page
+  with unsaved changes now asks first (#432).
+- Moving the AA template library into a folder that already held one replaced its templates. A folder can now be used
+  as it is, and a move never replaces a file (#433). A folder that cannot be used is refused and not remembered.
+
 ### Fixed - ctld-tools: installing keeps a copy of the mission, an emptied number field no longer becomes 0
 
 - Installing into a mission first copies it to `<name>.miz.bak`, and the result message says so.

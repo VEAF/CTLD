@@ -33,6 +33,8 @@ class Session:
         self._sounds: dict[str, bytes] = {}
         # What the last `load_path` added to the configuration it opened (config completion).
         self._completion: list[Addition] = []
+        # True while the open configuration holds changes that no file has.
+        self.dirty = False
 
     # ── loaded catalogue ───────────────────────────────────────────
     @property
@@ -88,12 +90,14 @@ class Session:
             self._mission_path = path
             self._config_shape = found.shape
             self._sounds = read_sounds_from_miz(path, self._catalog)
+            self.dirty = bool(self._completion)
             return
         self._catalog = Catalog.load(path)
         self._completion = complete(self._catalog, self.default_catalog(), resources.list_since())
         self._path = path
         self._mission_path = None
         self._config_shape = "file"
+        self.dirty = bool(self._completion)
 
     def set_mission_path(self, path: str | Path) -> None:
         """Track `path` as the mission to scan for zones, loading no configuration from it.
@@ -109,6 +113,7 @@ class Session:
         self._completion = []
         self._path = None
         self._sounds = {}
+        self.dirty = False
 
     def load_default(self) -> None:
         path = resources.default_catalog_path()
@@ -117,6 +122,7 @@ class Session:
         self._path = path
         self._sounds = {}
         self._apply_aa_default_set()
+        self.dirty = False
 
     def _apply_aa_default_set(self) -> None:
         """A new configuration gets the mission maker's default set of AA templates (FEAT-AA-SYSTEM-TEMPLATES 11).
