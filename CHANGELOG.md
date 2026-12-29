@@ -17,6 +17,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - "Pack Equipt" offered enemy vehicles and turned them into your own crates (#425).
 - A target lased by a JTAC that died or was carried was never lased again (#429).
 - `isInFOBTroopZone` answered true anywhere on the map once a FOB stood (#418).
+- A parachuted vehicle came back under another country, red ones possibly on the blue side (#424).
+- A ground JTAC halted to lase never set off again (#428).
 
 ### Fixed - ctld-tools: installing keeps a copy of the mission, an emptied number field no longer becomes 0
 

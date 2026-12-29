@@ -1242,7 +1242,8 @@ end
 -- @param position   vec3   world position {x, y, z}
 function CTLDVehicleSpawner:_spawnGroundUnit(spawnData, position)
     if not spawnData then return end
-    local cId     = spawnData.country or spawnData.coalitionId or 2
+    local cId     = spawnData.country or spawnData.countryId
+        or ctld.utils.resolveCountryId(spawnData.coalitionId or coalition.side.BLUE)
     local unitDef = {
         name    = spawnData.groupName or (spawnData.vehicleType .. "_spawn_" .. timer.getAbsTime()),
         task    = "Ground Nothing",

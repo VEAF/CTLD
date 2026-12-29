@@ -141,3 +141,58 @@ describe("targets of a JTAC that dies or is carried (#429)", function()
         assert.is_nil(mgr._claimedTargets.T)
     end)
 end)
+
+describe("a parachuted vehicle keeps its country (#424)", function()
+    it("spawns under the country of its spawn data", function()
+        local orig, used = ctld.utils.spawnFromDescriptor, nil
+        ctld.utils.spawnFromDescriptor = function(_, country) used = country end
+        local vs = setmetatable({}, CTLDVehicleSpawner)
+        pcall(vs._spawnGroundUnit, vs, { groupName = "g", unitName = "u", vehicleType = "Truck",
+                                         countryId = 71, coalitionId = RED }, PT, 0)
+        ctld.utils.spawnFromDescriptor = orig
+        assert.equals(71, used)
+    end)
+end)
+
+describe("a halted ground JTAC resumes its route (#428)", function()
+    local resumed, orig
+
+    before_each(function()
+        resumed = {}
+        orig = { group = Group.getByName, go = trigger.action.groupContinueMoving, unit = Unit.getByName,
+                 find = CTLDJTACDetector.findAllVisibleEnemies }
+        Group.getByName = function(n) return { isExist = function() return true end, getName = function() return n end } end
+        trigger.action.groupContinueMoving = function(g) resumed[#resumed + 1] = g:getName() end
+        Unit.getByName = function() return { isExist = function() return true end } end
+        CTLDJTACDetector.findAllVisibleEnemies = function() return {} end
+    end)
+
+    after_each(function()
+        Group.getByName, trigger.action.groupContinueMoving = orig.group, orig.go
+        Unit.getByName, CTLDJTACDetector.findAllVisibleEnemies = orig.unit, orig.find
+    end)
+
+    local function manager(jtacs)
+        return setmetatable({ jtacs = jtacs, _claimedTargets = {} }, CTLDJTACManager)
+    end
+
+    it("once no other target is in sight, and only once", function()
+        local mgr = manager({ G1 = { unitName = "J1", state = "idle", haltedGroup = "G1" } })
+        mgr:_autoLaseLoop("G1", 0)
+        mgr:_autoLaseLoop("G1", 1)
+        assert.same({ "G1" }, resumed)
+    end)
+
+    it("on standby", function()
+        local mgr = manager({ G1 = { unitName = "J1", state = "idle", haltedGroup = "G1", standbyMode = true } })
+        mgr:_autoLaseLoop("G1", 0)
+        assert.same({ "G1" }, resumed)
+    end)
+
+    it("not while another JTAC of the same group is still lasing", function()
+        local mgr = manager({ G1 = { unitName = "J1", state = "idle", haltedGroup = "G" },
+                              G2 = { unitName = "J2", haltedGroup = "G", currentTarget = {} } })
+        mgr:_autoLaseLoop("G1", 0)
+        assert.same({}, resumed)
+    end)
+end)
