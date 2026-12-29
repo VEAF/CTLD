@@ -38,6 +38,26 @@ def test_without_a_favourite_a_new_configuration_keeps_the_ctld_templates_and_ad
     assert all(t.get("active") is not False for t in templates.values())
 
 
+def test_my_template_takes_the_place_of_the_ctld_one_even_without_a_star():
+    mine = _shipped("HAWK AA System")
+    mine["clearance"] = 77
+    _save("HAWK AA System", mine)
+    session.load_default()
+    templates = session.catalog.get("aaSystemTemplates")
+    assert templates["HAWK AA System"]["clearance"] == 77
+    assert all(t.get("active") is not False for t in templates.values())
+
+
+def test_deleting_my_template_brings_the_ctld_one_back():
+    mine = _shipped("HAWK AA System")
+    mine["clearance"] = 77
+    _save("HAWK AA System", mine)
+    assert client.post("/api/aa-library/delete", json={"name": "HAWK AA System"}).json()["templates"] == {}
+    assert client.post("/api/aa-library/delete", json={"name": "HAWK AA System"}).status_code == 404
+    session.load_default()
+    assert session.catalog.get("aaSystemTemplates")["HAWK AA System"]["clearance"] != 77
+
+
 def test_a_new_configuration_ticks_the_favourites():
     mine = _shipped("HAWK AA System")
     mine["clearance"] = 77

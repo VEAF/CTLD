@@ -78,7 +78,7 @@ Dans ctld-tools, famille **Système AA**, section **Modèles de systèmes AA**.
       remplacer.
     - Dans l'éditeur des **caisses**, ces caisses sont en lecture seule, avec un lien vers le modèle.
     - Un modèle que vous avez créé porte une corbeille rouge sur sa ligne : elle retire de la mission le modèle et ses
-      caisses (son fichier dans votre dossier reste). Un modèle CTLD se désactive seulement.
+      caisses (voir plus bas pour vos propres fichiers). Un modèle CTLD se désactive seulement.
 - **Boutons** —
     - **Appliquer** enregistre vos modifications dans la configuration et crée les caisses des nouveaux éléments (un
       nouveau modèle reçoit sa propre série de poids, par exemple 1005.01, 1005.02…) ; les caisses qu'aucun modèle
@@ -123,6 +123,10 @@ Le filtre **Favoris** / **Tous**, au-dessus de la liste, masque ce qui n'est ni 
 
 Vos modèles sont rangés dans un dossier hors de toute mission (par défaut `Documents\CTLD\AA templates`), lu à chaque
 ouverture. Il ne contient que vos modèles.
+
+**Votre modèle prime toujours** : une nouvelle configuration l'utilise dès qu'il porte le nom d'un modèle CTLD, favori
+ou non — les favoris décident seulement de ce qui est coché. Pour revenir au modèle CTLD, supprimez le vôtre : la
+corbeille rouge de **Mes modèles** retire son fichier après confirmation.
 
 - **Charger mes modèles** désigne un autre dossier.
 - **Sauvegarder mes modèles** enregistre les modèles de cette mission qui sont les vôtres, et demande avant de modifier

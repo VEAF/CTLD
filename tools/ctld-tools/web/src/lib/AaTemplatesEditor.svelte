@@ -4,7 +4,7 @@
   // each unit with its traverse sector), the template and element settings on the right. Changes stay local until
   // "Apply" hands them to the configuration; "Discard changes" goes back to it.
   import { t } from './i18n.svelte'
-  import { getAaLibrary, saveAaLibrary, setAaFavouritesOnly, setAaLibraryDefault, setAaLibraryFolder, type AaLibrary, type AaRole } from './api'
+  import { deleteFromAaLibrary, getAaLibrary, saveAaLibrary, setAaFavouritesOnly, setAaLibraryDefault, setAaLibraryFolder, type AaLibrary, type AaRole } from './api'
   import { forMission, rows, type Group, type Row } from './aaList'
   import {
     centreDistance,
@@ -385,6 +385,34 @@
   }
   let redraw = $state(0)
 
+  // My template goes, file included. Where CTLD has one of that name, it takes the place in the mission.
+  async function deleteMine(r: Row) {
+    if (!confirm(t('web.aa.delete_mine_confirm', { name: r.name }))) return
+    try {
+      if (r.holds && ctld[r.name]) {
+        const next = { ...clone(ctld[r.name]), active: r.ticked }
+        if (onapply) take(await onapply(r.name, next), r.name, next)
+        else {
+          applied[r.name] = next
+          work[r.name] = clone(next)
+          onchange(strip(applied))
+        }
+        chosen[r.name] = 'ctld'
+      } else if (r.holds && ondelete && applied[r.name]) {
+        const result = await ondelete(r.name)
+        if (result.crates) held = clone(result.crates)
+        delete applied[r.name]
+        delete work[r.name]
+        if (cur === r.name) cur = Object.keys(work).sort()[0] ?? ''
+        selEl = 0
+      }
+      library = await deleteFromAaLibrary(r.name)
+      message = null
+    } catch (e) {
+      message = String(e)
+    }
+  }
+
   // Saving never changes a file without asking.
   async function write(templates: Map): Promise<boolean> {
     let r = await saveAaLibrary(templates, false)
@@ -471,7 +499,12 @@
             <button class="name" onclick={() => pick(r)}>{r.name}</button>
             {#if r.holds && changed(r.name)}<span class="pending">{t('web.aa.not_applied')}</span>{/if}
             {#if r.mark}<span class="mark">{t(`web.aa.mark.${r.mark}`)}</span>{/if}
-            {#if r.holds && deletable(r.name)}
+            {#if r.group === 'mine' && library?.templates[r.name]}
+              <button class="trash" title={t('web.aa.delete', { name: r.name })} aria-label={t('web.aa.delete', { name: r.name })} onclick={() => deleteMine(r)}
+              ><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+                ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg
+              ></button>
+            {:else if r.holds && deletable(r.name)}
               <button class="trash" title={t('web.aa.delete', { name: r.name })} aria-label={t('web.aa.delete', { name: r.name })} onclick={() => removeTemplate(r.name)}
               ><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
                 ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg

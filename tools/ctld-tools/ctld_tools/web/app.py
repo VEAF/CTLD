@@ -88,6 +88,10 @@ class LibraryFolderRequest(BaseModel):
     path: str
 
 
+class LibraryDeleteRequest(BaseModel):
+    name: str
+
+
 class LibraryFilterRequest(BaseModel):
     favouritesOnly: bool
 
@@ -791,6 +795,19 @@ def put_aa_library_folder(req: LibraryFolderRequest) -> dict[str, Any]:
     except OSError as exc:
         raise HTTPException(status_code=422, detail=f"cannot use this folder: {req.path} ({exc})") from exc
     aa_library.set_folder(aa_library.settings_path(), new)
+    return _library_state()
+
+
+@app.post("/api/aa-library/delete")
+def delete_from_aa_library(req: LibraryDeleteRequest) -> dict[str, Any]:
+    from ctld_tools import aa_library
+
+    try:
+        aa_library.delete(_library(), req.name)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"not in the library: {req.name}") from exc
+    except OSError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return _library_state()
 
 

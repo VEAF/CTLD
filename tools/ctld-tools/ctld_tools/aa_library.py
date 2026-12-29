@@ -122,6 +122,14 @@ def set_default(lib: Path, name: str, on: bool) -> None:
     _write(lib, name, entry["template"], str(entry["formatVersion"] or ""), on, entry["file"])
 
 
+def delete(lib: Path, name: str) -> None:
+    """Remove the file of one of the mission maker's templates."""
+    entry = entries(lib).get(name)
+    if entry is None:
+        raise KeyError(name)
+    entry["file"].unlink()
+
+
 # ── CTLD templates and mine ────────────────────────────────────────
 def same(a: dict, b: dict) -> bool:
     """Whether two templates are one and the same system.

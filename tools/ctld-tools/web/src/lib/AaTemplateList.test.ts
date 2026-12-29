@@ -12,6 +12,7 @@ vi.mock('./api', () => ({
   setAaLibraryDefault: vi.fn(),
   setAaLibraryFolder: vi.fn(),
   setAaFavouritesOnly: vi.fn(),
+  deleteFromAaLibrary: vi.fn(),
 }))
 
 const tpl = (unit: string): Template => ({
@@ -86,6 +87,19 @@ test('Save my templates writes what is mine and asks before changing a file', as
   expect(Object.keys(vi.mocked(api.saveAaLibrary).mock.calls[0][0])).toEqual(['Extra'])
   expect(confirm.mock.calls[0][0]).toContain('Extra')
   expect(vi.mocked(api.saveAaLibrary).mock.calls[1][1]).toBe(true)
+})
+
+test('the trash of my template removes its file, and the CTLD one takes its place', async () => {
+  vi.mocked(api.deleteFromAaLibrary).mockResolvedValue(library({ templates: {} }))
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  const onchange = await open({ ...structuredClone(CTLD), HAWK: tpl('Hawk sr') })
+  await fireEvent.click(mine().getByLabelText('Delete HAWK'))
+  expect(api.deleteFromAaLibrary).not.toHaveBeenCalled()
+  await fireEvent.click(mine().getByLabelText('Delete HAWK'))
+  await waitFor(() => expect(mine().queryByText('HAWK')).toBeNull())
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(box(ctld(), 'HAWK').checked).toBe(true)
+  expect(onchange.mock.calls.at(-1)![0].HAWK.elements[0].unit).toBe('Hawk ln')
 })
 
 test('Load my templates reads another folder', async () => {

@@ -195,6 +195,7 @@ export const setAaFavouritesOnly = (favouritesOnly: boolean) =>
   put('/api/aa-library/filter', { favouritesOnly }).then((r) => json<AaLibrary>(r))
 export const getAaLibrary = () => apiFetch('/api/aa-library').then((r) => json<AaLibrary>(r))
 export const setAaLibraryFolder = (path: string) => put('/api/aa-library/folder', { path }).then((r) => json<AaLibrary>(r))
+export const deleteFromAaLibrary = (name: string) => post('/api/aa-library/delete', { name }).then((r) => json<AaLibrary>(r))
 export const saveAaLibrary = (templates: Record<string, unknown>, overwrite: boolean) =>
   post('/api/aa-library/save', { templates, overwrite }).then((r) => json<AaLibrary & { conflicts: string[] }>(r))
 export const setAaLibraryDefault = (name: string, on: boolean, shipped: boolean) =>

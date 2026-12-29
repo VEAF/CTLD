@@ -66,6 +66,10 @@ Agreed with the maintainer on 2026-12-29:
 - A changed version of a name both groups hold stays where it was ticked while the editor is open; after reopening, it
   is shown as mine, marked "modified" (maintainer, 2026-12-29).
 
+- **My template always wins** (maintainer, 2026-12-29): a new configuration uses it in place of the CTLD one of the
+  same name, favourite or not; the favourites only decide the ticks. The trash can of my templates deletes the file,
+  and the CTLD template takes its place. This replaces "the red trash can removes a template from the mission only".
+
 Confirmed by the maintainer on 2026-12-29:
 
 - A new mission ticks the favourites; with no favourite, the CTLD templates are ticked and mine are not.
@@ -92,6 +96,5 @@ Confirmed by the maintainer on 2026-12-29:
 - Replaces the approach kept on the local branch `backup/FIX-416-first-approach`.
 - Closes #416.
 
-Known limit (independent review): a copy seeded by an earlier version is recognised by comparing it with the current
-CTLD template. The shipped templates have not changed since the library was released; a release that changes one must
-first recognise the previous version, or untouched copies would be listed as the mission maker's.
+A copy seeded by an earlier version that no longer matches the CTLD template counts as mine, and so wins: accepted by
+the maintainer, who can delete it.

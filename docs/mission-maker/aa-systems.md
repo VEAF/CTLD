@@ -73,7 +73,7 @@ In ctld-tools, family **AA system**, section **AA system templates**.
       that entry by hand, **Apply** asks before replacing it.
     - In the **Crates** editor these crates are read-only, with a link back to the template.
     - A template you created has a red trash can on its line: it removes the template and its crates from the mission
-      (its file in your folder stays). A CTLD template is only switched off.
+      (see below for your own files). A CTLD template is only switched off.
 - **Buttons** —
     - **Apply** puts your changes into the configuration and creates the crates of new elements (a new template gets
       its own weight series, for example 1005.01, 1005.02…); the crates no template uses any more are removed.
@@ -114,6 +114,10 @@ The **Favourites** / **All** filter above the list hides what is neither a favou
 
 Your templates live in a folder outside any mission (by default `Documents\CTLD\AA templates`), read at each opening.
 It holds your templates only.
+
+**Your template always wins**: a new configuration uses it whenever it has the name of a CTLD one, favourite or not —
+the favourites only decide what is ticked. To go back to the CTLD template, delete yours: the red trash can of **My
+templates** removes its file after confirmation.
 
 - **Load my templates** picks another folder.
 - **Save my templates** writes the templates of this mission that are yours, and asks before changing a file.
