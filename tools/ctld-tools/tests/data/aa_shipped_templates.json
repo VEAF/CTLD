@@ -1,0 +1,512 @@
+{
+  "BUK AA System": {
+    "active": true,
+    "allCrates": true,
+    "clearance": 50,
+    "depthStep": 30,
+    "elements": [
+      {
+        "crateWeight": 1004.31,
+        "cratesPerSet": 1,
+        "desc": "BUK Launcher",
+        "launcher": true,
+        "traverse": 360,
+        "unit": "SA-11 Buk LN 9A310M1",
+        "units": [
+          {
+            "angle": 0,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": 120,
+            "distance": 50,
+            "heading": 120
+          },
+          {
+            "angle": -120,
+            "distance": 50,
+            "heading": -120
+          }
+        ]
+      },
+      {
+        "crateWeight": 1004.32,
+        "cratesPerSet": 1,
+        "desc": "BUK Search Radar",
+        "radar": true,
+        "traverse": 360,
+        "unit": "SA-11 Buk SR 9S18M1",
+        "units": [
+          {
+            "angle": 90,
+            "distance": 22,
+            "heading": 90
+          }
+        ]
+      },
+      {
+        "crateWeight": 1004.33,
+        "cratesPerSet": 1,
+        "desc": "BUK CC Radar",
+        "traverse": 360,
+        "unit": "SA-11 Buk CC 9S470M1",
+        "units": [
+          {
+            "angle": -90,
+            "distance": 22,
+            "heading": -90
+          }
+        ]
+      }
+    ],
+    "minSpacing": 10,
+    "overCrating": "reinforce",
+    "section": "SAM mid range",
+    "side": 1
+  },
+  "HAWK AA System": {
+    "active": true,
+    "allCrates": true,
+    "clearance": 50,
+    "depthStep": 30,
+    "elements": [
+      {
+        "crateWeight": 1004.01,
+        "cratesPerSet": 1,
+        "desc": "HAWK Launcher",
+        "launcher": true,
+        "traverse": 360,
+        "unit": "Hawk ln",
+        "units": [
+          {
+            "angle": 0,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": 120,
+            "distance": 50,
+            "heading": 120
+          },
+          {
+            "angle": -120,
+            "distance": 50,
+            "heading": -120
+          }
+        ]
+      },
+      {
+        "crateWeight": 1004.02,
+        "cratesPerSet": 1,
+        "desc": "HAWK Search Radar",
+        "radar": true,
+        "traverse": 360,
+        "unit": "Hawk sr",
+        "units": [
+          {
+            "angle": 90,
+            "distance": 22,
+            "heading": 90
+          },
+          {
+            "angle": 141,
+            "distance": 22,
+            "heading": 141
+          }
+        ]
+      },
+      {
+        "crateWeight": 1004.03,
+        "cratesPerSet": 1,
+        "desc": "HAWK Track Radar",
+        "radar": true,
+        "traverse": 360,
+        "unit": "Hawk tr",
+        "units": [
+          {
+            "angle": -167,
+            "distance": 22,
+            "heading": -167
+          },
+          {
+            "angle": -116,
+            "distance": 22,
+            "heading": -116
+          }
+        ]
+      },
+      {
+        "cratesPerSet": 0,
+        "desc": "HAWK PCP",
+        "noCrate": true,
+        "traverse": 360,
+        "unit": "Hawk pcp",
+        "units": [
+          {
+            "angle": -64,
+            "distance": 22,
+            "heading": -64
+          }
+        ]
+      },
+      {
+        "cratesPerSet": 0,
+        "desc": "HAWK CWAR",
+        "noCrate": true,
+        "radar": true,
+        "traverse": 360,
+        "unit": "Hawk cwar",
+        "units": [
+          {
+            "angle": -13,
+            "distance": 22,
+            "heading": -13
+          },
+          {
+            "angle": 39,
+            "distance": 22,
+            "heading": 39
+          }
+        ]
+      }
+    ],
+    "minSpacing": 10,
+    "overCrating": "reinforce",
+    "section": "SAM mid range",
+    "side": 2
+  },
+  "KUB AA System": {
+    "active": true,
+    "allCrates": true,
+    "clearance": 50,
+    "depthStep": 30,
+    "elements": [
+      {
+        "crateWeight": 1004.21,
+        "cratesPerSet": 1,
+        "desc": "KUB Launcher",
+        "launcher": true,
+        "traverse": 360,
+        "unit": "Kub 2P25 ln",
+        "units": [
+          {
+            "angle": 0,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": 120,
+            "distance": 50,
+            "heading": 120
+          },
+          {
+            "angle": -120,
+            "distance": 50,
+            "heading": -120
+          }
+        ]
+      },
+      {
+        "crateWeight": 1004.22,
+        "cratesPerSet": 1,
+        "desc": "KUB Radar",
+        "radar": true,
+        "traverse": 360,
+        "unit": "Kub 1S91 str",
+        "units": [
+          {
+            "angle": 0,
+            "distance": 0,
+            "heading": 0
+          }
+        ]
+      }
+    ],
+    "minSpacing": 10,
+    "overCrating": "reinforce",
+    "section": "SAM mid range",
+    "side": 1
+  },
+  "NASAMS AA System": {
+    "active": true,
+    "allCrates": true,
+    "clearance": 50,
+    "depthStep": 30,
+    "elements": [
+      {
+        "crateWeight": 1004.11,
+        "cratesPerSet": 1,
+        "desc": "NASAMS Launcher 120C",
+        "launcher": true,
+        "traverse": 360,
+        "unit": "NASAMS_LN_C",
+        "units": [
+          {
+            "angle": 0,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": 120,
+            "distance": 50,
+            "heading": 120
+          },
+          {
+            "angle": -120,
+            "distance": 50,
+            "heading": -120
+          }
+        ]
+      },
+      {
+        "crateWeight": 1004.12,
+        "cratesPerSet": 1,
+        "desc": "NASAMS Search/Track Radar",
+        "radar": true,
+        "traverse": 360,
+        "unit": "NASAMS_Radar_MPQ64F1",
+        "units": [
+          {
+            "angle": 90,
+            "distance": 22,
+            "heading": 90
+          }
+        ]
+      },
+      {
+        "crateWeight": 1004.13,
+        "cratesPerSet": 1,
+        "desc": "NASAMS Command Post",
+        "traverse": 360,
+        "unit": "NASAMS_Command_Post",
+        "units": [
+          {
+            "angle": -90,
+            "distance": 22,
+            "heading": -90
+          }
+        ]
+      }
+    ],
+    "minSpacing": 10,
+    "overCrating": "reinforce",
+    "section": "SAM mid range",
+    "side": 2
+  },
+  "Patriot AA System": {
+    "active": true,
+    "allCrates": true,
+    "clearance": 50,
+    "depthStep": 30,
+    "elements": [
+      {
+        "crateWeight": 1005.01,
+        "cratesPerSet": 1,
+        "desc": "Patriot Launcher",
+        "launcher": true,
+        "traverse": 220,
+        "unit": "Patriot ln",
+        "units": [
+          {
+            "angle": -37,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": 143,
+            "distance": 50,
+            "heading": 180
+          },
+          {
+            "angle": -12,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": 168,
+            "distance": 50,
+            "heading": 180
+          },
+          {
+            "angle": 13,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": -167,
+            "distance": 50,
+            "heading": 180
+          },
+          {
+            "angle": 38,
+            "distance": 50,
+            "heading": 0
+          },
+          {
+            "angle": -142,
+            "distance": 50,
+            "heading": 180
+          }
+        ]
+      },
+      {
+        "crateWeight": 1005.02,
+        "cratesPerSet": 1,
+        "desc": "Patriot Radar",
+        "radar": true,
+        "traverse": 110,
+        "unit": "Patriot str",
+        "units": [
+          {
+            "angle": 0,
+            "distance": 22,
+            "heading": 0
+          },
+          {
+            "angle": 180,
+            "distance": 22,
+            "heading": 180
+          }
+        ]
+      },
+      {
+        "crateWeight": 1005.03,
+        "cratesPerSet": 1,
+        "desc": "Patriot ECS",
+        "traverse": 360,
+        "unit": "Patriot ECS",
+        "units": [
+          {
+            "angle": 90,
+            "distance": 22,
+            "heading": 90
+          }
+        ]
+      },
+      {
+        "cratesPerSet": 0,
+        "desc": "Patriot AMG (optional)",
+        "noCrate": true,
+        "traverse": 360,
+        "unit": "Patriot AMG",
+        "units": [
+          {
+            "angle": -90,
+            "distance": 22,
+            "heading": -90
+          }
+        ]
+      }
+    ],
+    "minSpacing": 10,
+    "overCrating": "reinforce",
+    "section": "SAM long range",
+    "side": 2
+  },
+  "S-300 AA System": {
+    "active": true,
+    "allCrates": true,
+    "clearance": 50,
+    "depthStep": 30,
+    "elements": [
+      {
+        "crateWeight": 1005.11,
+        "cratesPerSet": 1,
+        "desc": "S-300 Grumble TEL C",
+        "launcher": true,
+        "traverse": 360,
+        "unit": "S-300PS 5P85C ln",
+        "units": [
+          {
+            "angle": 0,
+            "distance": 50,
+            "heading": 0
+          }
+        ]
+      },
+      {
+        "cratesPerSet": 0,
+        "desc": "S-300 Grumble TEL D",
+        "noCrate": true,
+        "traverse": 360,
+        "unit": "S-300PS 5P85D ln",
+        "units": [
+          {
+            "angle": 60,
+            "distance": 50,
+            "heading": 60
+          },
+          {
+            "angle": 90,
+            "distance": 50,
+            "heading": 90
+          }
+        ]
+      },
+      {
+        "crateWeight": 1005.12,
+        "cratesPerSet": 1,
+        "desc": "S-300 Grumble Flap Lid-A TR",
+        "radar": true,
+        "traverse": 360,
+        "unit": "S-300PS 40B6M tr",
+        "units": [
+          {
+            "angle": 120,
+            "distance": 50,
+            "heading": 120
+          }
+        ]
+      },
+      {
+        "crateWeight": 1005.13,
+        "cratesPerSet": 1,
+        "desc": "S-300 Grumble Clam Shell SR",
+        "radar": true,
+        "traverse": 360,
+        "unit": "S-300PS 40B6MD sr",
+        "units": [
+          {
+            "angle": 180,
+            "distance": 50,
+            "heading": 180
+          }
+        ]
+      },
+      {
+        "crateWeight": 1005.14,
+        "cratesPerSet": 1,
+        "desc": "S-300 Grumble Big Bird SR",
+        "radar": true,
+        "traverse": 360,
+        "unit": "S-300PS 64H6E sr",
+        "units": [
+          {
+            "angle": -120,
+            "distance": 50,
+            "heading": -120
+          }
+        ]
+      },
+      {
+        "crateWeight": 1005.15,
+        "cratesPerSet": 1,
+        "desc": "S-300 Grumble C2",
+        "traverse": 360,
+        "unit": "S-300PS 54K6 cp",
+        "units": [
+          {
+            "angle": -60,
+            "distance": 50,
+            "heading": -60
+          }
+        ]
+      }
+    ],
+    "minSpacing": 10,
+    "overCrating": "reinforce",
+    "section": "SAM long range",
+    "side": 1
+  }
+}
