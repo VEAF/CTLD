@@ -3,7 +3,7 @@
 import type { Template } from './aaLayout'
 
 export type Group = 'mine' | 'ctld'
-export type Mark = '' | 'mission_only' | 'mission_version' | 'unused'
+export type Mark = '' | 'mission_only' | 'mission_version' | 'modified' | 'unused'
 export type Row = { name: string; group: Group; holds: boolean; ticked: boolean; mark: Mark }
 
 type Templates = Record<string, Template>
@@ -41,7 +41,8 @@ export function same(a: Template, b: Template): boolean {
   return canonical(x) === canonical(y)
 }
 
-export function rows(mission: Templates, mine: Templates, ctld: Templates): Row[] {
+/** `chosen` is the group last known to hold each name: a version that matches neither side stays there. */
+export function rows(mission: Templates, mine: Templates, ctld: Templates, chosen: Record<string, Group> = {}): Row[] {
   const names = [...new Set([...Object.keys(mission), ...Object.keys(mine), ...Object.keys(ctld)])].sort()
   const out: Row[] = []
   for (const name of names) {
@@ -54,8 +55,9 @@ export function rows(mission: Templates, mine: Templates, ctld: Templates): Row[
       if (m && same(x, m)) holder = 'mine'
       else if (c && same(x, c)) holder = 'ctld'
       else {
-        holder = c ? 'ctld' : 'mine'
-        version = c || m ? 'mission_version' : 'mission_only'
+        // Neither matches: it stays where it was ticked, else it is mine when I have a template of that name.
+        holder = c && (!m || chosen[name] === 'ctld') ? 'ctld' : 'mine'
+        version = holder === 'ctld' ? 'mission_version' : m ? 'modified' : 'mission_only'
       }
     }
     const active = x?.active !== false

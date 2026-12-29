@@ -56,13 +56,13 @@ test('ticking my template takes the place of the CTLD one of the same name', asy
   expect(onchange.mock.calls.at(-1)![0].HAWK.elements[0].unit).toBe('Hawk sr')
 })
 
-test('a mission version is replaced only after a confirmation', async () => {
+test('my modified template is replaced only after a confirmation', async () => {
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   const onchange = await open({ ...structuredClone(CTLD), HAWK: tpl('other') })
-  expect(screen.getByText('mission version')).toBeTruthy()
-  await fireEvent.click(box(mine(), 'HAWK'))
+  expect(mine().getByText('modified')).toBeTruthy()
+  await fireEvent.click(box(ctld(), 'HAWK'))
   expect(confirm).toHaveBeenCalled()
-  expect(box(mine(), 'HAWK').checked).toBe(false)
+  expect(box(ctld(), 'HAWK').checked).toBe(false)
   expect(onchange).not.toHaveBeenCalled()
 })
 

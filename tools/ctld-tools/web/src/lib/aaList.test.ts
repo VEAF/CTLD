@@ -32,9 +32,15 @@ test('a shared name is listed twice, one row holding the mission', () => {
   ])
 })
 
-test('a version that is neither mine nor CTLD\'s is marked, and mine stays listed', () => {
-  const out = rows({ HAWK: tpl('other') }, { HAWK: tpl('Hawk sr') }, { HAWK: tpl('Hawk ln') })
-  expect(out.map((r) => [r.group, r.ticked, r.mark])).toEqual([
+test('a changed version of my template stays mine, unless the CTLD one was ticked', () => {
+  const mission = { HAWK: tpl('other') }
+  const mine = { HAWK: tpl('Hawk sr') }
+  const ctld = { HAWK: tpl('Hawk ln') }
+  expect(rows(mission, mine, ctld).map((r) => [r.group, r.ticked, r.mark])).toEqual([
+    ['mine', true, 'modified'],
+    ['ctld', false, 'unused'],
+  ])
+  expect(rows(mission, mine, ctld, { HAWK: 'ctld' }).map((r) => [r.group, r.ticked, r.mark])).toEqual([
     ['mine', false, 'unused'],
     ['ctld', true, 'mission_version'],
   ])

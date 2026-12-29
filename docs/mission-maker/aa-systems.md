@@ -104,8 +104,11 @@ duplicate yours under another name. A line can be marked:
 
 - *this mission only* — the template is in the mission and not in your folder; its star, or **Save my templates**,
   saves it;
-- *mission version* — the mission holds a different version under a name you or CTLD already use. It is kept until you
-  tick another one, which ctld-tools asks you to confirm.
+- *modified* — the mission holds a changed version of your template;
+- *mission version* — it holds a changed version of a CTLD template.
+
+A changed version stays in the group where you ticked it while the editor is open; after reopening a mission, a name you
+also use is shown as yours. It is kept until you tick another one, which ctld-tools asks you to confirm.
 
 The **Favourites** / **All** filter above the list hides what is neither a favourite nor ticked.
 

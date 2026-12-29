@@ -63,6 +63,9 @@ Agreed with the maintainer on 2026-12-29:
 - A mission template named like one of mine or a CTLD one, with different content, is the one the list shows and the
   mission keeps; it is marked "mission version", and neither the folder file nor the CTLD template changes.
 
+- A changed version of a name both groups hold stays where it was ticked while the editor is open; after reopening, it
+  is shown as mine, marked "modified" (maintainer, 2026-12-29).
+
 Confirmed by the maintainer on 2026-12-29:
 
 - A new mission ticks the favourites; with no favourite, the CTLD templates are ticked and mine are not.

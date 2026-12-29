@@ -112,8 +112,12 @@ les deux, dupliquez le vôtre sous un autre nom. Une ligne peut être marquée :
 
 - *cette mission seule* — le modèle est dans la mission et pas dans votre dossier ; son étoile, ou **Sauvegarder mes
   modèles**, l'enregistre ;
-- *version de la mission* — la mission détient une version différente sous un nom que vous ou CTLD utilisez déjà.
-  Elle est conservée tant que vous n'en cochez pas une autre, ce que ctld-tools vous demande de confirmer.
+- *modifié* — la mission détient une version modifiée de votre modèle ;
+- *version de la mission* — elle détient une version modifiée d'un modèle CTLD.
+
+Une version modifiée reste dans le groupe où vous l'avez cochée tant que l'éditeur est ouvert ; à la réouverture d'une
+mission, un nom que vous utilisez aussi est montré comme le vôtre. Elle est conservée tant que vous n'en cochez pas une
+autre, ce que ctld-tools vous demande de confirmer.
 
 Le filtre **Favoris** / **Tous**, au-dessus de la liste, masque ce qui n'est ni favori ni coché.
 

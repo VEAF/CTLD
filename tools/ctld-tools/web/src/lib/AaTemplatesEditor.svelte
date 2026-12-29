@@ -5,7 +5,7 @@
   // "Apply" hands them to the configuration; "Discard changes" goes back to it.
   import { t } from './i18n.svelte'
   import { getAaLibrary, saveAaLibrary, setAaFavouritesOnly, setAaLibraryDefault, setAaLibraryFolder, type AaLibrary, type AaRole } from './api'
-  import { forMission, rows, type Row } from './aaList'
+  import { forMission, rows, type Group, type Row } from './aaList'
   import {
     centreDistance,
     layout,
@@ -90,6 +90,8 @@
     work[name] = clone(applied[name])
   }
   async function apply() {
+    const holding = list.find((r) => r.name === cur && r.holds)
+    if (holding) chosen[cur] = holding.group
     if (onapply) {
       const sent = clone(work[cur])
       const before = applied[cur]
@@ -316,7 +318,9 @@
   const mission = $derived(
     Object.fromEntries(Object.keys(work).map((n) => [n, { ...(applied[n] ?? work[n]), active: work[n].active }])),
   )
-  const list = $derived(rows(mission, mine, ctld))
+  // Where the tick was, kept while the editor is open: a template then edited stays in its group.
+  let chosen = $state<Record<string, Group>>({})
+  const list = $derived(rows(mission, mine, ctld, chosen))
   const starred = (r: Row) =>
     r.group === 'mine' ? library?.templates[r.name]?.defaultSet === true : library?.shippedStars?.includes(r.name) === true
 
@@ -347,6 +351,7 @@
     if (!on) return setActive(r.name, false)
     if (r.holds) return setActive(r.name, true)
     const source = (r.group === 'mine' ? mine : ctld)[r.name]
+    const before = list.find((x) => x.name === r.name && x.holds)
     const there = work[r.name]
     try {
       if (!there) {
@@ -356,8 +361,7 @@
           setActive(r.name, true)
         }
       } else {
-        const kept = list.find((x) => x.name === r.name && x.holds)
-        const lost = changed(r.name) || kept?.mark === 'mission_version' || kept?.mark === 'mission_only'
+        const lost = changed(r.name) || (!!before?.mark && before.mark !== 'unused')
         // Redrawn as it was when the answer is no.
         if (lost && !confirm(t('web.aa.replace_confirm', { name: r.name }))) return (redraw += 1), undefined
         if (applied[r.name] && handChanged(applied[r.name], r.name, held) && !confirm(t('web.aa.all_crates_confirm', { name: r.name })))
@@ -371,6 +375,7 @@
         }
         cur = r.name
       }
+      chosen[r.name] = r.group
       selEl = 0
       message = null
     } catch (e) {
