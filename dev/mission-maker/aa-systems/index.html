@@ -1129,7 +1129,7 @@
   <a href="#my-library" class="md-nav__link">
     <span class="md-ellipsis">
       
-        My library
+        Your templates and CTLD's
       
     </span>
   </a>
@@ -2073,7 +2073,7 @@
   <a href="#my-library" class="md-nav__link">
     <span class="md-ellipsis">
       
-        My library
+        Your templates and CTLD's
       
     </span>
   </a>
@@ -2220,8 +2220,7 @@ site. The template's option (or the element's) says where the extra units go:</p
 <h2 id="the-aa-template-editor">The AA template editor<a class="headerlink" href="#the-aa-template-editor" title="Permanent link">&para;</a></h2>
 <p>In ctld-tools, family <strong>AA system</strong>, section <strong>AA system templates</strong>.</p>
 <ul>
-<li><strong>List on the left</strong> — the tick makes a system active in this mission; the <strong>star</strong> puts the template in your
-  <strong>default set</strong>, the templates every new configuration starts with.</li>
+<li><strong>List on the left</strong> — see <a href="#my-library">Your templates and CTLD's</a>.</li>
 <li><strong>Top view</strong> — the helicopter at the bottom, the main defence axis pointing up, the ring, the clearance circle and
   each unit with its coverage cone. Move a unit with the mouse (on the ring or anywhere); turn the mouse wheel over it
   to rotate it.</li>
@@ -2236,8 +2235,8 @@ site. The template's option (or the element's) says where the extra units go:</p
 <li><strong>Offer "All crates"</strong> — one menu entry that spawns every crate needed to build the system once. If you changed
   that entry by hand, <strong>Apply</strong> asks before replacing it.</li>
 <li>In the <strong>Crates</strong> editor these crates are read-only, with a link back to the template.</li>
-<li>A template you created has a red trash can on its line: it removes the template and its crates. A shipped
-  template is only switched off.</li>
+<li>A template you created has a red trash can on its line: it removes the template and its crates from the mission
+  (see below for your own files). A CTLD template is only switched off.</li>
 </ul>
 </li>
 <li><strong>Buttons</strong> —<ul>
@@ -2251,25 +2250,43 @@ site. The template's option (or the element's) says where the extra units go:</p
 <li><strong>Reset to default</strong> — the shipped template again.</li>
 <li><strong>New empty template</strong>, <strong>Duplicate</strong> (a variant with its own crates, weights taken from the free ones of the
   series).</li>
-<li><strong>Add to my library</strong>, <strong>My library</strong> — see below.</li>
 <li><strong>Help</strong> — a short guide to the editor.</li>
 </ul>
 </li>
 </ul>
 <p>The role and coverage angle come from the <a href="https://github.com/Quaggles/dcs-lua-datamine">Quaggles DCS datamine</a>
 shipped with ctld-tools: a unit with the "SAM LL" attribute is a launcher, one with "SAM SR" or "SAM TR" a radar.</p>
-<h2 id="my-library">My library<a class="headerlink" href="#my-library" title="Permanent link">&para;</a></h2>
-<p>Your own templates live in a folder outside any mission (by default <code>Documents\CTLD\AA templates</code>; <strong>My library</strong>
-lets you choose another folder, on any disk: <strong>Use this folder</strong> switches to it as it is, <strong>Move the library here</strong>
-also moves the files, and is offered only when that folder holds no template yet). The first time it opens, the library is
-filled with the six shipped templates, all in the default set.</p>
+<h2 id="my-library">Your templates and CTLD's<a class="headerlink" href="#my-library" title="Permanent link">&para;</a></h2>
+<p>The list on the left has two groups, <strong>My templates</strong> first, then <strong>CTLD templates</strong>, and two columns:</p>
 <ul>
-<li><strong>Add to my library</strong> copies the open template.</li>
-<li><strong>My library</strong> lists them: tick some and <strong>Import into this mission</strong> (their crates keep their weights when free,
-  else take the free ones of their series); the star sets the default set.</li>
-<li><strong>Start from CTLD defaults</strong> gives a new configuration your default set: a shipped template outside it is made
-  inactive, a template of yours is added with its crates. Without a library, the six shipped templates stay.</li>
+<li><strong>Mission</strong> — the box puts the system in this mission. Loading a mission lists every AA system of its configuration,
+  ticked as the mission saved them.</li>
+<li><strong>★</strong> — a favourite. A new configuration (<strong>Start from CTLD defaults</strong>) ticks your favourites; when you have none,
+  it ticks the CTLD templates and leaves yours out.</li>
 </ul>
+<p>When one of your templates has the name of a CTLD one, both are listed and ticking one unticks the other. To run both,
+duplicate yours under another name. A line can be marked:</p>
+<ul>
+<li><em>this mission only</em> — the template is in the mission and not in your folder; its star, or <strong>Save my templates</strong>,
+  saves it;</li>
+<li><em>modified</em> — the mission holds a changed version of your template;</li>
+<li><em>mission version</em> — it holds a changed version of a CTLD template.</li>
+</ul>
+<p>A changed version stays in the group where you ticked it while the editor is open; after reopening a mission, a name you
+also use is shown as yours. It is kept until you tick another one, which ctld-tools asks you to confirm.</p>
+<p>The <strong>Favourites</strong> / <strong>All</strong> filter above the list hides what is neither a favourite nor ticked.</p>
+<p>Your templates live in a folder outside any mission (by default <code>Documents\CTLD\AA templates</code>), read at each opening.
+It holds your templates only.</p>
+<p><strong>Your template always wins</strong>: a new configuration uses it whenever it has the name of a CTLD one, favourite or not —
+the favourites only decide what is ticked. To go back to the CTLD template, delete yours: the red trash can of <strong>My
+templates</strong> removes its file after confirmation.</p>
+<ul>
+<li><strong>Load my templates</strong> picks another folder.</li>
+<li><strong>Save my templates</strong> writes the templates of this mission that are yours, and asks before changing a file.
+  Loading a mission writes nothing.</li>
+</ul>
+<p>A folder filled by an earlier version of ctld-tools keeps its files: a copy identical to a CTLD template is not listed
+(its star goes to the CTLD template), one that differs is listed as yours.</p>
 <p>Each template is one YAML file, <code>&lt;name&gt;.yaml</code>, that you can edit or copy by hand or by script:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HAWK AA System</span>
 <span class="nt">formatVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.9.0</span>

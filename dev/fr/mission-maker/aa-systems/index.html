@@ -1129,7 +1129,7 @@
   <a href="#my-library" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ma bibliothèque
+        Vos modèles et ceux de CTLD
       
     </span>
   </a>
@@ -2073,7 +2073,7 @@
   <a href="#my-library" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ma bibliothèque
+        Vos modèles et ceux de CTLD
       
     </span>
   </a>
@@ -2222,8 +2222,7 @@ toutes les autres.</p>
 <h2 id="the-aa-template-editor">L'éditeur de modèles AA<a class="headerlink" href="#the-aa-template-editor" title="Permanent link">&para;</a></h2>
 <p>Dans ctld-tools, famille <strong>Système AA</strong>, section <strong>Modèles de systèmes AA</strong>.</p>
 <ul>
-<li><strong>Liste à gauche</strong> — la case rend un système actif dans cette mission ; l'<strong>étoile</strong> met le modèle dans votre
-  <strong>jeu par défaut</strong>, les modèles avec lesquels commence toute nouvelle configuration.</li>
+<li><strong>Liste à gauche</strong> — voir <a href="#my-library">Vos modèles et ceux de CTLD</a>.</li>
 <li><strong>Vue de dessus</strong> — l'hélicoptère en bas, l'axe de défense principal vers le haut, l'anneau, le cercle de sécurité
   et chaque unité avec son cône de couverture. Déplacer une unité avec la souris (sur l'anneau ou ailleurs) ; tourner
   la molette au-dessus d'elle pour la faire pivoter.</li>
@@ -2241,8 +2240,8 @@ toutes les autres.</p>
   monter le système une fois. Si vous avez modifié cette entrée à la main, <strong>Appliquer</strong> demande avant de la
   remplacer.</li>
 <li>Dans l'éditeur des <strong>caisses</strong>, ces caisses sont en lecture seule, avec un lien vers le modèle.</li>
-<li>Un modèle que vous avez créé porte une corbeille rouge sur sa ligne : elle supprime le modèle et ses caisses.
-  Un modèle livré se désactive seulement.</li>
+<li>Un modèle que vous avez créé porte une corbeille rouge sur sa ligne : elle retire de la mission le modèle et ses
+  caisses (voir plus bas pour vos propres fichiers). Un modèle CTLD se désactive seulement.</li>
 </ul>
 </li>
 <li><strong>Boutons</strong> —<ul>
@@ -2258,7 +2257,6 @@ toutes les autres.</p>
 <li><strong>Revenir au modèle par défaut</strong> — le modèle livré.</li>
 <li><strong>Nouveau modèle vide</strong>, <strong>Dupliquer</strong> (une variante avec ses propres caisses, aux poids pris parmi les libres
   de la série).</li>
-<li><strong>Ajouter à ma bibliothèque</strong>, <strong>Ma bibliothèque</strong> — voir plus bas.</li>
 <li><strong>Aide</strong> — une courte notice de l'éditeur.</li>
 </ul>
 </li>
@@ -2266,18 +2264,38 @@ toutes les autres.</p>
 <p>Le rôle et l'angle de couverture viennent du <a href="https://github.com/Quaggles/dcs-lua-datamine">datamine DCS de Quaggles</a>
 livré avec ctld-tools : une unité portant l'attribut « SAM LL » est un lanceur, une unité portant « SAM SR » ou
 « SAM TR » un radar.</p>
-<h2 id="my-library">Ma bibliothèque<a class="headerlink" href="#my-library" title="Permanent link">&para;</a></h2>
-<p>Vos propres modèles sont rangés dans un dossier hors de toute mission (par défaut <code>Documents\CTLD\AA templates</code> ;
-<strong>Ma bibliothèque</strong> permet d'en choisir un autre, sur n'importe quel disque : <strong>Utiliser ce dossier</strong> le prend tel quel,
-<strong>Déplacer la bibliothèque ici</strong> y déplace aussi les fichiers, et n'est proposé que s'il ne contient encore aucun modèle). À sa première
-ouverture, la bibliothèque reçoit les six modèles livrés, tous dans le jeu par défaut.</p>
+<h2 id="my-library">Vos modèles et ceux de CTLD<a class="headerlink" href="#my-library" title="Permanent link">&para;</a></h2>
+<p>La liste de gauche a deux groupes, <strong>Mes modèles</strong> d'abord, puis <strong>Modèles CTLD</strong>, et deux colonnes :</p>
 <ul>
-<li><strong>Ajouter à ma bibliothèque</strong> copie le modèle ouvert.</li>
-<li><strong>Ma bibliothèque</strong> les liste : cochez-en et <strong>Importer dans cette mission</strong> (leurs caisses gardent leurs poids
-  s'ils sont libres, sinon prennent les libres de leur série) ; l'étoile règle le jeu par défaut.</li>
-<li><strong>Partir des défauts CTLD</strong> donne votre jeu par défaut à une nouvelle configuration : un modèle livré hors du jeu y
-  est désactivé, un modèle à vous y est ajouté avec ses caisses. Sans bibliothèque, les six modèles livrés restent.</li>
+<li><strong>Mission</strong> — la case met le système dans cette mission. Charger une mission liste tous les systèmes AA de sa
+  configuration, cochés comme la mission les a enregistrés.</li>
+<li><strong>★</strong> — un favori. Une nouvelle configuration (<strong>Partir des défauts CTLD</strong>) coche vos favoris ; si vous n'en avez
+  aucun, elle coche les modèles CTLD et laisse les vôtres de côté.</li>
 </ul>
+<p>Quand un de vos modèles porte le nom d'un modèle CTLD, les deux sont listés et cocher l'un décoche l'autre. Pour avoir
+les deux, dupliquez le vôtre sous un autre nom. Une ligne peut être marquée :</p>
+<ul>
+<li><em>cette mission seule</em> — le modèle est dans la mission et pas dans votre dossier ; son étoile, ou <strong>Sauvegarder mes
+  modèles</strong>, l'enregistre ;</li>
+<li><em>modifié</em> — la mission détient une version modifiée de votre modèle ;</li>
+<li><em>version de la mission</em> — elle détient une version modifiée d'un modèle CTLD.</li>
+</ul>
+<p>Une version modifiée reste dans le groupe où vous l'avez cochée tant que l'éditeur est ouvert ; à la réouverture d'une
+mission, un nom que vous utilisez aussi est montré comme le vôtre. Elle est conservée tant que vous n'en cochez pas une
+autre, ce que ctld-tools vous demande de confirmer.</p>
+<p>Le filtre <strong>Favoris</strong> / <strong>Tous</strong>, au-dessus de la liste, masque ce qui n'est ni favori ni coché.</p>
+<p>Vos modèles sont rangés dans un dossier hors de toute mission (par défaut <code>Documents\CTLD\AA templates</code>), lu à chaque
+ouverture. Il ne contient que vos modèles.</p>
+<p><strong>Votre modèle prime toujours</strong> : une nouvelle configuration l'utilise dès qu'il porte le nom d'un modèle CTLD, favori
+ou non — les favoris décident seulement de ce qui est coché. Pour revenir au modèle CTLD, supprimez le vôtre : la
+corbeille rouge de <strong>Mes modèles</strong> retire son fichier après confirmation.</p>
+<ul>
+<li><strong>Charger mes modèles</strong> désigne un autre dossier.</li>
+<li><strong>Sauvegarder mes modèles</strong> enregistre les modèles de cette mission qui sont les vôtres, et demande avant de modifier
+  un fichier. Charger une mission n'écrit rien.</li>
+</ul>
+<p>Un dossier rempli par une version précédente de ctld-tools garde ses fichiers : une copie identique à un modèle CTLD
+n'est pas listée (son étoile passe au modèle CTLD), une copie différente est listée comme la vôtre.</p>
 <p>Chaque modèle est un fichier YAML, <code>&lt;nom&gt;.yaml</code>, que l'on peut modifier ou copier à la main ou par script :</p>
 <div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HAWK AA System</span>
 <span class="nt">formatVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.9.0</span>
