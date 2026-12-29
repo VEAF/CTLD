@@ -62,7 +62,7 @@ Full event catalogue: [Events](events.md).
 | Method | Signature | Description |
 | --- | --- | --- |
 | `getInstance` | `() → CTLDTroopManager` | Returns the singleton. |
-| `spawnGroupAtTrigger` | `(side, number, triggerName, radius)` | Spawn an extractable infantry group at a trigger zone. `side`: `"blue"` / `"red"`. Returns the group name. |
+| `spawnGroupAtTrigger` | `(side, number, triggerName, radius)` | Spawn an extractable infantry group at a trigger zone. `side`: `"blue"` / `"red"` or `coalition.side.BLUE` / `RED` (same for the other spawn functions). Returns the group name. |
 | `spawnGroupAtPoint` | `(side, number, point, radius)` | Spawn an extractable group at an arbitrary DCS point `{x,y,z}`. |
 | `setTroopSkill` | `(skill) → boolean` | Change the AI skill of the troop groups that appear after the call: `"Average"`, `"Good"`, `"High"`, `"Excellent"` or `"Random"` (DCS draws a level for each soldier). Groups already in the field keep theirs, also when extracted and dropped again. Returns `true` (INFO log line); an unknown value returns `false` with a WARN line and changes nothing. One level for both coalitions; lasts until the mission restarts, which starts again from the `troopSkill` setting. |
 | `preLoadTransport` | `(unitName, number, troops)` | Pre-fill an AI transport with troops (call before mission start or at runtime). `troops` (optional): explicit template list; omit to pick from the nearest pickup zone. |
@@ -163,7 +163,7 @@ Full event catalogue: [Events](events.md).
 | `getInstance` | `() → CTLDBeaconManager` | Returns the singleton. |
 | `createAtPoint` | `(point, coalitionId, countryId, opts) → CTLDBeacon\|nil, reason` | Spawn a beacon at an arbitrary point, with **no transport and no player**. `opts`: `{ name, batteryMinutes (-1 = never expires), isFOB, frequencies }`. The returned beacon's `vhf` / `uhf` / `fm` fields (Hz) are the caller's answer — `beacon:freqText()` formats them. Announces nothing and publishes no event; `enabledRadioBeaconDrop` does not apply (it gates the pilot's menu action). Returns `nil` plus a reason string when the frequency request is refused or the spawn fails. |
 | `removeBeacon` | `(name) → boolean` | Remove a beacon by display name or internal key. Silent, like `createAtPoint`. |
-| `createAtZone` | `(zoneName, coalitionStr, batteryLife, name)` | Spawn a beacon at a named trigger zone. `coalitionStr`: `"blue"` / `"red"`. `batteryLife`: minutes. `name` (optional): label shown in the F10 list. Announces to the coalition and publishes `OnBeaconDropped`. |
+| `createAtZone` | `(zoneName, coalitionStr, batteryLife, name)` | Spawn a beacon at a named trigger zone. `coalitionStr`: `"blue"` / `"red"` or `coalition.side.BLUE` / `RED`. `batteryLife`: minutes. `name` (optional): label shown in the F10 list. Announces to the coalition and publishes `OnBeaconDropped`. |
 | `getBeaconsForCoalition` | `(coalitionId)` | Return an array of active beacon data tables for a coalition. |
 | `getBeacon` | `(beaconName)` | Return the beacon data table by internal name, or `nil`. |
 

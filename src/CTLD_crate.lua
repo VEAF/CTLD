@@ -1262,6 +1262,7 @@ function CTLDCrateManager:checkHoverStatus()
                         lost.inTransitOnSlingload = false
                         lost:destroy()
                         self:_unregister(lost.crateName)
+                        ctld.utils.updateTransportWeight(unitName)   -- after _unregister: it no longer counts
                         self:_publish("OnCrateLost", {
                             crate     = lost,
                             crateName = lost.crateName,
@@ -3770,7 +3771,7 @@ function CTLDCrateManager:spawnCrateAtZone(side, weight, zone)
     end
     local p2  = { x = trig.point.x, y = trig.point.z }
     local pt  = { x = p2.x, y = land.getHeight(p2), z = p2.y }
-    local cId = (side == "red") and coalition.side.RED or coalition.side.BLUE
+    local cId = ctld.utils.sideOf(side)
     return self:spawnCrate(descriptor, pt, cId, nil, CTLDCrate.SPAWN_METHOD.MISSION_MAKER)
 end
 
@@ -3786,7 +3787,7 @@ function CTLDCrateManager:spawnCrateAtPoint(side, weight, point, hdg)
         ctld.utils.log("ERROR", "CTLDCrateManager:spawnCrateAtPoint — no descriptor for weight=%s", tostring(weight))
         return nil
     end
-    local cId = (side == "red") and coalition.side.RED or coalition.side.BLUE
+    local cId = ctld.utils.sideOf(side)
     return self:spawnCrate(descriptor, point, cId, nil, CTLDCrate.SPAWN_METHOD.MISSION_MAKER)
 end
 

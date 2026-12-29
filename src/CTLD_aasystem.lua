@@ -535,7 +535,7 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
     for _, part in ipairs(template.parts) do
         local sp = systemParts[part.DCSTypename]
         if sp.found < sp.required then
-            missingTxt = missingTxt .. ctld.tr("Missing %1\n", "Missing " .. sp.desc .. "\n")
+            missingTxt = missingTxt .. ctld.tr("Missing %1\n", sp.desc)
         end
     end
 
@@ -543,8 +543,7 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
         trigger.action.outTextForGroup(
             ctld.utils.getGroupId(heli),
             ctld.tr("Cannot build %1\n%2\n\nOr the crates are not close enough together",
-                    "Cannot build " .. template.name .. "\n" .. missingTxt ..
-                    "\nOr the crates are not close enough together"),
+                    template.name, missingTxt),
             20)
         return
     end
@@ -556,8 +555,7 @@ function CTLDCrateAssemblyManager:_assemble(heli, crate, allCrates, template, ra
     if active + 1 > allowed then
         trigger.action.outTextForGroup(
             ctld.utils.getGroupId(heli),
-            ctld.tr("Out of parts for AA Systems. Current limit is %1\n",
-                    "Out of parts for AA Systems. Current limit is " .. allowed),
+            ctld.tr("Out of parts for AA Systems. Current limit is %1\n", allowed),
             10)
         return
     end

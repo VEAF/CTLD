@@ -76,7 +76,7 @@ ctld.i18n["ko"]["2K22 Tunguska"] = "2K22 퉁구스카"
 -- STALE: ctld.i18n["ko"]["Patriot EPP"] = "패트리어트 EPP"
 
 --- Radio Beacon messages
-ctld.i18n["ko"]["No Radio Beacons within 500m."] = "500m 내에 라디오 비콘 없음."
+ctld.i18n["ko"]["No Radio Beacons within %1m."] = "%1m 내에 라디오 비콘 없음."
 ctld.i18n["ko"]["Navigation beacon deployed - %1"] = "항법 비콘 배치됨 - %1"
 ctld.i18n["ko"]["Radio beacon removed - %1"] = "라디오 비콘 제거됨 - %1"
 ctld.i18n["ko"]["Radio Beacons:"] = "라디오 비콘:"

@@ -165,7 +165,7 @@ ctld.i18n["fr"]["2K22 Tunguska"] = "2K22 Tunguska"
 -- STALE: ctld.i18n["fr"]["%1 crate has been safely dropped below you"] = "%1 caisse a été déposée en toute sécurité sous vous"
 -- STALE: ctld.i18n["fr"]["You were too high! The crate has been destroyed"] = "Vous étiez trop haut! La caisse a été détruite"
 --- Radio Beacon messages
-ctld.i18n["fr"]["No Radio Beacons within 500m."] = "Aucune balise radio dans un rayon de 500 m."
+ctld.i18n["fr"]["No Radio Beacons within %1m."] = "Aucune balise radio dans un rayon de %1 m."
 ctld.i18n["fr"]["Navigation beacon deployed - %1"] = "Balise de navigation déployée - %1"
 ctld.i18n["fr"]["Radio beacon removed - %1"] = "Balise radio retirée - %1"
 ctld.i18n["fr"]["Radio Beacons:"] = "Balises radio :"

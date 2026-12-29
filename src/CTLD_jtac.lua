@@ -224,6 +224,19 @@ function CTLDJTACDetector.calculateFMRadio(groupName, laserCode)
     return { name = groupName, freq = freq, mod = "fm" }
 end
 
+--- A unit a JTAC may lase: active and on the ground or water, never an aircraft in flight (v1).
+function CTLDJTACDetector.isGroundTarget(unit)
+    if unit.isActive and not unit:isActive() then return false end
+    return not ctld.utils.inAir(unit)   -- a parked CH-47 can read "in the air"
+end
+
+--- The one measure of JTAC range, for a new target and for the one already lased: straight line, as the search.
+function CTLDJTACDetector.inRange(from, to, maxDistance)
+    if not maxDistance then return true end
+    local dx, dy, dz = to.x - from.x, to.y - from.y, to.z - from.z
+    return dx * dx + dy * dy + dz * dz <= maxDistance * maxDistance
+end
+
 --- Find all visible enemies for a JTAC unit, sorted by priority then distance.
 -- Uses world.searchObjects (sphere) + land.isVisible (LOS, +2m Y offset).
 -- Priority tiers: hpriority(1) > priority(2) > Air Defence(3) > standard(4).
@@ -248,6 +261,7 @@ function CTLDJTACDetector.findAllVisibleEnemies(jtacUnit, lockMode, maxDistance)
         function(unit, _)
             if unit:getCoalition() == jtacCoal then return true end
             if not unit:isExist() or unit:getLife() <= 1 then return true end
+            if not CTLDJTACDetector.isGroundTarget(unit) then return true end
 
             local attrs      = unit:getDesc().attributes or {}
             local isVehicle  = attrs["Vehicles"] == true or attrs["Armored vehicles"] == true
@@ -257,6 +271,7 @@ function CTLDJTACDetector.findAllVisibleEnemies(jtacUnit, lockMode, maxDistance)
 
             -- LOS check (+2m height offset — avoids terrain/hull occlusion at ground level)
             local unitPos = unit:getPoint()
+            if not CTLDJTACDetector.inRange(jtacPos, unitPos, maxDistance) then return true end
             local offsetB = { x = unitPos.x, y = unitPos.y + 2, z = unitPos.z }
             if not land.isVisible(offsetA, offsetB) then return true end
 
@@ -1053,7 +1068,9 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
             local offsetA   = { x = jtacPos.x,   y = jtacPos.y   + 2, z = jtacPos.z   }
             local offsetB   = { x = targetPos.x, y = targetPos.y + 2, z = targetPos.z }
 
-            if not CTLDJTACDetector.checkLOS(offsetA, offsetB) then
+            if not CTLDJTACDetector.checkLOS(offsetA, offsetB)
+                or not CTLDJTACDetector.isGroundTarget(targetUnit)
+                or not CTLDJTACDetector.inRange(jtacPos, targetPos, ctld.gs("JTAC_maxDistance")) then
                 self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.TARGET_LOST)
                 -- Fall through to search below
             else

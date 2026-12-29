@@ -246,7 +246,7 @@ countrysideFarpScene.steps = {
                     end
                 end
             end
-            trigger.action.outText(
+            ctld.utils.outTextForSide(ctx.scene._coalitionId,
                 ctld.tr("--- Countryside FARP Deployment by %1 : Complete! ---", ctx.unit:getName()), 10)
             return true
         end,

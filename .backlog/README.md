@@ -14,6 +14,7 @@ authored **per lot, when the lot is started** (not in batch).
 
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
+| [`FIX-ISSUES-BATCH-6`](FIX-ISSUES-BATCH-6/PRD.md) | merged (PR #465) | Messages, spawn side and JTAC targets (#453, #455, #456, #460, #461, #462, #463) | `fix/FIX-ISSUES-BATCH-6` |
 | [`FIX-ISSUES-BATCH-5`](FIX-ISSUES-BATCH-5/PRD.md) | merged (PR #448) | Last defects found by the code review (#403, #406, #407, #409, #430) | `fix/FIX-ISSUES-BATCH-5` |
 | [`TOOLING-AA-SHIPPED-GUARD`](TOOLING-AA-SHIPPED-GUARD/PRD.md) | merged (PR #447) | A test refuses a change of a CTLD AA template that would turn old copies into the mission maker's own | `tooling/TOOLING-AA-SHIPPED-GUARD` |
 | [`TOOLING-CLOSED-ISSUE-COMMENTS`](TOOLING-CLOSED-ISSUE-COMMENTS/PRD.md) | merged (PR #442) | Comments on closed issues are no longer missed | `tooling/TOOLING-CLOSED-ISSUE-COMMENTS` |

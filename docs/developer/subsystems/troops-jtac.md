@@ -355,7 +355,8 @@ self._claimedTargets = {}  -- { [enemyUnitName] = jtacKey }
 1. `CTLDJTACDetector.findAllVisibleEnemies()` returns every LOS-visible enemy within
    `JTAC_maxDistance`, sorted by priority then distance. Priority tiers: `hpriority` (1) >
    `priority` (2) > Air Defence (3) > standard (4). LOS uses `land.isVisible` with a +2 m height
-   offset on both endpoints.
+   offset on both endpoints. Aircraft in flight and inactive units are never candidates (#461), and the
+   lased target is dropped once it is airborne or farther than `JTAC_maxDistance` (#462).
 2. Iterate the candidates, skipping any `candidate.unitName` already in `_claimedTargets`.
 3. The first unclaimed candidate is claimed **before** DCS spots are created — preventing a
    concurrent JTAC loop from grabbing the same target within the same scheduler tick — then lasing

@@ -1227,6 +1227,28 @@ function ctld.utils.dynAddStatic(caller, n)
     return false
 end
 
+--- The coalition a script names: "red" / "blue" (any case) or coalition.side.RED / BLUE. Anything else is blue, as
+-- in CTLD v1, and is logged.
+-- @param side string|number
+-- @return number coalition.side.*
+function ctld.utils.sideOf(side)
+    local name = type(side) == "string" and side:lower() or nil
+    if name == "red" or side == coalition.side.RED then return coalition.side.RED end
+    if name ~= "blue" and side ~= coalition.side.BLUE then
+        ctld.utils.log("WARN", "unknown side '%s': blue is used", tostring(side))
+    end
+    return coalition.side.BLUE
+end
+
+--- Text for one side; for everyone when there is none (nil or neutral, which no player belongs to).
+function ctld.utils.outTextForSide(side, text, seconds)
+    if side == coalition.side.RED or side == coalition.side.BLUE then
+        trigger.action.outTextForCoalition(side, text, seconds)
+    else
+        trigger.action.outText(text, seconds)
+    end
+end
+
 --------------------------------------------------------------------------------------------------------
 --- DCS category constants (informational — authoritative values validated against DCS API).
 --
