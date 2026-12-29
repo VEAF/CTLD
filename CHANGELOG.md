@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- ctld-tools lists AA system templates in one place, yours first, then CTLD's, with a "Mission" tick and a favourite
+  star. **Load my templates** and **Save my templates** replace the "My library" window. Your folder now holds your own
+  templates only (#416).
+
 ### Fixed - AA defence axis off by the map's angle to true north
 
 - The main defence axis announced for an AA system differed from the pilot's compass (about 6° on the Caucasus), and
