@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.50"
+ctld.i18n["ko"].translation_version = "1.51"
 
 --- groups names
 ctld.i18n["ko"]["%1 has landed: assemble it from the Unpack menu."] = "%1 착지 완료: Unpack 메뉴에서 조립하십시오."
@@ -680,3 +680,9 @@ ctld.i18n["ko"]["%1 Fat Cow crate(s) stay in your hold: DCS still holds them. Op
 ctld.i18n["ko"]["AI %1 could not deliver %2: %3"] = "AI %1이(가) %2을(를) 인도하지 못했습니다: %3"
 ctld.i18n["ko"]["DCS refused to create it"] = "DCS가 생성을 거부했습니다"
 ctld.i18n["ko"]["unknown vehicle type"] = "알 수 없는 차량 유형"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
+ctld.i18n["ko"]["AA system limit reached"] = "AA 시스템 한도에 도달했습니다"
+ctld.i18n["ko"]["system not active"] = "비활성 시스템"
+ctld.i18n["ko"]["unknown scene"] = "알 수 없는 장면"
+ctld.i18n["ko"]["unknown system"] = "알 수 없는 시스템"

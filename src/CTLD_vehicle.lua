@@ -352,7 +352,7 @@ function CTLDVehicleSpawner:spawnDeliveredVehicle(vehicleType, transport, positi
     end
     -- DCS does not refuse a type it does not know: it puts a placeholder (a Leopard-2) in its place.
     local unit = group:getUnit(1)
-    if unit and unit:getTypeName() ~= vehicleType then
+    if unit and unit:getTypeName() == "Leopard-2" and vehicleType ~= "Leopard-2" then
         ctld.utils.log("WARN", "AI delivery: unknown vehicle type '%s' (DCS made a '%s')", vehicleType,
             unit:getTypeName())
         group:destroy()

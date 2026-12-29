@@ -485,6 +485,11 @@ function CTLDPlayerManager:onPlayerLeaveUnit(event)
     local unitName = ctld.utils.safeObjectName(event and event.initiator)
     if not unitName then return end
     self:_forgetPlayer(unitName)
+    -- Still tracked: the aircraft reports a player. A crew member stays on board, or DCS has not released the
+    -- departing one yet: look again shortly, before someone else can take the slot.
+    if self._players[unitName] then
+        ctld.scheduler.schedule(function() self:_forgetPlayer(unitName) end, nil, timer.getTime() + 1)
+    end
 end
 
 --- Forget a tracked player: tear the group's F10 menu down when nobody is left in it,

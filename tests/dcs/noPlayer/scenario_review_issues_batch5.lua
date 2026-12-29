@@ -186,6 +186,25 @@ local function unknownTypePart(unitName)
     end)
 end
 
+-- ── #403: an AA system CTLD does not know is not announced as delivered either ─────────────────────
+local function unknownSystemPart(unitName)
+    local cm = CTLDCoreManager.getInstance()
+    local realZone, realNotify = zm.getAIDropoffZoneAt, ctld.utils.notifyCoalition
+    local said = {}
+    local ok, err = pcall(function()
+        zm.getAIDropoffZoneAt = function() return { aiDropMode = "G" } end
+        ctld.utils.notifyCoalition = function(msg) said[#said + 1] = msg end
+        cm._aiPilotNames[unitName] = true
+        cm._aiTransportVehicle[unitName] = { type = "__NoSuchSystem", isAASystem = true }
+        cm:onAILand({ id = world.event.S_EVENT_LAND, initiator = alive(unitName) })
+    end)
+    zm.getAIDropoffZoneAt, ctld.utils.notifyCoalition = realZone, realNotify
+    cm._aiPilotNames[unitName], cm._aiTransportVehicle[unitName] = nil, nil
+    local text = table.concat(said, " / ")
+    check("BATCH5.403.6", "an unknown AA system is not announced as delivered, and the reason is told",
+        ok and #said == 1 and string.find(text, ctld.tr("unknown system"), 1, true) ~= nil, ok and text or err)
+end
+
 -- ── #409: target entries ─────────────────────────────────────────────────────────────────────────
 local function targetPart()
     local jtac = jm:getJTACByName(JTAC)
@@ -249,6 +268,7 @@ local ok, err = pcall(function()
 
         step(15, function()
             unknownTypePart("SVNT-" .. TEAM .. "_r1")
+            unknownSystemPart("SVNT-" .. TEAM .. "_r1")
             check("BATCH5.407.1", "the JTAC lases before the march", lasing())
             targetPart()
             local spotAtDeparture = spot()

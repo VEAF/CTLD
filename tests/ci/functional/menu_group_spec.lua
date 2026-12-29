@@ -85,4 +85,20 @@ describe("CTLD menu of a group with several aircraft", function()
         assert.is_not_nil(rootOf(ctld.tr("CTLD") .. " - Bravo"))
     end)
 
+
+    it("looks again after a departure DCS has not released yet", function()
+        join("Alpha")
+        local get, schedule = Unit.getByName, ctld.scheduler.schedule
+        local later
+        ctld.scheduler.schedule = function(fn) later = fn end
+        Unit.getByName = function() return { isExist = function() return true end,
+            getPlayerName = function() return "leaving" end } end
+        pm:onPlayerLeaveUnit({ initiator = { getName = function() return "Alpha" end } })
+        assert.is_not_nil(pm:getPlayer("Alpha"))
+        Unit.getByName = function() return nil end
+        later()
+        Unit.getByName, ctld.scheduler.schedule = get, schedule
+        assert.is_nil(pm:getPlayer("Alpha"))
+    end)
+
 end)

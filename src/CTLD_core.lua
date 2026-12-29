@@ -567,14 +567,16 @@ function CTLDCoreManager:onAILand(event)
         -- Virtual vehicle dropoff (Feature T: stock-based AI vehicles)
         local vEntry = self._aiTransportVehicle[unitName]
         if vEntry and (dm == "G" or dm == "GP") then
-            local delivered = true
+            local delivered, reason = true, nil
             if vEntry.isScene then
-                CTLDSceneManager.getInstance():playScene(u, vEntry.type, nil, nil)
+                if not CTLDSceneManager.getInstance():playScene(u, vEntry.type, nil, nil) then
+                    delivered, reason = false, ctld.tr("unknown scene")
+                end
             elseif vEntry.isAASystem then
                 -- Feature U: spawn multi-part AA system directly (bypass crate assembly), oriented like
                 -- a pilot's unpack by the transport's heading at landing (FEAT-AA-SYSTEM-TEMPLATES)
                 -- The drop-off zone's defence axis wins over the heading (maintainer, 2026-12-27).
-                CTLDCrateAssemblyManager.getInstance():spawnSystemAt(
+                delivered, reason = CTLDCrateAssemblyManager.getInstance():spawnSystemAt(
                     vEntry.type, pt, coa, u:getCountry(),
                     CTLDCrateAssemblyManager.deliveryAxis(dropZone, u, pt))
             else
@@ -582,23 +584,25 @@ function CTLDCoreManager:onAILand(event)
                     -- Spawn in the rear sector at safe distance from the transport
                     -- so the helicopter can take off without hitting the vehicle.
                     local safePos = vs:computeSafeDropPos(u, true)
-                    local groupName, reason = vs:spawnDeliveredVehicle(vEntry.type, u, safePos)
+                    local groupName, why = vs:spawnDeliveredVehicle(vEntry.type, u, safePos)
                     if groupName then
                         -- It has been delivered: it acts on its own, like any dropped vehicle (ADR 0029).
                         tm:_orderDropped(groupName, safePos, coa, nil)
                     else
-                        delivered = false
-                        ctld.utils.notifyCoalition(
-                            ctld.tr("AI %1 could not deliver %2: %3", unitName, vEntry.type, reason), 10, coa)
+                        delivered, reason = false, why
                     end
                 end
             end
             if delivered then
                 ctld.utils.notifyCoalition(
                     ctld.tr("AI %1 delivered: %2", unitName, vEntry.type), 10, coa)
-                -- restore stock if dropzone is also a pickup zone
-                if dropZone.isAIPickup then dropZone:aiRestoreVehicleStock(vEntry.type) end
+            else
+                ctld.utils.log("WARN", "AI %s could not deliver %s: %s", unitName, vEntry.type, tostring(reason))
+                ctld.utils.notifyCoalition(
+                    ctld.tr("AI %1 could not deliver %2: %3", unitName, vEntry.type, reason), 10, coa)
             end
+            -- restore stock if dropzone is also a pickup zone
+            if dropZone.isAIPickup then dropZone:aiRestoreVehicleStock(vEntry.type) end
             self._aiTransportVehicle[unitName] = nil
         end
 
