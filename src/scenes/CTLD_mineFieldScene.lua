@@ -90,10 +90,8 @@ mineFieldScene.steps = {
         delayAfterPreviousStep = 0,
         func = function(ctx)
             local success, result = mineFieldScene.setLandMine(ctx.unit, 20, 5, 15, 6, 12)
-            if trigger and trigger.action and trigger.action.outTextForCoalition then
-                trigger.action.outTextForCoalition(ctx.scene._coalitionId,
-                    ctld.tr("--- mineField Deployed by %1 ---", ctx.unit:getName()), 10)
-            end
+            ctld.utils.outTextForSide(ctx.scene._coalitionId,
+                ctld.tr("--- mineField Deployed by %1 ---", ctx.unit:getName()), 10)
             return success, result
         end,
     },
@@ -426,7 +424,7 @@ function mineFieldScene:refreshDemineSection(playerObj)
                         if not foundIdx then return end
 
                         mineFieldScene.clearSet(foundIdx)
-                        trigger.action.outTextForCoalition(t:getCoalition(),
+                        ctld.utils.outTextForSide(t:getCoalition(),
                             ctld.tr("Mine Field cleared by %1.", t:getName()), 10)
 
                         -- Refresh the demine section for all tracked players.

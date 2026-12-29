@@ -867,7 +867,7 @@ end
 -- coalitionStr: "red" | "blue". batteryLife: minutes (nil = config default).
 -- name: display name (nil = auto-generated "Beacon #N").
 -- @param zoneName    string   DCS trigger zone name
--- @param coalitionStr string  "red" | "blue"
+-- @param coalitionStr string|number  "red" | "blue" | coalition.side.*
 -- @param batteryLife number|nil  battery life in minutes
 -- @param name        string|nil  display name
 -- @return CTLDBeacon|nil
@@ -879,7 +879,7 @@ function CTLDBeaconManager:createAtZone(zoneName, coalitionStr, batteryLife, nam
     end
     local p2 = { x = trig.point.x, y = trig.point.z }
     local pt = { x = p2.x, y = land.getHeight(p2), z = p2.y }
-    local coalitionId = (coalitionStr == "red") and coalition.side.RED or coalition.side.BLUE
+    local coalitionId = ctld.utils.sideOf(coalitionStr)
     local countryId   = ctld.utils.resolveCountryId(coalitionId)
 
     if name == "" then name = nil end

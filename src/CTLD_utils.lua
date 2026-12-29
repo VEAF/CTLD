@@ -1240,6 +1240,15 @@ function ctld.utils.sideOf(side)
     return coalition.side.BLUE
 end
 
+--- Text for one side; for everyone when there is none (nil or neutral, which no player belongs to).
+function ctld.utils.outTextForSide(side, text, seconds)
+    if side == coalition.side.RED or side == coalition.side.BLUE then
+        trigger.action.outTextForCoalition(side, text, seconds)
+    else
+        trigger.action.outText(text, seconds)
+    end
+end
+
 --------------------------------------------------------------------------------------------------------
 --- DCS category constants (informational — authoritative values validated against DCS API).
 --

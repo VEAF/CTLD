@@ -103,7 +103,9 @@ describe("FIX-ISSUES-BATCH-6", function()
 
     describe("#461 / #462 what a JTAC may lase", function()
         local function unit(active, airborne)
-            return { isActive = function() return active end, inAir = function() return airborne end }
+            return { isActive = function() return active end, inAir = function() return airborne end,
+                     getPoint = function() return { x = 0, y = 100, z = 0 } end,
+                     getVelocity = function() return { x = 30, y = 0, z = 0 } end }
         end
 
         it("refuses an aircraft in flight and an inactive unit", function()
@@ -175,6 +177,78 @@ describe("FIX-ISSUES-BATCH-6", function()
 
             assert.is_false(carriedAtUpdate)
             CTLDCrateManager._instance = nil
+        end)
+    end)
+
+    describe("review follow-ups", function()
+        it("keeps a parked aircraft that reads 'in the air' as a ground target", function()
+            swap(land, "getHeight", function() return 0 end, restores)
+            assert.is_true(CTLDJTACDetector.isGroundTarget({
+                inAir = function() return true end,
+                getPoint = function() return { x = 0, y = 1, z = 0 } end,
+                getVelocity = function() return { x = 0, y = 0, z = 0 } end,
+            }))
+        end)
+
+        it("leaves a flying aircraft out of the target search", function()
+            local function enemy(name, airborne)
+                return {
+                    getCoalition = function() return coalition.side.RED end,
+                    getID = function() return 1 end,
+                    isExist = function() return true end,
+                    getLife = function() return 10 end,
+                    inAir = function() return airborne end,
+                    getDesc = function() return { attributes = {} } end,
+                    getPoint = function() return { x = 100, y = airborne and 200 or 0, z = 0 } end,
+                    getVelocity = function() return { x = airborne and 30 or 0, y = 0, z = 0 } end,
+                    getName = function() return name end,
+                    getTypeName = function() return name end,
+                }
+            end
+            swap(world, "searchObjects", function(_, _, found)
+                found(enemy("Mi-8MT", true))
+                found(enemy("Ural-375", false))
+            end, restores)
+            swap(world, "VolumeType", world.VolumeType or { SPHERE = 1 }, restores)
+            swap(land, "isVisible", function() return true end, restores)
+            swap(land, "getHeight", function() return 0 end, restores)
+            local jtac = {
+                isExist = function() return true end,
+                getPoint = function() return { x = 0, y = 0, z = 0 } end,
+                getCoalition = function() return coalition.side.BLUE end,
+            }
+            local found = CTLDJTACDetector.findAllVisibleEnemies(jtac, "all", 10000)
+            assert.equals(1, #found)
+            assert.equals("Ural-375", found[1].unitName)
+        end)
+
+        it("passes a DCS constant through the troop, crate and beacon script functions", function()
+            local troopSide, crateSide, beaconSide
+            local tm = CTLDTroopManager.getInstance()
+            swap(ctld.utils, "resolveCountryId", function(side) troopSide = side return 1 end, restores)
+            swap(tm, "_resolveTemplateForLegacy", function() return nil end, restores)
+            tm:spawnGroupAtPoint(coalition.side.RED, 2, { x = 0, y = 0, z = 0 }, 0)
+
+            local cm = CTLDCrateManager.getInstance()
+            swap(cm, "findDescriptorByWeight", function() return {} end, restores)
+            swap(cm, "spawnCrate", function(_, _, _, side) crateSide = side end, restores)
+            cm:spawnCrateAtPoint(coalition.side.RED, 1, { x = 0, y = 0, z = 0 })
+
+            local bm = CTLDBeaconManager.getInstance()
+            swap(trigger.misc, "getZone", function() return { point = { x = 0, y = 0, z = 0 } } end, restores)
+            swap(bm, "createAtPoint", function(_, _, side) beaconSide = side end, restores)
+            bm:createAtZone("zone", coalition.side.RED, 60)
+
+            assert.equals(coalition.side.RED, troopSide)
+            assert.equals(coalition.side.RED, crateSide)
+            assert.equals(coalition.side.RED, beaconSide)
+        end)
+
+        it("sends a neutral scene's message to everyone", function()
+            ctld.utils.outTextForSide(coalition.side.NEUTRAL, "done", 10)
+            ctld.utils.outTextForSide(coalition.side.RED, "done", 10)
+            assert.equals(1, #toAll)
+            assert.equals(1, #toCoalition)
         end)
     end)
 end)

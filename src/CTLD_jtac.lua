@@ -227,7 +227,7 @@ end
 --- A unit a JTAC may lase: active and on the ground or water, never an aircraft in flight (v1).
 function CTLDJTACDetector.isGroundTarget(unit)
     if unit.isActive and not unit:isActive() then return false end
-    return not (unit.inAir and unit:inAir())
+    return not ctld.utils.inAir(unit)   -- a parked CH-47 can read "in the air"
 end
 
 --- The one measure of JTAC range, for a new target and for the one already lased: straight line, as the search.

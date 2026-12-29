@@ -163,7 +163,7 @@ Full event catalogue: [Events](events.md).
 | `getInstance` | `() → CTLDBeaconManager` | Returns the singleton. |
 | `createAtPoint` | `(point, coalitionId, countryId, opts) → CTLDBeacon\|nil, reason` | Spawn a beacon at an arbitrary point, with **no transport and no player**. `opts`: `{ name, batteryMinutes (-1 = never expires), isFOB, frequencies }`. The returned beacon's `vhf` / `uhf` / `fm` fields (Hz) are the caller's answer — `beacon:freqText()` formats them. Announces nothing and publishes no event; `enabledRadioBeaconDrop` does not apply (it gates the pilot's menu action). Returns `nil` plus a reason string when the frequency request is refused or the spawn fails. |
 | `removeBeacon` | `(name) → boolean` | Remove a beacon by display name or internal key. Silent, like `createAtPoint`. |
-| `createAtZone` | `(zoneName, coalitionStr, batteryLife, name)` | Spawn a beacon at a named trigger zone. `coalitionStr`: `"blue"` / `"red"`. `batteryLife`: minutes. `name` (optional): label shown in the F10 list. Announces to the coalition and publishes `OnBeaconDropped`. |
+| `createAtZone` | `(zoneName, coalitionStr, batteryLife, name)` | Spawn a beacon at a named trigger zone. `coalitionStr`: `"blue"` / `"red"` or `coalition.side.BLUE` / `RED`. `batteryLife`: minutes. `name` (optional): label shown in the F10 list. Announces to the coalition and publishes `OnBeaconDropped`. |
 | `getBeaconsForCoalition` | `(coalitionId)` | Return an array of active beacon data tables for a coalition. |
 | `getBeacon` | `(beaconName)` | Return the beacon data table by internal name, or `nil`. |
 

@@ -572,7 +572,10 @@ describe("CTLDJTACManager", function()
         -- VEAF/CTLD#461 and #462: the lased target is dropped once it is out of range or flying.
         for case, change in pairs({
             ["drove out of range"] = function(u) u.getPoint = function() return { x = 40000, y = 0, z = 0 } end end,
-            ["took off"]           = function(u) u.inAir = function() return true end end,
+            ["took off"]           = function(u)
+                u.inAir = function() return true end
+                u.getVelocity = function() return { x = 30, y = 0, z = 0 } end
+            end,
         }) do
             it("drops a lased target that " .. case, function()
                 stubDrone("Reaper 1")

@@ -164,7 +164,7 @@ scripting des troops IA.*
 | `getInstance` | `() → CTLDBeaconManager` | Retourne le singleton. |
 | `createAtPoint` | `(point, coalitionId, countryId, opts) → CTLDBeacon\|nil, raison` | Fait spawn un beacon en un point quelconque, **sans transport ni joueur**. `opts` : `{ name, batteryMinutes (-1 = n'expire jamais), isFOB, frequencies }`. Les champs `vhf` / `uhf` / `fm` (Hz) du beacon retourné sont la réponse pour l'appelant — `beacon:freqText()` les met en forme. N'annonce rien et ne publie aucun événement ; `enabledRadioBeaconDrop` ne s'applique pas (ce réglage gouverne l'action du menu pilote). Retourne `nil` et une chaîne de raison si la demande de fréquence est refusée ou si le spawn échoue. |
 | `removeBeacon` | `(name) → boolean` | Retire un beacon par son nom affiché ou par sa clé interne. Silencieux, comme `createAtPoint`. |
-| `createAtZone` | `(zoneName, coalitionStr, batteryLife, name)` | Fait spawn un beacon dans une zone de trigger nommée. `coalitionStr` : `"blue"` / `"red"`. `batteryLife` : minutes. `name` (optionnel) : libellé affiché dans la liste F10. Annonce à la coalition et publie `OnBeaconDropped`. |
+| `createAtZone` | `(zoneName, coalitionStr, batteryLife, name)` | Fait spawn un beacon dans une zone de trigger nommée. `coalitionStr` : `"blue"` / `"red"` ou `coalition.side.BLUE` / `RED`. `batteryLife` : minutes. `name` (optionnel) : libellé affiché dans la liste F10. Annonce à la coalition et publie `OnBeaconDropped`. |
 | `getBeaconsForCoalition` | `(coalitionId)` | Retourne un tableau des données de beacons actifs pour une coalition. |
 | `getBeacon` | `(beaconName)` | Retourne la table de données du beacon par son nom interne, ou `nil`. |
 
