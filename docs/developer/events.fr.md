@@ -603,7 +603,7 @@ Un JTAC arrête de laser.
 | `target.unitName` | string ou nil | |
 | `target.unitType` | string | |
 | `target.lastKnownPosition` | vec3 | |
-| `reason` | string | `"target_lost"`, `"target_destroyed"`, `"standby_mode"`, `"jtac_in_transit"`, `"jtac_dead"`, `"code_changed"`, `"target_selection"`. Seuls les deux premiers affichent un message aux pilotes |
+| `reason` | string | `"target_lost"`, `"target_destroyed"`, `"standby_mode"`, `"code_changed"`, `"target_selection"`. Seuls les deux premiers affichent un message aux pilotes. Un JTAC qui meurt publie `OnJTACDead` à la place ; embarqué ou remballé, il ne publie aucun évènement d'arrêt |
 
 **Published by** : `CTLDJTACManager:_stopLaseAndPublish()`
 
@@ -863,8 +863,7 @@ Des zones logistiques sont enregistrées, retirées ou (dés)activées.
 **Published by** : `CTLDZoneManager:_publishLogisticZoneUpdated()`
 
 #### `OnTroopZoneUpdated`
-Une troop zone est créée, retirée, activée ou désactivée à l'exécution (jamais pour une zone découverte à l'init de
-l'éditeur de mission).
+Une troop zone est créée, retirée, activée ou désactivée à l'exécution (la découverte à l'init des zones de l'éditeur de mission ne publie rien).
 
 | Champ | Type | Description |
 | --- | --- | --- |

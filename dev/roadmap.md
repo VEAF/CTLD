@@ -219,7 +219,7 @@ group it spawns.
 What exists today (checked in the code on 2026-12-29): a dropped group follows its troop template's `dropOrder`
 (`_orderDropped`; "Mission order (after landing)" in `CONTEXT.md`):
 
-1. `zoneThenEnemy`, the default: the centre of the waypoint zone `WPZ_<name>` the group lands in; otherwise the nearest
+1. `zoneThenEnemyThenWander`, the default: the centre of the waypoint zone `WPZ_<name>` the group lands in; otherwise the nearest
    enemy within `maximumSearchDistance`, or a random walk within `maximumMoveDistance` (ADR 0029);
 2. `zoneOnly`: the nearest waypoint zone, else it stays where it is;
 3. `enemyOnly`: the nearest enemy within `maximumSearchDistance`, else it stays where it is.
