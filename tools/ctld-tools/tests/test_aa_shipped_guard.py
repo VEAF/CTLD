@@ -57,6 +57,9 @@ def test_a_copy_of_any_delivered_version_is_not_the_mission_makers(tmp_path, for
         folder.mkdir()
         aa_library._write(folder, name, form(template), "2.4.0", True)
         mine += aa_library.my_entries(folder, current)
+        # Its default-set tick still makes the CTLD template a favourite.
+        if name not in aa_library.shipped_stars(tmp_path / "settings.json", folder, current):
+            mine.append(name)
     assert mine == [], (
         "Copies of a delivered CTLD AA template may sit in mission makers' folders and would now win over CTLD's: "
         "make aa_library.my_entries and shipped_stars recognise the previous version."
