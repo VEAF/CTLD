@@ -431,13 +431,13 @@ end
 -- @param radius    number|nil  search radius for nearby crates (default 500 m)
 -- @return boolean  true if an AA action was performed (caller must not unpack further)
 function CTLDCrateAssemblyManager:tryUnpackOrRepair(heli, crate, allCrates, radius)
+    if not crate or not crate.descriptor then return false end
     -- An assembly never takes a crate of the other side.
-    local usable = {}
+    local side, usable = heli and heli:getCoalition(), {}
     for name, c in pairs(allCrates or {}) do
-        if CTLDCrateManager.isUsableBy(c, crate.coalition) then usable[name] = c end
+        if CTLDCrateManager.isUsableBy(c, side) then usable[name] = c end
     end
     allCrates = usable
-    if not crate or not crate.descriptor then return false end
 
     local unitName  = crate.descriptor.unit
     local repairFor = crate.descriptor._repairFor

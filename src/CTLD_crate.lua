@@ -3558,7 +3558,7 @@ function CTLDCrateManager:buildMenuSection(playerObj, menu)
             local gid  = ctld.utils.getGroupId(t)
             local mgr  = CTLDCrateManager.getInstance()
             local nearby = mgr:getCratesInRange(t:getPoint(), ctld.gs("unpackSearchRadius"),
-                        t:getCoalition())
+                t:getCoalition())
 
             -- Group by descriptor.unit (or desc for crates with no vehicle)
             local byUnit    = {}   -- [key] = { desc, count, required }

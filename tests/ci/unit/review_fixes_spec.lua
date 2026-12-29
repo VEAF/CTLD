@@ -78,6 +78,17 @@ describe("unloading inside a pickup zone (#427)", function()
         assert.is_not_nil(zm:isUnitInZone("U", "pickup"))
     end)
 
+    it("ignores an AI pickup zone for a player, not for an AI transport", function()
+        zone(BLUE)
+        zm._troopZones.z.isAIPickup = true
+        assert.is_not_nil(zm:isUnitInZone("U", "pickup"))
+        Unit.getByName = function()
+            return { isExist = function() return true end, getPoint = function() return PT end,
+                     getCoalition = function() return BLUE end, getPlayerName = function() return "pilot" end }
+        end
+        assert.is_nil(zm:isUnitInZone("U", "pickup"))
+    end)
+
     it("still finds an enemy extract zone", function()
         zone(RED)
         assert.is_not_nil(zm:isUnitInZone("U", "extract"))

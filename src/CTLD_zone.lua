@@ -1715,9 +1715,10 @@ function CTLDZoneManager:isUnitInZone(unitName, zoneType)
             if zoneType == "extract" then
                 if zone:hasExtract() then return zone end
             elseif zoneType == "pickup" then
-                -- an enemy pickup zone is not "home": unloading there deploys the troops
+                -- an enemy pickup zone is not "home", nor is an AI one for a player: unloading there deploys
                 if zone:hasPickup() and (not zone.coalition or zone.coalition == 0
-                    or zone.coalition == unit:getCoalition()) then
+                    or zone.coalition == unit:getCoalition())
+                    and not (zone.isAIPickup and unit.getPlayerName and unit:getPlayerName()) then
                     return zone
                 end
             else

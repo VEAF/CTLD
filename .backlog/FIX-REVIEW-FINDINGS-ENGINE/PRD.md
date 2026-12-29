@@ -1,6 +1,6 @@
 # FIX-REVIEW-FINDINGS-ENGINE - engine defects to fix before the next release
 
-Status: in progress
+Status: implemented, to confirm in DCS (#424, #428)
 
 ## Problem
 
@@ -18,8 +18,8 @@ Each issue is fixed as it proposes, with a regression test.
 | #425 | an enemy vehicle cannot be packed |
 | #427 | unloading in an enemy pickup zone deploys the troops |
 | #429 | the targets of a dead or carried JTAC are free again |
-| #424 | a parachuted vehicle keeps its country (to confirm in DCS) |
-| #428 | a ground JTAC resumes its route (to confirm in DCS) |
+| #424 | a parachuted vehicle keeps its country |
+| #428 | a ground JTAC resumes its route |
 | #421 | troops of a group CTLD did not create can be disembarked |
 | #422 | crates of the other side are not offered |
 | #423 | parachuted AA system crates wait to be assembled |
