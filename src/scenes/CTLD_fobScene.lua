@@ -16,10 +16,14 @@ ctld.i18n["fr"]["Build FOB"]                                              = "Con
 ctld.i18n["es"]["Build FOB"]                                              = "Construir FOB"
 ctld.i18n["ko"]["Build FOB"]                                              = "FOB 건설"
 
-ctld.i18n["en"]["FOB construction started by %1."]                        = "FOB construction started by %1."
-ctld.i18n["fr"]["FOB construction started by %1."]                        = "Construction du FOB démarrée par %1."
-ctld.i18n["es"]["FOB construction started by %1."]                        = "%1 inició la construcción del FOB."
-ctld.i18n["ko"]["FOB construction started by %1."]                        = "%1(이)가 FOB 건설을 시작했습니다."
+ctld.i18n["en"]["FOB construction started."] = "FOB construction started."
+ctld.i18n["en"]["FOB established - logistics hub now active."] = "FOB established - logistics hub now active."
+ctld.i18n["fr"]["FOB construction started."] = "Construction du FOB démarrée."
+ctld.i18n["fr"]["FOB established - logistics hub now active."] = "FOB établi — hub logistique opérationnel."
+ctld.i18n["es"]["FOB construction started."] = "Construcción del FOB iniciada."
+ctld.i18n["es"]["FOB established - logistics hub now active."] = "FOB establecido - centro logístico activo."
+ctld.i18n["ko"]["FOB construction started."] = "FOB 건설이 시작되었습니다."
+ctld.i18n["ko"]["FOB established - logistics hub now active."] = "FOB가 설립되었습니다 - 군수 거점 활성화됨."
 
 ctld.i18n["en"]["FOB 90% complete - final installation in progress..."]   = "FOB 90% complete - final installation in progress..."
 ctld.i18n["fr"]["FOB 90% complete - final installation in progress..."]   = "FOB à 90 % — installation finale en cours..."
@@ -77,7 +81,8 @@ ctld.i18n["ko"]["FOB established by %1 - logistics hub now active."]      = "%1�
 --
 -- ctx.scene._params expected keys (all optional):
 --   centroid   vec3   pre-computed FOB reference position
---   player     string display name in messages
+--   player     string unit name of the transport (beacon, event)
+--   playerName string name shown in messages; absent for a FOB built from parachuted crates
 --
 -- Dependencies: CTLDObjectRegistry, CTLDSceneManager, CTLDUtils
 -- DCS API: coalition.addStaticObject, StaticObject.getByName,
@@ -275,11 +280,12 @@ fobScene.steps = {
 
             _initMissionStatics(ctx)
 
-            local player = (ctx.scene._params and ctx.scene._params.player)
-                           or ctx.unit:getName()
-            trigger.action.outTextForCoalition(
-                ctx.scene._coalitionId,
-                ctld.tr("FOB construction started by %1.", player), 10)
+            -- From the menu the manager has announced the start, with the player's name; only a FOB built from
+            -- parachuted crates is announced here.
+            if not (ctx.scene._params and ctx.scene._params.playerName) then
+                trigger.action.outTextForCoalition(
+                    ctx.scene._coalitionId, ctld.tr("FOB construction started."), 10)
+            end
         end,
     },
 
@@ -396,12 +402,11 @@ fobScene.steps = {
     {
         delayAfterPreviousStep = 0,
         func = function(ctx)
-            local player = (ctx.scene._params and ctx.scene._params.player)
-                           or ctx.unit:getName()
-            trigger.action.outTextForCoalition(
-                ctx.scene._coalitionId,
-                ctld.tr("FOB established by %1 - logistics hub now active.", player),
-                10)
+            local playerName = ctx.scene._params and ctx.scene._params.playerName
+            local message = playerName
+                and ctld.tr("FOB established by %1 - logistics hub now active.", playerName)
+                or ctld.tr("FOB established - logistics hub now active.")
+            trigger.action.outTextForCoalition(ctx.scene._coalitionId, message, 10)
         end,
     },
 

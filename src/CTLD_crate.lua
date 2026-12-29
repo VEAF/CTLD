@@ -3102,10 +3102,11 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
                 -- The dropper is told what the menu would have said (nil for a DCS-native release).
                 if guardReason == "inside_lgz" then
                     self:_tellPlayer(landedCrate.droppedBy,
-                        ctld.tr("You can't deploy a FOB here! Take it to where it's needed."), 20)
+                        ctld.tr("You can't deploy a FOB inside a logistic zone. Move out of it, at least %1 m away.",
+                            ctld.gs("fobMinDistanceFromZones")), 20)
                 else
                     self:_tellPlayer(landedCrate.droppedBy,
-                        ctld.tr("FOB deployment blocked: move at least %1 m away from existing logistic zone.",
+                        ctld.tr("FOB deployment blocked: move at least %1 m away from any logistic zone or FOB under construction.",
                             ctld.gs("fobMinDistanceFromZones")), 20)
                 end
                 return
@@ -3118,13 +3119,17 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
             for _, c in ipairs(toUnpack) do
                 self:unpackCrate(c.crateName, nil)
             end
-            sm:playSceneAtPos(desc.unit, centroid, coa, cId, {
+            local fobManager = CTLDFOBManager.getInstance()
+            local site = fobManager:reserveSite(centroid, coa)
+            local scene = sm:playSceneAtPos(desc.unit, centroid, coa, cId, {
                 centroid    = centroid,
+                site        = site,
                 player      = "auto-unpack",
                 coalitionId = coa,
                 countryId   = cId,
                 cratesUsed  = cratesUsed,
             })
+            if not scene then fobManager:releaseSite(site) end
             ctld.utils.log("INFO",
                 "CTLDCrateManager: auto-unpack (parachute) FOB — name=%s required=%d centroid=(%.0f,%.0f,%.0f)",
                 desc.unit, required, centroid.x, centroid.y, centroid.z)

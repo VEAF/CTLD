@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["es"] = {}
-ctld.i18n["es"].translation_version = "1.51"
+ctld.i18n["es"].translation_version = "1.52"
 
 --- groups names
 ctld.i18n["es"]["%1 has landed: assemble it from the Unpack menu."] = "%1 ha aterrizado: ensámblelo desde el menú Unpack."
@@ -51,8 +51,8 @@ ctld.i18n["es"]["EWR Radar"] = "Radar Alerta Temprana"
 -- FOB Crate, FARP Alpha Crate, Countryside FARP Crate: declared in their respective scene files.
 ctld.i18n["es"]["You must be on the ground to deploy a FOB."] = "Debes estar en el suelo para desplegar un FOB."
 ctld.i18n["es"]["FOB needs %1 crate(s) within %2 m - only %3 found."] = "El FOB necesita %1 caja(s) en %2 m - solo se encontraron %3."
-ctld.i18n["es"]["You can't deploy a FOB here! Take it to where it's needed."] = "No puedes desplegar un FOB aqui! Llevalo donde sea necesario."
-ctld.i18n["es"]["FOB deployment blocked: move at least %1 m away from existing logistic zone."] = "Despliegue de FOB bloqueado: alejate al menos %1 m de una zona logistica."
+ctld.i18n["es"]["You can't deploy a FOB inside a logistic zone. Move out of it, at least %1 m away."] = "No puedes desplegar un FOB dentro de una zona logística. Sal de ella y aléjate al menos %1 m."
+ctld.i18n["es"]["FOB deployment blocked: move at least %1 m away from any logistic zone or FOB under construction."] = "Despliegue de FOB bloqueado: aléjate al menos %1 m de cualquier zona logística o FOB en construcción."
 ctld.i18n["es"]["%1 started building a FOB (%2 crate(s)). Construction in progress."] = "%1 comenzo a construir un FOB (%2 caja(s)). Construccion en curso."
 -- FOB established...: declared in CTLD_fobScene.lua.
 ctld.i18n["es"]["MQ-9 Repear - JTAC"] = "JTAC MQ-9 Repear"
@@ -429,7 +429,6 @@ ctld.i18n["es"]["Crate Commands"] = "Comandos de cajas"
 ctld.i18n["es"]["Cut Slingload"] = "Cortar eslinga"
 ctld.i18n["es"]["Extracted [%1] (%2 troops)."] = "Extraído [%1] (%2 tropas)."
 ctld.i18n["es"]["FOB 90% complete - final installation in progress..."] = "FOB al 90% completado - instalación final en curso..."
-ctld.i18n["es"]["FOB construction started by %1."] = "%1 inició la construcción de un FOB."
 ctld.i18n["es"]["FOB established by %1 - logistics hub now active."] = "FOB establecido por %1 - centro logístico activo."
 ctld.i18n["es"]["Group too large for this aircraft (%1/%2 troops)."] = "El grupo es demasiado grande para esta aeronave (%1/%2 tropas)."
 ctld.i18n["es"]["Hovering above %s crate.\n\nHold hover for %d seconds!\n\nIf the countdown stops you're too far away!"] = "En estacionario sobre la caja %s.\n\n¡Mantén el estacionario durante %d segundos!\n\n¡Si la cuenta atrás se detiene, estás demasiado lejos!"
@@ -802,3 +801,7 @@ ctld.i18n["es"]["AA system limit reached"] = "límite de sistemas AA alcanzado"
 ctld.i18n["es"]["system not active"] = "sistema no activo"
 ctld.i18n["es"]["unknown scene"] = "escena desconocida"
 ctld.i18n["es"]["unknown system"] = "sistema desconocido"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["es"]["FOB construction started."] = "Construcción del FOB iniciada."
+ctld.i18n["es"]["FOB established - logistics hub now active."] = "FOB establecido - centro logístico activo."

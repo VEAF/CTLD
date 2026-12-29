@@ -605,11 +605,13 @@ la main, ils ressemblent à ceci :
 ```yaml
 mm_facing:
   # Zones de pickup de troupes — la v1 appelait cela pickupZones.
-  # [ nom de zone DCS, couleur de fumée, limite, actif, side ]
+  # [ nom de zone DCS, couleur de fumée, limite, actif, side, drapeau de stock (facultatif) ]
   #   couleur de fumée : none | green | red | white | orange | blue
   #   limite           : nombre de groupes embarquables, quelle que soit leur taille (-1 = illimité, 0 = vide jusqu'au retour d'un groupe)
   #   actif            : yes | no
   #   side             : 0 = les deux, 1 = RED, 2 = BLUE
+  #   drapeau de stock : drapeau de mission qui porte le nombre de groupes restants, dès le début de la mission (décompté à partir de 10000 pour
+  #                  une zone illimitée) ; sans lui, le drapeau est <nom de la zone>_count
   troopZones:
   - - pickzone1
     - blue

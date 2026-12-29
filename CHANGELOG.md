@@ -8,6 +8,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - FOB construction and pickup zone stock
+
+- A second FOB could be built next to one still under construction: the minimum distance now counts it (#449).
+- A FOB built from the menu was announced twice, the second time with the slot name; a parachuted one "by
+  auto-unpack" (#450).
+- A FOB whose aircraft was gone at the end of the construction had no radio beacon, and the refusal inside a logistic
+  zone did not say why (#451).
+- The stock flag declared as sixth field of a `troopZones` entry was never written, and no stock flag was set before
+  the first load (#459). ctld-tools named that field "Map icon ID", and the coalition before it "Group size".
+
 ### Fixed - vehicle taken from a group
 
 - Unloading (or parachuting, or losing with its aircraft) a whole vehicle taken from a group of several removed the

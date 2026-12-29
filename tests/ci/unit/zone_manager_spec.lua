@@ -355,6 +355,33 @@ describe("CTLDTroopZone", function()
             assert.is_true(afterReturn)
         end)
 
+        for _, case in ipairs({
+            { "the flag declared as sixth field holds the limit from the start, and follows a load", 3, 7, 7, 3, 2 },
+            { "without a sixth field the <zone>_count flag holds the limit from the start", 3, nil, "pickzone1_count", 3, 2 },
+            { "an unlimited zone counts down from 10000 on its declared flag, as v1 did", -1, 7, 7, 10000, 9999 },
+        }) do
+            local name, limit, declared, flag, atStart, afterLoad = unpack(case)
+            it(name, function()
+                local gs, getZone, setFlag = ctld.gs, trigger.misc.getZone, trigger.action.setUserFlag
+                local flags = {}
+                ctld.gs = function(key)
+                    if key == "troopZones" then return { { "pickzone1", "none", limit, "yes", 0, declared } } end
+                    if key == "wpZones" or key == "logisticUnits" then return {} end
+                    return gs(key)
+                end
+                trigger.misc.getZone = function() return { point = center, radius = 300 } end
+                trigger.action.setUserFlag = function(n, v) flags[n] = v end
+                local mgr = setmetatable({ _troopZones = {}, _logisticZones = {} }, { __index = CTLDZoneManager })
+                local ok, err = pcall(mgr._loadLegacyZones, mgr)
+                local started = flags[flag]
+                if ok then mgr._troopZones.pickzone1:consumeStock(1) end
+                ctld.gs, trigger.misc.getZone, trigger.action.setUserFlag = gs, getZone, setFlag
+                assert.is_true(ok, tostring(err))
+                assert.equals(atStart, started)
+                assert.equals(afterLoad, flags[flag])
+            end)
+        end
+
         it("a zone of the v1 troopZones list counts groups", function()
             local gs, getZone = ctld.gs, trigger.misc.getZone
             ctld.gs = function(key)

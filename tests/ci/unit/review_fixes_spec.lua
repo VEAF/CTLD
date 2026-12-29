@@ -316,7 +316,7 @@ describe("neutral FOB crates", function()
                             isExist = function() return true end, getTypeName = function() return "UH-1H" end,
                             getPosition = function() return { p = PT, x = { x = 1, y = 0, z = 0 } } end }
         -- only the crate collection matters here: the construction that follows is not mocked
-        pcall(CTLDFOBManager.unpackFOBCrates, setmetatable({}, CTLDFOBManager), transport, "T", "FOB")
+        pcall(CTLDFOBManager.unpackFOBCrates, setmetatable({ _sites = {} }, CTLDFOBManager), transport, "T", "FOB")
         CTLDCrateManager.getInstance, CTLDSceneManager.getInstance = saved.cm, saved.sm
         CTLDZoneManager.getInstance, ctld.utils.inAir = saved.zm, saved.inAir
         assert.equals(3, destroyed)
