@@ -298,11 +298,11 @@ CTLDSceneManager.getInstance():registerSceneModel(myScene)
 
 | Method / Field | Signature | Description |
 | --- | --- | --- |
-| `TEMPLATES` | static table | AA system assembly rules (parts, count, launcher), declared statically in `CTLD_aasystem.lua`. Override it before CTLD init to add or replace systems. Each entry: `{ name, side, sectionName, parts = {{DCSTypename, desc, weight, launcher?, amount?, NoCrate?}}, repair = {desc, weight} }`. The deployable AA crates themselves are ordinary catalogue entries in `CTLD_config.yaml` (sections `SAM mid range` / `SAM long range`), not generated at runtime. |
+| `TEMPLATES` | table | The AA systems in use. It is built at `ctld.initialize()` from the catalogue key `aaSystemTemplates`, so an override made before is lost without a message: add or change a system in that key (or with ctld-tools), see [AA systems](subsystems/aa.md). |
 | `getInstance` | `() → CTLDCrateAssemblyManager` | Returns the singleton. |
 | `getTemplateByName` | `(name)` | Return the template table for `name`, or `nil`. |
-| `getTemplateForUnit` | `(unitName, repairFor)` | Return the template that contains `unitName` as a component, or `nil`. |
-| `spawnSystemAt` | `(templateName, point, coa, countryId)` | Spawn a complete AA system at an arbitrary point (bypasses the crate requirement — useful for scripted pre-placed systems). |
+| `getTemplateForUnit` | `(unitName, repairFor, weight)` | Return the template that contains `unitName` as a component, or that `repairFor` / the crate `weight` designates, and whether it is a repair; `nil` if none. |
+| `spawnSystemAt` | `(templateName, point, coa, countryId, axis)` | Spawn a complete AA system without crates (scripted pre-placed systems). `point` is the position of a transport, not of the site: the centre is at least 100 m ahead of it along `axis` (radians from map north; north when omitted). Returns `true`, or `false` (unknown or inactive template, system limit, spawn refused). |
 | `countComplete` | `(coalitionId)` | Return the number of complete AA systems currently active for a coalition. |
 | `getAllowedCount` | `(coalitionId)` | Return the configured AA system limit for a coalition (`AASystemLimitBLUE` / `AASystemLimitRED`). |
 

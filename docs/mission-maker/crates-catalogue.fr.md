@@ -106,6 +106,8 @@ la liste pour vous.
 - Une section sans rien que le pilote puisse demander n'est jamais affichée, masquée ou non : une
   section vide, une section qui ne contient que des caisses de l'autre coalition, ou une section qui ne
   contient que des caisses JTAC quand les largages JTAC sont désactivés.
+- Les caisses des scènes (FOB, FARP, champ de mines, les vôtres) sont dans des sections à part, hors catalogue : `Both`,
+  `BLUE` et `RED` peuvent aussi être listées ici (à la main ; `ctld-tools` ne propose que les sections du catalogue).
 - Un nom qui ne correspond à aucune section est ignoré, avec une ligne dans `dcs.log`.
 
 Pour retirer les caisses elles-mêmes, utilisez la croix rouge à côté du titre d'une section dans

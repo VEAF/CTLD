@@ -102,6 +102,8 @@ list for you.
   menu does not change; it follows `JTAC_dropEnabled`.
 - A section with nothing the pilot can request is never shown, hidden or not: an empty section, one
   holding only the other coalition's crates, or one holding only JTAC crates while JTAC drops are off.
+- The crates of scenes (FOB, FARPs, mine field, your own) are in sections of their own, outside the catalogue: `Both`,
+  `BLUE` and `RED` can be listed here too (by hand; `ctld-tools` offers the catalogue sections only).
 - A name that matches no section is ignored, with one line in `dcs.log`.
 
 To remove the crates themselves, use the red cross next to a section's title in `ctld-tools`: after

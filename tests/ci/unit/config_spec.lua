@@ -198,6 +198,31 @@ describe("CTLDConfig", function()
     -- ── CTLDConfig.parseYAML() ────────────────────────────────
     describe("parseYAML()", function()
 
+        -- #434: names ctld-tools has to quote, as its writer emits them.
+        it("undoes the quoting of values and keys", function()
+            local t = CTLDConfig.parseYAML(table.concat({
+                "zone: 'Bob''s LZ #2'",
+                "'SA-11: long range':",
+                "  name: \"say \\\"hi\\\" \\\\ there\"",
+                "\"Bob's: \\\"A\\\"\": 3",
+                "path: \"D:\\new\\temp\"",
+                "list:",
+                "- 'Zone: north'",
+                "- say \"hi\"",
+                "- 'it''s': yes",
+                "  other: '5'",
+            }, "\n"))
+            assert.equals("Bob's LZ #2", t.zone)
+            assert.equals('say "hi" \\ there', t["SA-11: long range"].name)
+            assert.equals(3, t['Bob\'s: "A"'])
+            assert.equals("Zone: north", t.list[1])
+            assert.equals('say "hi"', t.list[2])
+            assert.equals("D:\\new\\temp", t.path)
+            assert.equals("yes", t.list[3]["it's"])
+            assert.equals("5", t.list[3].other)
+        end)
+
+
         it("parses a simple string value", function()
             local t = CTLDConfig.parseYAML("myKey: hello")
             assert.equals("hello", t["myKey"])

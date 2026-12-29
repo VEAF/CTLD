@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["es"] = {}
-ctld.i18n["es"].translation_version = "1.48"
+ctld.i18n["es"].translation_version = "1.49"
 
 --- groups names
 ctld.i18n["es"]["%1 has landed: assemble it from the Unpack menu."] = "%1 ha aterrizado: ensámblelo desde el menú Unpack."
@@ -788,3 +788,6 @@ ctld.i18n["es"]["S-300 Grumble TEL D"] = "S-300 Grumble TEL D - Lanzador"
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
 ctld.i18n["es"]["%1 is not available in this mission."] = "%1 no está disponible en esta misión."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
+ctld.i18n["es"]["%1 Fat Cow crate(s) stay in your hold: DCS still holds them. Open the doors, then F10 > CTLD > %2 > %3."] = "%1 caja(s) Fat Cow se quedan en tu bodega: DCS todavía las retiene. Abre las puertas y luego F10 > CTLD > %2 > %3."

@@ -14,6 +14,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   star. **Load my templates** and **Save my templates** replace the "My library" window. Your folder now holds your own
   templates only (#416).
 
+### Fixed - small defects found by the code review
+
+- "Deploy the Fat Cow FARP" left in the hold, without a word, the crates DCS still held when at least one CTLD crate
+  was aboard: the pilot is now told how many stayed (#402).
+- A troop group picked up in the field then parachuted lost its JTAC laser (#410).
+- `hiddenCrateSections` could not hide the sections of scene crates (`Both`, `BLUE`, `RED`) and reported them as
+  unknown (#413).
+- A name that ctld-tools has to quote (apostrophe with `#`, `:`, double quote) was read differently by the mission,
+  and an unquoted value ending with a quote lost it (#434).
+- API reference of the AA assembly manager: how systems are defined, and what `spawnSystemAt` does with `point` and
+  `axis` (#417).
+
 ### Fixed - light defects found by the code review
 
 - A parachuted equipment or FOB crate refused because of where it landed said nothing to the pilot who dropped it

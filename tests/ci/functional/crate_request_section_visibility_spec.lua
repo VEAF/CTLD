@@ -169,6 +169,15 @@ describe("Request Equipment -- crate section visibility", function()
         assert.is_true(shown["Bravo"])
     end)
 
+    it("hides the section a scene crate creates at run time, without calling it unknown", function()
+        hidden = { "Both" }
+        start()
+        CTLDCrateManager.getInstance():_injectSceneCrate("Hidden Scene",
+            { crate = { weight = 9099.09, i18nKey = "Hidden Scene Crate", cratesRequired = 1 } })
+        assert.is_nil(sectionsShown()["Both"])
+        assert.equals(0, warningsAbout("'Both'"))
+    end)
+
     it("still finds a hidden section's crate by its weight", function()
         hidden = { "Alpha" }
         start()

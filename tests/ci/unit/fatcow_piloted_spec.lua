@@ -207,6 +207,8 @@ describe("Piloted cow commands", function()
         assert.is_truthy(messages[#messages]:find("Fit parachute", 1, true))
         loadCrateInto("a")
         mgr:deployFromHold("Cow-1")
+        local said = table.concat(messages, "\n")
+        assert.is_not_nil(said:find("stay in your hold", 1, true), said)
         assert.equals(2400, farps.CTLD_FatCow_FARP_1.w.liquids[0])
         assert.equals(native, cm.crates["n"])                    -- still on board, untouched
     end)

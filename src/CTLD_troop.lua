@@ -2071,6 +2071,27 @@ end
 -- this part is CTLD's: unit names, JTAC, hold, messages, events and the handling after landing.
 -- ============================================================
 
+--- Which of the units a parachute is about to create lase, as a set of positions in unitSpecs. A group boarded from
+-- a zone names its JTACs by logical slot ("_u<idx>", mortar servants not counted); one picked up in the field names
+-- them as DCS did, so they are taken by their role, as many as are alive.
+local function _jtacPositions(troopGroup, unitSpecs)
+    local slots, bySlot = {}, false
+    for name in pairs(troopGroup._jtacUnits) do
+        local idx = tonumber(name:match("_u(%d+)$"))
+        if idx then slots[idx], bySlot = true, true end
+    end
+    local positions, slot, left = {}, 0, troopGroup:getJtacCount()
+    for i, spec in ipairs(unitSpecs) do
+        if not spec.svnt then
+            slot = slot + 1
+            if (bySlot and slots[slot]) or (not bySlot and left > 0 and spec.role == "JTAC") then
+                positions[i], left = true, left - 1
+            end
+        end
+    end
+    return positions
+end
+
 --- Says once per mission why the virtual troops parachute is used instead of the animated one.
 function CTLDTroopManager:_noteParaSimUnused(reason)
     if self._paraSimNoted then return end
@@ -2135,24 +2156,12 @@ function CTLDTroopManager:_parachuteAnimated(transport, playerObj, troopGroup, g
         self:_noteParaSimUnused(why)
         return false
     end
-    -- The JTACs that lase are those the boarded group still has, by logical slot (servants not counted), as in the
-    -- virtual troops parachute.
-    local jtacSlots = {}
-    if troopGroup:hasAliveJtac() then
-        for slotName in pairs(troopGroup._jtacUnits) do
-            local idx = tonumber(slotName:match("_u(%d+)$"))
-            if idx then jtacSlots[idx] = true end
-        end
-    end
-    local units, jtacNames, slot = {}, {}, 0
+    local jtacPositions = _jtacPositions(troopGroup, unitSpecs)
+    local units, jtacNames = {}, {}
     local skill = troopGroup.skill or self:_troopSkill()   -- handed per unit to ParaSimNative; Random passed as is
     for i, spec in ipairs(unitSpecs) do
-        local name   = spec.name
-        units[i] = { type = spec.type, name = name, skill = skill, besidePrevious = spec.svnt or nil }
-        if not spec.svnt then
-            slot = slot + 1
-            if jtacSlots[slot] then jtacNames[name] = true end
-        end
+        units[i] = { type = spec.type, name = spec.name, skill = skill, besidePrevious = spec.svnt or nil }
+        if jtacPositions[i] then jtacNames[spec.name] = true end
     end
     local drop = {
         troopGroup = troopGroup, groupName = groupName, groupId = playerObj.groupId, jtacNames = jtacNames,
@@ -2274,10 +2283,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
     if self:_parachuteAnimated(transport, playerObj, troopGroup, groupName, unitSpecs, altAGL) then return true end
 
     -- Compute one landing position per unit; a servant lands 1 m beside its mortar, as on the ground.
-    -- slotToPos maps the logical slot (servants not counted, as in the _jtacUnits "_u<idx>" names)
-    -- to the unit's position in the spawned group.
     local firstDescentTime = nil
-    local slotToPos = {}
     local lastLand = nil
     for i, spec in ipairs(unitSpecs) do
         local landPos, descentTime
@@ -2286,7 +2292,6 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
         else
             landPos, descentTime = ctld.utils.calcDropPosition(transport, descentRate)
             lastLand = landPos
-            slotToPos[#slotToPos + 1] = i
         end
         table.insert(landPositions, landPos)
         unitDefs[i] = {
@@ -2343,7 +2348,7 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
     local _groupName     = groupName
     local _unitDefs      = unitDefs
     local _landPositions = landPositions
-    local _slotToPos     = slotToPos
+    local _jtacAt        = _jtacPositions(troopGroup, unitSpecs)
     local _dropData      = dropData
     local _coalition     = playerObj.coalition or 2
     local _countryId     = troopGroup.countryId  -- captured here: the country the troops were loaded under
@@ -2379,18 +2384,11 @@ function CTLDTroopManager:parachuteTroops(transport, playerObj)
             }
             self._groupSkills[_groupName] = skill
             -- Register any JTAC units with CTLDJTACManager.
-            -- _jtacUnits slot names end with "_u<idx>" — map to spawned unit by position
-            -- (slotToPos skips the mortar servants, which the slot numbering does not count).
             if _troopGroup:hasAliveJtac() then
-                local jtacSlots = {}
-                for slotName, _ in pairs(_troopGroup._jtacUnits) do
-                    local idx = tonumber(slotName:match("_u(%d+)$"))
-                    if idx and _slotToPos[idx] then jtacSlots[_slotToPos[idx]] = true end
-                end
                 local jm = CTLDJTACManager.getInstance()
                 local spawnedUnits = grp:getUnits()
                 for pos, u in ipairs(spawnedUnits) do
-                    if jtacSlots[pos] and u:isExist() then
+                    if _jtacAt[pos] and u:isExist() then
                         jm:startLaseTroopUnit(u:getName())
                         ctld.utils.log("INFO", "parachuteTroops: startLaseTroopUnit('%s') slot %d", u:getName(), pos)
                     end

@@ -579,15 +579,11 @@ function CTLDCrateManager:_processSpawnableCrates()
 
     -- FEAT-CRATE-SECTION-VISIBILITY: the crate sections kept out of the Request Equipment menu. Only the menu
     -- reads this set; the crates stay in _weightIndex, so unpacking, AA systems and scripts still find them.
-    -- ctld-tools cannot create, rename or remove a section and a CI guard checks the shipped list, so a name
-    -- matching no section only comes from a hand-written configuration: ignored, logged once here.
-    self._hiddenSections = {}
+    -- A scene creates its section ("Both", "BLUE", "RED") outside the catalogue, possibly after this: names are
+    -- checked at the first menu build, not here.
+    self._hiddenSections, self._hiddenChecked = {}, false
     for _, name in ipairs(ctld.gs("hiddenCrateSections") or {}) do
-        if spawnableCrates[name] ~= nil then
-            self._hiddenSections[name] = true
-        else
-            ctld.utils.log("WARNING", "hiddenCrateSections: '%s' is not a crate section, ignored", tostring(name))
-        end
+        self._hiddenSections[name] = true
     end
 
     -- One message, not one per crate.
@@ -3351,6 +3347,15 @@ function CTLDCrateManager:refreshRequestEquipmentSection(playerObj)
     -- at least one entry (an empty section, the other coalition's crates only, or JTAC crates only while JTAC
     -- drops are off would otherwise give an empty submenu).
     local hiddenSections = self._hiddenSections or {}
+    if not self._hiddenChecked then
+        self._hiddenChecked = true
+        for name in pairs(hiddenSections) do
+            -- The scene sections are never unknown: a scene may create one after this.
+            if not (processed[name] or name == "Both" or name == "BLUE" or name == "RED") then
+                ctld.utils.log("WARNING", "hiddenCrateSections: '%s' is not a crate section, ignored", tostring(name))
+            end
+        end
+    end
     local function offered(c)
         return ((c.side == nil) or (c.side == playerObj.coalition)) and (not _crateIsJTAC(c) or jtacOk)
     end

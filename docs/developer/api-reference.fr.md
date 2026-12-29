@@ -300,11 +300,11 @@ CTLDSceneManager.getInstance():registerSceneModel(myScene)
 
 | Method / Field | Signature | Description |
 | --- | --- | --- |
-| `TEMPLATES` | static table | Règles d'assemblage des systèmes AA (pièces, count, launcher), déclarées statiquement dans `CTLD_aasystem.lua`. Surchargez-le avant l'init de CTLD pour ajouter ou remplacer des systèmes. Chaque entrée : `{ name, side, sectionName, parts = {{DCSTypename, desc, weight, launcher?, amount?, NoCrate?}}, repair = {desc, weight} }`. Les caisses AA déployables sont, elles, des entrées de catalogue ordinaires dans `CTLD_config.yaml` (sections `SAM mid range` / `SAM long range`), et non générées à l'exécution. |
+| `TEMPLATES` | table | Les systèmes AA utilisés. Elle est construite à `ctld.initialize()` à partir de la clé de catalogue `aaSystemTemplates` : une surcharge faite avant est perdue sans message. Ajoutez ou modifiez un système dans cette clé (ou avec ctld-tools), voir [systèmes AA](subsystems/aa.md). |
 | `getInstance` | `() → CTLDCrateAssemblyManager` | Retourne le singleton. |
 | `getTemplateByName` | `(name)` | Retourne la table de template pour `name`, ou `nil`. |
-| `getTemplateForUnit` | `(unitName, repairFor)` | Retourne le template qui contient `unitName` comme composant, ou `nil`. |
-| `spawnSystemAt` | `(templateName, point, coa, countryId)` | Fait spawn un système AA complet à un point arbitraire (contourne l'exigence de crate — utile pour les systèmes pré-placés par script). |
+| `getTemplateForUnit` | `(unitName, repairFor, weight)` | Retourne le template qui contient `unitName` comme composant, ou que désigne `repairFor` / le `weight` de la caisse, et s'il s'agit d'une réparation ; `nil` sinon. |
+| `spawnSystemAt` | `(templateName, point, coa, countryId, axis)` | Fait apparaître un système AA complet sans caisses (systèmes pré-placés par script). `point` est la position d'un transport, pas celle du site : le centre est à au moins 100 m devant lui selon `axis` (radians depuis le nord de la carte ; nord si omis). Retourne `true`, ou `false` (template inconnu ou inactif, limite de systèmes, apparition refusée). |
 | `countComplete` | `(coalitionId)` | Retourne le nombre de systèmes AA complets actuellement actifs pour une coalition. |
 | `getAllowedCount` | `(coalitionId)` | Retourne la limite de systèmes AA configurée pour une coalition (`AASystemLimitBLUE` / `AASystemLimitRED`). |
 

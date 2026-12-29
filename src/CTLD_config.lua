@@ -223,12 +223,36 @@ function CTLDConfig.trim(s)
     return s:match("^%s*(.-)%s*$")
 end
 
+-- Reads the quoted scalar that opens text: its content with the YAML escapes undone ('' in single quotes,
+-- backslash sequences in double quotes) and the position after the closing quote. nil when it is not closed.
+-- Only the quote and the backslash are escapes here: a Windows path written by hand ("D:\new") stays as typed.
+local ESCAPES = { ['"'] = '"', ["\\"] = "\\" }
+function CTLDConfig.unquote(text)
+    local quote, out, i = text:sub(1, 1), {}, 2
+    while i <= #text do
+        local c, following = text:sub(i, i), text:sub(i + 1, i + 1)
+        if quote == '"' and c == "\\" and ESCAPES[following] then
+            out[#out + 1], i = ESCAPES[following], i + 2
+        elseif quote == "'" and c == "'" and following == "'" then
+            out[#out + 1], i = "'", i + 2
+        elseif c == quote then
+            return table.concat(out), i + 1
+        else
+            out[#out + 1], i = c, i + 1
+        end
+    end
+end
+
 -- Utility: Converts string values to their appropriate Lua types
 -- @param v: The string value to convert
 function CTLDConfig.to_type(v)
     if v == "true" then return true end
     if v == "false" then return false end
     if tonumber(v) then return tonumber(v) end
+    -- Only a scalar that opens with a quote is quoted: a plain one keeps the quotes it holds or ends with.
+    if not v:match("^['\"]") then return v end
+    local text, after = CTLDConfig.unquote(v)
+    if text and after > #v then return text end
     return v:gsub("^['\"]", ""):gsub("['\"]$", "")
 end
 
@@ -347,9 +371,19 @@ function CTLDConfig.parseYAML(data)
 
             -- STEP D — handle the remainder at column `col`.
             if content ~= "" then
-                local k, v = content:match("^([^:]+):%s*(.*)$")
-                if k ~= nil and content:find(":") then
-                    k = k:gsub("%s+$", "")
+                local k, v
+                if content:match("^['\"]") then
+                    -- A quoted key may hold ":": it ends at its closing quote. Without ":" after it, a value.
+                    local text, after = CTLDConfig.unquote(content)
+                    if text then
+                        v = content:sub(after):match("^%s*:%s*(.*)$")
+                        if v then k = text end
+                    end
+                else
+                    k, v = content:match("^([^:]+):%s*(.*)$")
+                    if k then k = k:gsub("%s+$", "") end
+                end
+                if k ~= nil then
                     if #dashCols > 0 then
                         -- "- key: ..." → a new map item inside the current sequence
                         local mapNode = {}
