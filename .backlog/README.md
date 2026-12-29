@@ -18,7 +18,7 @@ authored **per lot, when the lot is started** (not in batch).
 | [`FEAT-AA-TEMPLATE-LIST`](FEAT-AA-TEMPLATE-LIST/PRD.md) | merged (PR #444) | One list for the AA system templates in ctld-tools (#416) | `feature/FEAT-AA-TEMPLATE-LIST` |
 | [`FIX-ISSUES-BATCH-2-ENGINE`](FIX-ISSUES-BATCH-2-ENGINE/PRD.md) | merged (PR #443) | Second batch of code review defects (#426, #415, #414, #408) | `fix/FIX-ISSUES-BATCH-2-ENGINE` |
 | [`FIX-ISSUES-BATCH-3`](FIX-ISSUES-BATCH-3/PRD.md) | merged (PR #445) | Light defects found by the code review (#401, #411, #412, #405, #404, #400) | `fix/FIX-ISSUES-BATCH-3` |
-| [`FIX-ISSUES-BATCH-4`](FIX-ISSUES-BATCH-4/PRD.md) | in progress | Small defects found by the code review (#402, #410, #413, #417, #434) | `fix/FIX-ISSUES-BATCH-4` |
+| [`FIX-ISSUES-BATCH-4`](FIX-ISSUES-BATCH-4/PRD.md) | merged (PR #446) | Small defects found by the code review (#402, #410, #413, #417, #434) | `fix/FIX-ISSUES-BATCH-4` |
 | [`FIX-AA-AXIS-MAGNETIC`](FIX-AA-AXIS-MAGNETIC/PRD.md) | merged (PR #441) | The AA defence axis follows the pilot's compass | `fix/FIX-AA-AXIS-MAGNETIC` |
 | [`FIX-REVIEW-FINDINGS-ENGINE`](FIX-REVIEW-FINDINGS-ENGINE/PRD.md) | merged (PR #437) | Engine defects from the code review, to fix before the next release (#418 to #429) | `fix/FIX-PRE-RELEASE-ENGINE` |
 | [`FIX-REVIEW-FINDINGS-TOOLS`](FIX-REVIEW-FINDINGS-TOOLS/PRD.md) | merged (PR #438) | ctld-tools defects from the code review, to fix before the next release (#431, #432, #433) | `fix/FIX-PRE-RELEASE-TOOLS` |
