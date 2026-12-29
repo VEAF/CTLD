@@ -215,7 +215,7 @@ end
 -- replayed if the player re-activates later.
 function CTLDSmokeManager:toggle(playerName)
     if not self._players[playerName] then
-        self._players[playerName] = { active = false, smokes = {} }
+        self._players[playerName] = { active = self:isActive(playerName), smokes = {} }
     end
     local newState = not self._players[playerName].active
     self._players[playerName].active = newState
@@ -679,7 +679,7 @@ function CTLDCrateManager:refreshLoadCrateSection(playerObj)
 
     if not next(byType) then
         menu:addCommand({ root, cratesSub, loadSub },
-            ctld.tr("No crates within 50m"), function() end, {})
+            ctld.tr("No crates within %1m", ctld.gs("loadCrateSearchRadius")), function() end, {})
     else
         for desc, data in pairs(byType) do
             local label = string.format("%s (%d)", desc, data.count)
@@ -712,7 +712,7 @@ function CTLDCrateManager:refreshLoadCrateSection(playerObj)
                     end
                     if not best then
                         trigger.action.outTextForGroup(ctld.utils.getGroupId(t),
-                            ctld.tr("No crates within 50m to load!"), 10)
+                            ctld.tr("No crates within %1m to load!", ctld.gs("loadCrateSearchRadius")), 10)
                         mgr:refreshLoadCrateSectionForUnit(arg.unitName)
                         return
                     end
@@ -958,14 +958,17 @@ function CTLDCrateManager:refreshUnpackSection(playerObj, noRefresh)
                         if c.metadata and c.metadata.warehouseSnapshot and not repackData then
                             repackData = { warehouseSnapshot = c.metadata.warehouseSnapshot }
                         end
-                        mgr:unpackCrate(c.crateName, t)
                     end
                     local _uName = arg.unitName
-                    CTLDSceneManager.getInstance():playScene(t, arg.sceneName,
+                    local scene = CTLDSceneManager.getInstance():playScene(t, arg.sceneName,
                         repackData and { repackData = repackData } or nil,
                         function()
                             CTLDCrateManager.getInstance():refreshUnpackSectionForUnit(_uName)
                         end)
+                    if not scene then return end   -- the crates stay for another attempt
+                    for _, c in ipairs(toConsume) do
+                        mgr:unpackCrate(c.crateName, t)
+                    end
                 end,
                 {
                     unitName      = playerObj.unitName,
@@ -2739,7 +2742,7 @@ function CTLDCrateManager:_spawnUnpacked(desc, pos, coa, cId, playerName)
         return
     end
 
-    -- Consume one JTAC slot before spawning (quota is definitive — legacy behaviour).
+    -- Consume one JTAC slot before spawning (quota is definitive — legacy behaviour); given back if DCS refuses.
     if desc.isJTAC then
         local ok, reason = CTLDJTACManager.getInstance():_consumeJTACSlot(coa)
         if not ok then
@@ -2761,6 +2764,7 @@ function CTLDCrateManager:_spawnUnpacked(desc, pos, coa, cId, playerName)
     local unitDef = ctld.utils.buildGroupUnitDef(desc, pos, gname, gid, uid)
     local ok, err = ctld.utils.spawnFromDescriptor(desc, cId, unitDef)
     if not ok then
+        if desc.isJTAC then CTLDJTACManager.getInstance():_releaseJTACSlot(coa) end
         local errStr = type(err) == "table" and ctld.utils.p(err) or tostring(err)
         ctld.utils.log("WARNING", "CTLDCrateManager:_spawnUnpacked — spawn of %s failed (country=%s coalition=%s): %s",
             tostring(desc.unit), tostring(cId), tostring(coa), errStr)
@@ -2847,7 +2851,7 @@ function CTLDCrateManager:parachuteCrates(transport, playerObj)
     local loaded      = {}
     local transportName = ctld.utils.safeObjectName(transport)
     for _, crate in pairs(self.crates) do
-        if crate:isLoadedByCTLD() and self:isCarriedBy(crate, transportName) then
+        if crate:isLoadedByCTLD() and not crate.inTransitOnSlingload and self:isCarriedBy(crate, transportName) then
             table.insert(loaded, crate)
         end
     end
@@ -3617,11 +3621,11 @@ function CTLDCrateManager:buildMenuSection(playerObj, menu)
 
             if #unitOrder == 0 then
                 trigger.action.outTextForGroup(gid,
-                    ctld.tr("No crates within 300m."), 10)
+                    ctld.tr("No crates within %1m.", ctld.gs("unpackSearchRadius")), 10)
                 return
             end
 
-            local lines = { ctld.tr("Crates within 300m:") }
+            local lines = { ctld.tr("Crates within %1m:", ctld.gs("unpackSearchRadius")) }
             for _, key in ipairs(unitOrder) do
                 local info = byUnit[key]
                 if info.count >= info.required then

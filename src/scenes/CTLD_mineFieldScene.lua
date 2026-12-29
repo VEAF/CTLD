@@ -377,7 +377,8 @@ function mineFieldScene:refreshDemineSection(playerObj)
 
     local root    = CTLDPlayerManager.menuRoot(playerObj)
     local mineSub = ctld.tr("Mine Field")
-    menu:clearBranch({ root, mineSub })
+    menu:removeMenuBranch({ root, mineSub })
+    if not playerObj.isTransport then return end
 
     local unit = Unit.getByName(playerObj.unitName)
     if not unit or not unit:isExist() then return end
@@ -406,6 +407,7 @@ function mineFieldScene:refreshDemineSection(playerObj)
                 -- Capture center coords to find the set robustly at click time
                 -- (index may shift if another set was cleared in the meantime).
                 local cx, cz = s.center.x, s.center.z
+                menu:addSubMenu({ root }, mineSub, { order = 75 })   -- no-op when already there
                 menu:addCommand({ root, mineSub }, label,
                     function(arg)
                         local t = Unit.getByName(arg.unitName)
@@ -441,16 +443,13 @@ end
 
 -- ====================================================================================================
 -- mineFieldScene:buildDemineSection
--- Creates the "Mine Field" submenu container and populates it via refreshDemineSection.
+-- Adds the "Mine Field" submenu, for a transport with a field in range only.
 -- Registered with CTLDPlayerManager as a menu section (called once per player on menu build).
 --
 -- @param playerObj CTLDPlayer
 -- @param menu      ctld.Menu
 -- ====================================================================================================
 function mineFieldScene:buildDemineSection(playerObj, menu)
-    local root    = CTLDPlayerManager.menuRoot(playerObj)
-    local mineSub = ctld.tr("Mine Field")
-    menu:addSubMenu({ root }, mineSub, { order = 75 })
     self:refreshDemineSection(playerObj)
 end
 

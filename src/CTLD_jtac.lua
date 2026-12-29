@@ -1619,6 +1619,11 @@ function CTLDJTACManager:_consumeJTACSlot(coalitionId)
     return true
 end
 
+--- Give back a slot taken for a spawn DCS refused.
+function CTLDJTACManager:_releaseJTACSlot(coalitionId)
+    self._jtacSlotsUsed[coalitionId] = math.max((self._jtacSlotsUsed[coalitionId] or 0) - 1, 0)
+end
+
 --- Fill the laser pool with the codes of [jtacLaserCodeMin, jtacLaserCodeMax] a DCS laser accepts.
 -- Called at init and cleanup.
 -- A code with a 0 or a 9 is left out: the digits after the first run 1-8 (legacy ctld.generateLaserCode,
