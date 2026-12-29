@@ -1,6 +1,4 @@
-# CTLD 2.4.0-rc1
-
-This is a release candidate: try it on a copy of your mission, and report anything odd in the issues.
+# CTLD 2.4.0
 
 ## Installation
 
@@ -11,7 +9,7 @@ This is a release candidate: try it on a copy of your mission, and report anythi
 **Windows blocks it on the first run?** The tool is not code-signed, so SmartScreen stops it: click **More info** → **Run anyway**.
 If the file came through a browser you may also need right-click → **Properties** → tick **Unblock** → **OK**.
 
-Prefer doing it by hand? The files are attached to this release too — see the [documentation](https://veaf.github.io/CTLD/2.4.0-rc1/mission-maker/).
+Prefer doing it by hand? The files are attached to this release too — see the [documentation](https://veaf.github.io/CTLD/2.4.0/mission-maker/).
 
 ---
 
