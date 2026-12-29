@@ -581,7 +581,7 @@ mm_facing:
   #   limit        : number of groups that can be loaded, whatever their size (-1 = unlimited, 0 = empty until a group is brought back)
   #   active       : yes | no
   #   side         : 0 = both, 1 = RED, 2 = BLUE
-  #   stock flag   : mission flag holding the groups left, from the start of the mission (10000 for an unlimited zone);
+  #   stock flag   : mission flag holding the groups left, from the start of the mission (counted from 10000 for an unlimited zone);
   #                  without it the flag is <zone name>_count
   troopZones:
   - - pickzone1

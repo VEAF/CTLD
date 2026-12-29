@@ -1041,8 +1041,8 @@ tableFields:
       en: "Coalition: 0 = both, 1 = RED, 2 = BLUE"
       fr: "Camp : 0 = les deux, 1 = RED, 2 = BLUE"
     stockFlag:
-      en: Mission flag holding the groups left in the zone (10000 when unlimited); <zone name>_count when empty
-      fr: Drapeau de mission portant le nombre de groupes restants (10000 si illimité) ; <nom de la zone>_count si vide
+      en: Mission flag holding the groups left in the zone (counted from 10000 when unlimited); <zone name>_count when empty
+      fr: Drapeau de mission portant le nombre de groupes restants (décompté à partir de 10000 si illimité) ; <nom de la zone>_count si vide
   wpZones:
     zoneName:
       en: DCS trigger zone name (must exist in the mission editor)

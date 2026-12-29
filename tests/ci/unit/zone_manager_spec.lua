@@ -358,7 +358,7 @@ describe("CTLDTroopZone", function()
         for _, case in ipairs({
             { "the flag declared as sixth field holds the limit from the start, and follows a load", 3, 7, 7, 3, 2 },
             { "without a sixth field the <zone>_count flag holds the limit from the start", 3, nil, "pickzone1_count", 3, 2 },
-            { "an unlimited zone reports 10000 on its declared flag, as v1 did", -1, 7, 7, 10000, 10000 },
+            { "an unlimited zone counts down from 10000 on its declared flag, as v1 did", -1, 7, 7, 10000, 9999 },
         }) do
             local name, limit, declared, flag, atStart, afterLoad = unpack(case)
             it(name, function()

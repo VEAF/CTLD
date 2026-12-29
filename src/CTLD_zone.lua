@@ -220,6 +220,14 @@ function CTLDTroopZone._raycast(point, verts)
     return inside
 end
 
+--- An unlimited zone has no stock, but the flag declared for it still counts the groups taken and brought back, from
+-- 10000, as in v1.
+function CTLDTroopZone:_countUnlimited(delta)
+    if not self.unlimitedCount then return end
+    self.unlimitedCount = math.max(0, self.unlimitedCount + delta)
+    trigger.action.setUserFlag(self.stockFlagName, self.unlimitedCount)
+end
+
 --- Sync pickCurrentStock to the DCS flag (stockFlagName), if set.
 function CTLDTroopZone:_syncStockFlag()
     if self.stockFlagName then
@@ -241,7 +249,10 @@ end
 -- @return boolean
 function CTLDTroopZone:consumeStock(n)
     if not self:hasPickup() then return false end
-    if self.pickMaxStock == 0 then return true end  -- unlimited
+    if self.pickMaxStock == 0 then  -- unlimited
+        self:_countUnlimited(-n)
+        return true
+    end
     if self.pickCurrentStock < n then return false end
     self.pickCurrentStock = self.pickCurrentStock - n
     self:_syncStockFlag()
@@ -253,7 +264,8 @@ end
 -- No-op for unlimited or non-pickup zones.
 -- @param n number
 function CTLDTroopZone:restoreStock(n)
-    if not self:hasPickup() or self.pickMaxStock == 0 then return end
+    if not self:hasPickup() then return end
+    if self.pickMaxStock == 0 then return self:_countUnlimited(n) end
     local stock = self.pickCurrentStock + n
     if not self.countsGroups then stock = math.min(self.pickMaxStock, stock) end
     self.pickCurrentStock = stock
@@ -1167,7 +1179,8 @@ function CTLDZoneManager:_loadLegacyZones()
             if zone and zone.pickMaxStock ~= 0 then
                 zone:_syncStockFlag()
             elseif zone and zd[6] then
-                trigger.action.setUserFlag(zd[6], _UNLIMITED_FLAG_VALUE)
+                zone.unlimitedCount = _UNLIMITED_FLAG_VALUE
+                zone:_countUnlimited(0)
             end
         end
     end
@@ -1956,6 +1969,7 @@ function CTLDZoneManager:changeRemainingGroups(zoneName, amount)
         return false
     end
     zone.pickCurrentStock = math.max(0, zone.pickCurrentStock + amount)
+    if zone.pickMaxStock == 0 then zone:_countUnlimited(amount) end
     if zone.pickMaxStock ~= 0 then  -- an unlimited zone has no count to report
         if amount > 0 and not zone.countsGroups then zone.pickMaxStock = zone.pickMaxStock + amount end
         zone:_syncStockFlag()
