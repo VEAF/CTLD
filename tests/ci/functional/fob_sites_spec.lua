@@ -100,9 +100,10 @@ describe("a FOB under construction (#449)", function()
         local manager, model = CTLDSceneManager.getInstance(), nil
         local register = manager.registerSceneModel
         manager.registerSceneModel = function(_, m) model = m end
-        for _, lang in ipairs({ "en", "fr", "es", "ko" }) do ctld.i18n[lang] = ctld.i18n[lang] or {} end
+        local i18n = ctld.i18n   -- its own strings must not reach the dictionaries the other specs audit
+        ctld.i18n = { en = {}, fr = {}, es = {}, ko = {} }
         dofile("src/scenes/CTLD_fobScene.lua")
-        manager.registerSceneModel = register
+        manager.registerSceneModel, ctld.i18n = register, i18n
         local out, said = trigger.action.outTextForCoalition, {}
         trigger.action.outTextForCoalition = function(_, m) said[#said + 1] = m end
         -- The end announcement is the step before the registration, the last one.
