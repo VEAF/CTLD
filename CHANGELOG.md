@@ -16,7 +16,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Reloading the page, or opening a second tab, replaced the unsaved configuration with the defaults; closing the page
   with unsaved changes now asks first (#432).
 - Moving the AA template library into a folder that already held one replaced its templates. A folder can now be used
-  as it is, and a move never replaces a file (#433).
+  as it is, and a move never replaces a file (#433). A folder that cannot be used is refused and not remembered.
 
 ### Fixed - ctld-tools: installing keeps a copy of the mission, an emptied number field no longer becomes 0
 

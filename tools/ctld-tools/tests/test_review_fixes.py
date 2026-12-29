@@ -51,3 +51,15 @@ def test_the_server_remembers_unsaved_edits(tmp_path):
     client.post("/api/catalog/save", json={"path": str(tmp_path / "c.yaml")})
     assert client.get("/api/catalog").json()["dirty"] is False
     assert session.dirty is False
+
+
+def test_an_unusable_library_folder_is_refused_and_not_remembered(tmp_path):
+    before = aa_library.folder(aa_library.settings_path(), tmp_path / "default")
+    a_file = tmp_path / "file.txt"
+    a_file.write_text("x", encoding="utf-8")
+
+    for path in (a_file, a_file / "below"):
+        reply = client.put("/api/aa-library/folder", json={"path": str(path), "move": False})
+        assert reply.status_code == 422
+
+    assert aa_library.folder(aa_library.settings_path(), tmp_path / "default") == before

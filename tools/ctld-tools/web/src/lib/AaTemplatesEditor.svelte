@@ -362,6 +362,7 @@
   async function changeFolder(move: boolean) {
     try {
       library = await setAaLibraryFolder(newFolder, move)
+      message = null
     } catch (e) {
       message = String(e)
     }
@@ -596,6 +597,7 @@
     {#if folderTemplates}
       <p class="hint">{t('web.aa.library.occupied', { count: folderTemplates })}</p>
     {/if}
+    {#if message}<div class="message">{message}</div>{/if}
     <p class="hint">{t('web.aa.library.hint')}</p>
     {#each Object.keys(library.templates).sort() as name (name)}
       <div class="libitem">

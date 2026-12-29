@@ -777,8 +777,16 @@ def put_aa_library_folder(req: LibraryFolderRequest) -> dict[str, Any]:
     from ctld_tools import aa_library
 
     new = Path(req.path)
-    if req.move and _library().exists():
-        aa_library.move(_library(), new)
+    # The folder is prepared before it is remembered: a path that cannot be used must not replace the one that works.
+    try:
+        if new.exists() and not new.is_dir():
+            raise NotADirectoryError("not a folder")
+        if req.move and _library().exists():
+            aa_library.move(_library(), new)
+        shipped = session.default_catalog()
+        aa_library.ensure(new, _plain(shipped.get("aaSystemTemplates") or {}), str(shipped.get("configVersion")))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=f"cannot use this folder: {req.path} ({exc})") from exc
     aa_library.set_folder(aa_library.settings_path(), new)
     return _library_state()
 
