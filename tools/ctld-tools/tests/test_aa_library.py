@@ -60,6 +60,12 @@ def test_a_file_in_the_way_is_never_replaced_without_asking(tmp_path):
     assert {f.name: f.read_bytes() for f in folder.glob("*.yaml")} == before
 
 
+def test_two_names_that_differ_only_by_their_capitals_are_refused(tmp_path):
+    with pytest.raises(ValueError):
+        lib.save(tmp_path, {"Sam": _tpl("x", 1.0), "sam": _tpl("y", 2.0)}, DEFAULTS, "2.9.0", False)
+    assert not list(tmp_path.glob("*.yaml"))
+
+
 def test_a_template_is_written_back_to_the_file_it_came_from(tmp_path):
     folder = tmp_path / "lib"
     lib._write(folder, "Mine", _tpl("Hawk ln", 1004.01), "2.9.0", False, folder / "old name.yaml")

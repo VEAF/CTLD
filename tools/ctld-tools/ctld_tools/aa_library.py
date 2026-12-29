@@ -201,6 +201,9 @@ def save(lib: Path, templates: dict[str, dict], shipped: dict[str, dict], versio
     the names concerned are returned and nothing is written."""
     found = entries(lib)
     mine = {n: t for n, t in templates.items() if n not in shipped or not same(t, shipped[n])}
+    folded = [n.casefold() for n in mine]
+    if clash := sorted(n for n in mine if folded.count(n.casefold()) > 1):
+        raise ValueError(f"names that differ only by their capitals share one file: {', '.join(clash)}")
     writes: list[tuple[str, Path]] = []
     conflicts = []
     for name, tpl in sorted(mine.items()):
