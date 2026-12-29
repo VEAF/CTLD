@@ -7,6 +7,7 @@ process = one MM = one session (ADR 0011: no DB, ephemeral).
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 from ctld_tools import resources
@@ -152,7 +153,11 @@ class Session:
         # Mine replacing a CTLD one gets the crates it lacks (review, 2026-12-27).
         for name in templates:
             if name in entries:
-                aa_library.apply_template(cat, name, {**entries[name]["template"], "active": active(name)})
+                # A file that cannot be applied (edited by hand) leaves the CTLD template: it must not stop the tool.
+                try:
+                    aa_library.apply_template(cat, name, {**entries[name]["template"], "active": active(name)})
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    logging.getLogger(__name__).warning("AA template %s of the folder could not be applied", name)
         new = {n: {**entries[n]["template"], "active": True} for n in favourites if n not in templates}
         if new:
             aa_library.add_to_catalog(cat, dict(sorted(new.items())))

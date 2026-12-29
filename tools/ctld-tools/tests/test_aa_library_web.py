@@ -48,6 +48,15 @@ def test_my_template_takes_the_place_of_the_ctld_one_even_without_a_star():
     assert all(t.get("active") is not False for t in templates.values())
 
 
+def test_a_file_that_cannot_be_applied_does_not_stop_a_new_configuration():
+    mine = _shipped("HAWK AA System")
+    mine["clearance"] = 77
+    mine["elements"][0]["cratesPerSet"] = "two"
+    _save("HAWK AA System", mine)
+    session.load_default()
+    assert session.catalog.get("aaSystemTemplates")["HAWK AA System"]["clearance"] != 77
+
+
 def test_deleting_my_template_brings_the_ctld_one_back():
     mine = _shipped("HAWK AA System")
     mine["clearance"] = 77

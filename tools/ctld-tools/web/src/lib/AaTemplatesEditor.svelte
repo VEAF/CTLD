@@ -390,6 +390,7 @@
     if (!confirm(t('web.aa.delete_mine_confirm', { name: r.name }))) return
     try {
       if (r.holds && ctld[r.name]) {
+        if (applied[r.name] && handChanged(applied[r.name], r.name, held) && !confirm(t('web.aa.all_crates_confirm', { name: r.name }))) return
         const next = { ...clone(ctld[r.name]), active: r.ticked }
         if (onapply) take(await onapply(r.name, next), r.name, next)
         else {
@@ -398,9 +399,12 @@
           onchange(strip(applied))
         }
         chosen[r.name] = 'ctld'
-      } else if (r.holds && ondelete && applied[r.name]) {
-        const result = await ondelete(r.name)
-        if (result.crates) held = clone(result.crates)
+      } else if (r.holds) {
+        // One created here and never applied is in the editor only.
+        if (ondelete && applied[r.name]) {
+          const result = await ondelete(r.name)
+          if (result.crates) held = clone(result.crates)
+        }
         delete applied[r.name]
         delete work[r.name]
         if (cur === r.name) cur = Object.keys(work).sort()[0] ?? ''
