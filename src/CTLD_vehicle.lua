@@ -768,6 +768,8 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
         veh.unit = nil
         local lostAt = snap and { x = snap.ref.x, y = 0, z = snap.ref.y } or { x = 0, y = 0, z = 0 }
         self:_dropLostVehicle(id, veh, lostAt)
+        -- Taken out of its group above: that group's JTAC is not lost with it, and goes back to work.
+        if jtacGroup and jtacGroup ~= sd.groupName then CTLDJTACManager.getInstance():resumeJTAC(jtacGroup) end
         self:refreshVehicleMenuSectionsForUnit(transportName)
         ctld.utils.log("INFO", string.format("CTLDVehicleSpawner: abandoned aircraft %s — vehicle %s (%s) destroyed",
             tostring(transportName), id, veh.vehicleType))
