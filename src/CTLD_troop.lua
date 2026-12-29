@@ -1200,7 +1200,11 @@ function CTLDTroopManager:disembark(unit)
         local spawnX    = pt.x + math.sin(randAngle) * centerDist
         local spawnZ    = pt.z + math.cos(randAngle) * centerDist
 
-        if not self:_putOnGround(group, spawnX, spawnZ, hdg, pt) then return false end
+        if not self:_putOnGround(group, spawnX, spawnZ, hdg, pt) then
+            trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
+                ctld.tr("These troops cannot be disembarked."), 10)
+            return false
+        end
     end
 
     table.remove(list, 1)
@@ -1359,6 +1363,33 @@ function CTLDTroopManager:returnToTroopZone(unit, zone)
     return true
 end
 
+--- Records a group CTLD did not build from a template (Mission Editor group, third-party spawn), so that it can be
+--- put on the ground again with the same unit types. Each call registers its own descriptor.
+--- @param dcsGroup  DCS Group, still alive
+--- @param groupName string
+--- @return string  CTLDObjectRegistry key
+function CTLDTroopManager:_registerForeignGroup(dcsGroup, groupName)
+    local units = {}
+    for _, u in ipairs(dcsGroup:getUnits()) do
+        if u and u:isExist() then
+            local name = u:getName()
+            local role = (name:match("^JTAC") and "JTAC") or (name:match("^SVNT") and "SVNT") or "INF"
+            units[#units + 1] = { namePrefix = role, svntOf = role == "SVNT" or nil, unitType = u:getTypeName() }
+        end
+    end
+
+    local key = "troop_foreign_" .. _sanitizeKey(groupName) .. "_" .. ctld.utils.getNextUniqId()
+    CTLDObjectRegistry._db[key] = {
+        groupType  = "GROUND",
+        namePrefix = _troopGroupPrefix(groupName),
+        task       = "Ground Nothing",
+        category   = Unit.Category.GROUND_UNIT,
+        formation  = { type = "circle" },
+        units      = units,
+    }
+    return key
+end
+
 -- ============================================================
 -- embarkFromField
 -- ============================================================
@@ -1432,7 +1463,7 @@ function CTLDTroopManager:embarkFromField(unit, wanted)
     end
 
     local extractedGroup = CTLDTroopGroup:new({
-        templateKey    = stored.key,
+        templateKey    = stored.key or self:_registerForeignGroup(nearest.group, nearest.groupName),
         templateName   = stored.name or nearest.groupName,  -- restore original template name (BUG-06)
         unitTotal      = logicalCount,   -- logical count (no mortar servants) for capacity/stock
         weight         = weight,
@@ -2782,6 +2813,13 @@ function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchD
         return false
     end
     table.insert(self._droppedGroups[coalitionId], dcsGroup:getName())
+    self._droppedTemplates[dcsGroup:getName()] = {
+        key       = tmpl._dbKey,
+        name      = tmpl.name,
+        weight    = self:_weightForGroup(tmpl),
+        total     = tmpl.total,
+        dropOrder = self:_dropOrderOf(tmpl),
+    }
     self._groupSkills[dcsGroup:getName()] = skill
     ctld.utils.log("INFO", "CTLDTroopManager:spawnGroupAtPoint — '%s' spawned (%s, %d units)",
         dcsGroup:getName(), side, tmpl.total)

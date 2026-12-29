@@ -169,6 +169,18 @@ describe("Troop gesture events (issue #308)", function()
             assert.equals("Bravo Squad", fired.OnTroopsExtracted[1].troops.templateName)
         end)
 
+        it("keeps the unit types of a group CTLD did not build (#421)", function()
+            tm._droppedTemplates["MockDropped_A"] = nil
+            tm._droppedGroups[mockUnit:getCoalition()] = { "MockDropped_A" }
+            local unit = Group.getByName("MockDropped_A"):getUnits()[1]
+            unit.getTypeName = function() return "Civilian" end
+            assert.is_true(tm:embarkFromField(mockUnit))
+            local carried = tm._inTransit["UH-1H-1"][1]
+            local desc = CTLDObjectRegistry._db[carried.templateKey]
+            assert.equals(3, #desc.units)
+            assert.equals("Civilian", desc.units[1].unitType)
+        end)
+
         it("has an empty player for an AI transport", function()
             assert.is_true(tm:embarkFromField(mockUnit))
             assert.is_nil(fired.OnTroopsExtracted[1].player)
