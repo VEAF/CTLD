@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.48"
+ctld.i18n["ko"].translation_version = "1.49"
 
 --- groups names
 ctld.i18n["ko"]["%1 has landed: assemble it from the Unpack menu."] = "%1 착지 완료: Unpack 메뉴에서 조립하십시오."
@@ -672,3 +672,6 @@ ctld.i18n["ko"]["S-300 Grumble TEL D"] = "S-300 D 포대"
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-26
 ctld.i18n["ko"]["%1 is not available in this mission."] = "%1은(는) 이 임무에서 사용할 수 없습니다."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
+ctld.i18n["ko"]["%1 Fat Cow crate(s) stay in your hold: DCS still holds them. Open the doors, then F10 > CTLD > %2 > %3."] = "Fat Cow 화물 %1개가 화물칸에 남습니다: DCS가 아직 보유 중입니다. 문을 연 다음 F10 > CTLD > %2 > %3."

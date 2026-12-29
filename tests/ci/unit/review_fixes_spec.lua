@@ -37,7 +37,7 @@ describe("configuration comments at the end of a line (#419)", function()
 
     it("keeps a # that is inside quotes or glued to a word", function()
         assert.equals("Zone #1", t.section.quoted)
-        assert.equals("it''s #2", t.section.single)
+        assert.equals("it's #2", t.section.single)
         assert.equals("FOB#3", t.section.glued)
     end)
 

@@ -750,6 +750,25 @@ describe("parachuteTroops — unique group/unit names (FIX-PARACHUTE-GROUP-NAME-
                 for n in pairs(picked._jtacUnits) do jtacs[#jtacs + 1] = n end
                 assert.equals(1, #jtacs)
                 assert.is_not_nil(jtacs[1]:match("^JTAC%-%d+$"), jtacs[1])
+
+                -- #410: parachuted a second time, its JTAC lases again.
+                local jm, lased = CTLDJTACManager.getInstance(), {}
+                local origLase = jm.startLaseTroopUnit
+                jm.startLaseTroopUnit = function(_, n) lased[#lased + 1] = n end
+                Group.getByName = function(n)
+                    local spawned = spawnedGroups[n]
+                    if not spawned or n == name then return nil end
+                    local units = {}
+                    for i, u in ipairs(spawned.units) do units[i] = unitOf(u) end
+                    return {
+                        getName = function() return n end, isExist = function() return true end,
+                        getUnits = function() return units end, getUnit = function(_, i) return units[i] end,
+                    }
+                end
+                tm:parachuteTroops(mockTransport, { unitName="UH-1H-1", groupId=9901, groupName="G", coalition=2 })
+                jm.startLaseTroopUnit = origLase
+                assert.equals(1, #lased)
+                assert.is_not_nil(lased[1]:match("^JTAC%-%d+$"), lased[1])
             end)
         end)
 

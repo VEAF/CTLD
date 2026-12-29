@@ -673,6 +673,13 @@ function CTLDFatCowManager:deployFromHold(unitName)
         trigger.action.outTextForGroup(gid, text, 10)
         return
     end
+    if held > 0 then
+        ctld.utils.log("WARN", "CTLDFatCowManager: '%s' deploys %d crate(s), %d still held by DCS stay in the hold",
+            unitName, #crates, held)
+        trigger.action.outTextForGroup(gid,
+            ctld.tr("%1 Fat Cow crate(s) stay in your hold: DCS still holds them. Open the doors, then F10 > CTLD > %2 > %3.",
+                held, ctld.tr("Crate Commands"), ctld.tr("Fit parachute")), 15)
+    end
     local cow = CTLDFatCow:new(unitName, t:getCoalition(), CTLDFatCow.stockOfCrates(crates))
     cow.crates        = crates
     cow.notifyGroupId = gid
