@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - vehicle taken from a group
+
+- Unloading (or parachuting, or losing with its aircraft) a whole vehicle taken from a group of several removed the
+  rest of the group. That vehicle now leaves the group for good: same unit name, a new `CTLD_VEH_<n>` group name
+  (#457).
+
 ### Fixed - messages, spawn side and JTAC targets
 
 - AA assembly failure messages showed "%2" and repeated the system name and the missing parts (#456).

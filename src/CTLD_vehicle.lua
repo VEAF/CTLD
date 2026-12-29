@@ -442,6 +442,23 @@ function CTLDVehicleSpawner:spawnJTACFromDescriptor(desc, spawner, logisticZone)
     end
 end
 
+--- A vehicle taken from a group that keeps other units gets a group name of its own (#457): it is re-created under
+-- spawnData.groupName, and DCS replaces a group that already has the name of the one added. Its unit name is kept,
+-- and a JTAC registered on the group stays with the group.
+local function _detachFromGroup(vehicle)
+    local unit = vehicle.unit
+    if not (vehicle.spawnData and unit and unit:isExist()) then return end
+    local group = unit.getGroup and unit:getGroup()
+    if not group then return end
+    local unitName = unit:getName()
+    for _, other in ipairs(group:getUnits() or {}) do
+        if other:isExist() and other:getName() ~= unitName then
+            vehicle.spawnData.groupName = "CTLD_VEH_" .. ctld.utils.getNextUniqId()
+            return
+        end
+    end
+end
+
 -- ============================================================
 -- loadVehicle
 -- ============================================================
@@ -481,6 +498,8 @@ function CTLDVehicleSpawner:loadVehicle(vehicle, transport, player, method)
     end
 
     local unitPos = vehicle.unit and vehicle.unit:getPoint() or transport:getPoint()
+
+    _detachFromGroup(vehicle)   -- before the JTAC below, and before the unit leaves its group
 
     -- Suspend JTAC lasing if this vehicle is a registered JTAC (any load method).
     -- For menu_ctld: unit is about to be destroyed so lasing must stop immediately.
@@ -588,8 +607,9 @@ function CTLDVehicleSpawner:unloadVehicle(vehicle, transport, player, method, re
 
     if nativeCarried then
         -- DCS owns the unit and kept it alive — recover the live ref, never respawn it.
-        local g = Group.getByName(sd.groupName)
-        unloadedUnit = g and g:getUnit(1) or nil
+        -- By unit name: its group may hold others, the first of which is not it (#457).
+        unloadedUnit = Unit.getByName(sd.unitName)
+        if unloadedUnit and not unloadedUnit:isExist() then unloadedUnit = nil end
     else
         -- Virtual unload: respawn unit near transport immediately.
         local spawnHdg = ctld.utils.getHeadingInRadians(
