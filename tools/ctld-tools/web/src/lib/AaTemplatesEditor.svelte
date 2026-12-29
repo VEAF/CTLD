@@ -9,6 +9,7 @@
     getAaLibrary,
     setAaLibraryDefault,
     setAaLibraryFolder,
+    getAaLibraryFolder,
     type AaLibrary,
     type AaRole,
   } from './api'
@@ -346,8 +347,25 @@
       .then((l) => (library = l))
       .catch(() => {})
   })
-  async function moveLibrary() {
-    library = await setAaLibraryFolder(newFolder, true)
+  // A folder that already holds templates is used as it is: moving the library there would not replace them.
+  let folderTemplates = $state(0)
+  $effect(() => {
+    const path = newFolder.trim()
+    folderTemplates = 0
+    if (!path || path === library?.folder) return
+    getAaLibraryFolder(path)
+      .then((r) => {
+        if (path === newFolder.trim()) folderTemplates = r.templates
+      })
+      .catch(() => {})
+  })
+  async function changeFolder(move: boolean) {
+    try {
+      library = await setAaLibraryFolder(newFolder, move)
+      message = null
+    } catch (e) {
+      message = String(e)
+    }
   }
   async function importPicked() {
     if (!onadd || !library) return
@@ -571,8 +589,15 @@
     <label class="folder">
       {t('web.aa.library.folder')}
       <input bind:value={newFolder} />
-      <button onclick={moveLibrary} disabled={newFolder === library.folder || !newFolder.trim()}>{t('web.aa.library.move')}</button>
+      <button onclick={() => changeFolder(false)} disabled={newFolder === library.folder || !newFolder.trim()}>{t('web.aa.library.use')}</button>
+      {#if !folderTemplates}
+        <button onclick={() => changeFolder(true)} disabled={newFolder === library.folder || !newFolder.trim()}>{t('web.aa.library.move')}</button>
+      {/if}
     </label>
+    {#if folderTemplates}
+      <p class="hint">{t('web.aa.library.occupied', { count: folderTemplates })}</p>
+    {/if}
+    {#if message}<div class="message">{message}</div>{/if}
     <p class="hint">{t('web.aa.library.hint')}</p>
     {#each Object.keys(library.templates).sort() as name (name)}
       <div class="libitem">

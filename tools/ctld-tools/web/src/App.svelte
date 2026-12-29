@@ -17,6 +17,7 @@
     deleteEntryField,
     deleteSetting,
     injectMiz,
+    getOpenCatalog,
     loadDefault,
     loadPath,
     getMissionMtime,
@@ -233,7 +234,15 @@
       version = await getVersion().catch(() => null)
       // Boot straight into a usable state: an empty screen asking the user to "load the defaults"
       // is a question a first-time MM cannot answer.
-      await run(loadDefault, true)
+      // A reload or a second tab finds the configuration the server holds: loading the defaults there would
+      // throw it away, so they are only loaded when nothing is open.
+      const open = await getOpenCatalog()
+      if (open) {
+        await run(async () => open, open.fromDefaults ?? false)
+        dirty = open.dirty ?? false
+      } else {
+        await run(loadDefault, true)
+      }
     } catch {
       error = t('web.outcome.boot_failed')
     }
@@ -276,6 +285,17 @@
       error = String(e)
     }
   }
+
+  // Closing or reloading the page with unsaved changes asks first.
+  $effect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  })
 
   async function doValidate() {
     try {

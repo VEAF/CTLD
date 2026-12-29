@@ -94,12 +94,15 @@ def _unpivot(pivoted: dict) -> dict:
 
 
 def _rewrite_indices(cats: dict, old_id: int, new_id: int) -> dict:
-    """Rewrite `[old_id]` -> `[new_id]` inside the string-valued categories (compiled code)."""
+    """Renumber a trigger's references to its own slot (`mission.trig.<table>[old_id]`) in its compiled code.
+
+    Only those: a `[n]` anywhere else belongs to the Mission Maker's own Lua.
+    """
     if old_id == new_id:
         return cats
+    own_slot = re.compile(rf"(mission\.trig\.\w+\[){old_id}(\])")
     return {
-        cat: (re.sub(rf"\[{old_id}\]", f"[{new_id}]", val) if isinstance(val, str) else val)
-        for cat, val in cats.items()
+        cat: (own_slot.sub(rf"\g<1>{new_id}\g<2>", val) if isinstance(val, str) else val) for cat, val in cats.items()
     }
 
 

@@ -95,7 +95,8 @@ shipped with ctld-tools: a unit with the "SAM LL" attribute is a launcher, one w
 ## My library
 
 Your own templates live in a folder outside any mission (by default `Documents\CTLD\AA templates`; **My library**
-lets you choose another folder, on any disk, and moves the files there). The first time it opens, the library is
+lets you choose another folder, on any disk: **Use this folder** switches to it as it is, **Move the library here**
+also moves the files, and is offered only when that folder holds no template yet). The first time it opens, the library is
 filled with the six shipped templates, all in the default set.
 
 - **Add to my library** copies the open template.

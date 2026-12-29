@@ -308,6 +308,8 @@ export const EN_STRINGS: Record<string, string> = {
   'web.aa.library.added': "{name} added to your library.",
   'web.aa.library.folder': "Folder",
   'web.aa.library.move': "Move the library here",
+  'web.aa.library.use': "Use this folder",
+  'web.aa.library.occupied': "This folder already holds {count} template(s): they are used as they are.",
   'web.aa.library.hint': "One YAML file per template, outside any mission. Tick templates to import them into this mission; the star puts a template in your default set, used by every new configuration.",
   'web.aa.library.pick': "Import {name}",
   'web.aa.library.star': "Default set: {name}",
