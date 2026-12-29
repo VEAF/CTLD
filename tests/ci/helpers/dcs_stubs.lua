@@ -98,6 +98,7 @@ trigger = {
         setUnitInternalCargo      = function() end,
         outSoundForCoalition      = function() end,
         outSoundForGroup          = function() end,
+        setUserFlag               = function() end,
         outSoundForUnit           = function() end,
         outSound                  = function() end,
     },

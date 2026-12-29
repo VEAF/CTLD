@@ -88,6 +88,7 @@ function CTLDFOBManager:init()
     self._fobs        = {}   -- fobId  → CTLDFOB
     self._fobCount    = 0
     self._objectToFOB = {}   -- DCS object name → fobId  (reverse lookup for onDead)
+    self._sites       = {}   -- FOBs under construction: { position, coalitionId, expires }
 
     local ok, bridge = pcall(CTLDDCSEventBridge.getInstance)
     if ok and bridge then
@@ -166,6 +167,38 @@ local function _isTooCloseToZone(position, coalitionId)
     return false
 end
 
+-- A construction lasts 120 s; the margin frees the place if a scene stops on an error.
+local _SITE_LIFETIME = 180
+
+--- Remember a FOB under construction: its logistic zone is only registered at the end of its scene.
+-- @return table the site, to hand to releaseSite
+function CTLDFOBManager:reserveSite(position, coalitionId)
+    local site = { position = position, coalitionId = coalitionId, expires = timer.getTime() + _SITE_LIFETIME }
+    self._sites[#self._sites + 1] = site
+    return site
+end
+
+function CTLDFOBManager:releaseSite(site)
+    for i = #self._sites, 1, -1 do
+        if self._sites[i] == site then table.remove(self._sites, i) end
+    end
+end
+
+--- True if position is closer than fobMinDistanceFromZones to a FOB of the same side under construction.
+function CTLDFOBManager:_isTooCloseToSite(position, coalitionId)
+    local minDist = ctld.gs("fobMinDistanceFromZones")
+    for i = #self._sites, 1, -1 do
+        local site = self._sites[i]
+        if timer.getTime() > site.expires then
+            table.remove(self._sites, i)
+        elseif site.coalitionId == coalitionId
+            and ctld.utils.getDistance("CTLDFOBManager:_isTooCloseToSite", position, site.position) < minDist then
+            return true
+        end
+    end
+    return false
+end
+
 --- Public guard check — used by scene prescript and _checkAutoUnpack before starting a FOB scene.
 -- Returns true if position is a valid FOB deployment site, or false + reason string.
 -- @param position   vec3
@@ -175,7 +208,7 @@ function CTLDFOBManager:checkSpatialGuards(position, coalitionId)
     if _isInLogisticZone(position, coalitionId) then
         return false, "inside_lgz"
     end
-    if _isTooCloseToZone(position, coalitionId) then
+    if _isTooCloseToZone(position, coalitionId) or self:_isTooCloseToSite(position, coalitionId) then
         return false, "too_close"
     end
     return true, nil
@@ -222,15 +255,16 @@ function CTLDFOBManager:unpackFOBCrates(transport, player, sceneName)
     -- Guard: inside existing logistic zone
     if _isInLogisticZone(pos, coalitionId) then
         trigger.action.outTextForGroup(gid,
-            ctld.tr("You can't deploy a FOB here! Take it to where it's needed."), 20)
+            ctld.tr("You can't deploy a FOB inside a logistic zone. Move out of it, at least %1 m away.",
+                ctld.gs("fobMinDistanceFromZones")), 20)
         return
     end
 
-    -- Guard: too close to another zone
-    if _isTooCloseToZone(pos, coalitionId) then
+    -- Guard: too close to another zone, or to a FOB under construction
+    if _isTooCloseToZone(pos, coalitionId) or self:_isTooCloseToSite(pos, coalitionId) then
         local minDist = ctld.gs("fobMinDistanceFromZones")
         trigger.action.outTextForGroup(gid,
-            ctld.tr("FOB deployment blocked: move at least %1 m away from existing logistic zone.",
+            ctld.tr("FOB deployment blocked: move at least %1 m away from any logistic zone or FOB under construction.",
                 minDist), 20)
         return
     end
@@ -257,11 +291,14 @@ function CTLDFOBManager:unpackFOBCrates(transport, player, sceneName)
 
     -- Start scene immediately.
     -- All post-scene registration (LGZ, beacon, event) is handled by fobScene's last step.
-    CTLDSceneManager.getInstance():playScene(
+    local site = self:reserveSite(centroid, coalitionId)
+    local scene = CTLDSceneManager.getInstance():playScene(
         transport,
         sn,
         {
             centroid      = centroid,
+            site          = site,
+            playerName    = ctld.utils.getPlayerNameOrType(transport),
             player        = player,
             transportName = transport:getName(),
             coalitionId   = coalitionId,
@@ -270,6 +307,7 @@ function CTLDFOBManager:unpackFOBCrates(transport, player, sceneName)
         },
         nil   -- fobScene last step handles registration
     )
+    if not scene then self:releaseSite(site) end
 end
 
 -- ============================================================
@@ -314,24 +352,32 @@ function CTLDFOBManager:_registerDeployedFOB(scene)
 
     self._fobs[fobId] = fob
 
-    -- Register as logistic zone
+    -- Register as logistic zone, which takes over from the construction site.
+    self:releaseSite(params.site)
     local logRadius = ctld.gs("fobLogisticZoneRadius")
     CTLDZoneManager.getInstance():registerFOBAsLogistic(fobName, centroid, logRadius, coalitionId)
 
     -- Drop FOB beacon (infinite battery) 5 m toward helicopter from centroid.
-    -- Only when a real transport was involved (not auto-unpack).
+    -- Only for a FOB started from the menu (not auto-unpack): from the aircraft while it exists, without it otherwise.
     local transportName = params.transportName
     if transportName and CTLDBeaconManager then
         local transport = Unit.getByName(transportName)
+        local hdg = scene._refHdgRad or 0
+        local beaconPos = {
+            x = centroid.x - math.cos(hdg) * 5,
+            y = centroid.y,
+            z = centroid.z - math.sin(hdg) * 5,
+        }
         if transport and transport:isExist() then
-            local hdg = scene._refHdgRad or 0
-            local beaconPos = {
-                x = centroid.x - math.cos(hdg) * 5,
-                y = centroid.y,
-                z = centroid.z - math.sin(hdg) * 5,
-            }
-            local beacon = CTLDBeaconManager.getInstance():dropBeacon(transport, player, true, beaconPos)
-            fob.beacon = beacon
+            fob.beacon = CTLDBeaconManager.getInstance():dropBeacon(transport, player, true, beaconPos)
+        elseif ctld.gs("enabledRadioBeaconDrop") then
+            -- The aircraft that started the construction is gone: the FOB keeps its beacon.
+            fob.beacon = CTLDBeaconManager.getInstance():createAtPoint(beaconPos, coalitionId, countryId,
+                { isFOB = true })
+            if fob.beacon then
+                trigger.action.outTextForCoalition(coalitionId,
+                    ctld.tr("Navigation beacon deployed - %1", fob.beacon:freqText()), 20)
+            end
         end
     end
 

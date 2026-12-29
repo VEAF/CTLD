@@ -576,11 +576,13 @@ of a value comes from its place in the list. `ctld-tools` edits them as named fi
 ```yaml
 mm_facing:
   # Troop pickup zones — v1 called this pickupZones.
-  # [ DCS zone name, smoke colour, limit, active, side ]
+  # [ DCS zone name, smoke colour, limit, active, side, stock flag (optional) ]
   #   smoke colour : none | green | red | white | orange | blue
   #   limit        : number of groups that can be loaded, whatever their size (-1 = unlimited, 0 = empty until a group is brought back)
   #   active       : yes | no
   #   side         : 0 = both, 1 = RED, 2 = BLUE
+  #   stock flag   : mission flag holding the groups left, from the start of the mission (10000 for an unlimited zone);
+  #                  without it the flag is <zone name>_count
   troopZones:
   - - pickzone1
     - blue

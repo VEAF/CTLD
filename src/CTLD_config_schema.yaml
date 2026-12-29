@@ -1037,12 +1037,12 @@ tableFields:
     canPickup:
       en: "Allow picking up troops from this zone: yes / no"
       fr: "Autorise le pickup de troops depuis cette zone : yes / no"
-    groupSize:
-      en: Override default group size for this zone (0 = use global default)
-      fr: Surcharge la taille de groupe par défaut pour cette zone (0 = utilise le défaut global)
-    iconId:
-      en: Optional F10 map icon ID override for this zone
-      fr: Identifiant d'icône F10 optionnel de remplacement pour cette zone
+    side:
+      en: "Coalition: 0 = both, 1 = RED, 2 = BLUE"
+      fr: "Camp : 0 = les deux, 1 = RED, 2 = BLUE"
+    stockFlag:
+      en: Mission flag holding the groups left in the zone (10000 when unlimited); <zone name>_count when empty
+      fr: Drapeau de mission portant le nombre de groupes restants (10000 si illimité) ; <nom de la zone>_count si vide
   wpZones:
     zoneName:
       en: DCS trigger zone name (must exist in the mission editor)

@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.51"
+ctld.i18n["ko"].translation_version = "1.52"
 
 --- groups names
 ctld.i18n["ko"]["%1 has landed: assemble it from the Unpack menu."] = "%1 착지 완료: Unpack 메뉴에서 조립하십시오."
@@ -51,8 +51,8 @@ ctld.i18n["ko"]["EWR Radar"] = "조기경보 레이더"
 -- FOB Crate, FARP Alpha Crate, Countryside FARP Crate: declared in their respective scene files.
 ctld.i18n["ko"]["You must be on the ground to deploy a FOB."] = "FOB를 배치하려면 착륙해야 합니다."
 ctld.i18n["ko"]["FOB needs %1 crate(s) within %2 m - only %3 found."] = "FOB에는 %2m 이내에 %1개의 화물이 필요합니다 - %3개만 발견되었습니다."
-ctld.i18n["ko"]["You can't deploy a FOB here! Take it to where it's needed."] = "여기에 FOB를 배치할 수 없습니다! 필요한 곳으로 이동하세요."
-ctld.i18n["ko"]["FOB deployment blocked: move at least %1 m away from existing logistic zone."] = "FOB 배치 차단: 기존 군수 구역에서 최소 %1m 이상 이동하세요."
+ctld.i18n["ko"]["You can't deploy a FOB inside a logistic zone. Move out of it, at least %1 m away."] = "군수 구역 안에는 FOB를 배치할 수 없습니다. 구역을 벗어나 최소 %1m 이상 이동하세요."
+ctld.i18n["ko"]["FOB deployment blocked: move at least %1 m away from any logistic zone or FOB under construction."] = "FOB 배치 차단: 모든 군수 구역 및 건설 중인 FOB에서 최소 %1m 이상 이동하세요."
 ctld.i18n["ko"]["%1 started building a FOB (%2 crate(s)). Construction in progress."] = "%1이(가) FOB 건설을 시작했습니다 (%2개 화물). 건설 진행 중."
 -- FOB established...: declared in CTLD_fobScene.lua.
 ctld.i18n["ko"]["MQ-9 Repear - JTAC"] = "MQ-9 리퍼 - JTAC"
@@ -315,7 +315,6 @@ ctld.i18n["ko"]["Drop Orange Smoke"] = "주황색 연막 투하"
 ctld.i18n["ko"]["Drop Red Smoke"] = "적색 연막 투하"
 ctld.i18n["ko"]["Extracted [%1] (%2 troops)."] = "추출됨 [%1] (%2명)."
 ctld.i18n["ko"]["FOB 90% complete - final installation in progress..."] = "FOB 90% 완료 - 최종 설치 진행 중..."
-ctld.i18n["ko"]["FOB construction started by %1."] = "%1이(가) FOB 건설을 시작했습니다."
 ctld.i18n["ko"]["FOB established by %1 - logistics hub now active."] = "%1이(가) FOB를 설립했습니다 - 군수 거점 활성화됨."
 ctld.i18n["ko"]["Group too large for this aircraft (%1/%2 troops)."] = "그룹이 이 항공기에 비해 너무 큽니다 (%1/%2명)."
 ctld.i18n["ko"]["Hovering above %s crate.\n\nHold hover for %d seconds!\n\nIf the countdown stops you're too far away!"] = "%s 화물 위에서 정지 비행 중.\n\n%d초 동안 정지 비행을 유지하세요!\n\n카운트다운이 멈추면 너무 멀리 떨어진 것입니다!"
@@ -686,3 +685,7 @@ ctld.i18n["ko"]["AA system limit reached"] = "AA 시스템 한도에 도달했�
 ctld.i18n["ko"]["system not active"] = "비활성 시스템"
 ctld.i18n["ko"]["unknown scene"] = "알 수 없는 장면"
 ctld.i18n["ko"]["unknown system"] = "알 수 없는 시스템"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["ko"]["FOB construction started."] = "FOB 건설이 시작되었습니다."
+ctld.i18n["ko"]["FOB established - logistics hub now active."] = "FOB가 설립되었습니다 - 군수 거점 활성화됨."

@@ -21,8 +21,8 @@ ZONE_FIELD_SCHEMAS: dict[str, list[dict[str, Any]]] = {
         {"name": "colour", "pos": 1, "type": "str", "choices": ["blue", "red", "green", "orange", "none"]},
         {"name": "troopLimit", "pos": 2, "type": "int", "default": -1},  # -1 = unlimited, 0 = empty
         {"name": "canPickup", "pos": 3, "type": "str", "choices": ["yes", "no"]},
-        {"name": "groupSize", "pos": 4, "type": "int"},
-        {"name": "iconId", "pos": 5, "type": "int", "optional": True},
+        {"name": "side", "pos": 4, "type": "int"},
+        {"name": "stockFlag", "pos": 5, "type": "str", "optional": True},  # flag holding the stock left
     ],
     "wpZones": [
         {"name": "zoneName", "pos": 0, "type": "str"},

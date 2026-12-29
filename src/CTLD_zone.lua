@@ -1102,6 +1102,9 @@ end
 -- Legacy fallback
 -- ============================================================
 
+--- Value v1 counted for an unlimited pickup zone.
+local _UNLIMITED_FLAG_VALUE = 10000
+
 function CTLDZoneManager:_loadLegacyZones()
 
     -- troopZones → CTLDTroopZone (player pickup only — not visible to AI)
@@ -1122,6 +1125,8 @@ function CTLDZoneManager:_loadLegacyZones()
             end
             local active = (zd[4] == "yes" or zd[4] == 1)
             local coal   = tonumber(zd[5]) or 0
+            -- Sixth field: the flag the mission watches for the stock left. <name>_count otherwise.
+            local stockFlag = zd[6] or (zd[1] .. "_count")
 
             local trig = trigger.misc.getZone(zd[1])
             if trig then
@@ -1134,7 +1139,7 @@ function CTLDZoneManager:_loadLegacyZones()
                     countsGroups  = true,
                     smoke         = smoke,
                     active        = active,
-                    stockFlagName = zd[1] .. "_count",
+                    stockFlagName = stockFlag,
                 })
             else
                 -- Fallback: ship unit name — the zone rides the ship (v1 parity: the position
@@ -1153,9 +1158,16 @@ function CTLDZoneManager:_loadLegacyZones()
                         countsGroups  = true,
                         smoke         = smoke,
                         active        = active,
-                        stockFlagName = zd[1] .. "_count",
+                        stockFlagName = stockFlag,
                     })
                 end
+            end
+            -- The mission reads the flag from the start, not only after the first load.
+            local zone = self._troopZones[zd[1]]
+            if zone and zone.pickMaxStock ~= 0 then
+                zone:_syncStockFlag()
+            elseif zone and zd[6] then
+                trigger.action.setUserFlag(zd[6], _UNLIMITED_FLAG_VALUE)
             end
         end
     end

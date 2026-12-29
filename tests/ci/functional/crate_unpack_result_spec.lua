@@ -312,14 +312,15 @@ describe("Unpack Crate announces only what was created", function()
                 registerDropper()
                 refuseFOB("inside_lgz")
                 assert.is_not_nil(landParachutedCrate(PLAYER_UNIT))
-                assert.is_true(said(tr("You can't deploy a FOB here! Take it to where it's needed.")))
+                assert.is_true(said(tr("You can't deploy a FOB inside a logistic zone. Move out of it, at least %1 m away.",
+                    ctld.gs("fobMinDistanceFromZones"))))
             end)
 
             it("tells the dropper why a FOB is refused: too close to a zone", function()
                 registerDropper()
                 refuseFOB("too_close")
                 assert.is_not_nil(landParachutedCrate(PLAYER_UNIT))
-                assert.is_true(said(tr("FOB deployment blocked: move at least %1 m away from existing logistic zone.",
+                assert.is_true(said(tr("FOB deployment blocked: move at least %1 m away from any logistic zone or FOB under construction.",
                     ctld.gs("fobMinDistanceFromZones"))))
             end)
 
