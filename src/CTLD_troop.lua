@@ -2087,9 +2087,7 @@ function CTLDTroopManager:_onAnimatedParachuteLanded(drop, result)
     if not (result and result.group) then
         ctld.utils.log("WARN", "parachuteTroops: no unit of '%s' reached the ground (lost %s, refused %s)",
             tostring(drop.groupName), tostring(result and result.lost), tostring(result and result.refused))
-        if result and (result.refused or 0) > 0 then
-            trigger.action.outTextForGroup(drop.groupId, ctld.tr("Parachute drop failed: troops lost."), 10)
-        end
+        trigger.action.outTextForGroup(drop.groupId, ctld.tr("Parachute drop failed: troops lost."), 10)
         return
     end
     local troopGroup = drop.troopGroup

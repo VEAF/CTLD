@@ -601,7 +601,7 @@ A JTAC stops lasing.
 | `target.unitName` | string or nil | |
 | `target.unitType` | string | |
 | `target.lastKnownPosition` | vec3 | |
-| `reason` | string | `"target_dead"`, `"out_of_range"`, `"manual"` |
+| `reason` | string | `"target_lost"`, `"target_destroyed"`, `"standby_mode"`, `"jtac_in_transit"`, `"jtac_dead"`, `"code_changed"`, `"target_selection"`. Only the first two show a message to the pilots |
 
 **Published by**: `CTLDJTACManager:_stopLaseAndPublish()`
 
@@ -860,13 +860,13 @@ Logistic zones are registered, removed or (de)activated.
 **Published by**: `CTLDZoneManager:_publishLogisticZoneUpdated()`
 
 #### `OnTroopZoneUpdated`
-A troop zone is created or removed at run time (never for a zone discovered at mission-editor init).
+A troop zone is created, removed, activated or deactivated at run time (never for a zone discovered at mission-editor\ninit).
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `zones` | table | All troop zones after the update (`name` = registry key, `type`, `linkedUnit`, `position`, `coalition`) |
-| `unitsAdded` | table | Entries `{ name, coalition }` of the zones just created |
-| `unitsRemoved` | table | Entries `{ name, coalition, reason }` of the zones removed (`reason`: `dead`, `removed`) |
+| `zones` | table | All troop zones after the update (`name` = registry key, `type`, `linkedUnit`, `position`, `coalition`, `active`). A deactivated zone stays in it, with `active = false` |
+| `unitsAdded` | table | Entries `{ name, coalition }` of the zones just created or activated |
+| `unitsRemoved` | table | Entries `{ name, coalition, reason }` of the zones removed or deactivated (`reason`: `dead`, `removed`, `deactivated`) |
 
 **Published by**: `CTLDZoneManager:_publishTroopZoneUpdated()`
 

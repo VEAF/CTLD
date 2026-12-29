@@ -1306,7 +1306,7 @@ function CTLDZoneManager:_publishLogisticZoneUpdated(added, removed)
     })
 end
 
---- Published whenever a troop zone is dynamically created or removed (Mission-Editor init
+--- Published whenever a troop zone is dynamically created, removed, activated or deactivated (Mission-Editor init
 -- discovery does NOT call this — no player is tracked yet at that point in the boot sequence).
 -- Mirrors _publishLogisticZoneUpdated's shape. A single CTLDPlayerManager subscriber reacts to
 -- this (and to OnLogisticZoneUpdated) by refreshing every currently on-ground tracked player's
@@ -1320,6 +1320,7 @@ function CTLDZoneManager:_publishTroopZoneUpdated(added, removed)
             linkedUnit = zone._linkedUnit,
             position   = zone:getCenter(),
             coalition  = zone.coalition,
+            active     = zone.active ~= false,
         }
     end
     EventDispatcher.getInstance():publish("OnTroopZoneUpdated", {
