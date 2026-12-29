@@ -1368,7 +1368,7 @@ end
 -- from the S_EVENT_DEAD that DCS fires on group:destroy().
 -- @param unit  DCS Unit object
 -- @return bool
-function CTLDTroopManager:embarkFromField(unit)
+function CTLDTroopManager:embarkFromField(unit, wanted)
     local unitName  = unit:getName()
     local coalition = unit:getCoalition()
     local typeName  = unit:getTypeName()
@@ -1379,7 +1379,7 @@ function CTLDTroopManager:embarkFromField(unit)
         return false
     end
 
-    local nearest = self:_findNearestDropped(unit, coalition)
+    local nearest = wanted or self:_findNearestDropped(unit, coalition)
     if not nearest then
         trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
             ctld.tr("No extractable troops nearby!"), 10)
@@ -1961,21 +1961,18 @@ function CTLDTroopManager:_findAllNearbyDropped(unit, coalition)
 end
 
 --- Extract a specific dropped group by name (pt3).
--- Swaps it to the front of _droppedGroups so embarkFromField picks it.
--- @param unit      DCS Unit
--- @param groupName string  DCS group name to extract
--- @return bool
+--- @param unit      DCS Unit
+--- @param groupName string  DCS group name to extract
+--- @return bool  false when that group is no longer within reach
 function CTLDTroopManager:embarkFromFieldByGroup(unit, groupName)
-    local coalition = unit:getCoalition()
-    local list      = self._droppedGroups[coalition]
-    for i, name in ipairs(list) do
-        if name == groupName then
-            table.remove(list, i)
-            table.insert(list, 1, groupName)
-            break
+    for _, entry in ipairs(self:_findAllNearbyDropped(unit, unit:getCoalition())) do
+        if entry.groupName == groupName then
+            return self:embarkFromField(unit, entry)
         end
     end
-    return self:embarkFromField(unit)
+    trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
+        ctld.tr("No extractable troops nearby!"), 10)
+    return false
 end
 
 function CTLDTroopManager:_menuCheckCargo(unit)

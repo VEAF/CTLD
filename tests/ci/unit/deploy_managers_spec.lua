@@ -711,6 +711,7 @@ describe("CTLDVehicleSpawner pack (F-099)", function()
                         isExist     = function() return true end,
                         getName     = function() return "HumveeMG1" end,
                         getTypeName = function() return PACKABLE_TYPE end,
+                        getCoalition = function() return coalition.side.BLUE end,
                         getPoint    = function() return { x = 10, y = 0, z = 10 } end,
                     }
                 end
@@ -732,6 +733,7 @@ describe("CTLDVehicleSpawner pack (F-099)", function()
                         isExist     = function() return true end,
                         getName     = function() return "FarHumvee" end,
                         getTypeName = function() return PACKABLE_TYPE end,
+                        getCoalition = function() return coalition.side.BLUE end,
                         getPoint    = function() return { x = 5000, y = 0, z = 5000 } end,
                     }
                 end
@@ -751,6 +753,7 @@ describe("CTLDVehicleSpawner pack (F-099)", function()
                 isExist     = function() return not destroyedRef.done end,
                 getName     = function() return "HumveeMG1" end,
                 getTypeName = function() return PACKABLE_TYPE end,
+                getCoalition = function() return coalition.side.BLUE end,
                 getPoint    = function() return { x = 3, y = 0, z = 3 } end,
                 getGroup    = function() return nil end,   -- skip JTAC deregister
                 destroy     = function() destroyedRef.done = true end,
@@ -829,6 +832,7 @@ describe("CTLDVehicleSpawner pack (F-099)", function()
                         isExist     = function() return false end,
                         getName     = function() return "Ghost" end,
                         getTypeName = function() return PACKABLE_TYPE end,
+                        getCoalition = function() return coalition.side.BLUE end,
                         getPoint    = function() return { x = 0, y = 0, z = 0 } end,
                         destroy     = function() end,
                     }

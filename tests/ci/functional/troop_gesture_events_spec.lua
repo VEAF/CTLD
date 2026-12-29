@@ -155,6 +155,20 @@ describe("Troop gesture events (issue #308)", function()
             assert.equals("Bravo Squad", fired.OnTroopsExtracted[1].troops.templateName)
         end)
 
+        it("takes the chosen group, not the closest one (#420)", function()
+            local p = mockUnit:getPoint()
+            local far = dropped("MockDropped_B")
+            far.getUnit = function()
+                return { getPoint = function() return { x = p.x + 40, y = p.y, z = p.z + 40 } end,
+                         getCountry = function() return 2 end, isExist = function() return true end }
+            end
+            local previous = Group.getByName
+            Group.getByName = function(n) if n == "MockDropped_B" then return far end return previous(n) end
+            assert.is_true(tm:embarkFromFieldByGroup(mockUnit, "MockDropped_B"))
+            Group.getByName = previous
+            assert.equals("Bravo Squad", fired.OnTroopsExtracted[1].troops.templateName)
+        end)
+
         it("has an empty player for an AI transport", function()
             assert.is_true(tm:embarkFromField(mockUnit))
             assert.is_nil(fired.OnTroopsExtracted[1].player)

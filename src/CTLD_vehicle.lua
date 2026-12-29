@@ -1377,7 +1377,7 @@ function CTLDVehicleSpawner:findPackableVehicles(transport)
             local uName = veh.spawnData and veh.spawnData.unitName
             if uName then
                 local liveRef = Unit.getByName(uName)
-                if liveRef and liveRef:isExist() then
+                if liveRef and liveRef:isExist() and liveRef:getCoalition() == transport:getCoalition() then
                     local dist = ctld.utils.getDistance(
                         "CTLDVehicleSpawner:findPackableVehicles", tPos, liveRef:getPoint())
                     if dist <= maxDist then
@@ -1412,6 +1412,12 @@ function CTLDVehicleSpawner:packVehicle(transportUnitName, packableUnitName, pla
     local packableUnit = Unit.getByName(packableUnitName)
     if not (packableUnit and packableUnit:isExist()) then
         trigger.action.outTextForGroup(playerObj.groupId, ctld.tr("Vehicle no longer exists."), 8)
+        return
+    end
+
+    if packableUnit:getCoalition() ~= transport:getCoalition() then
+        ctld.utils.log("WARNING", "CTLDVehicleSpawner:packVehicle - enemy vehicle refused: "
+            .. tostring(packableUnitName))
         return
     end
 

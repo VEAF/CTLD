@@ -463,7 +463,7 @@ function CTLDFOBManager:isInFOBTroopZone(point, coalitionId)
     local radius = ctld.gs("fobTroopPickupRadius")
     for _, fob in pairs(self._fobs) do
         if fob.coalitionId == coalitionId and fob._troopPickup and fob:isAlive() then
-            if ctld.utils.getDistance(point, fob.position) <= radius then
+            if ctld.utils.getDistance("CTLDFOBManager:isInFOBTroopZone", point, fob.position) <= radius then
                 return true
             end
         end

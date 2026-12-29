@@ -643,6 +643,7 @@ function CTLDJTACManager:setJTACInTransit(groupName, transport)
     if not jtac or jtac.state == CTLDJTAC.STATE.DEAD then return end
 
     jtac:setInTransit()
+    self:_releaseAllTargetsFor(jtac.unitName or groupName)
 
     self:_publishEvent("OnJTACInTransit", {
         jtac      = { groupName = groupName, coalition = jtac.coalitionId },
@@ -718,6 +719,7 @@ function CTLDJTACManager:killJTAC(groupName, killer)
 
     local lastTarget = jtac.currentTarget
     jtac:kill()
+    self:_releaseAllTargetsFor(jtac.unitName or groupName)
 
     local kiaMsg = CTLDJTACMessage.build({ event = "kia", jtacName = groupName })
     ctld.utils.notifyCoalition(kiaMsg.full, 10, jtac.coalitionId, jtac.radio, kiaMsg.short)

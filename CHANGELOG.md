@@ -8,6 +8,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - defects found by the code review (engine)
+
+- A comment at the end of a configuration line was read as part of the value, so `false   # ...` switched the setting
+  on (#419).
+- Unloading troops inside an enemy pickup zone gave them to the enemy instead of deploying them (#427).
+- "Extract from field" picked up the closest group, not the one chosen (#420).
+- "Pack Equipt" offered enemy vehicles and turned them into your own crates (#425).
+- A target lased by a JTAC that died or was carried was never lased again (#429).
+- `isInFOBTroopZone` answered true anywhere on the map once a FOB stood (#418).
+
 ### Fixed - ctld-tools: installing keeps a copy of the mission, an emptied number field no longer becomes 0
 
 - Installing into a mission first copies it to `<name>.miz.bak`, and the result message says so.
