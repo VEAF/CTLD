@@ -1,6 +1,6 @@
 # FIX-REVIEW-FINDINGS-TOOLS - ctld-tools defects to fix before the next release
 
-Status: in progress
+Status: implemented
 
 ## Problem
 
@@ -19,3 +19,7 @@ Each issue is fixed as it proposes, with a regression test.
 ## Out of scope
 
 The other open review issues.
+
+## Found by the review of the branch
+
+An AA library folder that cannot be used was remembered.
