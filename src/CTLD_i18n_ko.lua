@@ -13,6 +13,7 @@ ctld.i18n["ko"] = {}
 ctld.i18n["ko"].translation_version = "1.48"
 
 --- groups names
+ctld.i18n["ko"]["%1 has landed: assemble it from the Unpack menu."] = "%1 착지 완료: Unpack 메뉴에서 조립하십시오."
 ctld.i18n["ko"]["Standard Group"] = "표준 그룹"
 ctld.i18n["ko"]["Anti Air"] = "방공"
 ctld.i18n["ko"]["Anti Tank"] = "대기갑"

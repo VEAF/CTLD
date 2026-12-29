@@ -196,3 +196,63 @@ describe("a halted ground JTAC resumes its route (#428)", function()
         assert.same({}, resumed)
     end)
 end)
+
+describe("crates of the other side (#422)", function()
+    local function crate(side)
+        return { coalition = side, position = PT, fromParachute = true, canBeUnpacked = true,
+                 isOnGround = function() return true end, descriptor = { unit = "Truck" } }
+    end
+
+    local function manager()
+        return setmetatable({ crates = { blue = crate(BLUE), red = crate(RED), placed = crate(0) } },
+            CTLDCrateManager)
+    end
+
+    local function sides(list)
+        local seen = {}
+        for _, c in ipairs(list) do seen[#seen + 1] = c.coalition end
+        table.sort(seen)
+        return seen
+    end
+
+    it("are not offered to a transport; neutral ones are, to both", function()
+        assert.same({ 0, BLUE }, sides(manager():getCratesInRange(PT, 50, BLUE)))
+        assert.same({ 0, RED }, sides(manager():getCratesInRange(PT, 50, RED)))
+    end)
+
+    it("are all returned when no side is asked", function()
+        assert.equals(3, #manager():getCratesInRange(PT, 50))
+    end)
+end)
+
+describe("parachuted AA system crates (#423)", function()
+    local orig, spawned
+
+    before_each(function()
+        orig, spawned = CTLDCrateAssemblyManager.getInstance, 0
+        CTLDCrateAssemblyManager.getInstance = function()
+            return { getTemplateForUnit = function(_, unit) return unit == "Hawk ln" and {} or nil end }
+        end
+    end)
+
+    after_each(function() CTLDCrateAssemblyManager.getInstance = orig end)
+
+    local function land(unit)
+        local crate = { crateName = "c", coalition = BLUE, position = PT, fromParachute = true,
+                        canBeUnpacked = true, isOnGround = function() return true end,
+                        descriptor = { unit = unit, desc = unit } }
+        local mgr = setmetatable({ crates = { c = crate }, unpackCrate = function() end,
+            _spawnUnpacked = function() spawned = spawned + 1 return true, "g" end }, CTLDCrateManager)
+        mgr:_checkAutoUnpack(crate)
+    end
+
+    it("stay crates, to be assembled", function()
+        land("Hawk ln")
+        assert.equals(0, spawned)
+    end)
+
+    it("other equipment is still unpacked on landing", function()
+        land("Truck")
+        assert.equals(1, spawned)
+    end)
+end)

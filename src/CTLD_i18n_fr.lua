@@ -12,6 +12,7 @@ ctld.i18n["fr"] = {}
 ctld.i18n["fr"].translation_version = "1.48"
 
 --- groups names
+ctld.i18n["fr"]["%1 has landed: assemble it from the Unpack menu."] = "%1 est au sol : assemblez-le depuis le menu Unpack."
 ctld.i18n["fr"]["Standard Group"] = "Groupe standard"
 ctld.i18n["fr"]["Anti Air"] = "Défense aérienne"
 ctld.i18n["fr"]["Anti Tank"] = "Anti-char"

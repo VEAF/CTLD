@@ -659,7 +659,8 @@ function CTLDCrateManager:refreshLoadCrateSection(playerObj)
     end
 
     -- Group nearby crates (50 m) by descriptor type
-    local nearby = self:getCratesInRange(transport:getPoint(), ctld.gs("loadCrateSearchRadius"))
+    local nearby = self:getCratesInRange(transport:getPoint(), ctld.gs("loadCrateSearchRadius"),
+        playerObj.coalition)
     local byType = {}   -- [desc] = { count, descriptor }
     for _, crate in ipairs(nearby) do
         local desc = crate.descriptor and crate.descriptor.desc or "Unknown"
@@ -693,7 +694,8 @@ function CTLDCrateManager:refreshLoadCrateSection(playerObj)
                             ctld.tr("Maximum number of crates are on board!", onboard, capacity), 10)
                         return
                     end
-                    local candidates = mgr:getCratesInRange(t:getPoint(), ctld.gs("loadCrateSearchRadius"))
+                    local candidates = mgr:getCratesInRange(t:getPoint(), ctld.gs("loadCrateSearchRadius"),
+                        t:getCoalition())
                     local best, bestDist = nil, math.huge
                     for _, c in ipairs(candidates) do
                         if c.descriptor and c.descriptor.desc == arg.crateDesc then
@@ -758,7 +760,8 @@ function CTLDCrateManager:refreshUnpackSection(playerObj, noRefresh)
         return
     end
 
-    local nearby = self:getCratesInRange(transport:getPoint(), ctld.gs("unpackSearchRadius"))
+    local nearby = self:getCratesInRange(transport:getPoint(), ctld.gs("unpackSearchRadius"),
+        playerObj.coalition)
 
     -- Group ground crates by descriptor.unit.
     -- Scene crates (unit matches a registered CTLDSceneManager model) are counted separately.
@@ -803,7 +806,8 @@ function CTLDCrateManager:refreshUnpackSection(playerObj, noRefresh)
                         return
                     end
                     local mgr   = CTLDCrateManager.getInstance()
-                    local nearC = mgr:getCratesInRange(t:getPoint(), ctld.gs("unpackSearchRadius"))
+                    local nearC = mgr:getCratesInRange(t:getPoint(), ctld.gs("unpackSearchRadius"),
+                        t:getCoalition())
                     -- Collect crates for unpack
                     local toUnpack = {}
                     for _, c in ipairs(nearC) do
@@ -924,7 +928,8 @@ function CTLDCrateManager:refreshUnpackSection(playerObj, noRefresh)
                         return
                     end
                     local mgr      = CTLDCrateManager.getInstance()
-                    local nearC     = mgr:getCratesInRange(t:getPoint(), ctld.gs("unpackSearchRadius"))
+                    local nearC     = mgr:getCratesInRange(t:getPoint(), ctld.gs("unpackSearchRadius"),
+                        t:getCoalition())
                     local toConsume = {}
                     for _, c in ipairs(nearC) do
                         if c:isOnGround() and c.canBeUnpacked
@@ -1285,6 +1290,7 @@ function CTLDCrateManager:checkHoverStatus()
                         for _, crate in pairs(self.crates) do
                             local _unit = crate.descriptor and crate.descriptor.unit
                             if crate:isOnGround()
+                                and CTLDCrateManager.isUsableBy(crate, playerObj.coalition)
                                 and crate.descriptor
                                 and not (_unit and _sm_sling:getModel(_unit))
                             then
@@ -2376,14 +2382,23 @@ function CTLDCrateManager:getCrateByName(crateName)
     return self.crates[crateName]
 end
 
+--- True when a side may use a crate: its own, or a neutral one (placed in the Mission Editor).
+-- @param crate       CTLDCrate
+-- @param coalitionId number|nil  nil = no side asked, every crate qualifies
+function CTLDCrateManager.isUsableBy(crate, coalitionId)
+    return coalitionId == nil or crate.coalition == nil or crate.coalition == coalition.side.NEUTRAL
+        or crate.coalition == coalitionId
+end
+
 --- Get all crates on the ground within a radius of a position.
--- @param position vec3
--- @param radius   number  metres
+-- @param position    vec3
+-- @param radius      number  metres
+-- @param coalitionId number|nil  keep only the crates that side may use
 -- @return table of CTLDCrate
-function CTLDCrateManager:getCratesInRange(position, radius)
+function CTLDCrateManager:getCratesInRange(position, radius, coalitionId)
     local result = {}
     for _, crate in pairs(self.crates) do
-        if crate:isOnGround() then
+        if crate:isOnGround() and CTLDCrateManager.isUsableBy(crate, coalitionId) then
             -- Prefer live DCS static position: covers crates moved by native DCS
             -- cargo system (dropped at a different location than original spawn).
             local cratePos = crate.position
@@ -2983,6 +2998,18 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
     local desc = landedCrate.descriptor
     if not desc or not desc.unit then return end
 
+    -- AA system parts and repair crates stay on the ground, to be assembled from the menu: unpacked one by one,
+    -- a single launcher or radar would appear and the system could never be built.
+    if CTLDCrateAssemblyManager.getInstance():getTemplateForUnit(desc.unit, desc._repairFor, desc.weight) then
+        local dropper = landedCrate.droppedBy
+            and CTLDPlayerManager.getInstance():getPlayer(landedCrate.droppedBy)
+        if dropper then
+            trigger.action.outTextForGroup(dropper.groupId,
+                ctld.tr("%1 has landed: assemble it from the Unpack menu.", desc.desc or desc.unit), 10)
+        end
+        return
+    end
+
     -- Explicit opt-out: equipment descriptors with autoUnpack=false are skipped.
     if desc.autoUnpack == false then return end
     -- Scene opt-out: check model.crate.autoUnpack=false (e.g. FOB requires live player).
@@ -2999,6 +3026,7 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
     local candidates = {}
     for _, crate in pairs(self.crates) do
         if crate.fromParachute
+            and CTLDCrateManager.isUsableBy(crate, landedCrate.coalition)
             and crate:isOnGround()
             and crate.canBeUnpacked
             and crate.descriptor
@@ -3529,7 +3557,8 @@ function CTLDCrateManager:buildMenuSection(playerObj, menu)
             if not (t and t:isExist()) then return end
             local gid  = ctld.utils.getGroupId(t)
             local mgr  = CTLDCrateManager.getInstance()
-            local nearby = mgr:getCratesInRange(t:getPoint(), ctld.gs("unpackSearchRadius"))
+            local nearby = mgr:getCratesInRange(t:getPoint(), ctld.gs("unpackSearchRadius"),
+                        t:getCoalition())
 
             -- Group by descriptor.unit (or desc for crates with no vehicle)
             local byUnit    = {}   -- [key] = { desc, count, required }
