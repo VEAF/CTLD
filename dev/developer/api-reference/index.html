@@ -3153,8 +3153,8 @@ inaudible to the pilot who tuned the briefed one. Four refusals:</p>
 <tbody>
 <tr>
 <td><code>TEMPLATES</code></td>
-<td>static table</td>
-<td>AA system assembly rules (parts, count, launcher), declared statically in <code>CTLD_aasystem.lua</code>. Override it before CTLD init to add or replace systems. Each entry: <code>{ name, side, sectionName, parts = {{DCSTypename, desc, weight, launcher?, amount?, NoCrate?}}, repair = {desc, weight} }</code>. The deployable AA crates themselves are ordinary catalogue entries in <code>CTLD_config.yaml</code> (sections <code>SAM mid range</code> / <code>SAM long range</code>), not generated at runtime.</td>
+<td>table</td>
+<td>The AA systems in use. It is built at <code>ctld.initialize()</code> from the catalogue key <code>aaSystemTemplates</code>, so an override made before is lost without a message: add or change a system in that key (or with ctld-tools), see <a href="../subsystems/aa/">AA systems</a>.</td>
 </tr>
 <tr>
 <td><code>getInstance</code></td>
@@ -3168,13 +3168,13 @@ inaudible to the pilot who tuned the briefed one. Four refusals:</p>
 </tr>
 <tr>
 <td><code>getTemplateForUnit</code></td>
-<td><code>(unitName, repairFor)</code></td>
-<td>Return the template that contains <code>unitName</code> as a component, or <code>nil</code>.</td>
+<td><code>(unitName, repairFor, weight)</code></td>
+<td>Return the template that contains <code>unitName</code> as a component, or that <code>repairFor</code> / the crate <code>weight</code> designates, and whether it is a repair; <code>nil</code> if none.</td>
 </tr>
 <tr>
 <td><code>spawnSystemAt</code></td>
-<td><code>(templateName, point, coa, countryId)</code></td>
-<td>Spawn a complete AA system at an arbitrary point (bypasses the crate requirement — useful for scripted pre-placed systems).</td>
+<td><code>(templateName, point, coa, countryId, axis)</code></td>
+<td>Spawn a complete AA system without crates (scripted pre-placed systems). <code>point</code> is the position of a transport, not of the site: the centre is at least 100 m ahead of it along <code>axis</code> (radians from map north; north when omitted). Returns <code>true</code>, or <code>false</code> (unknown or inactive template, system limit, spawn refused).</td>
 </tr>
 <tr>
 <td><code>countComplete</code></td>

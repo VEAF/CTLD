@@ -3155,8 +3155,8 @@ mission maker et inaudible pour le pilote qui a affiché la fréquence annoncée
 <tbody>
 <tr>
 <td><code>TEMPLATES</code></td>
-<td>static table</td>
-<td>Règles d'assemblage des systèmes AA (pièces, count, launcher), déclarées statiquement dans <code>CTLD_aasystem.lua</code>. Surchargez-le avant l'init de CTLD pour ajouter ou remplacer des systèmes. Chaque entrée : <code>{ name, side, sectionName, parts = {{DCSTypename, desc, weight, launcher?, amount?, NoCrate?}}, repair = {desc, weight} }</code>. Les caisses AA déployables sont, elles, des entrées de catalogue ordinaires dans <code>CTLD_config.yaml</code> (sections <code>SAM mid range</code> / <code>SAM long range</code>), et non générées à l'exécution.</td>
+<td>table</td>
+<td>Les systèmes AA utilisés. Elle est construite à <code>ctld.initialize()</code> à partir de la clé de catalogue <code>aaSystemTemplates</code> : une surcharge faite avant est perdue sans message. Ajoutez ou modifiez un système dans cette clé (ou avec ctld-tools), voir <a href="../subsystems/aa/">systèmes AA</a>.</td>
 </tr>
 <tr>
 <td><code>getInstance</code></td>
@@ -3170,13 +3170,13 @@ mission maker et inaudible pour le pilote qui a affiché la fréquence annoncée
 </tr>
 <tr>
 <td><code>getTemplateForUnit</code></td>
-<td><code>(unitName, repairFor)</code></td>
-<td>Retourne le template qui contient <code>unitName</code> comme composant, ou <code>nil</code>.</td>
+<td><code>(unitName, repairFor, weight)</code></td>
+<td>Retourne le template qui contient <code>unitName</code> comme composant, ou que désigne <code>repairFor</code> / le <code>weight</code> de la caisse, et s'il s'agit d'une réparation ; <code>nil</code> sinon.</td>
 </tr>
 <tr>
 <td><code>spawnSystemAt</code></td>
-<td><code>(templateName, point, coa, countryId)</code></td>
-<td>Fait spawn un système AA complet à un point arbitraire (contourne l'exigence de crate — utile pour les systèmes pré-placés par script).</td>
+<td><code>(templateName, point, coa, countryId, axis)</code></td>
+<td>Fait apparaître un système AA complet sans caisses (systèmes pré-placés par script). <code>point</code> est la position d'un transport, pas celle du site : le centre est à au moins 100 m devant lui selon <code>axis</code> (radians depuis le nord de la carte ; nord si omis). Retourne <code>true</code>, ou <code>false</code> (template inconnu ou inactif, limite de systèmes, apparition refusée).</td>
 </tr>
 <tr>
 <td><code>countComplete</code></td>
