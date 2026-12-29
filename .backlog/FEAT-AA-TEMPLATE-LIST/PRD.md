@@ -60,13 +60,13 @@ Agreed with the maintainer on 2026-12-29:
 - Saving never overwrites a file with different content without asking. A star is recorded on click.
 - Loading a mission adds to the list every template of its configuration that the folder does not hold, and sets each
   tick from the mission, whatever the favourites say. Nothing is written to the folder by loading.
+- A mission template named like one of mine or a CTLD one, with different content, is the one the list shows and the
+  mission keeps; it is marked "mission version", and neither the folder file nor the CTLD template changes.
 
 Proposed, to be confirmed by the maintainer:
 
 - A new mission ticks the favourites; with no favourite, the CTLD templates are ticked and mine are not.
 - A template only found in the mission is marked "this mission only". Starring it saves it to the folder.
-- A mission template named like one of mine or a CTLD one, with different content, is the one the list shows and the
-  mission keeps; it is marked "mission version", and neither the folder file nor the CTLD template changes.
 - Ticking one of my templates adds it to the mission with its crates; unticking it leaves it there, inactive.
 - The red trash can removes a template from the mission only; its file in the folder stays.
 - A library from an earlier version: a copy identical to the CTLD template is ignored (its star goes to the CTLD
