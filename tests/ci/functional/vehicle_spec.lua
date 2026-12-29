@@ -566,6 +566,15 @@ describe("CTLDVehicleSpawner", function()
         local origGetByName, origGs2
         local aircraft, cargoList, listFails, listGets
 
+        -- What DCS answers once the vehicle is out: the unit under its own name (restored by after_each).
+        local function unitOnTheGround(unit)
+            local name = unit:getName()
+            Unit.getByName = function(n)
+                if n == name then return unit end
+                if n == "nc3_player" then return aircraft end
+            end
+        end
+
         local function cargoObj(name)
             return { getName = function() return name end }
         end
@@ -702,8 +711,10 @@ describe("CTLDVehicleSpawner", function()
                 origGroupGet = Group.getByName
                 jtacMgr = CTLDJTACManager.getInstance()
                 origResume, origDereg = jtacMgr.resumeJTAC, jtacMgr.deregisterJTAC
+                local origKill = jtacMgr.killJTAC
                 jtacMgr.resumeJTAC     = function(_, g) resumed[#resumed + 1] = g end
                 jtacMgr.deregisterJTAC = function(_, g) deregistered[#deregistered + 1] = g end
+                jtacMgr.killJTAC = function(_, g) deregistered[#deregistered + 1] = g end
                 jtacMgr.jtacs = jtacMgr.jtacs or {}
                 origSchedule = timer.scheduleFunction
                 timer.scheduleFunction = function(fn) polls[#polls + 1] = fn; return 0 end
@@ -718,6 +729,7 @@ describe("CTLDVehicleSpawner", function()
                 Group.getByName        = origGroupGet
                 jtacMgr.resumeJTAC     = origResume
                 jtacMgr.deregisterJTAC = origDereg
+                jtacMgr.killJTAC = origKill
                 jtacMgr.jtacs          = {}
                 timer.scheduleFunction = origSchedule
             end)
@@ -725,7 +737,7 @@ describe("CTLDVehicleSpawner", function()
             it("on the ground: back to WAITING, unit recovered not respawned, JTAC resumes, method dcs_native", function()
                 local veh = loadThroughList("nc4_a", "nc4_unit_a")
                 local unit = veh.unit
-                Group.getByName = function() return { getUnit = function() return unit end } end
+                unitOnTheGround(unit)
                 cargoList = {}
                 vs:_checkNativeLoading()
                 assert.equals(CTLDVehicle.STATE.WAITING, veh:getState())
@@ -740,7 +752,7 @@ describe("CTLDVehicleSpawner", function()
             it("in flight: published as parachute, FALLING, WAITING only after landing, JTAC resumes then", function()
                 local veh = loadThroughList("nc4_b", "nc4_unit_b")
                 local unit = veh.unit
-                Group.getByName = function() return { getUnit = function() return unit end } end
+                unitOnTheGround(unit)
                 airborne, altitude = true, 600
                 cargoList = {}
                 vs:_checkNativeLoading()
@@ -765,7 +777,7 @@ describe("CTLDVehicleSpawner", function()
             it("a falling vehicle is not a waiting vehicle, so it is never loaded again by the scan", function()
                 local veh = loadThroughList("nc4_c", "nc4_unit_c")
                 local unit = veh.unit
-                Group.getByName = function() return { getUnit = function() return unit end } end
+                unitOnTheGround(unit)
                 airborne, altitude = true, 600
                 cargoList = {}
                 vs:_checkNativeLoading()
@@ -793,7 +805,7 @@ describe("CTLDVehicleSpawner", function()
                 local veh = loadThroughList("nc4_f", "nc4_unit_f")
                 local unit = veh.unit
                 jtacMgr.jtacs["nc4_f"] = {}
-                Group.getByName = function() return { getUnit = function() return unit end } end
+                unitOnTheGround(unit)
                 airborne, altitude = true, 600
                 cargoList = {}
                 vs:_checkNativeLoading()
@@ -810,7 +822,7 @@ describe("CTLDVehicleSpawner", function()
                 local veh = loadThroughList("nc4_h", "nc4_unit_h")
                 local unit = veh.unit
                 jtacMgr.jtacs["nc4_h"] = {}
-                Group.getByName = function() return { getUnit = function() return unit end } end
+                unitOnTheGround(unit)
                 airborne, altitude = true, 600
                 cargoList = {}
                 vs:_checkNativeLoading()
@@ -824,7 +836,7 @@ describe("CTLDVehicleSpawner", function()
             it("the transport disappearing while the vehicle falls does not stop the landing", function()
                 local veh = loadThroughList("nc4_g", "nc4_unit_g")
                 local unit = veh.unit
-                Group.getByName = function() return { getUnit = function() return unit end } end
+                unitOnTheGround(unit)
                 airborne, altitude = true, 600
                 cargoList = {}
                 vs:_checkNativeLoading()

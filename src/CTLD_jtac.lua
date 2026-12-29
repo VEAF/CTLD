@@ -703,12 +703,35 @@ function CTLDJTACManager:deregisterJTAC(groupName)
     CTLDPlayerManager.getInstance():refreshAll()
 end
 
+--- Move a group's JTAC to the new group of the vehicle that holds its role (same registry entry, code and settings).
+-- @param oldName string
+-- @param newName string
+function CTLDJTACManager:moveJTAC(oldName, newName)
+    local jtac = self.jtacs[oldName]
+    if not jtac or jtac.unitName then return end
+    if jtac.currentTarget then self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.IN_TRANSIT) end
+    self:_releaseAllTargetsFor(oldName)
+    self.jtacs[oldName] = nil
+    self.jtacs[newName] = jtac
+    jtac.groupName = newName
+    jtac._targetTypes = nil
+    -- The loop of the old name stops by itself: it finds nothing registered under it.
+    ctld.scheduler.schedule(
+        function(gn, t) return CTLDJTACManager.getInstance():_autoLaseLoopFor(jtac, gn, t) end,
+        newName,
+        timer.getTime() + 1
+    )
+    CTLDPlayerManager.getInstance():refreshAll()
+end
+
 --- Resume auto-lase for a JTAC after vehicle unload.
 -- Restores state to IDLE and restarts the _autoLaseLoop.
 -- @param groupName string
 function CTLDJTACManager:resumeJTAC(groupName)
     local jtac = self.jtacs[groupName]
     if not jtac then return end
+    -- A group that kept working while one of its vehicles was carried has nothing to resume.
+    if jtac.state ~= CTLDJTAC.STATE.IN_TRANSIT then return end
     jtac.state = CTLDJTAC.STATE.IDLE
     self:startLase(groupName)
     ctld.utils.log("INFO", "CTLDJTACManager:resumeJTAC — '%s' resumed after unload", groupName)
@@ -968,6 +991,22 @@ end
 -- Private
 -- ──────────────────────────────────────────────────
 
+--- The unit a group's JTAC observes and lases from: the first live one that is not inside an aircraft (DCS cargo
+-- leaves a carried vehicle in its group).
+-- @return Unit|nil, boolean  nil with true when every live unit is carried
+function CTLDJTACManager:_groupObserver(group)
+    local carried = false
+    local vehicles = CTLDVehicleSpawner.getInstance()
+    for _, unit in ipairs(group:getUnits()) do
+        if unit:isExist() then
+            local name = unit:getName()
+            if not vehicles:isNativelyCarried(name) then return unit, false end
+            carried = carried or not vehicles:hasLeftGroup(name)
+        end
+    end
+    return nil, carried
+end
+
 --- The auto-lase loop of one registry entry: it stops as soon as the entry under its name is absent or another one,
 -- so a JTAC deregistered then registered again under the same name runs a single loop, its new one (#333).
 -- @param jtac      CTLDJTAC  the entry the loop was started for
@@ -1024,8 +1063,14 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
             self:killJTAC(groupName, nil)
             return nil
         end
-        jtacUnit = dcsGroup:getUnits()[1]
-        if not jtacUnit or not jtacUnit:isExist() then
+        local carriedOnly
+        jtacUnit, carriedOnly = self:_groupObserver(dcsGroup)
+        if not jtacUnit then
+            if carriedOnly then
+                -- Nothing left to lase from until a vehicle lands: no spot nor claim is left behind.
+                if jtac.currentTarget then self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.IN_TRANSIT) end
+                return t + searchInterval
+            end
             -- Unit gone but group still reported alive — treat as dead
             self:killJTAC(groupName, nil)
             return nil
@@ -1057,8 +1102,12 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     if jtac.currentTarget then
         local targetUnit = Unit.getByName(jtac.currentTarget.unitName)
 
+        -- The unit the spot comes from has left the group (packed, loaded, destroyed): the next one takes over.
+        if jtac.laseSourceName and jtac.laseSourceName ~= jtacUnit:getName() then
+            self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.UNIT_REPLACED)
+            -- Fall through to search below
         -- Target destroyed?
-        if not targetUnit or not targetUnit:isExist() or targetUnit:getLife() <= 1 then
+        elseif not targetUnit or not targetUnit:isExist() or targetUnit:getLife() <= 1 then
             self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.TARGET_DESTROYED)
             -- Fall through to search below
         else
@@ -1162,6 +1211,7 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     self:_logLaseStart(groupName, jtac, jtacUnit:getPoint(), found, lasePos, laserSpot)
 
     jtac:startLase(found, laserSpot, irSpot)
+    jtac.laseSourceName = jtacUnit:getName()
 
     -- Auto-smoke on target
     if jtac.smokeEnabled then
@@ -1927,7 +1977,7 @@ function CTLDJTACManager:_listTargetTypes(jtac)
         jtacUnit = Unit.getByName(jtac.unitName)
     else
         local g = Group.getByName(jtac.groupName)
-        jtacUnit = g and g:getUnits()[1]
+        jtacUnit = g and (self:_groupObserver(g))
     end
     if jtacUnit and jtacUnit:isExist() then
         local byType = {}
