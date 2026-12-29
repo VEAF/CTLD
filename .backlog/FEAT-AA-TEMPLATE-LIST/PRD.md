@@ -88,3 +88,7 @@ Confirmed by the maintainer on 2026-12-29:
 
 - Replaces the approach kept on the local branch `backup/FIX-416-first-approach`.
 - Closes #416.
+
+Known limit (independent review): a copy seeded by an earlier version is recognised by comparing it with the current
+CTLD template. The shipped templates have not changed since the library was released; a release that changes one must
+first recognise the previous version, or untouched copies would be listed as the mission maker's.
