@@ -3502,11 +3502,13 @@ des champs nommés dans la famille <strong>Zones</strong>, ce qui est la façon 
 la main, ils ressemblent à ceci :</p>
 <div class="highlight"><pre><span></span><code><span class="nt">mm_facing</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Zones de pickup de troupes — la v1 appelait cela pickupZones.</span>
-<span class="w">  </span><span class="c1"># [ nom de zone DCS, couleur de fumée, limite, actif, side ]</span>
+<span class="w">  </span><span class="c1"># [ nom de zone DCS, couleur de fumée, limite, actif, side, drapeau de stock (facultatif) ]</span>
 <span class="w">  </span><span class="c1">#   couleur de fumée : none | green | red | white | orange | blue</span>
 <span class="w">  </span><span class="c1">#   limite           : nombre de groupes embarquables, quelle que soit leur taille (-1 = illimité, 0 = vide jusqu'au retour d'un groupe)</span>
 <span class="w">  </span><span class="c1">#   actif            : yes | no</span>
 <span class="w">  </span><span class="c1">#   side             : 0 = les deux, 1 = RED, 2 = BLUE</span>
+<span class="w">  </span><span class="c1">#   drapeau de stock : drapeau de mission qui porte le nombre de groupes restants, dès le début de la mission (décompté à partir de 10000 pour</span>
+<span class="w">  </span><span class="c1">#                  une zone illimitée) ; sans lui, le drapeau est &lt;nom de la zone&gt;_count</span>
 <span class="w">  </span><span class="nt">troopZones</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pickzone1</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">blue</span>

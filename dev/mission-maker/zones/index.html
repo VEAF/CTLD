@@ -3473,11 +3473,13 @@ of a value comes from its place in the list. <code>ctld-tools</code> edits them 
 <strong>Zones</strong> family, which is the safest way to touch them; written by hand they look like this:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">mm_facing</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Troop pickup zones — v1 called this pickupZones.</span>
-<span class="w">  </span><span class="c1"># [ DCS zone name, smoke colour, limit, active, side ]</span>
+<span class="w">  </span><span class="c1"># [ DCS zone name, smoke colour, limit, active, side, stock flag (optional) ]</span>
 <span class="w">  </span><span class="c1">#   smoke colour : none | green | red | white | orange | blue</span>
 <span class="w">  </span><span class="c1">#   limit        : number of groups that can be loaded, whatever their size (-1 = unlimited, 0 = empty until a group is brought back)</span>
 <span class="w">  </span><span class="c1">#   active       : yes | no</span>
 <span class="w">  </span><span class="c1">#   side         : 0 = both, 1 = RED, 2 = BLUE</span>
+<span class="w">  </span><span class="c1">#   stock flag   : mission flag holding the groups left, from the start of the mission (counted from 10000 for an unlimited zone);</span>
+<span class="w">  </span><span class="c1">#                  without it the flag is &lt;zone name&gt;_count</span>
 <span class="w">  </span><span class="nt">troopZones</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pickzone1</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">blue</span>
