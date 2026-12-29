@@ -10,16 +10,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from ctld_tools import aa_library
 from ctld_tools.catalog import Catalog
 
 REPO = Path(__file__).resolve().parents[3]
 DELIVERED = Path(__file__).parent / "data" / "aa_shipped_templates.json"
-
-HOW_TO = (
-    "A CTLD AA template changed. Copies of the previous version may sit in mission makers' folders: make "
-    "aa_library.my_entries and shipped_stars recognise the previous version as a CTLD copy, then update {file}."
-)
 
 
 def shipped_templates() -> dict[str, dict]:
@@ -29,9 +26,38 @@ def shipped_templates() -> dict[str, dict]:
     return aa_library.with_crate_settings(templates, crates)
 
 
-def test_the_ctld_aa_templates_are_those_already_delivered():
+def delivered_versions() -> list[tuple[str, dict]]:
     delivered = json.loads(DELIVERED.read_text(encoding="utf-8"))
+    return [(name, tpl) for name, versions in delivered.items() for tpl in versions]
+
+
+def as_seeded(template: dict) -> dict:
+    """The template without the crate settings: the form ctld-tools 2.4.0 first wrote into the folder."""
+    raw = {k: v for k, v in template.items() if k not in ("section", "allCrates")}
+    raw["elements"] = [{k: v for k, v in e.items() if k != "cratesPerSet"} for e in raw["elements"]]
+    return raw
+
+
+def test_the_current_ctld_aa_templates_are_recorded():
+    delivered = json.loads(DELIVERED.read_text(encoding="utf-8"))
+    missing = [
+        name
+        for name, tpl in shipped_templates().items()
+        if not any(aa_library.same(tpl, old) for old in delivered.get(name, []))
+    ]
+    assert missing == [], f"New or changed CTLD AA template: ADD it to {DELIVERED.name}, never replace a version."
+
+
+@pytest.mark.parametrize("form", [as_seeded, dict], ids=["seeded", "saved"])
+def test_a_copy_of_any_delivered_version_is_not_the_mission_makers(tmp_path, form):
     current = shipped_templates()
-    message = HOW_TO.format(file=DELIVERED.name)
-    assert sorted(current) == sorted(delivered), message
-    assert [n for n in current if not aa_library.same(current[n], delivered[n])] == [], message
+    mine = []
+    for i, (name, template) in enumerate(delivered_versions()):
+        folder = tmp_path / str(i)
+        folder.mkdir()
+        aa_library._write(folder, name, form(template), "2.4.0", True)
+        mine += aa_library.my_entries(folder, current)
+    assert mine == [], (
+        "Copies of a delivered CTLD AA template may sit in mission makers' folders and would now win over CTLD's: "
+        "make aa_library.my_entries and shipped_stars recognise the previous version."
+    )
