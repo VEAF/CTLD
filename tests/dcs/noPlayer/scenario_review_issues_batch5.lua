@@ -100,16 +100,6 @@ local function finish()
     trigger.action.outText(_SCN_BATCH5_RESULT, 60)
 end
 
-local function step(delay, fn)
-    timer.scheduleFunction(function()
-        local ok, err = pcall(fn)
-        if not ok then
-            failures[#failures + 1] = "script error: " .. tostring(err)
-            finish()
-        end
-        return nil
-    end, nil, timer.getTime() + delay)
-end
 
 -- The laser spot object in place now: a recreated unit needs a new one (an orphaned spot stays the same object).
 local function spot()
@@ -122,6 +112,17 @@ local function lasingAnew(before)
     local gone = before ~= nil and not pcall(before.getPoint, before)   -- the old spot is destroyed, not orphaned
     return is and spot() ~= before and gone,
         detail .. (spot() == before and " (same spot)" or " (new spot)") .. (gone and " old destroyed" or " old alive")
+end
+
+local function step(delay, fn)
+    timer.scheduleFunction(function()
+        local ok, err = pcall(fn)
+        if not ok then
+            failures[#failures + 1] = "script error: " .. tostring(err)
+            finish()
+        end
+        return nil
+    end, nil, timer.getTime() + delay)
 end
 
 -- ── #430: two aircraft in one group (stand-in pilots on a group id nobody holds) ─────────────────
@@ -161,7 +162,7 @@ end
 local function unknownTypePart(unitName)
     local cm = CTLDCoreManager.getInstance()
     local realZone, realNotify = zm.getAIDropoffZoneAt, ctld.utils.notifyCoalition
-    local said, groupsBefore = {}, #coalition.getGroups(BLUE, Group.Category.GROUND)
+    local said = {}
     cm._aiPilotNames = cm._aiPilotNames or {}
     local ok, err = pcall(function()
         zm.getAIDropoffZoneAt = function() return { aiDropMode = "G" } end
@@ -175,9 +176,14 @@ local function unknownTypePart(unitName)
     local text = table.concat(said, " / ")
     check("BATCH5.403.4", "an unknown type is not announced as delivered, and the reason is told",
         ok and #said == 1 and string.find(text, ctld.tr("unknown vehicle type"), 1, true) ~= nil, ok and text or err)
-    check("BATCH5.403.5", "no placeholder is left on the field",
-        #coalition.getGroups(BLUE, Group.Category.GROUND) == groupsBefore,
-        groupsBefore .. " -> " .. #coalition.getGroups(BLUE, Group.Category.GROUND))
+    -- A destroyed group leaves the list at the next frame: look a little later.
+    step(2, function()
+        local left = {}
+        for _, g in ipairs(coalition.getGroups(BLUE, Group.Category.GROUND)) do
+            if string.find(g:getName(), "NoSuch", 1, true) then left[#left + 1] = g:getName() end
+        end
+        check("BATCH5.403.5", "no placeholder is left on the field", #left == 0, table.concat(left, ","))
+    end)
 end
 
 -- ── #409: target entries ─────────────────────────────────────────────────────────────────────────
