@@ -830,6 +830,7 @@
                     onadd={addAa}
                     ondelete={deleteAa}
                     crates={(snapshot.values.spawnableCrates ?? {}) as AaCrates}
+                    defaultCrates={(defaults.spawnableCrates ?? {}) as AaCrates}
                     initial={aaOpen}
                     onapply={applyAa}
                     {dcsTypes}

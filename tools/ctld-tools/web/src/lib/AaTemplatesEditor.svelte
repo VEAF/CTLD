@@ -1,18 +1,11 @@
 <script lang="ts">
   // Editor for aaSystemTemplates (FEAT-AA-SYSTEM-TEMPLATES ticket 06), as agreed on the pilot: the template list
-  // with its "active" tick on the left, a top view in the middle (helicopter, main defence axis, ring, clearance,
+  // (FEAT-AA-TEMPLATE-LIST: mine and CTLD's, with their "in this mission" tick and their star) on the left, a top view in the middle (helicopter, main defence axis, ring, clearance,
   // each unit with its traverse sector), the template and element settings on the right. Changes stay local until
   // "Apply" hands them to the configuration; "Discard changes" goes back to it.
   import { t } from './i18n.svelte'
-  import {
-    addToAaLibrary,
-    getAaLibrary,
-    setAaLibraryDefault,
-    setAaLibraryFolder,
-    getAaLibraryFolder,
-    type AaLibrary,
-    type AaRole,
-  } from './api'
+  import { getAaLibrary, saveAaLibrary, setAaLibraryDefault, setAaLibraryFolder, type AaLibrary, type AaRole } from './api'
+  import { forMission, rows, type Row } from './aaList'
   import {
     centreDistance,
     layout,
@@ -41,6 +34,7 @@
     dcsTypes = [],
     displayNames = {},
     crates = {},
+    defaultCrates,
     initial = '',
     onadd,
     ondelete,
@@ -53,6 +47,7 @@
     dcsTypes?: string[]
     displayNames?: Record<string, string>
     crates?: Crates
+    defaultCrates?: Crates
     initial?: string
     onadd?: (t: Map) => Promise<Result>
     onapply?: (name: string, t: Template) => Promise<Result>
@@ -69,7 +64,6 @@
   let applied = $state<Map>(hydrateAll(templates ?? {}, crates))
   // svelte-ignore state_referenced_locally
   let work = $state<Map>(hydrateAll(templates ?? {}, crates))
-  const names = $derived(Object.keys(work).sort())
   // svelte-ignore state_referenced_locally
   let cur = $state<string>(initial && templates?.[initial] ? initial : (Object.keys(templates ?? {}).sort()[0] ?? ''))
   let selEl = $state(0)
@@ -307,74 +301,134 @@
       message = String(e)
     }
   }
+  // My templates and CTLD's, in one list (FEAT-AA-TEMPLATE-LIST).
   let library = $state<AaLibrary | null>(null)
-  let showLibrary = $state(false)
-  let picked = $state<Record<string, boolean>>({})
-  let newFolder = $state('')
-  async function openLibrary() {
-    try {
-      library = await getAaLibrary()
-      newFolder = library.folder
-      picked = {}
-      showLibrary = true
-    } catch (e) {
-      message = String(e)
-    }
-  }
-  async function addToLibrary() {
-    try {
-      library = await addToAaLibrary(cur, clone(work[cur]))
-      message = t('web.aa.library.added', { name: cur })
-    } catch (e) {
-      message = String(e)
-    }
-  }
-  async function star(name: string, on: boolean) {
-    library = await setAaLibraryDefault(name, on)
-  }
-  // The star of the list: a template of this mission goes into the library first if it is not there yet.
-  async function starFromList(name: string) {
-    try {
-      if (!library) library = await getAaLibrary()
-      if (!library.templates[name]) library = await addToAaLibrary(name, clone(work[name]))
-      library = await setAaLibraryDefault(name, !library.templates[name].defaultSet)
-    } catch (e) {
-      message = String(e)
-    }
-  }
   $effect(() => {
     getAaLibrary()
       .then((l) => (library = l))
       .catch(() => {})
   })
-  // A folder that already holds templates is used as it is: moving the library there would not replace them.
-  let folderTemplates = $state(0)
-  $effect(() => {
-    const path = newFolder.trim()
-    folderTemplates = 0
-    if (!path || path === library?.folder) return
-    getAaLibraryFolder(path)
-      .then((r) => {
-        if (path === newFolder.trim()) folderTemplates = r.templates
-      })
-      .catch(() => {})
-  })
-  async function changeFolder(move: boolean) {
+  const mine = $derived(
+    Object.fromEntries(Object.entries(library?.templates ?? {}).map(([n, e]) => [n, e.template as Template])),
+  )
+  const ctld = $derived(defaultCrates ? hydrateAll(defaults ?? {}, defaultCrates) : (defaults ?? {}))
+  // What the mission holds: an edit not yet applied does not change the marks of the list.
+  const mission = $derived(
+    Object.fromEntries(Object.keys(work).map((n) => [n, { ...(applied[n] ?? work[n]), active: work[n].active }])),
+  )
+  const list = $derived(rows(mission, mine, ctld))
+  const starred = (r: Row) =>
+    r.group === 'mine' ? library?.templates[r.name]?.defaultSet === true : library?.shippedStars?.includes(r.name) === true
+
+  const FILTER = 'ctld-tools.aaFilter'
+  const stored = () => {
     try {
-      library = await setAaLibraryFolder(newFolder, move)
+      return localStorage.getItem(FILTER)
+    } catch {
+      return null
+    }
+  }
+  let favouritesOnly = $state(stored() === 'favourites')
+  function filterBy(favourites: boolean) {
+    favouritesOnly = favourites
+    try {
+      localStorage.setItem(FILTER, favourites ? 'favourites' : 'all')
+    } catch {
+      // The choice then lasts for this opening only.
+    }
+  }
+  // An active template is always shown, and with no favourite at all so is everything.
+  const shown = $derived(
+    favouritesOnly && list.some(starred) ? list.filter((r) => r.ticked || starred(r)) : list,
+  )
+
+  function pick(r: Row) {
+    if (r.holds) {
+      cur = r.name
+      selEl = 0
+      message = null
+    } else message = t('web.aa.tick_to_edit', { name: r.name })
+  }
+
+  // Ticking a row makes it the template of its name in the mission; the other one of that name is unticked with it.
+  async function tick(r: Row, on: boolean) {
+    if (!on) return setActive(r.name, false)
+    if (r.holds) return setActive(r.name, true)
+    const source = (r.group === 'mine' ? mine : ctld)[r.name]
+    const there = work[r.name]
+    try {
+      if (!there) {
+        if (onadd) await added(await onadd({ [r.name]: forMission(source, {}) }))
+        else {
+          work[r.name] = forMission(source, held)
+          setActive(r.name, true)
+        }
+      } else {
+        const kept = list.find((x) => x.name === r.name && x.holds)
+        const lost = changed(r.name) || kept?.mark === 'mission_version' || kept?.mark === 'mission_only'
+        // Redrawn as it was when the answer is no.
+        if (lost && !confirm(t('web.aa.replace_confirm', { name: r.name }))) return (redraw += 1), undefined
+        const next = forMission(source, held)
+        if (onapply) take(await onapply(r.name, next), r.name, next)
+        else {
+          applied[r.name] = next
+          work[r.name] = clone(next)
+          onchange(strip(applied))
+        }
+        cur = r.name
+      }
+      selEl = 0
       message = null
     } catch (e) {
       message = String(e)
     }
   }
-  async function importPicked() {
-    if (!onadd || !library) return
-    const incoming: Map = {}
-    for (const [n, on] of Object.entries(picked)) if (on) incoming[n] = clone(library.templates[n].template as Template)
-    if (!Object.keys(incoming).length) return
+  let redraw = $state(0)
+
+  // Saving never changes a file without asking.
+  async function write(templates: Map): Promise<boolean> {
+    let r = await saveAaLibrary(templates, false)
+    if (r.conflicts.length) {
+      if (!confirm(t('web.aa.save_confirm', { names: r.conflicts.join(', ') }))) return false
+      r = await saveAaLibrary(templates, true)
+    }
+    library = r
+    return true
+  }
+  async function saveMine() {
+    const own = list.filter((r) => r.holds && (r.group === 'mine' || r.mark !== ''))
+    if (!own.length) {
+      message = t('web.aa.nothing_to_save')
+      return
+    }
     try {
-      await added(await onadd(incoming))
-      showLibrary = false
+      if (await write(Object.fromEntries(own.map((r) => [r.name, clone(applied[r.name] ?? work[r.name])]))))
+        message = t('web.aa.saved', { folder: library!.folder })
+    } catch (e) {
+      message = String(e)
+    }
+  }
+  async function star(r: Row) {
+    const on = !starred(r)
+    try {
+      if (r.group === 'mine' && !library?.templates[r.name] && !(await write({ [r.name]: clone(applied[r.name] ?? work[r.name]) })))
+        return
+      library = await setAaLibraryDefault(r.name, on, r.group === 'ctld')
+    } catch (e) {
+      message = String(e)
+    }
+  }
+
+  let showLoad = $state(false)
+  let newFolder = $state('')
+  function openLoad() {
+    newFolder = library?.folder ?? ''
+    showLoad = !showLoad
+  }
+  async function loadFolder() {
+    try {
+      library = await setAaLibraryFolder(newFolder.trim())
+      showLoad = false
       message = null
     } catch (e) {
       message = String(e)
@@ -386,35 +440,59 @@
 
 <div class="aa">
   <div class="list">
-    <div class="legend">
-      <div><span class="tick">&#9745;</span> {t('web.aa.legend.active')}</div>
-      <div><span class="star on">&#9733;</span> {t('web.aa.legend.star')}</div>
+    <div class="filter">
+      <button class:on={favouritesOnly} aria-pressed={favouritesOnly} onclick={() => filterBy(true)}>{t('web.aa.filter.favourites')}</button>
+      <button class:on={!favouritesOnly} aria-pressed={!favouritesOnly} onclick={() => filterBy(false)}>{t('web.aa.filter.all')}</button>
     </div>
-    {#each names as name (name)}
-      <div class="tpl" class:sel={name === cur}>
-        <input
-          type="checkbox"
-          title={t('web.aa.active_tip')}
-          aria-label={t('web.aa.active', { name })}
-          checked={work[name].active !== false}
-          onchange={(e) => setActive(name, e.currentTarget.checked)}
-        />
-        <button
-          class="star"
-          class:on={library?.templates[name]?.defaultSet === true}
-          title={t('web.aa.library.star_tip')}
-          aria-label={t('web.aa.library.star', { name })}
-          onclick={() => starFromList(name)}>{library?.templates[name]?.defaultSet ? '\u2605' : '\u2606'}</button>
-        <button class="name" onclick={() => { cur = name; selEl = 0 }}>{name}</button>
-        {#if changed(name)}<span class="pending">{t('web.aa.not_applied')}</span>{/if}
-        {#if deletable(name)}
-          <button class="trash" title={t('web.aa.delete', { name })} aria-label={t('web.aa.delete', { name })} onclick={() => removeTemplate(name)}
-          ><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
-            ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg
-          ></button>
-        {/if}
+    <div class="tpl head">
+      <span title={t('web.aa.legend.active')}>{t('web.aa.column.mission')}</span>
+      <span title={t('web.aa.legend.star')}>&#9733;</span>
+    </div>
+    {#each ['mine', 'ctld'] as group (group)}
+      <div role="group" aria-label={t(`web.aa.group.${group}`)}>
+        <h5>{t(`web.aa.group.${group}`)}</h5>
+        {#each shown.filter((r) => r.group === group) as r (r.name)}
+          <div class="tpl" class:sel={r.holds && r.name === cur}>
+            {#key redraw}
+              <input
+                type="checkbox"
+                title={t('web.aa.active_tip')}
+                aria-label={t('web.aa.active', { name: r.name })}
+                checked={r.ticked}
+                onchange={(e) => tick(r, e.currentTarget.checked)}
+              />
+            {/key}
+            <button
+              class="star"
+              class:on={starred(r)}
+              title={t('web.aa.library.star_tip')}
+              aria-label={t('web.aa.library.star', { name: r.name })}
+              onclick={() => star(r)}>{starred(r) ? '\u2605' : '\u2606'}</button>
+            <button class="name" onclick={() => pick(r)}>{r.name}</button>
+            {#if r.holds && changed(r.name)}<span class="pending">{t('web.aa.not_applied')}</span>{/if}
+            {#if r.mark}<span class="mark">{t(`web.aa.mark.${r.mark}`)}</span>{/if}
+            {#if r.holds && deletable(r.name)}
+              <button class="trash" title={t('web.aa.delete', { name: r.name })} aria-label={t('web.aa.delete', { name: r.name })} onclick={() => removeTemplate(r.name)}
+              ><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+                ><path fill="currentColor" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1V7zm3 0v6h1V7z" /></svg
+              ></button>
+            {/if}
+          </div>
+        {/each}
       </div>
     {/each}
+    <div class="files">
+      <button onclick={openLoad}>{t('web.aa.load_mine')}</button>
+      <button onclick={saveMine}>{t('web.aa.save_mine')}</button>
+      {#if showLoad}
+        <label class="folder">
+          {t('web.aa.library.folder')}
+          <input bind:value={newFolder} />
+        </label>
+        <button onclick={loadFolder} disabled={!newFolder.trim()}>{t('web.aa.library.use')}</button>
+      {/if}
+      {#if !tpl && message}<div class="message">{message}</div>{/if}
+    </div>
   </div>
 
   {#if tpl}
@@ -427,8 +505,6 @@
         <button onclick={() => (work[cur] = placeOnRing(work[cur]))}>{t('web.aa.place_on_ring')}</button>
         <button onclick={() => (showNew = !showNew)}>{t('web.aa.new')}</button>
         <button onclick={duplicate} disabled={!onadd}>{t('web.aa.duplicate')}</button>
-        <button onclick={addToLibrary}>{t('web.aa.library.add')}</button>
-        <button onclick={openLibrary}>{t('web.aa.library.open')}</button>
         <button onclick={() => (showHelp = !showHelp)}>{t('web.aa.help')}</button>
       </div>
       {#if showNew}
@@ -582,39 +658,6 @@
   {/if}
 </div>
 
-{#if showLibrary && library}
-  <div class="help" role="dialog" aria-label={t('web.aa.library.open')}>
-    <button class="close" onclick={() => (showLibrary = false)}>{t('web.aa.close')}</button>
-    <h4>{t('web.aa.library.open')}</h4>
-    <label class="folder">
-      {t('web.aa.library.folder')}
-      <input bind:value={newFolder} />
-      <button onclick={() => changeFolder(false)} disabled={newFolder === library.folder || !newFolder.trim()}>{t('web.aa.library.use')}</button>
-      {#if !folderTemplates}
-        <button onclick={() => changeFolder(true)} disabled={newFolder === library.folder || !newFolder.trim()}>{t('web.aa.library.move')}</button>
-      {/if}
-    </label>
-    {#if folderTemplates}
-      <p class="hint">{t('web.aa.library.occupied', { count: folderTemplates })}</p>
-    {/if}
-    {#if message}<div class="message">{message}</div>{/if}
-    <p class="hint">{t('web.aa.library.hint')}</p>
-    {#each Object.keys(library.templates).sort() as name (name)}
-      <div class="libitem">
-        <input type="checkbox" aria-label={t('web.aa.library.pick', { name })} bind:checked={picked[name]} />
-        <button
-          class="star"
-          class:on={library.templates[name].defaultSet}
-          title={t('web.aa.library.star_tip')}
-          aria-label={t('web.aa.library.star', { name })}
-          onclick={() => star(name, !library!.templates[name].defaultSet)}>{library.templates[name].defaultSet ? '\u2605' : '\u2606'}</button>
-        <span>{name}</span>
-      </div>
-    {/each}
-    <button onclick={importPicked} disabled={!onadd || !Object.values(picked).some(Boolean)}>{t('web.aa.library.import')}</button>
-  </div>
-{/if}
-
 {#if showHelp}
   <div class="help" role="dialog" aria-label={t('web.aa.help')}>
     <button class="close" onclick={() => (showHelp = false)}>{t('web.aa.close')}</button>
@@ -634,6 +677,13 @@
   .list .tpl { display: flex; align-items: center; gap: 6px; padding: 3px; border-radius: 4px; }
   .list .tpl.sel { background: var(--accent-soft, #e3ecff); }
   .list .name { background: none; border: none; text-align: left; cursor: pointer; padding: 0; color: inherit; }
+  .list .tpl.head { font-size: 11px; opacity: 0.7; gap: 4px; }
+  .list h5 { margin: 8px 0 2px; font-size: 12px; text-transform: uppercase; opacity: 0.7; }
+  .folder { display: flex; flex-direction: column; font-size: 12px; }
+  .filter { display: flex; gap: 4px; margin-bottom: 4px; }
+  .filter button.on { font-weight: bold; }
+  .mark { font-size: 11px; opacity: 0.7; font-style: italic; }
+  .files { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
   .pending { font-size: 11px; color: #c60; font-style: italic; }
   .main { display: flex; flex-direction: column; gap: 6px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -662,14 +712,7 @@
   .trash { background: none; border: none; cursor: pointer; padding: 0 2px; color: #d9302c; vertical-align: middle; }
   .trash:hover { color: #ff4d47; }
   .list .trash { margin-left: auto; }
-  .legend { font-size: 11px; opacity: 0.85; margin-bottom: 6px; border-bottom: 1px solid #8884; padding-bottom: 4px; }
-  .legend .tick { font-size: 14px; }
-  .legend .star { font-size: 14px; }
   .caption { font-size: 12px; opacity: 0.85; }
-  .libitem { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
   .star { background: none; border: none; cursor: pointer; font-size: 22px; line-height: 1; color: #999; padding: 0; }
   .star.on { color: #e0a800; }
-  .folder { display: flex; gap: 6px; align-items: center; }
-  .folder input { flex: 1; }
-  .hint { font-size: 11px; color: #666; }
 </style>

@@ -160,7 +160,7 @@ test('the Help guide explains Apply, the list, the view, the components and the 
   setup()
   await fireEvent.click(screen.getByText('Help'))
   const text = screen.getByRole('dialog').textContent ?? ''
-  for (const words of ['(not applied)', 'Install into mission', 'default set', 'Coverage angle', 'Crates per set', 'trash', 'Clearance', 'Preview with crate sets', 'My library'])
+  for (const words of ['(not applied)', 'Install into mission', 'favourite', 'Coverage angle', 'Crates per set', 'trash', 'Clearance', 'Preview with crate sets', 'My templates'])
     expect(text, words).toContain(words)
 })
 
