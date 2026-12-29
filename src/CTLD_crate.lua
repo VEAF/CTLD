@@ -380,19 +380,30 @@ function CTLDCrateManager:_injectSceneCrate(sceneName, model)
     end
     if self._weightIndex[w] then return end  -- still taken after reassign (shouldn't happen)
 
+    -- The menu compares `side` to a coalition id; scene authors may also write "blue" / "red".
+    local side
+    if cd.side == "blue" or cd.side == coalition.side.BLUE then
+        side = coalition.side.BLUE
+    elseif cd.side == "red" or cd.side == coalition.side.RED then
+        side = coalition.side.RED
+    elseif cd.side ~= nil then
+        ctld.utils.log("WARN", "_injectSceneCrate: scene '%s' has an unknown side '%s': crate offered to both",
+            sceneName, tostring(cd.side))
+    end
+
     local cr    = cd.cratesRequired or 1
     local entry = {
         weight         = w,
         desc           = _withCrateCountSuffix(ctld.tr(cd.i18nKey or sceneName), cr),
         unit           = sceneName,
-        side           = cd.side,
+        side           = side,
         cratesRequired = cr,
         showSets       = (cd.showSets == nil) and true or cd.showSets,
     }
     self._weightIndex[w] = entry
 
-    local cat = (cd.side == "blue") and "BLUE"
-             or (cd.side == "red")  and "RED"
+    local cat = (side == coalition.side.BLUE) and "BLUE"
+             or (side == coalition.side.RED)  and "RED"
              or "Both"
     if not self._processedCrates[cat] then
         self._processedCrates[cat] = { singleCrates = {}, mixedSets = {} }
@@ -475,7 +486,7 @@ function CTLDCrateManager:_processSpawnableCrates()
     local staleSpecificParams = {}
 
     local hidden = (CTLDCrateAssemblyManager and CTLDCrateAssemblyManager.inactiveWeights
-        and CTLDCrateAssemblyManager.inactiveWeights()) or {}
+        and CTLDCrateAssemblyManager.inactiveWeights(spawnableCrates)) or {}
 
     for category, entries in pairs(spawnableCrates) do
         local singleCrates  = {}

@@ -349,8 +349,8 @@ self._claimedTargets = {}  -- { [enemyUnitName] = jtacKey }
 
 | Événement | Action |
 | --- | --- |
-| Un JTAC verrouille une nouvelle cible | `_claimTarget(jtacKey, enemyUnitName)` |
-| Le lasage s'arrête (pour quelque raison que ce soit) | `_releaseTarget(enemyUnitName)` — depuis `_stopLaseAndPublish()` |
+| Un JTAC verrouille une nouvelle cible | `_claimTarget(jtacKey, enemyUnitName)`, qui conserve la revendication d'un JTAC déjà dessus (cible choisie au menu) |
+| Le lasage s'arrête (pour quelque raison que ce soit) | `_releaseTarget(enemyUnitName, jtacKey)` — depuis `_stopLaseAndPublish()` ; seul le détenteur libère, et un autre JTAC qui lase encore la cible reprend la revendication |
 | JTAC deregistered / killed | `_releaseTarget()` + `_releaseAllTargetsFor(jtacKey)` (ceinture et bretelles) |
 | `cleanup()` | `_claimedTargets = {}` |
 

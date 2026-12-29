@@ -301,6 +301,76 @@ describe("CTLDTroopZone", function()
     -- ── Stock management ──────────────────────────────────────
     describe("consumeStock / restoreStock", function()
 
+        it("a group costs its soldiers, or one in a zone that counts groups", function()
+            local data = { dcsName="z", zoneName="z", coalition=2, center=center, radius=300, pickMaxStock=2 }
+            assert.equals(10, CTLDTroopZone:new(data):stockCost(10))
+            data.countsGroups = true
+            assert.equals(1, CTLDTroopZone:new(data):stockCost(10))
+        end)
+
+        it("a zone that counts groups takes back every group, above its initial limit", function()
+            local z = CTLDTroopZone:new({ dcsName="z", zoneName="z", coalition=2, center=center, radius=300,
+                pickMaxStock=2, countsGroups=true })
+            z:restoreStock(1)
+            assert.equals(3, z.pickCurrentStock)
+        end)
+
+        it("changeRemainingGroups raises the cap and reports the count on the zone's flag", function()
+            local flags, setFlag = {}, trigger.action.setUserFlag
+            trigger.action.setUserFlag = function(name, value) flags[name] = value end
+            local zone = CTLDTroopZone:new({ dcsName="z", zoneName="z", coalition=2, center=center, radius=300,
+                pickMaxStock=20, stockFlagName="z_count" })
+            local mgr = setmetatable({ _troopZones = { z = zone } }, { __index = CTLDZoneManager })
+            zone:consumeStock(6)
+            local ok = mgr:changeRemainingGroups("z", 10)
+            local reported = flags.z_count
+            zone:restoreStock(6)
+            trigger.action.setUserFlag = setFlag
+            assert.is_true(ok)
+            assert.equals(24, reported)
+            assert.equals(30, zone.pickCurrentStock)
+        end)
+
+        it("a v1 pickup zone of limit 0 starts empty and fills with returned groups", function()
+            local gs, getZone = ctld.gs, trigger.misc.getZone
+            ctld.gs = function(key)
+                if key == "troopZones" then return { { "pickzone1", "none", 0, "yes", 0 } } end
+                if key == "wpZones" or key == "logisticUnits" then return {} end
+                return gs(key)
+            end
+            trigger.misc.getZone = function() return { point = center, radius = 300 } end
+            local mgr = setmetatable({ _troopZones = {}, _logisticZones = {} }, { __index = CTLDZoneManager })
+            local ok, err = pcall(mgr._loadLegacyZones, mgr)
+            ctld.gs, trigger.misc.getZone = gs, getZone
+            assert.is_true(ok, tostring(err))
+            local zone = mgr._troopZones.pickzone1
+            local setFlag = trigger.action.setUserFlag
+            trigger.action.setUserFlag = function() end
+            local empty, atStart = zone.pickCurrentStock, zone:consumeStock(1)
+            zone:restoreStock(1)
+            local afterReturn = zone:consumeStock(1)
+            trigger.action.setUserFlag = setFlag
+            assert.equals(0, empty)
+            assert.is_false(atStart)
+            assert.is_true(afterReturn)
+        end)
+
+        it("a zone of the v1 troopZones list counts groups", function()
+            local gs, getZone = ctld.gs, trigger.misc.getZone
+            ctld.gs = function(key)
+                if key == "troopZones" then return { { "pickzone1", "none", 2, "yes", 0 } } end
+                if key == "wpZones" or key == "logisticUnits" then return {} end
+                return gs(key)
+            end
+            trigger.misc.getZone = function() return { point = center, radius = 300 } end
+            local mgr = { _troopZones = {}, _logisticZones = {} }
+            setmetatable(mgr, { __index = CTLDZoneManager })
+            local ok, err = pcall(mgr._loadLegacyZones, mgr)
+            ctld.gs, trigger.misc.getZone = gs, getZone
+            assert.is_true(ok, tostring(err))
+            assert.is_true(mgr._troopZones.pickzone1.countsGroups)
+        end)
+
         it("limited zone starts at pickMaxStock", function()
             local z = CTLDTroopZone:new({
                 dcsName="TRZ_limited_B", zoneName="limited",

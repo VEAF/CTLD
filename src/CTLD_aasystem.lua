@@ -110,12 +110,24 @@ end
 --- The crate weights of the inactive templates that no active template uses (FEAT-AA-SYSTEM-TEMPLATES ticket 12):
 -- those crates are not offered in Request Equipment.
 -- @return table  weight -> true
-function CTLDCrateAssemblyManager.inactiveWeights()
+function CTLDCrateAssemblyManager.inactiveWeights(catalogue)
     local hidden, used = {}, {}
+    local offNames, offTypes, usedTypes = {}, {}, {}
     for _, t in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
+        local off = (t.active == false)
+        if off then offNames[t.name] = true end
         for _, p in ipairs(t.parts) do
+            if off then offTypes[p.DCSTypename] = true else usedTypes[p.DCSTypename] = true end
             if p.crateWeight then
-                if t.active == false then hidden[p.crateWeight] = true else used[p.crateWeight] = true end
+                if off then hidden[p.crateWeight] = true else used[p.crateWeight] = true end
+            end
+        end
+    end
+    -- Crates no element names: the repair crate, and the crates of the elements that need none.
+    for _, entries in pairs(catalogue or {}) do
+        for _, e in ipairs(entries) do
+            if e.weight and (offNames[e._repairFor] or (offTypes[e.unit] and not usedTypes[e.unit])) then
+                hidden[e.weight] = true
             end
         end
     end
@@ -284,15 +296,21 @@ end
 -- @return table|nil, boolean   template entry (or nil), isRepair flag
 function CTLDCrateAssemblyManager:getTemplateForUnit(unitName, repairFor, weight)
     local descriptor = { unit = unitName, weight = weight }
+    -- A unit type can belong to several templates: an active one wins over an inactive one.
+    local inactive
     for _, tmpl in ipairs(CTLDCrateAssemblyManager.TEMPLATES) do
         if repairFor and tmpl.name == repairFor then return tmpl, true end
         if unitName or weight then
             for _, part in ipairs(tmpl.parts) do
-                if _crateBuildsPart(descriptor, part) then return tmpl, false end
+                if _crateBuildsPart(descriptor, part) then
+                    if tmpl.active ~= false then return tmpl, false end
+                    inactive = inactive or tmpl
+                    break
+                end
             end
         end
     end
-    return nil, false
+    return inactive, false
 end
 
 --- Count complete active AA systems for a given coalition.
