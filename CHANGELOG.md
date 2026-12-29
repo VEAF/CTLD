@@ -18,6 +18,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   stays while the group has a vehicle, and lases from the next one when the one it was lasing from is gone,
   including while that one is carried by DCS cargo. A JTAC whose last vehicle
   is lost with its aircraft is now announced ("JTAC ... KIA!") and publishes `OnJTACDead`, instead of vanishing.
+- A vehicle carried by DCS cargo is now destroyed when its aircraft is destroyed or crashes, as a vehicle loaded
+  from the F10 menu already was.
 
 ### Fixed - messages, spawn side and JTAC targets
 

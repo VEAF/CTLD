@@ -846,10 +846,11 @@ end
 function CTLDVehicleSpawner:_dropLostVehicle(id, veh, position)
     self:_loseJTAC(veh)
 
-    -- Clear reverse lookup if still present (a native-carry load keeps the unit alive).
+    -- A native carry keeps the unit alive in the hold: lost means destroyed, as for a vehicle held by CTLD.
     if veh.unit then
         local okName, unitName = pcall(veh.unit.getName, veh.unit)
         if okName and unitName then self._unitToVehicle[unitName] = nil end
+        pcall(function() if veh.unit:isExist() then veh.unit:destroy() end end)
     end
     self._vehicles[id] = nil
 

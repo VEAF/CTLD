@@ -201,4 +201,13 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         assert.is_nil(seen)
         assert.is_true(carried)
     end)
+
+    it("destroys a natively carried vehicle that is lost, as one held by CTLD is", function()
+        local destroyed = 0
+        vehicle.unit.destroy = function() destroyed = destroyed + 1 end
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        vs:_dropLostVehicle("v457", vehicle, { x = 0, y = 0, z = 0 })
+        assert.equals(1, destroyed)
+        assert.is_nil(vs._vehicles.v457)
+    end)
 end)
