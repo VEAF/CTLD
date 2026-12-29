@@ -847,6 +847,16 @@ function CTLDJTACManager:autoLase(groupName, laserCode, smoke, lock, colour, rad
         ctld.utils.log("WARN", "CTLDJTACManager:autoLase — JTAC already active: %s", groupName)
         return self.jtacs[groupName]
     end
+    -- A late-activated group is retried until it is active, as in v1.
+    local group = Group.getByName(groupName)
+    local first = group and group:getUnits()[1]
+    if first and first.isActive and not first:isActive() then
+        ctld.scheduler.schedule(function()
+            CTLDJTACManager.getInstance():autoLase(groupName, laserCode, smoke, lock, colour, radio)
+        end, nil, timer.getTime() + CTLDJTACManager._INACTIVE_RETRY)
+        return nil
+    end
+
     local cfg = {
         laserCode    = laserCode and tonumber(laserCode) or nil,
         smokeEnabled = smoke == true,
@@ -856,6 +866,8 @@ function CTLDJTACManager:autoLase(groupName, laserCode, smoke, lock, colour, rad
     }
     return self:spawnJTAC(groupName, cfg, nil)
 end
+
+CTLDJTACManager._INACTIVE_RETRY = 30   -- seconds
 
 --- Activate auto-lase with a 1-second delay (legacy ctld.JTACStart behaviour).
 -- @param groupName  string

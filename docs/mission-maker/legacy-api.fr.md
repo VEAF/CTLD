@@ -33,6 +33,8 @@ dont un mission maker disposant d'un script v1 a besoin.
 | `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
+`ctld.loadTransport` embarque le premier groupe de troupes activé pour le camp de l'appareil. Contrairement à la v1, il n'embarque aucun véhicule : passer par le menu F10 pour cela.
+
 **Exemple — spawn de troops depuis un `DO SCRIPT` :**
 
 ```lua
