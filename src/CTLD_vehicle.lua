@@ -800,12 +800,17 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
 end
 
 --- Silently deregister the JTAC of a vehicle that is lost (frees laser code + claim, no
--- OnJTACDead). No-op for a vehicle that is not a registered JTAC.
+-- OnJTACDead). No-op for a vehicle that is not a registered JTAC. A JTAC whose group keeps other units stays
+-- with them, and goes back to work if the loss had found it in transit.
 function CTLDVehicleSpawner:_deregisterJTACSilently(vehicle)
     local gname   = vehicle.spawnData and vehicle.spawnData.groupName
     local jtacMgr = CTLDJTACManager.getInstance()
-    if gname and jtacMgr.jtacs and jtacMgr.jtacs[gname] then
+    local jtac = gname and jtacMgr.jtacs and jtacMgr.jtacs[gname]
+    if not jtac then return end
+    if not _sharesGroup(vehicle) then
         jtacMgr:deregisterJTAC(gname)
+    elseif jtac.state == CTLDJTAC.STATE.IN_TRANSIT then
+        jtacMgr:resumeJTAC(gname)
     end
 end
 
@@ -1521,8 +1526,13 @@ function CTLDVehicleSpawner:packVehicle(transportUnitName, packableUnitName, pla
 
     -- Silently deregister JTAC before destroy to prevent false OnJTACDead event.
     local packGroup = packableUnit:getGroup()
+    -- A group that keeps other vehicles keeps its JTAC.
     if packGroup then
-        CTLDJTACManager.getInstance():deregisterJTAC(packGroup:getName())
+        local keeps = false
+        for _, other in ipairs(packGroup.getUnits and packGroup:getUnits() or {}) do
+            if other:isExist() and other:getName() ~= packableUnitName then keeps = true end
+        end
+        if not keeps then CTLDJTACManager.getInstance():deregisterJTAC(packGroup:getName()) end
     end
 
     packableUnit:destroy()

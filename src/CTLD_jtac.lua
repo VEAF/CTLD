@@ -1057,8 +1057,12 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     if jtac.currentTarget then
         local targetUnit = Unit.getByName(jtac.currentTarget.unitName)
 
+        -- The unit the spot comes from has left the group (packed, loaded, destroyed): the next one takes over.
+        if jtac.laseSourceName and jtac.laseSourceName ~= jtacUnit:getName() then
+            self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.UNIT_REPLACED)
+            -- Fall through to search below
         -- Target destroyed?
-        if not targetUnit or not targetUnit:isExist() or targetUnit:getLife() <= 1 then
+        elseif not targetUnit or not targetUnit:isExist() or targetUnit:getLife() <= 1 then
             self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.TARGET_DESTROYED)
             -- Fall through to search below
         else
@@ -1162,6 +1166,7 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     self:_logLaseStart(groupName, jtac, jtacUnit:getPoint(), found, lasePos, laserSpot)
 
     jtac:startLase(found, laserSpot, irSpot)
+    jtac.laseSourceName = jtacUnit:getName()
 
     -- Auto-smoke on target
     if jtac.smokeEnabled then

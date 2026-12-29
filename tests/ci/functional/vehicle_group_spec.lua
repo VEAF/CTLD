@@ -123,4 +123,35 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         assert.is_nil(vs._vehicles.v457)
         assert.equals("convoy", resumed[1])
     end)
+
+    describe("the JTAC of a group of several", function()
+        local jm, removed, resumed
+
+        before_each(function()
+            jm = CTLDJTACManager.getInstance()
+            removed, resumed = {}, {}
+            swap(jm, "jtacs", { convoy = { state = CTLDJTAC.STATE.IDLE } })
+            swap(jm, "deregisterJTAC", function(_, name) removed[#removed + 1] = name end)
+            swap(jm, "resumeJTAC", function(_, name) resumed[#resumed + 1] = name end)
+        end)
+
+        it("stays when one vehicle is lost", function()
+            vs:_deregisterJTACSilently(vehicle)
+            assert.equals(0, #removed)
+            assert.equals(0, #resumed)
+        end)
+
+        it("goes back to work when the lost vehicle had it in transit", function()
+            jm.jtacs.convoy.state = CTLDJTAC.STATE.IN_TRANSIT
+            vs:_deregisterJTACSilently(vehicle)
+            assert.equals("convoy", resumed[1])
+        end)
+
+        it("is removed with the last vehicle", function()
+            others[1] = others[2]
+            others[2] = nil
+            vs:_deregisterJTACSilently(vehicle)
+            assert.equals("convoy", removed[1])
+        end)
+    end)
 end)
