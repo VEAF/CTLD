@@ -301,7 +301,7 @@ Publiés via `EventDispatcher` (voir [Architecture](../architecture.md)) :
 | --- | --- |
 | `OnZoneSmokeRefreshed` | Toutes les `smokeRefreshInterval` secondes par la boucle de smoke |
 | `OnLogisticZoneUpdated` | À l'init, à la mort d'une unité dynamique, et lors d'un register / unregister / (dé)activation de FOB / logistique |
-| `OnTroopZoneUpdated` | À la création dynamique d'une troop zone (`createTroopZoneAtObject`, `createExtractZone`, découverte TRZ sur objet dynamique) ou à sa suppression (`removeExtractZone`, mort de l'ancre) — jamais à la découverte à l'init de l'éditeur de mission |
+| `OnTroopZoneUpdated` | À la création dynamique d'une troop zone (`createTroopZoneAtObject`, `createExtractZone`, découverte TRZ sur objet dynamique) ou à sa suppression (`removeExtractZone`, mort de l'ancre), et à son activation ou désactivation (`setTroopZoneActive`) ; la découverte à l'init des zones de l'éditeur de mission ne publie rien |
 
 Le manager enregistre `onDead` pour `S_EVENT_DEAD` via `CTLDDCSEventBridge` : lorsque l'unité
 liée d'une logistic zone dynamique meurt, la zone est retirée et un `OnLogisticZoneUpdated` est

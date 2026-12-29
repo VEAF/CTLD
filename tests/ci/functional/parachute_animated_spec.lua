@@ -263,6 +263,20 @@ describe("animated troop parachute (ParaSimNative)", function()
             assert.same({}, lased)
         end)
 
+        -- #405: a soldier killed on the way down is "lost", not "refused": the pilot is told all the same.
+        it("tells the pilot the troops were lost when they died on the way down", function()
+            load(template({ name = "PSN Killed", inf = 2 }))
+            drop()
+            local call = paraSim.calls[1]
+            call.opts.onGroupLanded({ groupName = call.group.name, units = {}, points = {}, landed = 0, lost = 2,
+                                      refused = 0, aircraftUnitName = AIRCRAFT, dropId = 1, duration = 1 })
+            local told = false
+            for _, m in ipairs(messages) do
+                if m == ctld.tr("Parachute drop failed: troops lost.") then told = true end
+            end
+            assert.is_true(told)
+        end)
+
         it("tells the pilot the troops were lost when nothing reached the ground", function()
             load(template({ name = "PSN Lost", inf = 2 }))
             drop()

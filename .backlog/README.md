@@ -16,6 +16,7 @@ authored **per lot, when the lot is started** (not in batch).
 |-----|--------|-------------|--------|
 | [`TOOLING-CLOSED-ISSUE-COMMENTS`](TOOLING-CLOSED-ISSUE-COMMENTS/PRD.md) | merged (PR #442) | Comments on closed issues are no longer missed | `tooling/TOOLING-CLOSED-ISSUE-COMMENTS` |
 | [`FIX-ISSUES-BATCH-2-ENGINE`](FIX-ISSUES-BATCH-2-ENGINE/PRD.md) | merged (PR #443) | Second batch of code review defects (#426, #415, #414, #408) | `fix/FIX-ISSUES-BATCH-2-ENGINE` |
+| [`FIX-ISSUES-BATCH-3`](FIX-ISSUES-BATCH-3/PRD.md) | merged (PR #445) | Light defects found by the code review (#401, #411, #412, #405, #404, #400) | `fix/FIX-ISSUES-BATCH-3` |
 | [`FIX-AA-AXIS-MAGNETIC`](FIX-AA-AXIS-MAGNETIC/PRD.md) | merged (PR #441) | The AA defence axis follows the pilot's compass | `fix/FIX-AA-AXIS-MAGNETIC` |
 | [`FIX-REVIEW-FINDINGS-ENGINE`](FIX-REVIEW-FINDINGS-ENGINE/PRD.md) | merged (PR #437) | Engine defects from the code review, to fix before the next release (#418 to #429) | `fix/FIX-PRE-RELEASE-ENGINE` |
 | [`FIX-REVIEW-FINDINGS-TOOLS`](FIX-REVIEW-FINDINGS-TOOLS/PRD.md) | merged (PR #438) | ctld-tools defects from the code review, to fix before the next release (#431, #432, #433) | `fix/FIX-PRE-RELEASE-TOOLS` |
