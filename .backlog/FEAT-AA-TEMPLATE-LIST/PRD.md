@@ -1,6 +1,6 @@
 # FEAT-AA-TEMPLATE-LIST - one list for the AA system templates in ctld-tools
 
-Status: draft, waiting for the maintainer's approval
+Status: approved by the maintainer on 2026-12-29
 
 ## Problem Statement
 
@@ -63,7 +63,7 @@ Agreed with the maintainer on 2026-12-29:
 - A mission template named like one of mine or a CTLD one, with different content, is the one the list shows and the
   mission keeps; it is marked "mission version", and neither the folder file nor the CTLD template changes.
 
-Proposed, to be confirmed by the maintainer:
+Confirmed by the maintainer on 2026-12-29:
 
 - A new mission ticks the favourites; with no favourite, the CTLD templates are ticked and mine are not.
 - A template only found in the mission is marked "this mission only". Starring it saves it to the folder.

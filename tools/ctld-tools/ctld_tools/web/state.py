@@ -125,31 +125,31 @@ class Session:
         self.dirty = False
 
     def _apply_aa_default_set(self) -> None:
-        """A new configuration gets the mission maker's default set of AA templates (FEAT-AA-SYSTEM-TEMPLATES 11).
+        """A new configuration ticks the mission maker's favourite AA templates (FEAT-AA-TEMPLATE-LIST).
 
-        Only when a library exists: without one, the shipped templates stay as they are. A shipped template outside
-        the set is made inactive (gone from the mission, its crates kept for a later change of mind); a template of
-        the set replaces the shipped one of the same name, or is added with its own crates.
+        With no favourite, the CTLD templates stay as they are and the mission maker's are not added. Otherwise a
+        CTLD template that is not a favourite is made inactive (gone from the mission, its crates kept for a later
+        change of mind); a favourite of mine replaces the CTLD one of the same name, or is added with its own crates.
         """
         from ctld_tools import aa_library
 
         lib = aa_library.folder(aa_library.settings_path(), aa_library.default_folder())
-        if not lib.exists():
-            return
-        wanted = aa_library.default_set(lib)
-        if not wanted:
-            return
         cat = self.catalog
         templates = json.loads(json.dumps(cat.get("aaSystemTemplates") or {}))
+        shipped = aa_library.with_crate_settings(templates, json.loads(json.dumps(cat.get("spawnableCrates") or {})))
+        mine = {n: e["template"] for n, e in aa_library.my_entries(lib, shipped).items() if e["defaultSet"]}
+        stars = aa_library.shipped_stars(aa_library.settings_path(), lib, shipped)
+        if not mine and not stars:
+            return
         for name in templates:
-            if name not in wanted:
+            if name not in stars and name not in mine:
                 templates[name]["active"] = False
         cat.set("aaSystemTemplates", templates)
-        # A template of the set replacing a shipped one gets the crates it lacks (review, 2026-12-27).
+        # A favourite replacing a CTLD one gets the crates it lacks (review, 2026-12-27).
         for name in templates:
-            if name in wanted:
-                aa_library.apply_template(cat, name, wanted[name])
-        new = {n: t for n, t in wanted.items() if n not in templates}
+            if name in mine:
+                aa_library.apply_template(cat, name, {**mine[name], "active": True})
+        new = {n: {**t, "active": True} for n, t in mine.items() if n not in templates}
         if new:
             aa_library.add_to_catalog(cat, new)
 

@@ -86,17 +86,17 @@ class SaveRequest(BaseModel):
 
 class LibraryFolderRequest(BaseModel):
     path: str
-    move: bool = False
 
 
-class LibraryAddRequest(BaseModel):
-    name: str
-    template: dict[str, Any]
+class LibrarySaveRequest(BaseModel):
+    templates: dict[str, dict[str, Any]]
+    overwrite: bool = False
 
 
 class LibraryDefaultRequest(BaseModel):
     name: str
     on: bool
+    shipped: bool = False
 
 
 class ApplyTemplateRequest(BaseModel):
@@ -746,30 +746,33 @@ def _library() -> Path:
     return aa_library.folder(aa_library.settings_path(), aa_library.default_folder())
 
 
+def _shipped_templates() -> dict[str, Any]:
+    from ctld_tools import aa_library
+
+    cat = session.default_catalog()
+    return aa_library.with_crate_settings(
+        _plain(cat.get("aaSystemTemplates") or {}), _plain(cat.get("spawnableCrates") or {})
+    )
+
+
 def _library_state() -> dict[str, Any]:
     from ctld_tools import aa_library
 
     lib = _library()
-    shipped = session.default_catalog()
-    aa_library.ensure(lib, _plain(shipped.get("aaSystemTemplates") or {}), str(shipped.get("configVersion")))
-    entries = aa_library.entries(lib)
+    shipped = _shipped_templates()
     return {
         "folder": str(lib),
         "templates": {
-            n: {"defaultSet": e["defaultSet"], "template": _plain(e["template"])} for n, e in entries.items()
+            n: {"defaultSet": e["defaultSet"], "template": _plain(e["template"])}
+            for n, e in aa_library.my_entries(lib, shipped).items()
         },
+        "shippedStars": sorted(aa_library.shipped_stars(aa_library.settings_path(), lib, shipped)),
     }
 
 
 @app.get("/api/aa-library")
 def get_aa_library() -> dict[str, Any]:
     return _library_state()
-
-
-@app.get("/api/aa-library/folder")
-def get_aa_library_folder(path: str) -> dict[str, int]:
-    """How many template files a folder already holds: a library is not moved into one that has some."""
-    return {"templates": len(list(Path(path).glob("*.yaml")))}
 
 
 @app.put("/api/aa-library/folder")
@@ -779,33 +782,32 @@ def put_aa_library_folder(req: LibraryFolderRequest) -> dict[str, Any]:
     new = Path(req.path)
     # The folder is prepared before it is remembered: a path that cannot be used must not replace the one that works.
     try:
-        if new.exists() and not new.is_dir():
-            raise NotADirectoryError("not a folder")
-        if req.move and _library().exists():
-            aa_library.move(_library(), new)
-        shipped = session.default_catalog()
-        aa_library.ensure(new, _plain(shipped.get("aaSystemTemplates") or {}), str(shipped.get("configVersion")))
-    except (OSError, ValueError) as exc:
+        new.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
         raise HTTPException(status_code=422, detail=f"cannot use this folder: {req.path} ({exc})") from exc
     aa_library.set_folder(aa_library.settings_path(), new)
     return _library_state()
 
 
-@app.post("/api/aa-library/add")
-def add_to_aa_library(req: LibraryAddRequest) -> dict[str, Any]:
+@app.post("/api/aa-library/save")
+def save_aa_library(req: LibrarySaveRequest) -> dict[str, Any]:
     from ctld_tools import aa_library
 
+    version = str(session.default_catalog().get("configVersion"))
     try:
-        aa_library.add(_library(), req.name, req.template, str(session.default_catalog().get("configVersion")))
-    except ValueError as exc:
+        conflicts = aa_library.save(_library(), req.templates, _shipped_templates(), version, req.overwrite)
+    except (OSError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return _library_state()
+    return {**_library_state(), "conflicts": conflicts}
 
 
 @app.put("/api/aa-library/default")
 def set_aa_library_default(req: LibraryDefaultRequest) -> dict[str, Any]:
     from ctld_tools import aa_library
 
+    if req.shipped:
+        aa_library.set_shipped_star(aa_library.settings_path(), req.name, req.on)
+        return _library_state()
     try:
         aa_library.set_default(_library(), req.name, req.on)
     except KeyError as exc:
