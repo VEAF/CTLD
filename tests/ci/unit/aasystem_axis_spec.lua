@@ -19,7 +19,9 @@ describe("AA system defence axis, magnetic (FEAT-AA-SYSTEM-TEMPLATES)", function
 
     before_each(function()
         savedNet, savedNorth, savedHeading = _G.net, ctld.utils.getNorthCorrectionInRadians, ctld.utils.getHeadingInRadians
-        ctld.utils.getNorthCorrectionInRadians = function() return 0 end
+        -- DCS compasses read the map heading minus the declination: the map's offset from true north, as measured on
+        -- the Caucasus, plays no part and must not reach the axis.
+        ctld.utils.getNorthCorrectionInRadians = function() return math.rad(-5.8) end
     end)
 
     after_each(function()
