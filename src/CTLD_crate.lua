@@ -2999,6 +2999,12 @@ function CTLDCrateManager:_scheduleParachuteLandingPoll(crate)
     ctld.scheduler.schedule(poll, {}, timer.getTime() + POLL_INTERVAL)
 end
 
+--- Shows `text` to the player flying `unitName`; nothing when that unit is no tracked player (or nil).
+function CTLDCrateManager:_tellPlayer(unitName, text, duration)
+    local player = unitName and CTLDPlayerManager.getInstance()._players[unitName]
+    if player then trigger.action.outTextForGroup(player.groupId, text, duration) end
+end
+
 --- Auto-unpack a set of parachuted crates when all required crates have landed.
 -- Called after each parachuted crate lands (CTLD virtual or DCS-native airborne release).
 -- Scans self.crates for LANDED + fromParachute=true crates of the same descriptor.unit
@@ -3023,7 +3029,7 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
 
     -- Explicit opt-out: equipment descriptors with autoUnpack=false are skipped.
     if desc.autoUnpack == false then return end
-    -- Scene opt-out: check model.crate.autoUnpack=false (e.g. FOB requires live player).
+    -- Scene opt-out: check model.crate.autoUnpack=false.
     local _sm = CTLDSceneManager.getInstance()
     local _m  = _sm:getModel(desc.unit)
     if _m and _m.crate and _m.crate.autoUnpack == false then return end
@@ -3096,6 +3102,15 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
                 ctld.utils.log("WARN",
                     "CTLDCrateManager: auto-unpack (parachute) FOB blocked — %s centroid=(%.0f,%.0f)",
                     tostring(guardReason), centroid.x, centroid.z)
+                -- The dropper is told what the menu would have said (nil for a DCS-native release).
+                if guardReason == "inside_lgz" then
+                    self:_tellPlayer(landedCrate.droppedBy,
+                        ctld.tr("You can't deploy a FOB here! Take it to where it's needed."), 20)
+                else
+                    self:_tellPlayer(landedCrate.droppedBy,
+                        ctld.tr("FOB deployment blocked: move at least %1 m away from existing logistic zone.",
+                            ctld.gs("fobMinDistanceFromZones")), 20)
+                end
                 return
             end
             -- Guards passed: collect cratesUsed, destroy crates, start scene with full params.
@@ -3139,6 +3154,8 @@ function CTLDCrateManager:_checkAutoUnpack(landedCrate)
             ctld.utils.log("INFO",
                 "CTLDCrateManager: auto-unpack (parachute) blocked — %s centroid=(%.0f,%.0f) is inside a logistic zone",
                 desc.unit, centroid.x, centroid.z)
+            self:_tellPlayer(landedCrate.droppedBy,
+                ctld.tr("You can't unpack that here! Take it to where it's needed!"), 10)
             return
         end
         -- Equipment crate (vehicle, static, JTAC): spawn, then consume the crates once the equipment exists

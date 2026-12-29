@@ -89,8 +89,8 @@ redefined terms are added here in the same move as the decision that introduces 
   fast-rope, by parachute, or spawned by a mission script): a DCS group CTLD keeps track of so it can
   be **extracted** or loaded again. Left to itself it acts on its own — it goes for the nearest enemy
   within `maximumSearchDistance`, and with none in range wanders within `maximumMoveDistance` of where
-  it was dropped (CTLD v1 behaviour, restored in CTLD 2). A waypoint zone, or a task the troop template
-  declares, orders it otherwise. Setting both distances to 0 leaves it where it was dropped.
+  it was dropped (CTLD v1 behaviour, restored in CTLD 2). A waypoint zone, or the troop template's mission order
+  (below), orders it otherwise. Setting both distances to 0 leaves it where it was dropped.
 - **Mission order (after landing)** — what a troop template's dropped group does on its own once on the ground,
   chosen per template (configuration key `dropOrder`; not "drop order", which reads as the order to jump):
   **zone, then enemy, then wander** (the default: the waypoint zone it lands in, else the nearest enemy, else a random

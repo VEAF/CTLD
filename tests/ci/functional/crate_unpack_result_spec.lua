@@ -292,6 +292,37 @@ describe("Unpack Crate announces only what was created", function()
                 assert.is_true(said(LIMIT))
             end)
 
+            -- #404 / #400: a refusal by a location guard reaches the dropper, as it does from the menu.
+            it("tells the dropper when the drop is in a logistic zone", function()
+                registerDropper()
+                CTLDCrateManager.getInstance()._isUnpackForbiddenAt = function() return true end
+                assert.is_not_nil(landParachutedCrate(PLAYER_UNIT))
+                assert.is_true(said(tr("You can't unpack that here! Take it to where it's needed!")))
+            end)
+
+            -- The scene manager outlives a test: the stubbed getModel is removed from it.
+            after_each(function() CTLDSceneManager.getInstance().getModel = nil end)
+
+            local function refuseFOB(reason)
+                CTLDSceneManager.getInstance().getModel = function() return { crate = { fobCompatible = true } } end
+                CTLDFOBManager.getInstance().checkSpatialGuards = function() return false, reason end
+            end
+
+            it("tells the dropper why a FOB is refused: inside a logistic zone", function()
+                registerDropper()
+                refuseFOB("inside_lgz")
+                assert.is_not_nil(landParachutedCrate(PLAYER_UNIT))
+                assert.is_true(said(tr("You can't deploy a FOB here! Take it to where it's needed.")))
+            end)
+
+            it("tells the dropper why a FOB is refused: too close to a zone", function()
+                registerDropper()
+                refuseFOB("too_close")
+                assert.is_not_nil(landParachutedCrate(PLAYER_UNIT))
+                assert.is_true(said(tr("FOB deployment blocked: move at least %1 m away from existing logistic zone.",
+                    ctld.gs("fobMinDistanceFromZones"))))
+            end)
+
             it("tells nobody and logs a warning, not a success, when the crate has no dropper", function()
                 registerDropper()
                 spawnResult = false

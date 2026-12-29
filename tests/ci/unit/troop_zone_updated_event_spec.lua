@@ -73,6 +73,9 @@ describe("CTLDZoneManager -- OnTroopZoneUpdated on every troop zone change", fun
             zm:setTroopZoneActive("nowhere", true)
         end)
         assert.equals(2, #fired)
+        -- #411: a deactivated zone stays in the list, marked inactive.
+        assert.equals(false, fired[1].zones[1].active)
+        assert.equals(true, fired[2].zones[1].active)
         assert.same({ { name = "Senaki", coalition = coalition.side.BLUE, reason = "deactivated" } }, fired[1].unitsRemoved)
         assert.same({ { name = "Senaki", coalition = coalition.side.BLUE } }, fired[2].unitsAdded)
     end)

@@ -216,17 +216,16 @@ tasks, options, ROE, triggers, formations) is out of the question. The simple pa
 the mission maker draws the route (and tasks) of a late-activated template group, and CTLD applies that route to the
 group it spawns.
 
-What exists today (checked in the code on 2026-12-14), by priority when a group is dropped (`_orderDropped`):
+What exists today (checked in the code on 2026-12-29): a dropped group follows its troop template's `dropOrder`
+(`_orderDropped`; "Mission order (after landing)" in `CONTEXT.md`):
 
-1. a troop template's `specificParams.task`, with two presets: `gotoNearestWPZ` (march to the nearest waypoint zone)
-   and `AttackNearestEnemyOnLos` (march to the nearest enemy in line of sight). It has no field in the catalogue schema,
-   the default configuration or ctld-tools, and no mission-maker documentation;
-2. a waypoint zone `WPZ_<name>` the group lands in: it marches to the zone's centre (documented in the mission-maker
-   zones page, which mentions only the ground drop and the fast-rope, though the parachute uses it too);
-3. otherwise the nearest enemy within `maximumSearchDistance`, or a random walk within `maximumMoveDistance` (ADR 0029).
+1. `zoneThenEnemyThenWander`, the default: the centre of the waypoint zone `WPZ_<name>` the group lands in; otherwise the nearest
+   enemy within `maximumSearchDistance`, or a random walk within `maximumMoveDistance` (ADR 0029);
+2. `zoneOnly`: the nearest waypoint zone, else it stays where it is;
+3. `enemyOnly`: the nearest enemy within `maximumSearchDistance`, else it stays where it is.
 
 To scope: how a template group is named and linked (per troop template, per zone, per scripted call), which of its
-waypoints and tasks are copied (route only first?), the priority against the three orders above, the march of immobile
+waypoints and tasks are copied (route only first?), the priority against the three mission orders above, the march of immobile
 units (ADR 0031: the mortar carried by its servant, the JTAC), and what happens when the template group does not exist.
 CTLD's own order is given 2 s after the landing: a script that routes the group itself before that is overwritten.
 

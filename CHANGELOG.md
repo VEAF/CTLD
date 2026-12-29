@@ -14,6 +14,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   star. **Load my templates** and **Save my templates** replace the "My library" window. Your folder now holds your own
   templates only (#416).
 
+### Fixed - light defects found by the code review
+
+- A parachuted equipment or FOB crate refused because of where it landed said nothing to the pilot who dropped it
+  (#404, #400).
+- With the animated parachute, troops all killed on the way down were lost without a message (#405).
+- `OnTroopZoneUpdated`: each entry of `zones` now says whether the zone is `active`; the `deactivated` reason is
+  documented (#411).
+- The documented reasons of `OnJTACLaseStop` did not exist (#401); the domain glossary and roadmap no longer describe
+  the removed template task (#412).
+
 ### Fixed - AA defence axis off by the map's angle to true north
 
 - The main defence axis announced for an AA system differed from the pilot's compass (about 6° on the Caucasus), and
