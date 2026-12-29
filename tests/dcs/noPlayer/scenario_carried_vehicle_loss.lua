@@ -124,15 +124,16 @@ end
 -- Loading by both methods: the second vehicle goes by DCS cargo, then the first one, the last on the ground, from the
 -- menu: it holds the role, so it takes the JTAC with it and gives it back once unloaded.
 mixed = function()
-    local x, y, z = "__scn_cl_x", "__scn_cl_y", "__scn_cl_truck"
+    local x, y, z, z2 = "__scn_cl_x", "__scn_cl_y", "__scn_cl_truck", "__scn_cl_truck2"
     ground("__scn_cl_mix", country.id.USA, { unit(x, "Hummer", 0, 60), unit(y, "Hummer", 0, 75) })
     ground(z, country.id.USA, { unit(z, "M 818", -30, 60) })
+    ground(z2, country.id.USA, { unit(z2, "M 818", -30, 90) })
     step(3, function()
         jm:autoLase("__scn_cl_mix", 1512, false, "all", 0)
         step(6, function()
             local first, second = tracked(x), tracked(y)
             vs:loadVehicle(second, Unit.getByName(z), nil, "dcs_native")
-            vs:loadVehicle(first, Unit.getByName(z), nil, "menu_ctld")
+            vs:loadVehicle(first, Unit.getByName(z2), nil, "menu_ctld")
             step(3, function()
                 local name = first.spawnData.groupName
                 local j = jm:getJTACByName(name)
@@ -140,13 +141,13 @@ mixed = function()
                     j and j.state == CTLDJTAC.STATE.IN_TRANSIT and jm:getJTACByName("__scn_cl_mix") == nil,
                     name)
                 vs:unloadVehicle(second, Unit.getByName(z), nil, "dcs_native")
-                vs:unloadVehicle(first, Unit.getByName(z), nil, "menu_ctld")
+                vs:unloadVehicle(first, Unit.getByName(z2), nil, "menu_ctld")
                 step(8, function()
                     check("10", "unloaded: it lases from that vehicle, the other one gave nothing back",
                         j.state == CTLDJTAC.STATE.LASING and j.laseSourceName == x,
                         tostring(j.state) .. " " .. tostring(j.laseSourceName))
                     jm:deregisterJTAC(name)
-                    for _, n in ipairs({ name, second.spawnData.groupName, z }) do
+                    for _, n in ipairs({ name, second.spawnData.groupName, z, z2 }) do
                         local g = Group.getByName(n); if g then g:destroy() end
                     end
                     finish()
