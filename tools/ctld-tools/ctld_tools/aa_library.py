@@ -70,10 +70,11 @@ def set_folder(settings: Path, path: Path) -> None:
 
 
 def move(old: Path, new: Path) -> None:
-    """Move every template file of the library from `old` to `new`."""
+    """Move the template files of the library from `old` to `new`, never replacing one already there."""
     new.mkdir(parents=True, exist_ok=True)
     for f in sorted(old.glob("*.yaml")):
-        shutil.move(str(f), str(new / f.name))
+        if not (new / f.name).exists():
+            shutil.move(str(f), str(new / f.name))
 
 
 # ── templates in the library ───────────────────────────────────────

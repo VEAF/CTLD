@@ -45,6 +45,21 @@ class _RunHeader(BaseHTTPMiddleware):
 
 app.add_middleware(_RunHeader)
 
+# The calls that change the open configuration: the server remembers it is unsaved, so a reloaded page still knows.
+_EDIT_ROUTES = ("/api/catalog/setting", "/api/catalog/entry-field", "/api/sounds/", "/api/aa/")
+
+
+class _TrackEdits(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        edit = request.method != "GET" and request.url.path.startswith(_EDIT_ROUTES)
+        if edit and response.status_code < 300:
+            session.dirty = True
+        return response
+
+
+app.add_middleware(_TrackEdits)
+
 # The web UI's slice of the i18n catalog (`tui.*` belongs to the retired TUI).
 _WEB_PREFIX = "web."
 
@@ -162,6 +177,8 @@ def _snapshot() -> dict[str, Any]:
         "path": str(session.path) if session.path else None,
         "keys": [*cat.keys(), *extra],
         "values": values,
+        "dirty": session.dirty,
+        "fromDefaults": session.path == resources.default_catalog_path(),
     }
 
 
@@ -416,6 +433,7 @@ def save_catalog(req: SaveRequest) -> dict[str, str]:
             raise HTTPException(status_code=422, detail=f"not saved: {detail}")
         _stamp_version(session.catalog)
         session.catalog.save(req.path)
+        session.dirty = False
     except LookupError as exc:
         raise HTTPException(status_code=409, detail="no catalogue loaded") from exc
     return {"saved": req.path}
@@ -746,6 +764,12 @@ def _library_state() -> dict[str, Any]:
 @app.get("/api/aa-library")
 def get_aa_library() -> dict[str, Any]:
     return _library_state()
+
+
+@app.get("/api/aa-library/folder")
+def get_aa_library_folder(path: str) -> dict[str, int]:
+    """How many template files a folder already holds: a library is not moved into one that has some."""
+    return {"templates": len(list(Path(path).glob("*.yaml")))}
 
 
 @app.put("/api/aa-library/folder")

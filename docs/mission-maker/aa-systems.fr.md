@@ -103,7 +103,8 @@ livré avec ctld-tools : une unité portant l'attribut « SAM LL » est un lance
 ## Ma bibliothèque { #my-library }
 
 Vos propres modèles sont rangés dans un dossier hors de toute mission (par défaut `Documents\CTLD\AA templates` ;
-**Ma bibliothèque** permet d'en choisir un autre, sur n'importe quel disque, et y déplace les fichiers). À sa première
+**Ma bibliothèque** permet d'en choisir un autre, sur n'importe quel disque : **Utiliser ce dossier** le prend tel quel,
+**Déplacer la bibliothèque ici** y déplace aussi les fichiers, et n'est proposé que s'il ne contient encore aucun modèle). À sa première
 ouverture, la bibliothèque reçoit les six modèles livrés, tous dans le jeu par défaut.
 
 - **Ajouter à ma bibliothèque** copie le modèle ouvert.

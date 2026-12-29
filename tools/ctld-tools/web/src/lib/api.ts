@@ -33,6 +33,10 @@ export interface Snapshot {
   values: Record<string, unknown>
   /** What config completion added to the configuration just opened (only present on a load). */
   completion?: CompletionAddition[]
+  /** Unsaved changes, as the server knows them. */
+  dirty?: boolean
+  /** The open configuration is the shipped default one. */
+  fromDefaults?: boolean
 }
 
 /** A scalar parameter the tool added when it opened a configuration, with the default it received. */
@@ -184,6 +188,8 @@ export type AaLibrary = { folder: string; templates: Record<string, { defaultSet
 export const getAaLibrary = () => apiFetch('/api/aa-library').then((r) => json<AaLibrary>(r))
 export const setAaLibraryFolder = (path: string, move: boolean) =>
   put('/api/aa-library/folder', { path, move }).then((r) => json<AaLibrary>(r))
+export const getAaLibraryFolder = (path: string) =>
+  apiFetch(`/api/aa-library/folder?${new URLSearchParams({ path })}`).then((r) => json<{ templates: number }>(r))
 export const addToAaLibrary = (name: string, template: unknown) =>
   post('/api/aa-library/add', { name, template }).then((r) => json<AaLibrary>(r))
 export const setAaLibraryDefault = (name: string, on: boolean) =>
@@ -271,6 +277,8 @@ export type ToolVersion = { ctld: string; docs: string; catalogue?: string }
 export const getVersion = () => apiFetch('/api/version').then((r) => json<ToolVersion>(r))
 export const getVersionGap = () => apiFetch('/api/version-gap').then((r) => json<VersionGap>(r))
 export const getCatalog = () => apiFetch('/api/catalog').then((r) => json<Snapshot>(r))
+/** The configuration the server already holds, or `null` when none is open yet. */
+export const getOpenCatalog = () => apiFetch('/api/catalog').then((r) => (r.status === 409 ? null : json<Snapshot>(r)))
 export const loadDefault = () => post('/api/catalog/load-default').then((r) => json<Snapshot>(r))
 export const loadPath = (path: string) => post('/api/catalog/load', { path }).then((r) => json<Snapshot>(r))
 export const save = (path: string) => post('/api/catalog/save', { path }).then((r) => json<{ saved: string }>(r))

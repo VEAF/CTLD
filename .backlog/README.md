@@ -14,6 +14,7 @@ authored **per lot, when the lot is started** (not in batch).
 
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
+| [`FIX-REVIEW-FINDINGS-TOOLS`](FIX-REVIEW-FINDINGS-TOOLS/PRD.md) | in progress | ctld-tools defects from the code review, to fix before the next release (#431, #432, #433) | `fix/FIX-PRE-RELEASE-TOOLS` |
 | [`FIX-CTLD-TOOLS-UPKEEP`](FIX-CTLD-TOOLS-UPKEEP/PRD.md) | merged (PR #436) | ctld-tools: mission backup on install, emptied number fields, local app internals; release workflow upkeep | `fix/CTLD-TOOLS-UPKEEP` |
 | [`DOC-README-CREDITS`](DOC-README-CREDITS/PRD.md) | merged (PR #399) | The README names who develops and maintains CTLD 2 | `feature/DOC-README-CREDITS` |
 | [`FIX-CRATE-PARACHUTE-TIMEOUT`](FIX-CRATE-PARACHUTE-TIMEOUT/PRD.md) | merged (PR #398) | GitHub issue #395: a crate parachuted by the DCS cargo system is declared landed after 120 s while still in the air; it is followed until it lands | `fix/FIX-CRATE-PARACHUTE-TIMEOUT` |
