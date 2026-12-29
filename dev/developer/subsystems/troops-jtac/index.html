@@ -2911,11 +2911,11 @@ stops them from all lasing the same target through a shared claim table:</p>
 <tbody>
 <tr>
 <td>JTAC locks a new target</td>
-<td><code>_claimTarget(jtacKey, enemyUnitName)</code></td>
+<td><code>_claimTarget(jtacKey, enemyUnitName)</code>, which keeps the claim of a JTAC already on it (target chosen in the menu)</td>
 </tr>
 <tr>
 <td>Lasing stops (any reason)</td>
-<td><code>_releaseTarget(enemyUnitName)</code> — from <code>_stopLaseAndPublish()</code></td>
+<td><code>_releaseTarget(enemyUnitName, jtacKey)</code> — from <code>_stopLaseAndPublish()</code>; only the holder releases, and another JTAC still lasing the target takes the claim over</td>
 </tr>
 <tr>
 <td>JTAC deregistered / killed</td>

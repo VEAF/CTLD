@@ -2916,11 +2916,11 @@ les empêche de tous laser la même cible via une table de revendications partag
 <tbody>
 <tr>
 <td>Un JTAC verrouille une nouvelle cible</td>
-<td><code>_claimTarget(jtacKey, enemyUnitName)</code></td>
+<td><code>_claimTarget(jtacKey, enemyUnitName)</code>, qui conserve la revendication d'un JTAC déjà dessus (cible choisie au menu)</td>
 </tr>
 <tr>
 <td>Le lasage s'arrête (pour quelque raison que ce soit)</td>
-<td><code>_releaseTarget(enemyUnitName)</code> — depuis <code>_stopLaseAndPublish()</code></td>
+<td><code>_releaseTarget(enemyUnitName, jtacKey)</code> — depuis <code>_stopLaseAndPublish()</code> ; seul le détenteur libère, et un autre JTAC qui lase encore la cible reprend la revendication</td>
 </tr>
 <tr>
 <td>JTAC deregistered / killed</td>

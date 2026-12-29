@@ -3064,11 +3064,12 @@ equals world <code>Z</code>. <code>zone:getCenter()</code> resolves the live cen
 Zone) → the stored <code>center</code>.</p>
 <h3 id="stock-management">Stock management<a class="headerlink" href="#stock-management" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nv">zone</span><span class="p">:</span><span class="nf">consumeStock</span><span class="p">(</span><span class="nv">n</span><span class="p">)</span><span class="w">   </span><span class="c1">-- decrement pickCurrentStock by n; true on success, unlimited always true</span>
-<span class="nv">zone</span><span class="p">:</span><span class="nf">restoreStock</span><span class="p">(</span><span class="nv">n</span><span class="p">)</span><span class="w">   </span><span class="c1">-- restore up to pickMaxStock; no-op for unlimited or non-pickup zones</span>
+<span class="nv">zone</span><span class="p">:</span><span class="nf">restoreStock</span><span class="p">(</span><span class="nv">n</span><span class="p">)</span><span class="w">   </span><span class="c1">-- add n, capped at pickMaxStock unless the zone counts groups; no-op if unlimited or non-pickup</span>
 </code></pre></div>
 <p>Both call <code>_syncStockFlag()</code>, which writes <code>pickCurrentStock</code> to <code>stockFlagName</code> via
 <code>trigger.action.setUserFlag</code> when that flag is set. Unlimited stock (<code>pickMaxStock == 0</code>) means
-<code>consumeStock</code> always succeeds and <code>restoreStock</code> is a no-op.</p>
+<code>consumeStock</code> always succeeds and <code>restoreStock</code> is a no-op. A v1 <code>troopZones</code> entry counts groups
+(<code>countsGroups</code>); of limit <code>0</code>, it has <code>pickMaxStock == -1</code>: limited, and empty until a group is brought back.</p>
 <h3 id="ai-per-template-per-type-stock-feature-t">AI per-template / per-type stock (Feature T)<a class="headerlink" href="#ai-per-template-per-type-stock-feature-t" title="Permanent link">&para;</a></h3>
 <p>AIZ zones can carry granular stock instead of a single count. <code>_aiTroopStock</code> and
 <code>_aiVehicleStock</code> are tables of the shape <code>{ isAll = bool, init = {name=N}, current = {name=N} }</code>,
@@ -3242,7 +3243,7 @@ pickup/dropoff getters back the AI transport loop (<code>_checkAIStatus</code>).
 <span class="nv">zm</span><span class="p">:</span><span class="nf">parseTRZ</span><span class="p">(</span><span class="nv">name</span><span class="p">)</span><span class="w">                             </span><span class="c1">-- parse a TRZ_ name without registering anything</span>
 <span class="nv">zm</span><span class="p">:</span><span class="nf">activateWaypointZone</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">)</span><span class="w">             </span><span class="c1">-- delegates to setTroopZoneActive(…, true)</span>
 <span class="nv">zm</span><span class="p">:</span><span class="nf">deactivateWaypointZone</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">)</span><span class="w">           </span><span class="c1">-- delegates to setTroopZoneActive(…, false)</span>
-<span class="nv">zm</span><span class="p">:</span><span class="nf">changeRemainingGroups</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">,</span><span class="w"> </span><span class="nv">amount</span><span class="p">)</span><span class="w">    </span><span class="c1">-- adjust pickCurrentStock by ±amount (floored at 0)</span>
+<span class="nv">zm</span><span class="p">:</span><span class="nf">changeRemainingGroups</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">,</span><span class="w"> </span><span class="nv">amount</span><span class="p">)</span><span class="w">    </span><span class="c1">-- adjust the stock by ±amount (floored at 0); what is added raises the cap</span>
 </code></pre></div>
 <p>Deactivated logistic zones are ignored by every getter until reactivated, which lets a mission
 simulate a captured or temporarily lost resupply point without destroying it.</p>

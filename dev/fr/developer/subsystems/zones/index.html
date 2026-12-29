@@ -3052,11 +3052,12 @@ que <code>CTLDLogisticZone</code> : <code>linkedUnit</code> (zone portée par un
 (Moving Zone) → le <code>center</code> stocké.</p>
 <h3 id="stock-management">Gestion du stock<a class="headerlink" href="#stock-management" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nv">zone</span><span class="p">:</span><span class="nf">consumeStock</span><span class="p">(</span><span class="nv">n</span><span class="p">)</span><span class="w">   </span><span class="c1">-- décrémente pickCurrentStock de n ; true en cas de succès, illimité toujours true</span>
-<span class="nv">zone</span><span class="p">:</span><span class="nf">restoreStock</span><span class="p">(</span><span class="nv">n</span><span class="p">)</span><span class="w">   </span><span class="c1">-- restaure jusqu'à pickMaxStock ; no-op pour les zones illimitées ou sans pickup</span>
+<span class="nv">zone</span><span class="p">:</span><span class="nf">restoreStock</span><span class="p">(</span><span class="nv">n</span><span class="p">)</span><span class="w">   </span><span class="c1">-- ajoute n, plafonné à pickMaxStock sauf si la zone compte des groupes ; no-op si illimitée ou sans pickup</span>
 </code></pre></div>
 <p>Les deux appellent <code>_syncStockFlag()</code>, qui écrit <code>pickCurrentStock</code> dans <code>stockFlagName</code> via
 <code>trigger.action.setUserFlag</code> lorsque ce flag est défini. Un stock illimité (<code>pickMaxStock == 0</code>)
-signifie que <code>consumeStock</code> réussit toujours et que <code>restoreStock</code> est un no-op.</p>
+signifie que <code>consumeStock</code> réussit toujours et que <code>restoreStock</code> est un no-op. Une entrée v1 <code>troopZones</code> compte
+des groupes (<code>countsGroups</code>) ; de limite <code>0</code>, elle a <code>pickMaxStock == -1</code> : limitée, et vide jusqu'au retour d'un groupe.</p>
 <h3 id="ai-per-template-per-type-stock-feature-t">Stock IA par template / par type (Feature T)<a class="headerlink" href="#ai-per-template-per-type-stock-feature-t" title="Permanent link">&para;</a></h3>
 <p>Les zones AIZ peuvent porter un stock granulaire au lieu d'un simple compteur. <code>_aiTroopStock</code>
 et <code>_aiVehicleStock</code> sont des tables de la forme
@@ -3236,7 +3237,7 @@ monde), ou les deux camps sont égaux. <code>getNearestWaypointZone</code> sous-
 <span class="nv">zm</span><span class="p">:</span><span class="nf">parseTRZ</span><span class="p">(</span><span class="nv">name</span><span class="p">)</span><span class="w">                             </span><span class="c1">-- parse un nom TRZ_ sans rien enregistrer</span>
 <span class="nv">zm</span><span class="p">:</span><span class="nf">activateWaypointZone</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">)</span><span class="w">             </span><span class="c1">-- délègue à setTroopZoneActive(…, true)</span>
 <span class="nv">zm</span><span class="p">:</span><span class="nf">deactivateWaypointZone</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">)</span><span class="w">           </span><span class="c1">-- délègue à setTroopZoneActive(…, false)</span>
-<span class="nv">zm</span><span class="p">:</span><span class="nf">changeRemainingGroups</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">,</span><span class="w"> </span><span class="nv">amount</span><span class="p">)</span><span class="w">    </span><span class="c1">-- ajuste pickCurrentStock de ±amount (plancher à 0)</span>
+<span class="nv">zm</span><span class="p">:</span><span class="nf">changeRemainingGroups</span><span class="p">(</span><span class="nv">zoneName</span><span class="p">,</span><span class="w"> </span><span class="nv">amount</span><span class="p">)</span><span class="w">    </span><span class="c1">-- ajuste le stock de ±amount (plancher à 0) ; un ajout relève le plafond</span>
 </code></pre></div>
 <p>Les logistic zones désactivées sont ignorées par chaque getter jusqu'à réactivation, ce qui
 permet à une mission de simuler un point de ravitaillement capturé ou temporairement perdu sans
