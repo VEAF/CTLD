@@ -4683,7 +4683,7 @@ vehicle spawner and the crate manager publish <code>OnGroundUnitSpawned</code>.<
 </table>
 <p><strong>Published by</strong>:</p>
 <ul>
-<li><code>OnGroundUnitSpawned</code>: <code>CTLDVehicleSpawner:_spawnGroundUnit()</code>, <code>CTLDCrateManager:_spawnUnpacked()</code></li>
+<li><code>OnGroundUnitSpawned</code>: <code>CTLDVehicleSpawner:_spawnGroundUnit()</code>, <code>CTLDCrateManager:_spawnUnpacked()</code>, <code>CTLDVehicleSpawner:spawnDeliveredVehicle()</code></li>
 <li><code>OnGroundUnitRemoved</code>: <code>CTLDVehicleSpawner:loadVehicle()</code>, <code>:onDead()</code>, <code>:packVehicle()</code></li>
 </ul>
 <h3 id="troop-events-6">Troop events (6)<a class="headerlink" href="#troop-events-6" title="Permanent link">&para;</a></h3>
@@ -5251,7 +5251,7 @@ nothing.</p>
 <tr>
 <td><code>reason</code></td>
 <td>string</td>
-<td><code>"target_lost"</code>, <code>"target_destroyed"</code>, <code>"standby_mode"</code>, <code>"code_changed"</code>, <code>"target_selection"</code>. Only the first two show a message to the pilots. A JTAC that dies publishes <code>OnJTACDead</code> instead; one that is loaded or packed publishes no stop event</td>
+<td><code>"target_lost"</code>, <code>"target_destroyed"</code>, <code>"standby_mode"</code>, <code>"code_changed"</code>, <code>"target_selection"</code>, <code>"unit_replaced"</code> (its unit is about to be recreated, during a march). Only the first two show a message to the pilots. A JTAC that dies publishes <code>OnJTACDead</code> instead; one that is loaded or packed publishes no stop event</td>
 </tr>
 </tbody>
 </table>
