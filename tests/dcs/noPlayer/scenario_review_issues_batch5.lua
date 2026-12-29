@@ -3,7 +3,8 @@
 -- =============================================================================
 -- tests/dcs/noPlayer/scenario_review_issues_batch5.lua
 -- CTLD — the last defects of the automated code review, on the running engine:
---   #403  two vehicles delivered by a transport have their own names, are CTLD vehicles and march
+--   #403  two vehicles delivered by a transport have their own names, are CTLD vehicles and march; a type DCS does
+--         not know is not delivered, and the message says so
 --   #406  a recreation DCS refuses at the end of a march loses nothing, and is tried again
 --   #407  a lasing JTAC lases again after each recreation of its group
 --   #409  target entries are labelled by type alone and keep their order
@@ -118,7 +119,9 @@ end
 
 local function lasingAnew(before)
     local is, detail = lasing()
-    return is and before ~= nil and spot() ~= before, detail .. (spot() == before and " (same spot)" or " (new spot)")
+    local gone = before ~= nil and not pcall(before.getPoint, before)   -- the old spot is destroyed, not orphaned
+    return is and spot() ~= before and gone,
+        detail .. (spot() == before and " (same spot)" or " (new spot)") .. (gone and " old destroyed" or " old alive")
 end
 
 -- ── #430: two aircraft in one group (stand-in pilots on a group id nobody holds) ─────────────────
@@ -152,6 +155,29 @@ local function menuPart()
     pm:_forgetPlayer("__scn_b5_B")
     pm:_forgetPlayer("__scn_b5_A")
     if not ok then check("BATCH5.430.0", "menu part ran", false, err) end
+end
+
+-- ── #403: a type DCS does not know, delivered through the AI landing path ─────────────────────────
+local function unknownTypePart(unitName)
+    local cm = CTLDCoreManager.getInstance()
+    local realZone, realNotify = zm.getAIDropoffZoneAt, ctld.utils.notifyCoalition
+    local said, groupsBefore = {}, #coalition.getGroups(BLUE, Group.Category.GROUND)
+    cm._aiPilotNames = cm._aiPilotNames or {}
+    local ok, err = pcall(function()
+        zm.getAIDropoffZoneAt = function() return { aiDropMode = "G" } end
+        ctld.utils.notifyCoalition = function(msg) said[#said + 1] = msg end
+        cm._aiPilotNames[unitName] = true
+        cm._aiTransportVehicle[unitName] = { type = "__NoSuchVehicle" }
+        cm:onAILand({ id = world.event.S_EVENT_LAND, initiator = alive(unitName) })
+    end)
+    zm.getAIDropoffZoneAt, ctld.utils.notifyCoalition = realZone, realNotify
+    cm._aiPilotNames[unitName], cm._aiTransportVehicle[unitName] = nil, nil
+    local text = table.concat(said, " / ")
+    check("BATCH5.403.4", "an unknown type is not announced as delivered, and the reason is told",
+        ok and #said == 1 and string.find(text, ctld.tr("unknown vehicle type"), 1, true) ~= nil, ok and text or err)
+    check("BATCH5.403.5", "no placeholder is left on the field",
+        #coalition.getGroups(BLUE, Group.Category.GROUND) == groupsBefore,
+        groupsBefore .. " -> " .. #coalition.getGroups(BLUE, Group.Category.GROUND))
 end
 
 -- ── #409: target entries ─────────────────────────────────────────────────────────────────────────
@@ -216,6 +242,7 @@ local ok, err = pcall(function()
         end
 
         step(15, function()
+            unknownTypePart("SVNT-" .. TEAM .. "_r1")
             check("BATCH5.407.1", "the JTAC lases before the march", lasing())
             targetPart()
             local spotAtDeparture = spot()

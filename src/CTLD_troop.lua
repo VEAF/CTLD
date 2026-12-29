@@ -985,19 +985,19 @@ function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
             end
         end
     end
-    -- The laser spots belong to the DCS objects about to be replaced: a JTAC lasing stops now and finds its unit
-    -- again, by name, at its next turn.
-    local jm = CTLDJTACManager.getInstance()
-    for _, e in ipairs(live) do
-        local jtac = jm:getJTACByName(e.name)
-        if jtac and jtac.currentTarget then jm:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.UNIT_REPLACED) end
-    end
     -- addGroup refuses by raising or by returning nothing.
     local ok, res = ctld.utils.spawnAs("GROUND", march.countryId, { name = name, task = "Ground Nothing", units = defs })
     if not (ok and res) then
         for _, e in ipairs(live) do self._marchIgnoreDeath[e.name] = nil end   -- nobody was replaced
         ctld.utils.log("DEBUG", "march: '%s' not recreated: %s", name, tostring(res))
         return nil
+    end
+    -- The laser spots of the replaced DCS objects outlive them: a JTAC lasing stops now, once its unit is really
+    -- replaced, and finds it again, by name, at its next turn.
+    local jm = CTLDJTACManager.getInstance()
+    for _, e in ipairs(live) do
+        local jtac = jm:getJTACByName(e.name)
+        if jtac and jtac.currentTarget then jm:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.UNIT_REPLACED) end
     end
     return Group.getByName(name)
 end

@@ -334,7 +334,8 @@ end
 -- @param vehicleType string   DCS type name
 -- @param transport   Unit     the delivering transport
 -- @param position    vec3     where the vehicle stands
--- @return string|nil  the DCS group name, nil when DCS refused it
+-- @return string|nil  the DCS group name, nil when the vehicle is not on the field
+-- @return string|nil  then the reason, translated
 function CTLDVehicleSpawner:spawnDeliveredVehicle(vehicleType, transport, position)
     local name = ("CTLD_VEH_%s_ai%d"):format(vehicleType, ctld.utils.getNextUniqId()):gsub("[%s/\\]", "_")
     local result = ctld.utils.dynAdd("CTLDVehicleSpawner:spawnDeliveredVehicle", {
@@ -344,9 +345,18 @@ function CTLDVehicleSpawner:spawnDeliveredVehicle(vehicleType, transport, positi
                     playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() } },
     })
     -- dynAdd answers with its table even when addGroup refused: the group itself is the proof.
-    if not (result and Group.getByName(name)) then
-        ctld.utils.log("WARN", "delivered vehicle '%s' could not be spawned", name)
-        return nil
+    local group = result and Group.getByName(name)
+    if not group then
+        ctld.utils.log("WARN", "AI delivery: DCS refused to create vehicle type '%s'", vehicleType)
+        return nil, ctld.tr("DCS refused to create it")
+    end
+    -- DCS does not refuse a type it does not know: it puts a placeholder (a Leopard-2) in its place.
+    local unit = group:getUnit(1)
+    if unit and unit:getTypeName() ~= vehicleType then
+        ctld.utils.log("WARN", "AI delivery: unknown vehicle type '%s' (DCS made a '%s')", vehicleType,
+            unit:getTypeName())
+        group:destroy()
+        return nil, ctld.tr("unknown vehicle type")
     end
     self:registerJTACVehicle(name, vehicleType, transport, nil)   -- the registry of a spawned group, JTAC or not
     EventDispatcher.getInstance():publish("OnGroundUnitSpawned", {

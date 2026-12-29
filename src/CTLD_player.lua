@@ -497,6 +497,13 @@ function CTLDPlayerManager:_forgetPlayer(unitName)
     local playerObj = self._players[unitName]
     if not playerObj then return end
 
+    -- A crew member leaving a multi-crew aircraft: a player still occupies it, so its menu stays.
+    local okUnit, occupied = pcall(function()
+        local unit = Unit.getByName(unitName)
+        return unit ~= nil and unit:isExist() and unit:getPlayerName() ~= nil
+    end)
+    if okUnit and occupied then return end
+
     -- Count players sharing this groupId (includes the departing player).
     local groupId    = playerObj.groupId
     local groupCount = 0

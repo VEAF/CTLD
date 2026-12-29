@@ -15,7 +15,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["en"] = {}
-ctld.i18n["en"].translation_version = "1.49"
+ctld.i18n["en"].translation_version = "1.50"
 
 --- groups names
 ctld.i18n["en"]["%1 has landed: assemble it from the Unpack menu."] = "%1 has landed: assemble it from the Unpack menu."
@@ -784,3 +784,8 @@ ctld.i18n["en"]["%1 is not available in this mission."] = "%1 is not available i
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
 ctld.i18n["en"]["%1 Fat Cow crate(s) stay in your hold: DCS still holds them. Open the doors, then F10 > CTLD > %2 > %3."] = "%1 Fat Cow crate(s) stay in your hold: DCS still holds them. Open the doors, then F10 > CTLD > %2 > %3."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
+ctld.i18n["en"]["AI %1 could not deliver %2: %3"] = "AI %1 could not deliver %2: %3"
+ctld.i18n["en"]["DCS refused to create it"] = "DCS refused to create it"
+ctld.i18n["en"]["unknown vehicle type"] = "unknown vehicle type"

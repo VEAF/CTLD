@@ -567,6 +567,7 @@ function CTLDCoreManager:onAILand(event)
         -- Virtual vehicle dropoff (Feature T: stock-based AI vehicles)
         local vEntry = self._aiTransportVehicle[unitName]
         if vEntry and (dm == "G" or dm == "GP") then
+            local delivered = true
             if vEntry.isScene then
                 CTLDSceneManager.getInstance():playScene(u, vEntry.type, nil, nil)
             elseif vEntry.isAASystem then
@@ -581,15 +582,23 @@ function CTLDCoreManager:onAILand(event)
                     -- Spawn in the rear sector at safe distance from the transport
                     -- so the helicopter can take off without hitting the vehicle.
                     local safePos = vs:computeSafeDropPos(u, true)
-                    local groupName = vs:spawnDeliveredVehicle(vEntry.type, u, safePos)
-                    -- It has been delivered: it acts on its own, like any dropped vehicle (ADR 0029).
-                    if groupName then tm:_orderDropped(groupName, safePos, coa, nil) end
+                    local groupName, reason = vs:spawnDeliveredVehicle(vEntry.type, u, safePos)
+                    if groupName then
+                        -- It has been delivered: it acts on its own, like any dropped vehicle (ADR 0029).
+                        tm:_orderDropped(groupName, safePos, coa, nil)
+                    else
+                        delivered = false
+                        ctld.utils.notifyCoalition(
+                            ctld.tr("AI %1 could not deliver %2: %3", unitName, vEntry.type, reason), 10, coa)
+                    end
                 end
             end
-            ctld.utils.notifyCoalition(
-                ctld.tr("AI %1 delivered: %2", unitName, vEntry.type), 10, coa)
-            -- restore stock if dropzone is also a pickup zone
-            if dropZone.isAIPickup then dropZone:aiRestoreVehicleStock(vEntry.type) end
+            if delivered then
+                ctld.utils.notifyCoalition(
+                    ctld.tr("AI %1 delivered: %2", unitName, vEntry.type), 10, coa)
+                -- restore stock if dropzone is also a pickup zone
+                if dropZone.isAIPickup then dropZone:aiRestoreVehicleStock(vEntry.type) end
+            end
             self._aiTransportVehicle[unitName] = nil
         end
 

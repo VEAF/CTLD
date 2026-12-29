@@ -23,6 +23,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Two pilots' aircraft in one group shared a CTLD menu, whose commands acted on the other aircraft: each now has its
   own "CTLD - <unit name>" (#430).
+- An AI delivery is announced only when the vehicle is on the field; otherwise a message says why (unknown vehicle
+  type, for which DCS would put a Leopard-2 in its place, or refused by DCS).
+- A crew member leaving a multi-crew aircraft of a shared group no longer removes that aircraft's menu.
 - A vehicle delivered by an AI transport carried its DCS type as unit name, could not be packed or loaded again, and
   did not act on its own: it is now a CTLD vehicle like the others (#403).
 - The end of a march no longer loses the carried mortars when DCS refuses the rebuild: CTLD tries again (#406).

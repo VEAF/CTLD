@@ -72,4 +72,17 @@ describe("CTLD menu of a group with several aircraft", function()
         assert.equals("Herc", asked)
     end)
 
+
+    it("keeps an aircraft's menu while a player still occupies it", function()
+        join("Alpha")
+        join("Bravo")
+        local get = Unit.getByName
+        Unit.getByName = function() return { isExist = function() return true end,
+            getPlayerName = function() return "copilot" end } end
+        pm:_forgetPlayer("Bravo")
+        Unit.getByName = get
+        assert.is_not_nil(pm:getPlayer("Bravo"))
+        assert.is_not_nil(rootOf(ctld.tr("CTLD") .. " - Bravo"))
+    end)
+
 end)

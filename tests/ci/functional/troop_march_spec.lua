@@ -343,8 +343,8 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         assert.is_not_nil(jm:getJTACByName("JTAC-Spot-1"), "still registered after the arrival")
     end)
 
-    -- #407: the laser spots belong to the replaced unit, so a lasing JTAC stops before each recreation.
-    it("stops a lasing JTAC before recreating its unit", function()
+    -- #407: the laser spots belong to the replaced unit, so a lasing JTAC stops after each recreation.
+    it("stops a lasing JTAC once its unit is recreated", function()
         spotters("Spot")
         local jm = CTLDJTACManager.getInstance()
         local jtac = { unitName = "JTAC-Spot-1", currentTarget = { unitName = "x" } }
@@ -356,11 +356,11 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         end
         order("Spot")
         runUntil(2)
-        assert.same({ { alive = true, spawns = 0 } }, stopped)
+        assert.same({ { alive = true, spawns = 1 } }, stopped)
         jtac.currentTarget = { unitName = "x" }
         moveAll(groups["Spot"], 990, 0)
         runUntil(8)
-        assert.same({ alive = true, spawns = 1 }, stopped[2])
+        assert.same({ alive = true, spawns = 2 }, stopped[2])
     end)
 
     -- #406: DCS refusing the recreation must not lose what the group carries.
@@ -379,6 +379,18 @@ describe("a dropped group marches with its immobile units (ADR 0031)", function(
         runUntil(20)
         assert.is_not_nil(unit("Team-1"), "the mortar is back")
         assert.is_true(logged("INFO", "rebuilt with its immobile units"))
+    end)
+
+    it("leaves the lase alone while DCS refuses the recreation", function()
+        spotters("Spot")
+        local jm = CTLDJTACManager.getInstance()
+        jm.jtacs["JTAC-Spot-1"] = { unitName = "JTAC-Spot-1", currentTarget = { unitName = "x" } }
+        local stopped = 0
+        jm._stopLaseAndPublish = function() stopped = stopped + 1 end
+        coalition.addGroup = function() return nil end
+        order("Spot")
+        runUntil(2)
+        assert.equals(0, stopped)
     end)
 
     it("a group with a mortar and an immobile JTAC gets both treatments in one march", function()
