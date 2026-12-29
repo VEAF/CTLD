@@ -398,7 +398,8 @@ function CTLDSceneManager:findNearbyRepackableScenes(pos, radius, coalitionId)
         local dx = scene._refX - pos.x
         local dz = scene._refZ - pos.z
         if dx * dx + dz * dz <= r2
-            and (coalitionId == nil or scene._coalitionId == nil or scene._coalitionId == coalitionId)
+            and (coalitionId == nil or scene._coalitionId == nil or scene._coalitionId == coalition.side.NEUTRAL
+                or scene._coalitionId == coalitionId)
         then
             local model = self._models[scene._modelName]
             if model and model.onRepack then

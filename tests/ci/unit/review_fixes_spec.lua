@@ -282,6 +282,13 @@ describe("packing an enemy FARP", function()
         assert.equals(1, #found)
         assert.equals("mine", found[1]._name)
     end)
+
+    it("but a neutral one is, to both sides", function()
+        sm._active.neutral = { _modelName = "FARP", _refX = 0, _refZ = 0, _coalitionId = 0, _name = "neutral" }
+        assert.equals(2, #sm:findNearbyRepackableScenes(PT, 300, BLUE))
+        assert.equals(2, #sm:findNearbyRepackableScenes(PT, 300, RED))
+        sm._active.neutral = nil
+    end)
 end)
 
 describe("neutral FOB crates", function()
