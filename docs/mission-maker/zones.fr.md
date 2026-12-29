@@ -607,7 +607,7 @@ mm_facing:
   # Zones de pickup de troupes — la v1 appelait cela pickupZones.
   # [ nom de zone DCS, couleur de fumée, limite, actif, side ]
   #   couleur de fumée : none | green | red | white | orange | blue
-  #   limite           : nombre de groupes embarquables, quelle que soit leur taille (-1 = illimité)
+  #   limite           : nombre de groupes embarquables, quelle que soit leur taille (-1 = illimité, 0 = vide jusqu'au retour d'un groupe)
   #   actif            : yes | no
   #   side             : 0 = les deux, 1 = RED, 2 = BLUE
   troopZones:

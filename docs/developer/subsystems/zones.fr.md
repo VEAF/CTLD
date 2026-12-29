@@ -390,7 +390,7 @@ zm:createTroopZoneAtObject(objectName, trzName)  -- TRZ pickup à l'exécution s
 zm:parseTRZ(name)                             -- parse un nom TRZ_ sans rien enregistrer
 zm:activateWaypointZone(zoneName)             -- délègue à setTroopZoneActive(…, true)
 zm:deactivateWaypointZone(zoneName)           -- délègue à setTroopZoneActive(…, false)
-zm:changeRemainingGroups(zoneName, amount)    -- ajuste pickCurrentStock de ±amount (plancher à 0)
+zm:changeRemainingGroups(zoneName, amount)    -- ajuste le stock de ±amount (plancher à 0) ; un ajout relève le plafond
 ```
 
 Les logistic zones désactivées sont ignorées par chaque getter jusqu'à réactivation, ce qui

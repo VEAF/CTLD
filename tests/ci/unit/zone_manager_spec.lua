@@ -308,6 +308,48 @@ describe("CTLDTroopZone", function()
             assert.equals(1, CTLDTroopZone:new(data):stockCost(10))
         end)
 
+        it("a zone that counts groups takes back every group, above its initial limit", function()
+            local z = CTLDTroopZone:new({ dcsName="z", zoneName="z", coalition=2, center=center, radius=300,
+                pickMaxStock=2, countsGroups=true })
+            z:restoreStock(1)
+            assert.equals(3, z.pickCurrentStock)
+        end)
+
+        it("changeRemainingGroups raises the cap and reports the count on the zone's flag", function()
+            local flags, setFlag = {}, trigger.action.setUserFlag
+            trigger.action.setUserFlag = function(name, value) flags[name] = value end
+            local zone = CTLDTroopZone:new({ dcsName="z", zoneName="z", coalition=2, center=center, radius=300,
+                pickMaxStock=20, stockFlagName="z_count" })
+            local mgr = setmetatable({ _troopZones = { z = zone } }, { __index = CTLDZoneManager })
+            zone:consumeStock(6)
+            local ok = mgr:changeRemainingGroups("z", 10)
+            trigger.action.setUserFlag = setFlag
+            assert.is_true(ok)
+            assert.equals(24, zone.pickCurrentStock)
+            assert.equals(24, flags.z_count)
+            zone:restoreStock(6)
+            assert.equals(30, zone.pickCurrentStock)
+        end)
+
+        it("a v1 pickup zone of limit 0 starts empty and fills with returned groups", function()
+            local gs, getZone = ctld.gs, trigger.misc.getZone
+            ctld.gs = function(key)
+                if key == "troopZones" then return { { "pickzone1", "none", 0, "yes", 0 } } end
+                if key == "wpZones" or key == "logisticUnits" then return {} end
+                return gs(key)
+            end
+            trigger.misc.getZone = function() return { point = center, radius = 300 } end
+            local mgr = setmetatable({ _troopZones = {}, _logisticZones = {} }, { __index = CTLDZoneManager })
+            local ok, err = pcall(mgr._loadLegacyZones, mgr)
+            ctld.gs, trigger.misc.getZone = gs, getZone
+            assert.is_true(ok, tostring(err))
+            local zone = mgr._troopZones.pickzone1
+            assert.equals(0, zone.pickCurrentStock)
+            assert.is_false(zone:consumeStock(1))
+            zone:restoreStock(1)
+            assert.is_true(zone:consumeStock(1))
+        end)
+
         it("a zone of the v1 troopZones list counts groups", function()
             local gs, getZone = ctld.gs, trigger.misc.getZone
             ctld.gs = function(key)

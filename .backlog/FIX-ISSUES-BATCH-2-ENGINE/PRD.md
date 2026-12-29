@@ -4,7 +4,8 @@ Status: implemented
 
 ## Problem Statement
 
-Four open issues with a visible effect on missions: #426, #415, #414 and #408.
+Four open issues with a visible effect on missions: #426, #415, #414 and #408, and two older departures from v1 in
+the pickup zones found by the review.
 
 ## Solution
 

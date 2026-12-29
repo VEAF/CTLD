@@ -393,7 +393,7 @@ zm:createTroopZoneAtObject(objectName, trzName)  -- runtime pickup TRZ on any na
 zm:parseTRZ(name)                             -- parse a TRZ_ name without registering anything
 zm:activateWaypointZone(zoneName)             -- delegates to setTroopZoneActive(…, true)
 zm:deactivateWaypointZone(zoneName)           -- delegates to setTroopZoneActive(…, false)
-zm:changeRemainingGroups(zoneName, amount)    -- adjust pickCurrentStock by ±amount (floored at 0)
+zm:changeRemainingGroups(zoneName, amount)    -- adjust the stock by ±amount (floored at 0); what is added raises the cap
 ```
 
 Deactivated logistic zones are ignored by every getter until reactivated, which lets a mission
