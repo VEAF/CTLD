@@ -1,6 +1,6 @@
 # FIX-REVIEW-FINDINGS-ENGINE - engine defects to fix before the next release
 
-Status: implemented, to confirm in DCS (#424, #428)
+Status: implemented; #421, #423, #424, #428 confirmed in DCS
 
 ## Problem
 
