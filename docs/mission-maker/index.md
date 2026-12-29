@@ -20,7 +20,9 @@ everything into your mission.
 
 The tool writes four things into the `.miz`: `CTLD.lua`, the two beacon sound files, your
 configuration, and the MISSION START triggers that load them in the right order. It reports what it
-wrote, and re-installing replaces rather than duplicates.
+wrote, and re-installing replaces rather than duplicates. Before it rewrites an existing mission it
+copies it to `<name>.miz.bak`; each install replaces that copy, so it holds the mission as it was just
+before the last one.
 
 The `CTLD.lua` it writes is the one **embedded in that exe**, so you move to a newer CTLD by
 downloading the tool again once a release is published — see

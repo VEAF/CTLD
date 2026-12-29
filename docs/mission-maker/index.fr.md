@@ -22,7 +22,9 @@ l'ensemble dans votre mission.
 
 L'outil écrit quatre choses dans le `.miz` : `CTLD.lua`, les deux fichiers son des balises, votre
 configuration, et les déclencheurs MISSION START qui les chargent dans le bon ordre. Il indique
-ce qu'il a écrit, et réinstaller remplace au lieu de dupliquer.
+ce qu'il a écrit, et réinstaller remplace au lieu de dupliquer. Avant de réécrire une mission
+existante, il la copie en `<nom>.miz.bak` ; chaque installation remplace cette copie, qui contient donc
+la mission telle qu'elle était juste avant la dernière.
 
 Le `CTLD.lua` qu'il écrit est celui **embarqué dans cet exe** : vous passez à une version plus récente
 de CTLD en retéléchargeant l'outil une fois qu'une release est publiée — voir

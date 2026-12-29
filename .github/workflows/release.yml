@@ -65,8 +65,10 @@ jobs:
           [ "${{ steps.ver.outputs.prerelease }}" = "true" ] && pre=(--prerelease)
           # Neither CTLD.lua nor the exe is signed, so this is the only way to check a download:
           # the exe's own checksum follows in the build-exe job, once it exists.
-          sha256sum CTLD.lua dist/CTLD_userConfig.lua assets/beacon.ogg assets/beaconsilent.ogg \
-            > SHA256SUMS.txt
+          # Bare file names: a downloader has the assets side by side, without the repo's folders.
+          for f in CTLD.lua dist/CTLD_userConfig.lua assets/beacon.ogg assets/beaconsilent.ogg; do
+            (cd "$(dirname "$f")" && sha256sum "$(basename "$f")")
+          done > SHA256SUMS.txt
           # assets/*.ogg ship as release assets too: the engine plays them through
           # radioTransmission, so a mission without them has silent beacons. They used to be
           # repo-only, which made the manual install impossible to finish from the release page

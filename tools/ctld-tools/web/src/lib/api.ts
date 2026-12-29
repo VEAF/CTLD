@@ -1,16 +1,19 @@
 // Thin client over the FastAPI backend (ctld_tools/web/app.py).
 
 // The exe's launcher opens this page at `/#token=...` (one secret per run) and the backend's
-// `_TokenGuard` then requires it on every `/api/` call. Read once, then dropped from the visible
-// address — a page reload re-reads it from the still-current hash; closing and reopening the tool
-// gets a new one, same as the URL itself. Absent when the backend never set one (`poetry run
-// uvicorn`, the Vite proxy, every test), which is the dev loop and stays exactly as open as before.
+// `_TokenGuard` then requires it on every `/api/` call. The fragment is dropped from the visible
+// address at once, so the token is also kept in `sessionStorage` (this tab, this origin) to survive a
+// reload. Absent when the backend never set one (`poetry run uvicorn`, the Vite proxy, the tests).
+const TOKEN_KEY = 'ctld-tools.token'
 let apiToken: string | null = null
 if (typeof window !== 'undefined') {
   const match = /(?:^|&)token=([^&]*)/.exec(window.location.hash.slice(1))
   if (match) {
     apiToken = decodeURIComponent(match[1])
+    window.sessionStorage.setItem(TOKEN_KEY, apiToken)
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  } else {
+    apiToken = window.sessionStorage.getItem(TOKEN_KEY)
   }
 }
 
