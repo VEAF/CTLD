@@ -80,6 +80,7 @@ def resolve_action(argv: list[str]) -> str:
 
 def serve(host: str = "127.0.0.1", port: int | None = None, open_browser: bool = True) -> None:
     """Boot uvicorn on a local port and open the browser; the console is the lifecycle window."""
+    import secrets
     import socket
     import webbrowser
 
@@ -91,11 +92,21 @@ def serve(host: str = "127.0.0.1", port: int | None = None, open_browser: bool =
         with socket.socket() as probe:
             probe.bind((host, 0))
             port = probe.getsockname()[1]
-    url = f"http://{host}:{port}"
+    # A fresh token per process, known only to this run and the page it opens — see the
+    # app's `_TokenGuard`. Carried in the URL fragment so it never reaches the server's own
+    # access log or any proxy in front of it; the frontend reads it once and drops it from the
+    # visible address.
+    token = secrets.token_urlsafe(32)
+    fastapi_app.state.api_token = token
+    url = f"http://{host}:{port}/#token={token}"
     if is_double_clicked():
         print(f"CTLD tools is running at {url} — close this window to quit.")
     else:
         print(f"CTLD tools serving at {url} (Ctrl+C to stop).")
+    # Machine-readable, for a script that cannot read the browser's address bar (the release
+    # smoke-check). Flushed explicitly: stdout is block-buffered once redirected to a file/pipe,
+    # and a caller polling the log for this line must see it promptly.
+    print(f"CTLD_TOOLS_TOKEN={token}", flush=True)
     if open_browser:
         webbrowser.open(url)
     # Pass the app object (not an import string) so uvicorn does not re-import in the frozen exe.

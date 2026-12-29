@@ -11,7 +11,7 @@ from ctld_tools.cli import app as cli_app
 from ctld_tools.web.app import app as web_app
 
 runner = CliRunner()
-client = TestClient(web_app)
+client = TestClient(web_app, base_url="http://127.0.0.1")
 
 
 def _default() -> Catalog:

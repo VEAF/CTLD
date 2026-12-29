@@ -1,5 +1,31 @@
 // Thin client over the FastAPI backend (ctld_tools/web/app.py).
 
+// The exe's launcher opens this page at `/#token=...` (one secret per run) and the backend's
+// `_TokenGuard` then requires it on every `/api/` call. Read once, then dropped from the visible
+// address — a page reload re-reads it from the still-current hash; closing and reopening the tool
+// gets a new one, same as the URL itself. Absent when the backend never set one (`poetry run
+// uvicorn`, the Vite proxy, every test), which is the dev loop and stays exactly as open as before.
+let apiToken: string | null = null
+if (typeof window !== 'undefined') {
+  const match = /(?:^|&)token=([^&]*)/.exec(window.location.hash.slice(1))
+  if (match) {
+    apiToken = decodeURIComponent(match[1])
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  }
+}
+
+/** `fetch`, with the run's token attached when the page was handed one.
+ *
+ * Calls `fetch` with exactly the arguments it was given when there is no token to add — several
+ * existing tests assert on the exact call shape (`toHaveBeenCalledWith(url)`, one argument).
+ */
+function apiFetch(url: string, init?: RequestInit): Promise<Response> {
+  if (!apiToken) return init === undefined ? fetch(url) : fetch(url, init)
+  const headers = new Headers(init?.headers)
+  headers.set('X-CTLD-Token', apiToken)
+  return fetch(url, { ...init, headers })
+}
+
 export interface Snapshot {
   path: string | null
   keys: string[]
@@ -116,33 +142,33 @@ async function json<T>(res: Response): Promise<T> {
 }
 
 const post = (url: string, body?: unknown) =>
-  fetch(url, {
+  apiFetch(url, {
     method: 'POST',
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   })
 
 const put = (url: string, body: unknown) =>
-  fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  apiFetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
 const langQuery = (lang?: string) => (lang ? `?lang=${encodeURIComponent(lang)}` : '')
 
 // Descriptions and family labels are language-dependent, so the schema is re-fetched on a switch.
-export const getSchema = (lang?: string) => fetch(`/api/schema${langQuery(lang)}`).then((r) => json<SchemaInfo>(r))
-export const getI18n = (lang?: string) => fetch(`/api/i18n${langQuery(lang)}`).then((r) => json<I18nBundle>(r))
-export const getDefaults = () => fetch('/api/defaults').then((r) => json<{ values: Record<string, unknown> }>(r))
+export const getSchema = (lang?: string) => apiFetch(`/api/schema${langQuery(lang)}`).then((r) => json<SchemaInfo>(r))
+export const getI18n = (lang?: string) => apiFetch(`/api/i18n${langQuery(lang)}`).then((r) => json<I18nBundle>(r))
+export const getDefaults = () => apiFetch('/api/defaults').then((r) => json<{ values: Record<string, unknown> }>(r))
 export const putSetting = (key: string, value: unknown) =>
   put('/api/catalog/setting', { key, value }).then((r) => json<{ key: string; value: unknown }>(r))
 export const deleteSetting = (key: string) =>
-  fetch(`/api/catalog/setting/${encodeURIComponent(key)}`, { method: 'DELETE' }).then((r) => json<{ removed: string }>(r))
+  apiFetch(`/api/catalog/setting/${encodeURIComponent(key)}`, { method: 'DELETE' }).then((r) => json<{ removed: string }>(r))
 export const deleteEntryField = (container: string, entry: string, field: string) =>
-  fetch(`/api/catalog/entry-field?${new URLSearchParams({ container, entry, field })}`, { method: 'DELETE' }).then((r) =>
+  apiFetch(`/api/catalog/entry-field?${new URLSearchParams({ container, entry, field })}`, { method: 'DELETE' }).then((r) =>
     json<{ removed: unknown }>(r),
   )
-export const getValidate = () => fetch('/api/validate').then((r) => json<ValidateResult>(r))
+export const getValidate = () => apiFetch('/api/validate').then((r) => json<ValidateResult>(r))
 /** `spawnAs` maps every known type to GROUND / AIRPLANE / HELICOPTER — see /api/dcs-types. */
 export const getDcsTypes = () =>
-  fetch('/api/dcs-types').then((r) =>
+  apiFetch('/api/dcs-types').then((r) =>
     json<{
       types: string[]
       spawnAs: Record<string, string>
@@ -154,7 +180,7 @@ export const getDcsTypes = () =>
 // ── AA system templates (FEAT-AA-SYSTEM-TEMPLATES tickets 07 and 11) ──
 export type AaRole = { launcher: boolean; radar: boolean; traverse: number }
 export type AaLibrary = { folder: string; templates: Record<string, { defaultSet: boolean; template: unknown }> }
-export const getAaLibrary = () => fetch('/api/aa-library').then((r) => json<AaLibrary>(r))
+export const getAaLibrary = () => apiFetch('/api/aa-library').then((r) => json<AaLibrary>(r))
 export const setAaLibraryFolder = (path: string, move: boolean) =>
   put('/api/aa-library/folder', { path, move }).then((r) => json<AaLibrary>(r))
 export const addToAaLibrary = (name: string, template: unknown) =>
@@ -174,14 +200,14 @@ export const deleteAaTemplate = (name: string) =>
     json<{ names: string[]; aaSystemTemplates: Record<string, unknown>; spawnableCrates: unknown }>(r),
   )
 export const openDialog = (kind: 'open' | 'save' | 'miz') =>
-  fetch(`/api/dialog/${kind}`).then((r) => json<{ path: string | null }>(r))
+  apiFetch(`/api/dialog/${kind}`).then((r) => json<{ path: string | null }>(r))
 
 /** Open the native `.miz` picker and track the choice server-side for zone scanning. */
 export const selectMission = () => post('/api/mission/select').then((r) => json<{ path: string | null }>(r))
 /** Every trigger-zone name in the tracked mission, plus the mtime read at scan time (both null/empty when none is tracked). */
-export const getMissionZones = () => fetch('/api/mission/zones').then((r) => json<{ zones: string[]; mtime: number | null }>(r))
+export const getMissionZones = () => apiFetch('/api/mission/zones').then((r) => json<{ zones: string[]; mtime: number | null }>(r))
 /** The tracked mission's current file mtime — cheap, no zip parsing (null when none is tracked). */
-export const getMissionMtime = () => fetch('/api/mission/mtime').then((r) => json<{ mtime: number | null }>(r))
+export const getMissionMtime = () => apiFetch('/api/mission/mtime').then((r) => json<{ mtime: number | null }>(r))
 /** What an install wrote, so the UI can report it without reopening the archive. */
 export type InstallResult = {
   injected: string
@@ -214,7 +240,7 @@ export type SoundState = {
   available: boolean
 }
 
-export const getSounds = () => fetch('/api/sounds').then((r) => json<{ sounds: SoundState[] }>(r))
+export const getSounds = () => apiFetch('/api/sounds').then((r) => json<{ sounds: SoundState[] }>(r))
 
 /** Open the native picker and adopt the chosen file; `{cancelled:true}` when the MM backs out. */
 export const chooseSound = (setting: string) =>
@@ -239,9 +265,9 @@ export const getEngineLoaders = (miz: string) =>
 /** The CTLD version this build belongs to, and the docs version to link to (`dev` for an rc). */
 export type ToolVersion = { ctld: string; docs: string; catalogue?: string }
 
-export const getVersion = () => fetch('/api/version').then((r) => json<ToolVersion>(r))
-export const getVersionGap = () => fetch('/api/version-gap').then((r) => json<VersionGap>(r))
-export const getCatalog = () => fetch('/api/catalog').then((r) => json<Snapshot>(r))
+export const getVersion = () => apiFetch('/api/version').then((r) => json<ToolVersion>(r))
+export const getVersionGap = () => apiFetch('/api/version-gap').then((r) => json<VersionGap>(r))
+export const getCatalog = () => apiFetch('/api/catalog').then((r) => json<Snapshot>(r))
 export const loadDefault = () => post('/api/catalog/load-default').then((r) => json<Snapshot>(r))
 export const loadPath = (path: string) => post('/api/catalog/load', { path }).then((r) => json<Snapshot>(r))
 export const save = (path: string) => post('/api/catalog/save', { path }).then((r) => json<{ saved: string }>(r))

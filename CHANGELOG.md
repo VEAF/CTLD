@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed - ctld-tools: the local web app only answers requests meant for it
+
+- The local server now only accepts the loopback host name, and every call but `/api/health`
+  must carry the token the launcher hands the page it opens. No change for the usual
+  double-click use, nor for a contributor running the backend directly.
+
 ### Fixed - a crate parachuted by DCS is followed until it lands (#395)
 
 - A crate dropped in flight through the DCS cargo system was declared landed after 120 s even while still in the air,

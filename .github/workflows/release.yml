@@ -172,7 +172,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./dist/ctld-tools.exe serve --no-browser --port 8765 &
+          ./dist/ctld-tools.exe serve --no-browser --port 8765 > serve.log 2>&1 &
           exe_pid=$!
           trap 'kill "$exe_pid" 2>/dev/null || true' EXIT
 
@@ -183,8 +183,13 @@ jobs:
           curl -sf -m 5 http://127.0.0.1:8765/api/health >/dev/null \
             || { echo "::error::exe did not start serving"; exit 1; }
 
+          # The local API requires this per-run secret on every other /api/ route (see
+          # ctld_tools/web/app.py); the exe prints it once it is up.
+          token="$(grep -m1 '^CTLD_TOOLS_TOKEN=' serve.log | cut -d= -f2-)"
+          [ -n "$token" ] || { echo "::error::no CTLD_TOOLS_TOKEN line in serve.log"; cat serve.log; exit 1; }
+
           check() {  # path, min bytes, label
-            size=$(curl -sf -m 10 -o /dev/null -w '%{size_download}' "http://127.0.0.1:8765$1") \
+            size=$(curl -sf -m 10 -H "X-CTLD-Token: $token" -o /dev/null -w '%{size_download}' "http://127.0.0.1:8765$1") \
               || { echo "::error::$3 not served ($1)"; exit 1; }
             [ "$size" -ge "$2" ] \
               || { echo "::error::$3 served but only $size bytes ($1)"; exit 1; }

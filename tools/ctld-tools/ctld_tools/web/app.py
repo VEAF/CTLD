@@ -13,6 +13,10 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from ctld_tools import resources
 from ctld_tools.catalog import Catalog
@@ -23,6 +27,35 @@ from ctld_tools.web.state import session
 
 # The API's version is CTLD's — one source of truth (ctld.VERSION), never a literal here.
 app = FastAPI(title="ctld-tools", version=resources.ctld_version())
+
+# This server has no business being reached under any other name: it is a single-user tool bound to
+# the loopback interface. Rejecting every other `Host` closes the one trick ("DNS rebinding") that
+# would otherwise let a page on the open web reach it as if it were same-origin.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+
+class _TokenGuard(BaseHTTPMiddleware):
+    """Require `X-CTLD-Token` on every `/api/` call once the app is launched with one set.
+
+    `app.state.api_token` is unset by default — a bare `poetry run uvicorn` (contributor dev loop,
+    the Vite proxy, every test here) stays open, same as before. `launcher.serve()`, what the
+    shipped exe actually runs, sets a fresh one per process and hands it to the page it opens: a
+    page cannot read another page's address bar, so the fix above (which only stops *forged*
+    requests pretending to be same-origin) and this one (which stops a plain same-origin-looking
+    request from a page that was never handed the token) cover different gaps the Host check alone
+    does not.
+    """
+
+    async def dispatch(self, request: Request, call_next):
+        token = getattr(request.app.state, "api_token", None)
+        path = request.url.path
+        if token is not None and path.startswith("/api/") and path != "/api/health":
+            if request.headers.get("X-CTLD-Token") != token:
+                return JSONResponse({"detail": "missing or wrong X-CTLD-Token"}, status_code=403)
+        return await call_next(request)
+
+
+app.add_middleware(_TokenGuard)
 
 # The web UI's slice of the i18n catalog (`tui.*` belongs to the retired TUI).
 _WEB_PREFIX = "web."
