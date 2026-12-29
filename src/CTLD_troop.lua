@@ -1056,7 +1056,7 @@ function CTLDTroopManager:embarkFromTroopZone(unit, zone, template)
     end
 
     -- Zone stock check (TRZ native: pickCurrentStock; 0=unlimited if pickMaxStock==0)
-    if zone:hasPickup() and zone.pickMaxStock ~= 0 and zone.pickCurrentStock < template.total then
+    if zone:hasPickup() and zone.pickMaxStock ~= 0 and zone.pickCurrentStock < CTLDTroopZone.stockCost(zone, template.total) then
         trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
             ctld.tr("This pickup zone is empty."), 10)
         return false
@@ -1118,7 +1118,7 @@ function CTLDTroopManager:embarkFromTroopZone(unit, zone, template)
     self:_board(unit, troopGroup)
 
     -- Consume pickup stock (TRZ native API; no-op for unlimited zones)
-    zone:consumeStock(template.total)
+    zone:consumeStock(CTLDTroopZone.stockCost(zone, template.total))
 
     trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
         ctld.tr("Loaded: %1 (%2 troops).", template.name, template.total), 10)
@@ -1336,7 +1336,7 @@ function CTLDTroopManager:returnToTroopZone(unit, zone)
     local totalTroops = 0
     for _, group in ipairs(list) do
         -- Restore pickup stock (TRZ native API; no-op for unlimited zones)
-        zone:restoreStock(group.unitTotal)
+        zone:restoreStock(CTLDTroopZone.stockCost(zone, group.unitTotal))
         totalTroops = totalTroops + group.unitTotal
         for jtacName, _ in pairs(group._jtacUnits or {}) do
             jm:deregisterJTAC(jtacName)
@@ -2562,7 +2562,7 @@ function CTLDTroopManager:refreshMenuSection(playerObj, overrideInAir)
                 for _, tmpl in ipairs(self._templates) do
                     local sideOk  = (tmpl.side == nil or tmpl.side == playerObj.coalition)
                     local sizeOk  = (tmpl.total <= limit)
-                    local stockOk = (tmpl.total <= zoneStock)
+                    local stockOk = (CTLDTroopZone.stockCost(zone, tmpl.total) <= zoneStock)
                     if not tmpl.disabled and sideOk and sizeOk and stockOk then
                         local capturedTmpl  = tmpl
                         local capturedZKey  = zKey

@@ -198,6 +198,11 @@ describe('zone conversion', () => {
     expect(namedToZone(named, fields)).toEqual(['z', 'red', 5])
   })
 
+  it('writes the default of a field left empty', () => {
+    const limit = [fields[0], fields[1], { name: 'troopLimit', pos: 2, type: 'int', default: -1 }]
+    expect(namedToZone({ zoneName: 'z', colour: 'red', troopLimit: '' }, limit)).toEqual(['z', 'red', -1])
+  })
+
   it('includes the optional when present and coerces ints', () => {
     const named = { zoneName: 'z', colour: 'red', troopLimit: '5', iconId: '7' }
     expect(namedToZone(named, fields)).toEqual(['z', 'red', 5, 7])

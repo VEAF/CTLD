@@ -344,8 +344,8 @@ self._claimedTargets = {}  -- { [enemyUnitName] = jtacKey }
 
 | Event | Action |
 | --- | --- |
-| JTAC locks a new target | `_claimTarget(jtacKey, enemyUnitName)` |
-| Lasing stops (any reason) | `_releaseTarget(enemyUnitName)` — from `_stopLaseAndPublish()` |
+| JTAC locks a new target | `_claimTarget(jtacKey, enemyUnitName)`, which keeps the claim of a JTAC already on it (target chosen in the menu) |
+| Lasing stops (any reason) | `_releaseTarget(enemyUnitName, jtacKey)` — from `_stopLaseAndPublish()`; only the holder releases, and another JTAC still lasing the target takes the claim over |
 | JTAC deregistered / killed | `_releaseTarget()` + `_releaseAllTargetsFor(jtacKey)` (belt-and-suspenders) |
 | `cleanup()` | `_claimedTargets = {}` |
 

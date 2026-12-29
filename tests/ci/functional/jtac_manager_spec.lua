@@ -906,6 +906,19 @@ describe("CTLDJTACManager", function()
             mgr:setSelectedTarget(NAME, "BMP-2 #2", 5)
             runPass(10)
             assert.equals("BMP-2 #2", j.currentTarget.unitName)
+            assert.equals("Another JTAC", mgr._claimedTargets["BMP-2 #2"])
+        end)
+
+        it("a claim is released by its holder only, then taken over by a JTAC still lasing", function()
+            mgr._claimedTargets = { T = "A" }
+            mgr.jtacs = { B = { currentTarget = { unitName = "T" } } }
+            mgr:_releaseTarget("T", "B")
+            assert.equals("A", mgr._claimedTargets.T)
+            mgr:_releaseTarget("T", "A")
+            assert.equals("B", mgr._claimedTargets.T)
+            mgr.jtacs = {}
+            mgr:_releaseAllTargetsFor("B")
+            assert.is_nil(mgr._claimedTargets.T)
         end)
 
         it("a selected target out of sight is picked again as soon as it is seen", function()

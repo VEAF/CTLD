@@ -689,6 +689,16 @@ describe("CTLDCrateManager crate-count suffix (UX-FOB-ALLCRATES-CRATE-COUNT)", f
             end
         end
 
+        it("a side written \"blue\" is stored as the coalition id the menu compares", function()
+            cm:_injectSceneCrate("TestScene", { crate = { weight = 8900.01, i18nKey = "Test Scene Crate", side = "blue" } })
+            assert.equals(coalition.side.BLUE, findInjected().singleCrate.side)
+        end)
+
+        it("a side written \"red\" is stored as the red coalition id", function()
+            cm:_injectSceneCrate("TestScene", { crate = { weight = 8900.01, i18nKey = "Test Scene Crate", side = "red" } })
+            assert.equals(coalition.side.RED, findInjected().singleCrate.side)
+        end)
+
         it("cratesRequired=1 appends ' (x1)' to desc", function()
             injectScene(1, nil)
             local entry = findInjected()

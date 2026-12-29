@@ -235,12 +235,13 @@ Zone) → the stored `center`.
 
 ```lua
 zone:consumeStock(n)   -- decrement pickCurrentStock by n; true on success, unlimited always true
-zone:restoreStock(n)   -- restore up to pickMaxStock; no-op for unlimited or non-pickup zones
+zone:restoreStock(n)   -- add n, capped at pickMaxStock unless the zone counts groups; no-op if unlimited or non-pickup
 ```
 
 Both call `_syncStockFlag()`, which writes `pickCurrentStock` to `stockFlagName` via
 `trigger.action.setUserFlag` when that flag is set. Unlimited stock (`pickMaxStock == 0`) means
-`consumeStock` always succeeds and `restoreStock` is a no-op.
+`consumeStock` always succeeds and `restoreStock` is a no-op. A v1 `troopZones` entry counts groups
+(`countsGroups`); of limit `0`, it has `pickMaxStock == -1`: limited, and empty until a group is brought back.
 
 ### AI per-template / per-type stock (Feature T)
 
@@ -393,7 +394,7 @@ zm:createTroopZoneAtObject(objectName, trzName)  -- runtime pickup TRZ on any na
 zm:parseTRZ(name)                             -- parse a TRZ_ name without registering anything
 zm:activateWaypointZone(zoneName)             -- delegates to setTroopZoneActive(…, true)
 zm:deactivateWaypointZone(zoneName)           -- delegates to setTroopZoneActive(…, false)
-zm:changeRemainingGroups(zoneName, amount)    -- adjust pickCurrentStock by ±amount (floored at 0)
+zm:changeRemainingGroups(zoneName, amount)    -- adjust the stock by ±amount (floored at 0); what is added raises the cap
 ```
 
 Deactivated logistic zones are ignored by every getter until reactivated, which lets a mission

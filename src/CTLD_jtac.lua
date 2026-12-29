@@ -673,10 +673,10 @@ function CTLDJTACManager:deregisterJTAC(groupName)
     local jtac = self.jtacs[groupName]
     if not jtac then return end
     -- Release active target claim (stopLase below does not call _stopLaseAndPublish)
-    if jtac.currentTarget then
-        self:_releaseTarget(jtac.currentTarget.unitName)
-    end
     local jtacKey = jtac.unitName or groupName
+    if jtac.currentTarget then
+        self:_releaseTarget(jtac.currentTarget.unitName, jtacKey)
+    end
     self:_releaseAllTargetsFor(jtacKey)  -- belt-and-suspenders: clear any stale claims
     jtac:stopLase(CTLDJTAC.STOP_REASON.IN_TRANSIT)
     self:_resumeMovement(jtac)
@@ -1443,17 +1443,26 @@ end
 -- @param jtacKey      string  unitName (infantry) or groupName (vehicle/drone)
 -- @param enemyUnitName string  DCS unit name of the lased target
 function CTLDJTACManager:_claimTarget(jtacKey, enemyUnitName)
+    -- A target chosen in the menu is lased without taking the claim of the JTAC already on it.
+    if self._claimedTargets[enemyUnitName] then return end
     self._claimedTargets[enemyUnitName] = jtacKey
     ctld.utils.log("INFO", "[JTAC] claim: '%s' → '%s'", jtacKey, enemyUnitName)
 end
 
---- Release the claim on a target (called when lasing stops for any reason).
+--- Release the claim jtacKey holds on a target (called when its lasing stops for any reason).
+-- Another JTAC still lasing that target takes the claim over.
 -- @param enemyUnitName string
-function CTLDJTACManager:_releaseTarget(enemyUnitName)
-    if self._claimedTargets[enemyUnitName] then
-        ctld.utils.log("INFO", "[JTAC] release claim on '%s' (was: '%s')",
-            enemyUnitName, tostring(self._claimedTargets[enemyUnitName]))
-        self._claimedTargets[enemyUnitName] = nil
+-- @param jtacKey string
+function CTLDJTACManager:_releaseTarget(enemyUnitName, jtacKey)
+    if self._claimedTargets[enemyUnitName] ~= jtacKey then return end
+    ctld.utils.log("INFO", "[JTAC] release claim on '%s' (was: '%s')", enemyUnitName, tostring(jtacKey))
+    self._claimedTargets[enemyUnitName] = nil
+    for groupName, other in pairs(self.jtacs) do
+        local key = other.unitName or groupName
+        if key ~= jtacKey and other.currentTarget and other.currentTarget.unitName == enemyUnitName then
+            self:_claimTarget(key, enemyUnitName)
+            return
+        end
     end
 end
 
@@ -1468,7 +1477,7 @@ function CTLDJTACManager:_releaseAllTargetsFor(jtacKey)
         end
     end
     for _, enemyUnitName in ipairs(toRemove) do
-        self._claimedTargets[enemyUnitName] = nil
+        self:_releaseTarget(enemyUnitName, jtacKey)
     end
     if #toRemove > 0 then
         ctld.utils.log("INFO", "[JTAC] _releaseAllTargetsFor '%s': %d claim(s) released", jtacKey, #toRemove)
@@ -1482,7 +1491,7 @@ function CTLDJTACManager:_stopLaseAndPublish(jtac, reason)
     local prevTarget = jtac.currentTarget
     -- Release target claim before stopLase() nils currentTarget
     if prevTarget then
-        self:_releaseTarget(prevTarget.unitName)
+        self:_releaseTarget(prevTarget.unitName, jtac.unitName or jtac.groupName)
     end
     jtac:stopLase(reason)
 

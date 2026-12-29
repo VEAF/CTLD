@@ -73,6 +73,7 @@ export interface ZoneField {
   type: string
   choices?: string[]
   optional?: boolean
+  default?: number
 }
 
 export interface FamilyMeta {

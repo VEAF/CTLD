@@ -95,9 +95,11 @@ function CTLDTroopZone:init(data)
     self.verticies        = data.verticies  or nil
 
     -- Pickup stock (nil = this zone has no pickup function for players)
-    self.pickMaxStock     = data.pickMaxStock    -- nil | number  (0 = unlimited)
-    self.pickCurrentStock = (data.pickMaxStock ~= nil and data.pickMaxStock ~= 0)
-                            and data.pickMaxStock or 0
+    -- nil | number: 0 = unlimited, -1 = limited but empty at start (v1 pickup zone of limit 0).
+    self.pickMaxStock     = data.pickMaxStock
+    self.pickCurrentStock = math.max(0, data.pickMaxStock or 0)
+    -- true: the stock counts groups (v1 pickup zones), false: it counts soldiers.
+    self.countsGroups     = data.countsGroups or false
     -- Optional DCS flag name: mirrors pickCurrentStock to a mission flag when set.
     -- Legacy troopZones auto-derive it as zoneName.."_count" (e.g. "pickzone1_count").
     self.stockFlagName    = data.stockFlagName or nil
@@ -225,6 +227,14 @@ function CTLDTroopZone:_syncStockFlag()
     end
 end
 
+--- What a group of `soldiers` takes from, or gives back to, the pickup stock.
+-- @param soldiers number
+-- @return number
+function CTLDTroopZone:stockCost(soldiers)
+    if self.countsGroups then return 1 end
+    return soldiers
+end
+
 --- Consume n troops from pickup stock. Returns true on success.
 -- Unlimited stock (pickMaxStock == 0) always succeeds.
 -- @param n number   troops to consume
@@ -238,12 +248,15 @@ function CTLDTroopZone:consumeStock(n)
     return true
 end
 
---- Restore n troops to pickup stock (capped at pickMaxStock).
+--- Restore n to pickup stock: capped at pickMaxStock, except in a zone that counts groups, where every group
+-- brought back adds one (v1).
 -- No-op for unlimited or non-pickup zones.
 -- @param n number
 function CTLDTroopZone:restoreStock(n)
     if not self:hasPickup() or self.pickMaxStock == 0 then return end
-    self.pickCurrentStock = math.min(self.pickMaxStock, self.pickCurrentStock + n)
+    local stock = self.pickCurrentStock + n
+    if not self.countsGroups then stock = math.min(self.pickMaxStock, stock) end
+    self.pickCurrentStock = stock
     self:_syncStockFlag()
 end
 
@@ -1100,7 +1113,13 @@ function CTLDZoneManager:_loadLegacyZones()
                 local n = tonumber(_LEGACY_SMOKE_STR[zd[2]] or zd[2])
                 smoke = _TROOP_SMOKE_COLOR[n] or -1
             end
-            local stock  = (zd[3] == -1 or zd[3] == nil) and 0 or tonumber(zd[3])
+            local limit  = tonumber(zd[3])
+            local stock  = limit
+            if zd[3] == nil or limit == -1 then
+                stock = 0   -- unlimited
+            elseif limit == 0 then
+                stock = -1  -- v1: empty until a group is brought back
+            end
             local active = (zd[4] == "yes" or zd[4] == 1)
             local coal   = tonumber(zd[5]) or 0
 
@@ -1112,6 +1131,7 @@ function CTLDZoneManager:_loadLegacyZones()
                     center        = { x=trig.point.x, y=trig.point.y, z=trig.point.z },
                     radius        = trig.radius,
                     pickMaxStock  = stock,
+                    countsGroups  = true,
                     smoke         = smoke,
                     active        = active,
                     stockFlagName = zd[1] .. "_count",
@@ -1130,6 +1150,7 @@ function CTLDZoneManager:_loadLegacyZones()
                         radius        = _SHIP_ZONE_RADIUS,
                         linkedUnit    = ship,
                         pickMaxStock  = stock,
+                        countsGroups  = true,
                         smoke         = smoke,
                         active        = active,
                         stockFlagName = zd[1] .. "_count",
@@ -1907,6 +1928,7 @@ function CTLDZoneManager:deactivateWaypointZone(zoneName)
 end
 
 --- Adjust the available pickup stock for a troop zone by amount (positive or negative).
+-- What is added also raises the zone's cap, so that a group brought back later does not undo it.
 -- @param zoneName string
 -- @param amount   number
 -- @return boolean
@@ -1921,6 +1943,10 @@ function CTLDZoneManager:changeRemainingGroups(zoneName, amount)
         return false
     end
     zone.pickCurrentStock = math.max(0, zone.pickCurrentStock + amount)
+    if zone.pickMaxStock ~= 0 then  -- an unlimited zone has no count to report
+        if amount > 0 and not zone.countsGroups then zone.pickMaxStock = zone.pickMaxStock + amount end
+        zone:_syncStockFlag()
+    end
     ctld.utils.log("INFO", "CTLDZoneManager:changeRemainingGroups — '%s' stock=%d", zoneName, zone.pickCurrentStock)
     return true
 end
