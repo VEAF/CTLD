@@ -703,6 +703,27 @@ function CTLDJTACManager:deregisterJTAC(groupName)
     CTLDPlayerManager.getInstance():refreshAll()
 end
 
+--- Move a group's JTAC to the new group of the vehicle that holds its role (same registry entry, code and settings).
+-- @param oldName string
+-- @param newName string
+function CTLDJTACManager:moveJTAC(oldName, newName)
+    local jtac = self.jtacs[oldName]
+    if not jtac or jtac.unitName then return end
+    if jtac.currentTarget then self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.IN_TRANSIT) end
+    self:_releaseAllTargetsFor(oldName)
+    self.jtacs[oldName] = nil
+    self.jtacs[newName] = jtac
+    jtac.groupName = newName
+    jtac._targetTypes = nil
+    -- The loop of the old name stops by itself: it finds nothing registered under it.
+    ctld.scheduler.schedule(
+        function(gn, t) return CTLDJTACManager.getInstance():_autoLaseLoopFor(jtac, gn, t) end,
+        newName,
+        timer.getTime() + 1
+    )
+    CTLDPlayerManager.getInstance():refreshAll()
+end
+
 --- Resume auto-lase for a JTAC after vehicle unload.
 -- Restores state to IDLE and restarts the _autoLaseLoop.
 -- @param groupName string

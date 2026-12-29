@@ -12,11 +12,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Unloading (or parachuting, or losing with its aircraft) a whole vehicle taken from a group of several removed the
   rest of the group. That vehicle now leaves the group for good: same unit name, a new `CTLD_VEH_<n>` group name
-  (#457). A JTAC registered on the original group stays with that group. A vehicle carried by DCS cargo never leaves its
-  group, which is no longer sent marching when it is released.
+  (#457). A JTAC registered on the original group stays with that group. The same holds for a vehicle carried by DCS
+  cargo while another stays on the ground: it is re-created in a group of its own when it is released.
 - Packing one vehicle of a JTAC group, or losing one with its aircraft, removed the JTAC of the whole group: it now
-  stays while the group has a vehicle, and lases from the next one when the one it was lasing from is gone,
-  including while that one is carried by DCS cargo. A JTAC whose last vehicle
+  stays while the group has a vehicle, and lases from the next one when the one it was lasing from is taken or lost.
+  Only the last vehicle carried gives the JTAC back once on the ground. A JTAC whose last vehicle
   is lost with its aircraft is now announced ("JTAC ... KIA!") and publishes `OnJTACDead`, instead of vanishing.
 - A vehicle carried by DCS cargo is now destroyed when its aircraft is destroyed or crashes, as a vehicle loaded
   from the F10 menu already was.
