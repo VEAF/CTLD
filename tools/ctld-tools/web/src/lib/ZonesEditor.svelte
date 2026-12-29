@@ -26,7 +26,7 @@
   }
   function blank(): Record<string, unknown> {
     const rec: Record<string, unknown> = {}
-    for (const f of fields) rec[f.name] = f.type === 'int' ? 0 : ''
+    for (const f of fields) rec[f.name] = f.type === 'int' ? (f.default ?? 0) : ''
     return rec
   }
 </script>

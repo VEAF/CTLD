@@ -1113,8 +1113,13 @@ function CTLDZoneManager:_loadLegacyZones()
                 local n = tonumber(_LEGACY_SMOKE_STR[zd[2]] or zd[2])
                 smoke = _TROOP_SMOKE_COLOR[n] or -1
             end
-            local stock  = (zd[3] == -1 or zd[3] == nil) and 0 or tonumber(zd[3])
-            if zd[3] == 0 then stock = -1 end  -- v1: empty until a group is brought back
+            local limit  = tonumber(zd[3])
+            local stock  = limit
+            if zd[3] == nil or limit == -1 then
+                stock = 0   -- unlimited
+            elseif limit == 0 then
+                stock = -1  -- v1: empty until a group is brought back
+            end
             local active = (zd[4] == "yes" or zd[4] == 1)
             local coal   = tonumber(zd[5]) or 0
 

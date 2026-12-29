@@ -18,6 +18,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - A pickup zone declared in the v1 `troopZones` list counted its limit in soldiers: it counts groups again, as in v1
   (#426).
 - A v1 pickup zone of limit `0` was unlimited: it starts empty and fills with the groups brought back, as in v1.
+  A zone meant to be unlimited needs `-1`: a zone added in ctld-tools was left at `0`, and new ones now get `-1`.
 - `changeRemainingGroups` did not update the zone's `_count` flag, and what it added above the initial limit was lost
   at the next return.
 - A disabled AA system still offered its repair crate and the crates of the elements that need none (#415).

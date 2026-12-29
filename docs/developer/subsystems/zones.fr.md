@@ -226,12 +226,13 @@ que `CTLDLogisticZone` : `linkedUnit` (zone portée par un navire) → `trigger.
 
 ```lua
 zone:consumeStock(n)   -- décrémente pickCurrentStock de n ; true en cas de succès, illimité toujours true
-zone:restoreStock(n)   -- restaure jusqu'à pickMaxStock ; no-op pour les zones illimitées ou sans pickup
+zone:restoreStock(n)   -- ajoute n, plafonné à pickMaxStock sauf si la zone compte des groupes ; no-op si illimitée ou sans pickup
 ```
 
 Les deux appellent `_syncStockFlag()`, qui écrit `pickCurrentStock` dans `stockFlagName` via
 `trigger.action.setUserFlag` lorsque ce flag est défini. Un stock illimité (`pickMaxStock == 0`)
-signifie que `consumeStock` réussit toujours et que `restoreStock` est un no-op.
+signifie que `consumeStock` réussit toujours et que `restoreStock` est un no-op. Une entrée v1 `troopZones` compte
+des groupes (`countsGroups`) ; de limite `0`, elle a `pickMaxStock == -1` : limitée, et vide jusqu'au retour d'un groupe.
 
 ### Stock IA par template / par type (Feature T) { #ai-per-template-per-type-stock-feature-t }
 

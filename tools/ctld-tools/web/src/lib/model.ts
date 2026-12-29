@@ -137,7 +137,7 @@ export function namedToZone(named: Record<string, unknown>, fields: ZoneField[])
     const v = named[f.name]
     const has = v !== undefined && v !== null && v !== ''
     if (f.optional && !has) continue
-    out[f.pos] = has ? (f.type === 'int' ? Number(v) : v) : f.type === 'int' ? 0 : ''
+    out[f.pos] = has ? (f.type === 'int' ? Number(v) : v) : f.type === 'int' ? (f.default ?? 0) : ''
   }
   return out
 }

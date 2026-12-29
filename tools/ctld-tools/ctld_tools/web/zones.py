@@ -19,7 +19,7 @@ ZONE_FIELD_SCHEMAS: dict[str, list[dict[str, Any]]] = {
     "troopZones": [
         {"name": "zoneName", "pos": 0, "type": "str"},
         {"name": "colour", "pos": 1, "type": "str", "choices": ["blue", "red", "green", "orange", "none"]},
-        {"name": "troopLimit", "pos": 2, "type": "int"},
+        {"name": "troopLimit", "pos": 2, "type": "int", "default": -1},  # -1 = unlimited, 0 = empty
         {"name": "canPickup", "pos": 3, "type": "str", "choices": ["yes", "no"]},
         {"name": "groupSize", "pos": 4, "type": "int"},
         {"name": "iconId", "pos": 5, "type": "int", "optional": True},
