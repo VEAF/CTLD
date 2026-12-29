@@ -389,14 +389,18 @@ end
 -- Used by refreshPackSection to discover nearby repackable FARP scenes.
 -- @param pos    vec3    reference position (player unit position)
 -- @param radius number  search radius in metres
+-- @param coalitionId number|nil  keep only the scenes that side deployed
 -- @return table  ordered list of CtldScene instances
-function CTLDSceneManager:findNearbyRepackableScenes(pos, radius)
+function CTLDSceneManager:findNearbyRepackableScenes(pos, radius, coalitionId)
     local result = {}
     local r2     = radius * radius
     for _, scene in pairs(self._active) do
         local dx = scene._refX - pos.x
         local dz = scene._refZ - pos.z
-        if dx * dx + dz * dz <= r2 then
+        if dx * dx + dz * dz <= r2
+            and (coalitionId == nil or scene._coalitionId == nil or scene._coalitionId == coalition.side.NEUTRAL
+                or scene._coalitionId == coalitionId)
+        then
             local model = self._models[scene._modelName]
             if model and model.onRepack then
                 result[#result + 1] = scene

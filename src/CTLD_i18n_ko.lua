@@ -13,6 +13,7 @@ ctld.i18n["ko"] = {}
 ctld.i18n["ko"].translation_version = "1.48"
 
 --- groups names
+ctld.i18n["ko"]["%1 has landed: assemble it from the Unpack menu."] = "%1 착지 완료: Unpack 메뉴에서 조립하십시오."
 ctld.i18n["ko"]["Standard Group"] = "표준 그룹"
 ctld.i18n["ko"]["Anti Air"] = "방공"
 ctld.i18n["ko"]["Anti Tank"] = "대기갑"
@@ -42,6 +43,7 @@ ctld.i18n["ko"]["Hummer - JTAC"] = "험머 - JTAC"
 ctld.i18n["ko"]["M-818 Ammo Truck"] = "M-818 탄약 차량"
 ctld.i18n["ko"]["M-978 Tanker"] = "M-978 연료 차량"
 ctld.i18n["ko"]["SKP-11 - JTAC"] = "SKP-11 - JTAC"
+ctld.i18n["ko"]["These troops cannot be disembarked."] = "이 병력은 하차할 수 없습니다."
 ctld.i18n["ko"]["Ural-375 Ammo Truck"] = "Ural-375 탄약 차량"
 ctld.i18n["ko"]["KAMAZ Ammo Truck"] = "KAMAZ 탄약 차량"
 -- STALE: ctld.i18n["ko"]["KAMAZ Ammo Truck - All crates"] = "KAMAZ 탄약 차량 - 전체 화물"

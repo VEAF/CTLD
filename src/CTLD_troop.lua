@@ -1200,7 +1200,11 @@ function CTLDTroopManager:disembark(unit)
         local spawnX    = pt.x + math.sin(randAngle) * centerDist
         local spawnZ    = pt.z + math.cos(randAngle) * centerDist
 
-        if not self:_putOnGround(group, spawnX, spawnZ, hdg, pt) then return false end
+        if not self:_putOnGround(group, spawnX, spawnZ, hdg, pt) then
+            trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
+                ctld.tr("These troops cannot be disembarked."), 10)
+            return false
+        end
     end
 
     table.remove(list, 1)
@@ -1359,6 +1363,55 @@ function CTLDTroopManager:returnToTroopZone(unit, zone)
     return true
 end
 
+--- Records a live group, so that it can be put on the ground again as it is: a group CTLD did not build from a
+--- template (Mission Editor group, third-party spawn), or one that lost soldiers since it was put down. A march is
+--- undone: a carried mortar comes back before its servant, a stand-in as the type it replaced.
+--- Each call registers its own descriptor.
+--- @param dcsGroup     DCS Group, still alive
+--- @param groupName    string
+--- @param templateName string|nil  the template the group was built from
+--- @return string  CTLDObjectRegistry key
+function CTLDTroopManager:_registerLiveGroup(dcsGroup, groupName, templateName)
+    local march = (self._marches or {})[groupName] or {}
+    local standIns, carried = march.standIns or {}, march.carried or {}
+    local units, added = {}, {}
+
+    local function add(name, unitType)
+        local role = name:match("^([%u%d_]+)%-") or (name:match("^JTAC") and "JTAC")
+            or (_isServantUnitName(name) and "SVNT") or "INF"
+        units[#units + 1] = { namePrefix = role, svntOf = role == "SVNT" or nil, unitType = unitType }
+    end
+
+    local function addCarried(servant)
+        for i, c in ipairs(carried) do
+            if not added[i] and (not servant or c.servant == servant) then
+                added[i] = true
+                add(c.name, c.type)
+            end
+        end
+    end
+
+    for _, u in ipairs(dcsGroup:getUnits()) do
+        if u and u:isExist() then
+            local name = u:getName()
+            addCarried(name)
+            add(name, standIns[name] or u:getTypeName())
+        end
+    end
+    addCarried() -- its servant died on the way
+
+    local key = "troop_live_" .. _sanitizeKey(groupName) .. "_" .. ctld.utils.getNextUniqId()
+    CTLDObjectRegistry._db[key] = {
+        groupType  = "GROUND",
+        namePrefix = _troopGroupPrefix(templateName or groupName),
+        task       = "Ground Nothing",
+        category   = Unit.Category.GROUND_UNIT,
+        formation  = { type = "circle" },
+        units      = units,
+    }
+    return key
+end
+
 -- ============================================================
 -- embarkFromField
 -- ============================================================
@@ -1368,7 +1421,7 @@ end
 -- from the S_EVENT_DEAD that DCS fires on group:destroy().
 -- @param unit  DCS Unit object
 -- @return bool
-function CTLDTroopManager:embarkFromField(unit)
+function CTLDTroopManager:embarkFromField(unit, wanted)
     local unitName  = unit:getName()
     local coalition = unit:getCoalition()
     local typeName  = unit:getTypeName()
@@ -1379,7 +1432,7 @@ function CTLDTroopManager:embarkFromField(unit)
         return false
     end
 
-    local nearest = self:_findNearestDropped(unit, coalition)
+    local nearest = wanted or self:_findNearestDropped(unit, coalition)
     if not nearest then
         trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
             ctld.tr("No extractable troops nearby!"), 10)
@@ -1431,8 +1484,14 @@ function CTLDTroopManager:embarkFromField(unit)
         ctld.utils.log("INFO", "embarkFromField: deregisterJTAC('%s') called before group destroy", jtacName)
     end
 
+    -- The template only stands for the group while nobody is missing: after losses the survivors are recorded.
+    local templateKey = stored.key
+    if not templateKey or (stored.total and logicalCount < stored.total) then
+        templateKey = self:_registerLiveGroup(nearest.group, nearest.groupName, stored.name)
+    end
+
     local extractedGroup = CTLDTroopGroup:new({
-        templateKey    = stored.key,
+        templateKey    = templateKey,
         templateName   = stored.name or nearest.groupName,  -- restore original template name (BUG-06)
         unitTotal      = logicalCount,   -- logical count (no mortar servants) for capacity/stock
         weight         = weight,
@@ -1961,21 +2020,18 @@ function CTLDTroopManager:_findAllNearbyDropped(unit, coalition)
 end
 
 --- Extract a specific dropped group by name (pt3).
--- Swaps it to the front of _droppedGroups so embarkFromField picks it.
--- @param unit      DCS Unit
--- @param groupName string  DCS group name to extract
--- @return bool
+--- @param unit      DCS Unit
+--- @param groupName string  DCS group name to extract
+--- @return bool  false when that group is no longer within reach
 function CTLDTroopManager:embarkFromFieldByGroup(unit, groupName)
-    local coalition = unit:getCoalition()
-    local list      = self._droppedGroups[coalition]
-    for i, name in ipairs(list) do
-        if name == groupName then
-            table.remove(list, i)
-            table.insert(list, 1, groupName)
-            break
+    for _, entry in ipairs(self:_findAllNearbyDropped(unit, unit:getCoalition())) do
+        if entry.groupName == groupName then
+            return self:embarkFromField(unit, entry)
         end
     end
-    return self:embarkFromField(unit)
+    trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
+        ctld.tr("No extractable troops nearby!"), 10)
+    return false
 end
 
 function CTLDTroopManager:_menuCheckCargo(unit)
@@ -2785,6 +2841,13 @@ function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchD
         return false
     end
     table.insert(self._droppedGroups[coalitionId], dcsGroup:getName())
+    self._droppedTemplates[dcsGroup:getName()] = {
+        key       = tmpl._dbKey,
+        name      = tmpl.name,
+        weight    = self:_weightForGroup(tmpl),
+        total     = tmpl.total,
+        dropOrder = self:_dropOrderOf(tmpl),
+    }
     self._groupSkills[dcsGroup:getName()] = skill
     ctld.utils.log("INFO", "CTLDTroopManager:spawnGroupAtPoint — '%s' spawned (%s, %d units)",
         dcsGroup:getName(), side, tmpl.total)

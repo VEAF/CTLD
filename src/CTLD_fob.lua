@@ -133,7 +133,7 @@ local function _collectFOBCrates(position, coalitionId, radius, sceneName)
     local result = { crates = {}, total = 0 }
 
     for _, crate in ipairs(nearby) do
-        if crate.coalition == coalitionId then
+        if CTLDCrateManager.isUsableBy(crate, coalitionId) then
             local unit  = crate.descriptor and crate.descriptor.unit
             local model = unit and sm:getModel(unit)
             if model and model.crate and model.crate.fobCompatible
@@ -463,7 +463,7 @@ function CTLDFOBManager:isInFOBTroopZone(point, coalitionId)
     local radius = ctld.gs("fobTroopPickupRadius")
     for _, fob in pairs(self._fobs) do
         if fob.coalitionId == coalitionId and fob._troopPickup and fob:isAlive() then
-            if ctld.utils.getDistance(point, fob.position) <= radius then
+            if ctld.utils.getDistance("CTLDFOBManager:isInFOBTroopZone", point, fob.position) <= radius then
                 return true
             end
         end

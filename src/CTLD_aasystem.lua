@@ -432,6 +432,12 @@ end
 -- @return boolean  true if an AA action was performed (caller must not unpack further)
 function CTLDCrateAssemblyManager:tryUnpackOrRepair(heli, crate, allCrates, radius)
     if not crate or not crate.descriptor then return false end
+    -- An assembly never takes a crate of the other side.
+    local side, usable = heli and heli:getCoalition(), {}
+    for name, c in pairs(allCrates or {}) do
+        if CTLDCrateManager.isUsableBy(c, side) then usable[name] = c end
+    end
+    allCrates = usable
 
     local unitName  = crate.descriptor.unit
     local repairFor = crate.descriptor._repairFor

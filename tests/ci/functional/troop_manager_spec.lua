@@ -402,6 +402,7 @@ describe("CTLDTroopManager", function()
                     getPoint   = function(self) return self._pos end,
                     getCountry = function(self) return self._country end,
                     getName    = function(self) return uname end,
+                    getTypeName = function(self) return "Soldier M4" end,
                     isExist    = function(self) return true end,
                 })
             end
@@ -496,6 +497,7 @@ describe("CTLDTroopManager", function()
                     getPoint   = function(self) return self._pos end,
                     getCountry = function(self) return self._country end,
                     getName    = function(self) return uname end,
+                    getTypeName = function(self) return "Soldier M4" end,
                     isExist    = function(self) return true end,
                 })
             end

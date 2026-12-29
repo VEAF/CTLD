@@ -1242,7 +1242,8 @@ end
 -- @param position   vec3   world position {x, y, z}
 function CTLDVehicleSpawner:_spawnGroundUnit(spawnData, position)
     if not spawnData then return end
-    local cId     = spawnData.country or spawnData.coalitionId or 2
+    local cId     = spawnData.country or spawnData.countryId
+        or ctld.utils.resolveCountryId(spawnData.coalitionId or coalition.side.BLUE)
     local unitDef = {
         name    = spawnData.groupName or (spawnData.vehicleType .. "_spawn_" .. timer.getAbsTime()),
         task    = "Ground Nothing",
@@ -1377,7 +1378,7 @@ function CTLDVehicleSpawner:findPackableVehicles(transport)
             local uName = veh.spawnData and veh.spawnData.unitName
             if uName then
                 local liveRef = Unit.getByName(uName)
-                if liveRef and liveRef:isExist() then
+                if liveRef and liveRef:isExist() and liveRef:getCoalition() == transport:getCoalition() then
                     local dist = ctld.utils.getDistance(
                         "CTLDVehicleSpawner:findPackableVehicles", tPos, liveRef:getPoint())
                     if dist <= maxDist then
@@ -1412,6 +1413,12 @@ function CTLDVehicleSpawner:packVehicle(transportUnitName, packableUnitName, pla
     local packableUnit = Unit.getByName(packableUnitName)
     if not (packableUnit and packableUnit:isExist()) then
         trigger.action.outTextForGroup(playerObj.groupId, ctld.tr("Vehicle no longer exists."), 8)
+        return
+    end
+
+    if packableUnit:getCoalition() ~= transport:getCoalition() then
+        ctld.utils.log("WARNING", "CTLDVehicleSpawner:packVehicle - enemy vehicle refused: "
+            .. tostring(packableUnitName))
         return
     end
 

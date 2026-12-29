@@ -643,12 +643,26 @@ function CTLDJTACManager:setJTACInTransit(groupName, transport)
     if not jtac or jtac.state == CTLDJTAC.STATE.DEAD then return end
 
     jtac:setInTransit()
+    self:_releaseAllTargetsFor(jtac.unitName or groupName)
 
     self:_publishEvent("OnJTACInTransit", {
         jtac      = { groupName = groupName, coalition = jtac.coalitionId },
         transport = transport,
         timestamp = timer.getAbsTime(),
     })
+end
+
+--- Sets a group halted for lasing back on its route, unless another JTAC of that group is still lasing.
+-- @param jtac CTLDJTAC
+function CTLDJTACManager:_resumeMovement(jtac)
+    local groupName = jtac.haltedGroup
+    if not groupName then return end
+    jtac.haltedGroup = nil
+    for _, other in pairs(self.jtacs) do
+        if other ~= jtac and other.haltedGroup == groupName and other.currentTarget then return end
+    end
+    local group = Group.getByName(groupName)
+    if group and group:isExist() then trigger.action.groupContinueMoving(group) end
 end
 
 --- Silently deregister a JTAC (vehicle repacked into crates).
@@ -665,6 +679,7 @@ function CTLDJTACManager:deregisterJTAC(groupName)
     local jtacKey = jtac.unitName or groupName
     self:_releaseAllTargetsFor(jtacKey)  -- belt-and-suspenders: clear any stale claims
     jtac:stopLase(CTLDJTAC.STOP_REASON.IN_TRANSIT)
+    self:_resumeMovement(jtac)
     if not jtac.codeImposed then self:_freeLaserCode(jtac.laserCode) end
     self.jtacs[groupName] = nil
     ctld.utils.log("INFO", "CTLDJTACManager:deregisterJTAC — '%s' silently deregistered", groupName)
@@ -718,6 +733,7 @@ function CTLDJTACManager:killJTAC(groupName, killer)
 
     local lastTarget = jtac.currentTarget
     jtac:kill()
+    self:_releaseAllTargetsFor(jtac.unitName or groupName)
 
     local kiaMsg = CTLDJTACMessage.build({ event = "kia", jtacName = groupName })
     ctld.utils.notifyCoalition(kiaMsg.full, 10, jtac.coalitionId, jtac.radio, kiaMsg.short)
@@ -971,6 +987,7 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
         if jtac.currentTarget then
             self:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.STANDBY_MODE)
         end
+        self:_resumeMovement(jtac)
         return t + searchInterval
     end
 
@@ -1092,6 +1109,7 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     end
 
     if not found then
+        self:_resumeMovement(jtac)
         return t + searchInterval
     end
 
@@ -1104,7 +1122,10 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     -- paths, because dcsGroup is scoped to the else-block above and not accessible here.
     if not jtac.isFlying then
         local stopGroup = jtacUnit:getGroup()
-        if stopGroup then trigger.action.groupStopMoving(stopGroup) end
+        if stopGroup then
+            trigger.action.groupStopMoving(stopGroup)
+            jtac.haltedGroup = stopGroup:getName()
+        end
     end
 
     -- Compute lase position (with correction if enabled)

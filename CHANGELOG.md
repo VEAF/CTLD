@@ -8,6 +8,25 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - defects found by the code review (engine)
+
+- A comment at the end of a configuration line was read as part of the value, so `false   # ...` switched the setting
+  on (#419).
+- Unloading troops inside an enemy pickup zone gave them to the enemy instead of deploying them (#427).
+- "Extract from field" picked up the closest group, not the one chosen (#420).
+- "Pack Equipt" offered enemy vehicles and turned them into your own crates (#425).
+- A target lased by a JTAC that died or was carried was never lased again (#429).
+- `isInFOBTroopZone` answered true anywhere on the map once a FOB stood (#418).
+- A parachuted vehicle came back under another country, red ones possibly on the blue side (#424).
+- A ground JTAC halted to lase never set off again (#428).
+- Troops of a group CTLD did not build (Mission Editor or third-party group) could be picked up but never
+  disembarked (#421).
+- Crates of the other side could be listed, loaded, hooked and unpacked (#422).
+- A parachuted AA system crate was unpacked on its own on landing: the system could never be assembled (#423).
+- "Pack Equipt" offered enemy FARPs and turned them into your own crates.
+- Troops extracted after losses were disembarked at full strength.
+- Neutral FOB crates were counted by the Unpack menu, then refused when building the FOB.
+
 ### Fixed - defects found by the code review (ctld-tools)
 
 - Installing CTLD into a mission could rewrite the `[n]` indices inside the mission maker's own DO SCRIPT code when

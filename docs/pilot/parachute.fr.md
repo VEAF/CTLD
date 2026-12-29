@@ -48,7 +48,9 @@ Deux choses méritent d'être connues avant de larguer :
   vehicle se posent proches les unes des autres, CTLD les déballe automatiquement en le vehicle
   fini au centre du groupe — sans ground crew et sans étape de unpack F10. Larguez l'ensemble
   complet des crates au-dessus du même point et le vehicle se construit tout seul là où elles se
-  posent.
+  posent. Les systèmes de défense aérienne font
+  exception : les crates de leurs éléments et de réparation restent au sol là où elles se posent, à assembler depuis
+  le menu **Unpack**.
 
 Pour les transports à voilure fixe tels que le C-130 et le Hercules, les crates utilisent
 le **parachute natif de DCS** à la place : chargez-les, montez à l'altitude de largage, et

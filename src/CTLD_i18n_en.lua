@@ -18,6 +18,7 @@ ctld.i18n["en"] = {}
 ctld.i18n["en"].translation_version = "1.48"
 
 --- groups names
+ctld.i18n["en"]["%1 has landed: assemble it from the Unpack menu."] = "%1 has landed: assemble it from the Unpack menu."
 ctld.i18n["en"]["Standard Group"] = "Standard Group"
 ctld.i18n["en"]["Anti Air"] = "Anti Air"
 ctld.i18n["en"]["Anti Tank"] = "Anti Tank"
@@ -47,6 +48,7 @@ ctld.i18n["en"]["Hummer - JTAC"] = "Hummer - JTAC"
 ctld.i18n["en"]["M-818 Ammo Truck"] = "M-818 Ammo Truck"
 ctld.i18n["en"]["M-978 Tanker"] = "M-978 Tanker"
 ctld.i18n["en"]["SKP-11 - JTAC"] = "SKP-11 - JTAC"
+ctld.i18n["en"]["These troops cannot be disembarked."] = "These troops cannot be disembarked."
 ctld.i18n["en"]["Ural-375 Ammo Truck"] = "Ural-375 Ammo Truck"
 ctld.i18n["en"]["KAMAZ Ammo Truck"] = "KAMAZ Ammo Truck"
 -- STALE: ctld.i18n["en"]["KAMAZ Ammo Truck - All crates"] = "KAMAZ Ammo Truck - All crates"

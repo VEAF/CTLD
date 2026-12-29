@@ -14,6 +14,7 @@ authored **per lot, when the lot is started** (not in batch).
 
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
+| [`FIX-REVIEW-FINDINGS-ENGINE`](FIX-REVIEW-FINDINGS-ENGINE/PRD.md) | merged (PR #437) | Engine defects from the code review, to fix before the next release (#418 to #429) | `fix/FIX-PRE-RELEASE-ENGINE` |
 | [`FIX-REVIEW-FINDINGS-TOOLS`](FIX-REVIEW-FINDINGS-TOOLS/PRD.md) | merged (PR #438) | ctld-tools defects from the code review, to fix before the next release (#431, #432, #433) | `fix/FIX-PRE-RELEASE-TOOLS` |
 | [`FIX-CTLD-TOOLS-UPKEEP`](FIX-CTLD-TOOLS-UPKEEP/PRD.md) | merged (PR #436) | ctld-tools: mission backup on install, emptied number fields, local app internals; release workflow upkeep | `fix/CTLD-TOOLS-UPKEEP` |
 | [`DOC-README-CREDITS`](DOC-README-CREDITS/PRD.md) | merged (PR #399) | The README names who develops and maintains CTLD 2 | `feature/DOC-README-CREDITS` |

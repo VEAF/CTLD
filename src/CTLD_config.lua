@@ -241,6 +241,30 @@ function CTLDConfig.scalar(v)
     return CTLDConfig.to_type(v)
 end
 
+-- Drops a YAML comment: a "#" at the start of the text or after a blank, outside a quoted scalar.
+-- A quote only opens where a scalar can start, so an apostrophe inside plain text is not one.
+function CTLDConfig.stripComment(text)
+    local quote, previous = nil, nil -- previous: last non-blank character before the current one
+    local i = 1
+    while i <= #text do
+        local c = text:sub(i, i)
+        if quote then
+            if (quote == '"' and c == "\\") or (quote == "'" and c == "'" and text:sub(i + 1, i + 1) == "'") then
+                i = i + 1
+            elseif c == quote then
+                quote = nil
+            end
+        elseif (c == '"' or c == "'") and (previous == nil or previous:match("[:%-%[{,]")) then
+            quote = c
+        elseif c == "#" and (i == 1 or text:sub(i - 1, i - 1):match("%s")) then
+            return (text:sub(1, i - 1):gsub("%s+$", ""))
+        end
+        if not c:match("%s") then previous = c end
+        i = i + 1
+    end
+    return text
+end
+
 -- Main Parser: Converts a block-style YAML string into a Lua table.
 -- Supports the constructs the CTLD config catalogue relies on: nested maps,
 -- block sequences (indented at their key's column), sequences of maps,
@@ -266,9 +290,9 @@ function CTLDConfig.parseYAML(data)
 
     for rawline in data:gmatch("[^\r\n]+") do
         local indent = #(rawline:match("^ *"))
-        local content = rawline:sub(indent + 1):gsub("%s+$", "")
+        local content = CTLDConfig.stripComment((rawline:sub(indent + 1):gsub("%s+$", "")))
 
-        if content ~= "" and content:sub(1, 1) ~= "#" then
+        if content ~= "" then
             -- Peel leading "- " dashes; each one is a sequence level.
             local dashCols = {}
             local col = indent
