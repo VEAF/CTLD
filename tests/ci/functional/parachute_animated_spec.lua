@@ -263,6 +263,16 @@ describe("animated troop parachute (ParaSimNative)", function()
             assert.same({}, lased)
         end)
 
+        -- #410: a group picked up in the field names its JTAC as DCS did, not by logical slot.
+        it("lases with the JTAC of a group picked up in the field", function()
+            local tmpl = template({ name = "PSN Field JTAC", inf = 1, jtac = 1 })
+            load(tmpl, { ["JTAC-42"] = true })
+            drop()
+            signal(paraSim.calls[1])
+            assert.equals(1, #lased)
+            assert.is_not_nil(lased[1]:match("^JTAC%-%d+$"), lased[1])
+        end)
+
         -- #405: a soldier killed on the way down is "lost", not "refused": the pilot is told all the same.
         it("tells the pilot the troops were lost when they died on the way down", function()
             load(template({ name = "PSN Killed", inf = 2 }))

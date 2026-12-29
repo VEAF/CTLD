@@ -225,7 +225,8 @@ end
 
 -- Reads the quoted scalar that opens text: its content with the YAML escapes undone ('' in single quotes,
 -- backslash sequences in double quotes) and the position after the closing quote. nil when it is not closed.
-local ESCAPES = { n = "\n", t = "\t", ['"'] = '"', ["\\"] = "\\", ["/"] = "/" }
+-- Only the quote and the backslash are escapes here: a Windows path written by hand ("D:\new") stays as typed.
+local ESCAPES = { ['"'] = '"', ["\\"] = "\\" }
 function CTLDConfig.unquote(text)
     local quote, out, i = text:sub(1, 1), {}, 2
     while i <= #text do

@@ -205,6 +205,7 @@ describe("CTLDConfig", function()
                 "'SA-11: long range':",
                 "  name: \"say \\\"hi\\\" \\\\ there\"",
                 "\"Bob's: \\\"A\\\"\": 3",
+                "path: \"D:\\new\\temp\"",
                 "list:",
                 "- 'Zone: north'",
                 "- say \"hi\"",
@@ -216,6 +217,7 @@ describe("CTLDConfig", function()
             assert.equals(3, t['Bob\'s: "A"'])
             assert.equals("Zone: north", t.list[1])
             assert.equals('say "hi"', t.list[2])
+            assert.equals("D:\\new\\temp", t.path)
             assert.equals("yes", t.list[3]["it's"])
             assert.equals("5", t.list[3].other)
         end)

@@ -3350,7 +3350,8 @@ function CTLDCrateManager:refreshRequestEquipmentSection(playerObj)
     if not self._hiddenChecked then
         self._hiddenChecked = true
         for name in pairs(hiddenSections) do
-            if not processed[name] then
+            -- The scene sections are never unknown: a scene may create one after this.
+            if not (processed[name] or name == "Both" or name == "BLUE" or name == "RED") then
                 ctld.utils.log("WARNING", "hiddenCrateSections: '%s' is not a crate section, ignored", tostring(name))
             end
         end
