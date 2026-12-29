@@ -287,7 +287,7 @@ hidden inside the aircraft on DCS-native load). `deregisterJTAC()` is the **sile
 (vehicle packed back into crates): it stops lasing, releases target claims, frees the laser code,
 removes the registry entry, and does **not** publish `OnJTACDead` — packing is not a combat death.
 A JTAC **group** of several vehicles keeps its JTAC while one of them is on the ground, and lases from the first such
-unit. A vehicle loaded from the F10 menu leaves its group for good; one carried by DCS cargo stays in it. The JTAC is suspended when the last one is carried, removed silently when the last one is packed, and lost —
+unit. A vehicle taken while another stays on the ground leaves its group for good, whether loaded from the F10 menu (re-created in a group of its own when unloaded) or by DCS cargo (when released). So only the last vehicle carried gives the JTAC back. The JTAC is suspended when the last one is carried, removed silently when the last one is packed, and lost —
 `killJTAC()`: message and `OnJTACDead` — when the last one is destroyed or lost with its aircraft.
 Drones cannot be loaded, so `IN_TRANSIT` never applies to them.
 

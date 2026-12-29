@@ -975,10 +975,12 @@ end
 -- @return Unit|nil, boolean  nil with true when every live unit is carried
 function CTLDJTACManager:_groupObserver(group)
     local carried = false
+    local vehicles = CTLDVehicleSpawner.getInstance()
     for _, unit in ipairs(group:getUnits()) do
         if unit:isExist() then
-            if not CTLDVehicleSpawner.getInstance():isNativelyCarried(unit:getName()) then return unit, false end
-            carried = true
+            local name = unit:getName()
+            if not vehicles:isNativelyCarried(name) then return unit, false end
+            carried = carried or not vehicles:hasLeftGroup(name)
         end
     end
     return nil, carried

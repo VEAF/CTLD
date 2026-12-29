@@ -117,7 +117,10 @@ local function main()
             vs:unloadVehicle(carried, Unit.getByName(PACKER), nil, "dcs_native")
 
             step(8, function()
-            lasesFrom("1c", "released: back to the first one", NAMES[1])
+            lasesFrom("1c", "released: it has left the group, the JTAC stays on the second one", NAMES[2])
+            local out = Unit.getByName(NAMES[1])
+            check("1d", "the released vehicle is in a group of its own",
+                out and out:getGroup():getName() ~= TEAM, out and out:getGroup():getName())
             vs._unitToVehicle[NAMES[1]] = nil
             Unit.getByName(NAMES[1]):destroy()
 

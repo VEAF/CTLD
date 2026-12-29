@@ -293,7 +293,7 @@ cachée à l'intérieur de l'aéronef au load natif DCS). `deregisterJTAC()` est
 retire l'entrée du registre, et ne publie **pas** `OnJTACDead` — un pack n'est pas une mort au combat.
 Les drones ne peuvent pas être loaded, donc `IN_TRANSIT` ne s'applique jamais à eux.
 Un **groupe** JTAC de plusieurs véhicules garde son JTAC tant que l'un d'eux est au sol, et lase depuis la première de
-ces unités. Un véhicule chargé par le menu F10 quitte son groupe pour de bon ; transporté en soute DCS, il y reste. Le JTAC est suspendu quand le dernier est emporté, retiré sans message quand le dernier est emballé, et perdu —
+ces unités. Un véhicule emporté alors qu'un autre reste au sol quitte son groupe pour de bon, qu'il soit chargé par le menu F10 (recréé dans son propre groupe à la dépose) ou par la soute DCS (à sa sortie). Seul le dernier véhicule emporté rend donc le JTAC. Le JTAC est suspendu quand le dernier est emporté, retiré sans message quand le dernier est emballé, et perdu —
 `killJTAC()` : message et `OnJTACDead` — quand le dernier est détruit ou perdu avec son appareil.
 
 ## Synchronisation `S_EVENT_DEAD` { #s_event_dead-synchronisation }

@@ -17,6 +17,7 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
             isExist = function() return true end,
             getPoint = function() return { x = 0, y = 0, z = 0 } end,
             destroy = function() end,
+            getPosition = function() return { x = { x = 1, y = 0, z = 0 }, p = { x = 0, y = 0, z = 0 } } end,
         }
     end
 
@@ -77,6 +78,7 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         local carried = vehicle.unit
         vs:loadVehicle(vehicle, transport, nil, "dcs_native")
         swap(Unit, "getByName", function(n) if n == "convoy_b" then return carried end end)
+        swap(vs, "_respawnVehicle", function() return true, carried end)
         swap(CTLDTroopManager.getInstance(), "_orderDropped", function() end)
         vs:unloadVehicle(vehicle, transport, nil, "dcs_native")
         assert.equals(carried, vehicle.unit)
@@ -111,10 +113,10 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         vehicle.carrierSnapshot = { ref = { x = 0, y = 0 }, distance = 0, heading = 0 }
         vs:_abandonVehicle("v457", vehicle)
         assert.are_not.equal("convoy", madeUnder)
-        assert.equals("convoy", resumed[1])
+        assert.equals(0, #resumed)   -- it had left the JTAC, which went on with convoy_a
     end)
 
-    it("gives the group its JTAC back when the natively carried vehicle is lost with its aircraft", function()
+    it("leaves the JTAC of the group alone when it is lost with its aircraft after a native carry", function()
         local resumed = {}
         swap(CTLDJTACManager.getInstance(), "resumeJTAC", function(_, name) resumed[#resumed + 1] = name end)
         swap(ctld.carrier, "keeps", function() return false end)
@@ -122,7 +124,7 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         vs:loadVehicle(vehicle, transport, nil, "dcs_native")
         vs:_abandonVehicle("v457", vehicle)
         assert.is_nil(vs._vehicles.v457)
-        assert.equals("convoy", resumed[1])
+        assert.equals(0, #resumed)
     end)
 
     describe("the JTAC of a group of several", function()
@@ -199,7 +201,10 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         assert.equals("convoy_a", jm:_groupObserver(group):getName())
         local seen, carried = jm:_groupObserver({ getUnits = function() return { unit("convoy_b") } end })
         assert.is_nil(seen)
-        assert.is_true(carried)
+        assert.is_false(carried)   -- it left the role to convoy_a: nothing to wait for
+        vehicle.leavesGroup = nil
+        local _, held = jm:_groupObserver({ getUnits = function() return { unit("convoy_b") } end })
+        assert.is_true(held)
     end)
 
     it("destroys a natively carried vehicle that is lost, as one held by CTLD is", function()
@@ -209,5 +214,28 @@ describe("a vehicle loaded from a multi-vehicle group (#457)", function()
         vs:_dropLostVehicle("v457", vehicle, { x = 0, y = 0, z = 0 })
         assert.equals(1, destroyed)
         assert.is_nil(vs._vehicles.v457)
+    end)
+
+    it("leaves its group when released, if another vehicle stayed on the ground", function()
+        local carried, destroyed, madeUnder = vehicle.unit, 0, nil
+        carried.destroy = function() destroyed = destroyed + 1 end
+        swap(vs, "_respawnVehicle", function(_, veh) madeUnder = veh.spawnData.groupName return true, carried end)
+        swap(Unit, "getByName", function(n) if n == "convoy_b" then return carried end end)
+        swap(CTLDTroopManager.getInstance(), "_orderDropped", function() end)
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        assert.is_true(vs:hasLeftGroup("convoy_b"))
+        vs:unloadVehicle(vehicle, transport, nil, "dcs_native")
+        assert.equals(1, destroyed)
+        assert.are_not.equal("convoy", madeUnder)
+        assert.is_false(vs:hasLeftGroup("convoy_b"))
+    end)
+
+    it("announces the JTAC lost with its last holder, though a vehicle that left is still in a hold", function()
+        local jm, removed = CTLDJTACManager.getInstance(), {}
+        swap(jm, "jtacs", { convoy = { state = CTLDJTAC.STATE.IDLE } })
+        swap(jm, "killJTAC", function(_, name) removed[#removed + 1] = name end)
+        vs:loadVehicle(vehicle, transport, nil, "dcs_native")
+        vs:_loseJTAC({ spawnData = { groupName = "convoy", unitName = "convoy_a" } })
+        assert.equals("convoy", removed[1])
     end)
 end)

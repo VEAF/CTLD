@@ -477,14 +477,58 @@ local function _groupStaysOnGround(vehicle)
     return false
 end
 
+--- True when a natively carried vehicle has given up its place in the group: it was taken while another stayed on the
+-- ground, so the JTAC stayed there. DCS still lists it in the group until it is released.
+function CTLDVehicleSpawner:hasLeftGroup(unitName)
+    for _, veh in pairs(self._vehicles) do
+        if veh.leavesGroup and veh.spawnData and veh.spawnData.unitName == unitName then return true end
+    end
+    return false
+end
+
+--- True when another vehicle of the group still shares its JTAC.
+local function _sharesRole(vehicle)
+    local sd = vehicle.spawnData
+    local group = sd and sd.groupName and Group.getByName(sd.groupName)
+    for _, other in ipairs(group and group.getUnits and group:getUnits() or {}) do
+        if other:isExist() and other:getName() ~= sd.unitName
+            and not CTLDVehicleSpawner.getInstance():hasLeftGroup(other:getName()) then
+            return true
+        end
+    end
+    return false
+end
+
 --- A vehicle about to be re-created out of a group that keeps other units gets a group name of its own (#457): it is
 -- re-created under spawnData.groupName, and DCS replaces a group that already has the name of the one added. Its unit
--- name is kept, and a JTAC registered on the group stays with the group. Not for a native carry: DCS keeps that unit
--- in its group.
+-- name is kept, and a JTAC registered on the group stays with the group. Not for a vehicle still in a hold: DCS keeps
+-- that unit in its group.
 local function _detachFromGroup(vehicle)
-    if _sharesGroup(vehicle) then
-        vehicle.spawnData.groupName = "CTLD_VEH_" .. ctld.utils.getNextUniqId()
+    if not _sharesGroup(vehicle) then return end
+    local groupName = vehicle.spawnData.groupName
+    -- The vehicle that held the role goes, and the only others are still in a hold: the role stays with them.
+    if not vehicle.leavesGroup and not _sharesRole(vehicle) then
+        for _, veh in pairs(CTLDVehicleSpawner.getInstance()._vehicles) do
+            if veh.spawnData and veh.spawnData.groupName == groupName then veh.leavesGroup = nil end
+        end
     end
+    vehicle.spawnData.groupName = "CTLD_VEH_" .. ctld.utils.getNextUniqId()
+end
+
+--- A vehicle released from a hold that had left its group is re-created where it is, in a group of its own, as a
+-- vehicle unloaded from the F10 menu is.
+function CTLDVehicleSpawner:_leaveGroup(vehicle)
+    local unit, shares = vehicle.unit, vehicle.leavesGroup and _sharesGroup(vehicle)
+    if shares and unit and unit:isExist() then
+        local position = unit:getPoint()
+        local heading = ctld.utils.getHeadingInRadians("CTLDVehicleSpawner:_leaveGroup", unit, true)
+        _detachFromGroup(vehicle)
+        unit:destroy()
+        local made, newUnit = self:_respawnVehicle(vehicle, position, heading)
+        vehicle.unit = made and newUnit or nil
+        if vehicle.unit then self._unitToVehicle[vehicle.unit:getName()] = vehicle.id end
+    end
+    vehicle.leavesGroup = nil
 end
 
 -- ============================================================
@@ -527,8 +571,14 @@ function CTLDVehicleSpawner:loadVehicle(vehicle, transport, player, method)
 
     local unitPos = vehicle.unit and vehicle.unit:getPoint() or transport:getPoint()
 
-    -- Before the JTAC below, and before the unit leaves its group.
-    if method ~= "dcs_native" then _detachFromGroup(vehicle) end
+    -- Before the JTAC below, and before the unit leaves its group. A vehicle in a hold cannot leave it yet: it is only
+    -- marked, and leaves when it is released.
+    vehicle.leavesGroup = nil
+    if method ~= "dcs_native" then
+        _detachFromGroup(vehicle)
+    elseif _groupStaysOnGround(vehicle) then
+        vehicle.leavesGroup = true
+    end
 
     -- Suspend JTAC lasing if this vehicle is a registered JTAC (any load method).
     -- For menu_ctld: unit is about to be destroyed so lasing must stop immediately.
@@ -671,6 +721,11 @@ function CTLDVehicleSpawner:unloadVehicle(vehicle, transport, player, method, re
         self._unitToVehicle[unloadedUnit:getName()] = vehicle.id
     end
 
+    if nativeCarried and not inFlight then
+        self:_leaveGroup(vehicle)
+        unloadedUnit = vehicle.unit
+    end
+
     -- A vehicle unloaded onto the ground is a dropped group: it acts on its own, as in v1 (ADR 0029). A falling
     -- one is ordered when it lands.
     -- Still in its group after a native carry: that group is not a dropped one, and keeps its own orders.
@@ -775,8 +830,8 @@ end
 
 function CTLDVehicleSpawner:_abandonVehicle(id, veh)
     local snap, sd, transportName = veh.carrierSnapshot, veh.spawnData, veh.loadTransportName
-    local jtacGroup = sd and sd.groupName   -- the JTAC put in transit at load time is this group's
-    _detachFromGroup(veh)                   -- a native-carried vehicle is still in its group
+    -- The JTAC put in transit at load time is this group's. A vehicle that had left the group has none to give back.
+    local jtacGroup = sd and not veh.leavesGroup and sd.groupName
     if veh.unit then
         local ok, unitName = pcall(veh.unit.getName, veh.unit)
         if ok and unitName then self._unitToVehicle[unitName] = nil end
@@ -787,6 +842,10 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
     local position = keeps
         and ctld.carrier.positions(snap, { 8 }, math.max(0, (snap.safe or 10) - snap.distance) + 4)[1] or nil
     veh.loadTransport, veh.carrierSnapshot = nil, nil
+    if keeps then
+        _detachFromGroup(veh)               -- a native-carried vehicle is still in its group
+        veh.leavesGroup = nil
+    end
 
     local respawned, unit = false, nil
     if keeps then respawned, unit = self:_respawnVehicle(veh, position, snap.heading) end
@@ -794,8 +853,6 @@ function CTLDVehicleSpawner:_abandonVehicle(id, veh)
         veh.unit = nil
         local lostAt = snap and { x = snap.ref.x, y = 0, z = snap.ref.y } or { x = 0, y = 0, z = 0 }
         self:_dropLostVehicle(id, veh, lostAt)
-        -- Taken out of its group above: that group's JTAC is not lost with it, and goes back to work.
-        if jtacGroup and jtacGroup ~= sd.groupName then CTLDJTACManager.getInstance():resumeJTAC(jtacGroup) end
         self:refreshVehicleMenuSectionsForUnit(transportName)
         ctld.utils.log("INFO", string.format("CTLDVehicleSpawner: abandoned aircraft %s — vehicle %s (%s) destroyed",
             tostring(transportName), id, veh.vehicleType))
@@ -833,7 +890,7 @@ function CTLDVehicleSpawner:_loseJTAC(vehicle)
     local jtacMgr = CTLDJTACManager.getInstance()
     local jtac = gname and jtacMgr.jtacs and jtacMgr.jtacs[gname]
     if not jtac then return end
-    if not _sharesGroup(vehicle) then
+    if not _sharesRole(vehicle) then
         jtacMgr:killJTAC(gname, nil)
     elseif jtac.state == CTLDJTAC.STATE.IN_TRANSIT and _groupStaysOnGround(vehicle) then
         jtacMgr:resumeJTAC(gname)
@@ -888,6 +945,8 @@ function CTLDVehicleSpawner:_scheduleNativeLandingPoll(vehicle)
 
         if ctld.utils.hasLanded(unit:getPoint()) then
             vehicle:setState(CTLDVehicle.STATE.WAITING)
+            self:_leaveGroup(vehicle)
+            unit = vehicle.unit or unit
             local groupName = vehicle.spawnData and vehicle.spawnData.groupName
             if groupName then
                 CTLDJTACManager.getInstance():resumeJTAC(groupName)
@@ -1557,7 +1616,10 @@ function CTLDVehicleSpawner:packVehicle(transportUnitName, packableUnitName, pla
     if packGroup then
         local keeps = false
         for _, other in ipairs(packGroup.getUnits and packGroup:getUnits() or {}) do
-            if other:isExist() and other:getName() ~= packableUnitName then keeps = true end
+            if other:isExist() and other:getName() ~= packableUnitName
+                and not self:hasLeftGroup(other:getName()) then
+                keeps = true
+            end
         end
         if not keeps then CTLDJTACManager.getInstance():deregisterJTAC(packGroup:getName()) end
     end
