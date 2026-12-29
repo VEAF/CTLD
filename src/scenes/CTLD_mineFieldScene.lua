@@ -377,7 +377,7 @@ function mineFieldScene:refreshDemineSection(playerObj)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root    = ctld.tr("CTLD")
+    local root    = CTLDPlayerManager.menuRoot(playerObj)
     local mineSub = ctld.tr("Mine Field")
     menu:clearBranch({ root, mineSub })
 
@@ -450,7 +450,7 @@ end
 -- @param menu      ctld.Menu
 -- ====================================================================================================
 function mineFieldScene:buildDemineSection(playerObj, menu)
-    local root    = ctld.tr("CTLD")
+    local root    = CTLDPlayerManager.menuRoot(playerObj)
     local mineSub = ctld.tr("Mine Field")
     menu:addSubMenu({ root }, mineSub, { order = 75 })
     self:refreshDemineSection(playerObj)

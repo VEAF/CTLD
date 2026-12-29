@@ -374,13 +374,13 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
     if not template then
         ctld.utils.log("WARN",
             "CTLDCrateAssemblyManager:spawnSystemAt — template '%s' not found", templateName)
-        return false
+        return false, ctld.tr("unknown system")
     end
 
     if template.active == false then
         ctld.utils.log("WARN",
             "CTLDCrateAssemblyManager:spawnSystemAt: template '%s' is inactive, AI delivery refused", templateName)
-        return false
+        return false, ctld.tr("system not active")
     end
 
     -- Check system limit
@@ -395,7 +395,7 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
             ctld.tr("Cannot deploy %1: AA system limit reached (%2/%3)",
                 templateName, active, allowed),
             10)
-        return false
+        return false, ctld.tr("AA system limit reached")
     end
 
     -- Same site as a pilot's unpack: centre ahead of the transport, oriented by its heading.
@@ -407,7 +407,7 @@ function CTLDCrateAssemblyManager:spawnSystemAt(templateName, point, coa, countr
     if not spawnedGroup then
         ctld.utils.log("ERROR",
             "CTLDCrateAssemblyManager:spawnSystemAt — _spawnGroup failed for %s", templateName)
-        return false
+        return false, ctld.tr("DCS refused to create it")
     end
 
     self._completeSystems[spawnedGroup:getName()] = {

@@ -651,7 +651,7 @@ function CTLDCrateManager:refreshLoadCrateSection(playerObj)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root      = ctld.tr("CTLD")
+    local root      = CTLDPlayerManager.menuRoot(playerObj)
     local cratesSub = ctld.tr("Crate Commands")
     local loadSub   = ctld.tr("Load Crate")
 
@@ -753,7 +753,7 @@ function CTLDCrateManager:refreshUnpackSection(playerObj, noRefresh)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root      = ctld.tr("CTLD")
+    local root      = CTLDPlayerManager.menuRoot(playerObj)
     local cratesSub = ctld.tr("Crate Commands")
     local unpackSub = ctld.tr("Unpack Crate")
 
@@ -1000,7 +1000,7 @@ function CTLDCrateManager:refreshPackEquiptSection(playerObj, overrideInAir, noR
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root      = ctld.tr("CTLD")
+    local root      = CTLDPlayerManager.menuRoot(playerObj)
     local cratesSub = ctld.tr("Crate Commands")
     local packSub   = ctld.tr("Pack Equipt")
 
@@ -3220,7 +3220,7 @@ function CTLDCrateManager:refreshRequestEquipmentSection(playerObj)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root     = ctld.tr("CTLD")
+    local root     = CTLDPlayerManager.menuRoot(playerObj)
     local spawnSub = ctld.tr("Request Equipment")
     menu:clearBranch({ root, spawnSub })
 
@@ -3447,7 +3447,7 @@ function CTLDCrateManager:refreshCrateFlightSection(playerObj, overrideInAir)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root      = ctld.tr("CTLD")
+    local root      = CTLDPlayerManager.menuRoot(playerObj)
     local cratesSub = ctld.tr("Crate Commands")
 
     local transport = Unit.getByName(playerObj.unitName)
@@ -3518,7 +3518,7 @@ function CTLDCrateManager:buildMenuSection(playerObj, menu)
     local caps = (ctld.gs("capabilitiesByType") or {})[playerObj.typeName]
     if not (playerObj.isTransport and caps and caps.cratesEnabled) then return end
 
-    local root     = ctld.tr("CTLD")
+    local root     = CTLDPlayerManager.menuRoot(playerObj)
     local spawnSub = ctld.tr("Request Equipment")
     -- order=25: after Troop Commands (20), before Vehicle Commands (30)
     menu:addSubMenu({ root }, spawnSub, { order = 25 })
@@ -3670,7 +3670,7 @@ end
 -- @param playerObj CTLDPlayer
 -- @param menu      ctld.Menu
 function CTLDCrateManager:buildSmokeSection(playerObj, menu)
-    local root     = ctld.tr("CTLD")
+    local root     = CTLDPlayerManager.menuRoot(playerObj)
     local smokeSub = ctld.tr("Smoke")
     menu:addSubMenu({ root }, smokeSub, { order = 80 })
 

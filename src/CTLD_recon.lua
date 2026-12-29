@@ -993,7 +993,7 @@ end
 -- @param menu     ctld.Menu
 -- @param unitName string  used as DCS unit key and player-state key
 function CTLDReconManager:_addReconCommands(menu, unitName)
-    local root      = ctld.tr("CTLD")
+    local root      = CTLDPlayerManager.menuRoot(CTLDPlayerManager.getInstance():getPlayer(unitName))
     local reconSub  = ctld.tr("RECON")
     local isActive  = self._activeScans[unitName] ~= nil
 
@@ -1037,9 +1037,11 @@ end
 -- @param unitName  string  player/unit key
 -- @param playerUnit DCS Unit object
 function CTLDReconManager:_rebuildReconBranch(unitName, playerUnit)
+    -- A pilot who left has no menu; in a shared group, building one would give it a root again.
+    if not CTLDPlayerManager.getInstance():getPlayer(unitName) then return end
     local menu = ctld.MenuManager:getInstance():getMenuByUnitName(unitName)
     if not menu then return end
-    local root     = ctld.tr("CTLD")
+    local root     = CTLDPlayerManager.menuRoot(CTLDPlayerManager.getInstance():getPlayer(unitName))
     local reconSub = ctld.tr("RECON")
     menu:clearBranch({ root, reconSub })
     self:_addReconCommands(menu, unitName)
@@ -1051,7 +1053,7 @@ end
 -- @param playerObj CTLDPlayer
 -- @param menu      ctld.Menu
 function CTLDReconManager:buildMenuSection(playerObj, menu)
-    local root     = ctld.tr("CTLD")
+    local root     = CTLDPlayerManager.menuRoot(playerObj)
     local reconSub = ctld.tr("RECON")
     menu:addSubMenu({ root }, reconSub, { order = 70 })
     self:_addReconCommands(menu, playerObj.unitName)

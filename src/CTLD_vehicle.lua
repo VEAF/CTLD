@@ -329,6 +329,44 @@ function CTLDVehicleSpawner:spawnVehicleForTransport(vehicleType, spawner, logis
     return vehicle
 end
 
+--- A vehicle an AI transport delivers from its virtual stock: its own group and unit names, registered like any
+-- other vehicle (it can be packed or loaded again).
+-- @param vehicleType string   DCS type name
+-- @param transport   Unit     the delivering transport
+-- @param position    vec3     where the vehicle stands
+-- @return string|nil  the DCS group name, nil when the vehicle is not on the field
+-- @return string|nil  then the reason, translated
+function CTLDVehicleSpawner:spawnDeliveredVehicle(vehicleType, transport, position)
+    local name = ("CTLD_VEH_%s_ai%d"):format(vehicleType, ctld.utils.getNextUniqId()):gsub("[%s/\\]", "_")
+    local result = ctld.utils.dynAdd("CTLDVehicleSpawner:spawnDeliveredVehicle", {
+        visible = true, hidden = false, category = Group.Category.GROUND, country = transport:getCountry(),
+        name = name, task = {},
+        units = { { type = vehicleType, name = name, x = position.x, y = position.z, heading = 0, skill = "Random",
+                    playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() } },
+    })
+    -- dynAdd answers with its table even when addGroup refused: the group itself is the proof.
+    local group = result and Group.getByName(name)
+    if not group then
+        ctld.utils.log("WARN", "AI delivery: DCS refused to create vehicle type '%s'", vehicleType)
+        return nil, ctld.tr("DCS refused to create it")
+    end
+    -- DCS does not refuse a type it does not know: it puts a placeholder (a Leopard-2) in its place.
+    local unit = group:getUnit(1)
+    if unit and unit:getTypeName() == "Leopard-2" and vehicleType ~= "Leopard-2" then
+        ctld.utils.log("WARN", "AI delivery: unknown vehicle type '%s' (DCS made a '%s')", vehicleType,
+            unit:getTypeName())
+        group:destroy()
+        return nil, ctld.tr("unknown vehicle type")
+    end
+    self:registerJTACVehicle(name, vehicleType, transport, nil)   -- the registry of a spawned group, JTAC or not
+    EventDispatcher.getInstance():publish("OnGroundUnitSpawned", {
+        vehicleType = vehicleType, position = position, coalitionId = transport:getCoalition(),
+        timestamp = timer.getAbsTime(),
+    })
+    self:_refreshNearbyPackPlayers(position)
+    return name
+end
+
 --- Register an externally-spawned JTAC vehicle (from unpack or Request JTAC Equipment)
 -- into the CTLDVehicleSpawner registry so that load/unload can track it.
 -- @param groupName   string   DCS group name of the spawned unit
@@ -1634,7 +1672,7 @@ function CTLDVehicleSpawner:refreshLoadSection(playerObj)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root    = ctld.tr("CTLD")
+    local root    = CTLDPlayerManager.menuRoot(playerObj)
     local vehSub  = ctld.tr("Vehicle Commands")
     local loadSub = ctld.tr("Load / Extract Vehicles")
 
@@ -1694,7 +1732,7 @@ function CTLDVehicleSpawner:refreshUnloadSection(playerObj)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root      = ctld.tr("CTLD")
+    local root      = CTLDPlayerManager.menuRoot(playerObj)
     local vehSub    = ctld.tr("Vehicle Commands")
     local unloadSub = ctld.tr("Unload Vehicles")
 
@@ -1767,7 +1805,7 @@ function CTLDVehicleSpawner:refreshParachuteVehicleSection(playerObj)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root   = ctld.tr("CTLD")
+    local root   = CTLDPlayerManager.menuRoot(playerObj)
     local vehSub = ctld.tr("Vehicle Commands")
 
     local transport = Unit.getByName(playerObj.unitName)
@@ -1800,7 +1838,7 @@ end
 function CTLDVehicleSpawner:buildMenuSection(playerObj, menu)
     if not playerObj.canCarryVehicles then return end
 
-    local root   = ctld.tr("CTLD")
+    local root   = CTLDPlayerManager.menuRoot(playerObj)
     local vehSub = ctld.tr("Vehicle Commands")
     menu:addSubMenu({ root }, vehSub, { order = 30 })
 
@@ -1825,5 +1863,7 @@ function CTLDVehicleSpawner:buildMenuSection(playerObj, menu)
             { unitName = playerObj.unitName, groupId = playerObj.groupId,
               coalition = playerObj.coalition })
         menu:setBranchEnabled({ root, vehSub, ctld.tr("Parachute Vehicle") }, false)
+        -- The menu may be rebuilt in flight (a pilot of the same group joining or leaving).
+        self:refreshParachuteVehicleSection(playerObj)
     end
 end

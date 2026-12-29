@@ -420,7 +420,7 @@ vehicle spawner and the crate manager publish `OnGroundUnitSpawned`.
 
 **Published by**:
 
-- `OnGroundUnitSpawned`: `CTLDVehicleSpawner:_spawnGroundUnit()`, `CTLDCrateManager:_spawnUnpacked()`
+- `OnGroundUnitSpawned`: `CTLDVehicleSpawner:_spawnGroundUnit()`, `CTLDCrateManager:_spawnUnpacked()`, `CTLDVehicleSpawner:spawnDeliveredVehicle()`
 - `OnGroundUnitRemoved`: `CTLDVehicleSpawner:loadVehicle()`, `:onDead()`, `:packVehicle()`
 
 ### Troop events (6)
@@ -601,7 +601,7 @@ A JTAC stops lasing.
 | `target.unitName` | string or nil | |
 | `target.unitType` | string | |
 | `target.lastKnownPosition` | vec3 | |
-| `reason` | string | `"target_lost"`, `"target_destroyed"`, `"standby_mode"`, `"code_changed"`, `"target_selection"`. Only the first two show a message to the pilots. A JTAC that dies publishes `OnJTACDead` instead; one that is loaded or packed publishes no stop event |
+| `reason` | string | `"target_lost"`, `"target_destroyed"`, `"standby_mode"`, `"code_changed"`, `"target_selection"`, `"unit_replaced"` (its unit is about to be recreated, during a march). Only the first two show a message to the pilots. A JTAC that dies publishes `OnJTACDead` instead; one that is loaded or packed publishes no stop event |
 
 **Published by**: `CTLDJTACManager:_stopLaseAndPublish()`
 

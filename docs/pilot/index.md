@@ -12,6 +12,11 @@ fly to a zone, use the **F10 → CTLD** menu to load or spawn what you need, car
 down where it is wanted. Menu entries are context-sensitive — they appear based on your aircraft,
 whether you are on the ground or airborne, and whether you are inside a relevant zone.
 
+## Several aircraft in one group
+
+DCS radio menus belong to the group. With several pilots' aircraft in one group, each gets its own menu,
+**F10 → CTLD - [unit name]**, whose commands act on that aircraft: use yours. With one, the menu is **CTLD**.
+
 ## Operations
 
 | Page | What you do |

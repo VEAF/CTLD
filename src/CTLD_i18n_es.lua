@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["es"] = {}
-ctld.i18n["es"].translation_version = "1.49"
+ctld.i18n["es"].translation_version = "1.51"
 
 --- groups names
 ctld.i18n["es"]["%1 has landed: assemble it from the Unpack menu."] = "%1 ha aterrizado: ensámblelo desde el menú Unpack."
@@ -791,3 +791,14 @@ ctld.i18n["es"]["%1 is not available in this mission."] = "%1 no está disponibl
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
 ctld.i18n["es"]["%1 Fat Cow crate(s) stay in your hold: DCS still holds them. Open the doors, then F10 > CTLD > %2 > %3."] = "%1 caja(s) Fat Cow se quedan en tu bodega: DCS todavía las retiene. Abre las puertas y luego F10 > CTLD > %2 > %3."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
+ctld.i18n["es"]["AI %1 could not deliver %2: %3"] = "La IA %1 no pudo entregar %2: %3"
+ctld.i18n["es"]["DCS refused to create it"] = "DCS se negó a crearlo"
+ctld.i18n["es"]["unknown vehicle type"] = "tipo de vehículo desconocido"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-29
+ctld.i18n["es"]["AA system limit reached"] = "límite de sistemas AA alcanzado"
+ctld.i18n["es"]["system not active"] = "sistema no activo"
+ctld.i18n["es"]["unknown scene"] = "escena desconocida"
+ctld.i18n["es"]["unknown system"] = "sistema desconocido"

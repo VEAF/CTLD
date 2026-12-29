@@ -96,15 +96,15 @@ activement ou en standby.
 
 **Utilité :** faire laser au JTAC l'ennemi que vous voulez, pas celui que ses règles automatiques choisissent.
 
-**Fonctionnement :** *Target Selection* liste une entrée par type d'ennemi que le JTAC voit, avec leur
-nombre (`BMP-2 (2)`). Choisissez-en une : le JTAC abandonne sa cible actuelle et lase la première
+**Fonctionnement :** *Target Selection* liste une entrée par type d'ennemi que le JTAC voit (`BMP-2`), dans
+l'ordre où il les a vus. Choisissez-en une : le JTAC abandonne sa cible actuelle et lase la première
 unité de ce type qu'il voit. Si cette unité est hors de vue, le JTAC travaille sur son choix
 automatique et bascule dès qu'il la revoit. Quand l'unité est détruite, le JTAC repasse en
 automatique. La liste est reconstruite à chaque début ou perte de lase ; *Refresh Target List* la
-reconstruit à la demande.
+reconstruit à la demande, dans votre menu.
 
 **Activation :**
 
-- F10 → CTLD → JTAC → [nom du groupe] → Target Selection → [type (nombre)] — sélectionner cette cible.
+- F10 → CTLD → JTAC → [nom du groupe] → Target Selection → [type] — sélectionner cette cible.
 - F10 → CTLD → JTAC → [nom du groupe] → Target Selection → Reset TGT Selection — retour à l'automatique.
 - F10 → CTLD → JTAC → [nom du groupe] → Target Selection → Refresh Target List — reconstruire la liste.

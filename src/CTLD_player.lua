@@ -485,6 +485,11 @@ function CTLDPlayerManager:onPlayerLeaveUnit(event)
     local unitName = ctld.utils.safeObjectName(event and event.initiator)
     if not unitName then return end
     self:_forgetPlayer(unitName)
+    -- Still tracked: the aircraft reports a player. A crew member stays on board, or DCS has not released the
+    -- departing one yet: look again shortly, before someone else can take the slot.
+    if self._players[unitName] then
+        ctld.scheduler.schedule(function() self:_forgetPlayer(unitName) end, nil, timer.getTime() + 1)
+    end
 end
 
 --- Forget a tracked player: tear the group's F10 menu down when nobody is left in it,
@@ -496,6 +501,13 @@ end
 function CTLDPlayerManager:_forgetPlayer(unitName)
     local playerObj = self._players[unitName]
     if not playerObj then return end
+
+    -- A crew member leaving a multi-crew aircraft: a player still occupies it, so its menu stays.
+    local okUnit, occupied = pcall(function()
+        local unit = Unit.getByName(unitName)
+        return unit ~= nil and unit:isExist() and unit:getPlayerName() ~= nil
+    end)
+    if okUnit and occupied then return end
 
     -- Count players sharing this groupId (includes the departing player).
     local groupId    = playerObj.groupId
@@ -514,6 +526,15 @@ function CTLDPlayerManager:_forgetPlayer(unitName)
 
     self._players[unitName] = nil
     self._inAirDebounce[unitName] = nil
+    if groupCount > 1 then
+        -- The departed pilot's entries go; the others may get the plain "CTLD" back.
+        for _, p in pairs(self._players) do
+            if p.groupId == groupId then
+                self:buildMenu(p)
+                break
+            end
+        end
+    end
     ctld.utils.log("INFO", "CTLDPlayerManager: leave unit=" .. unitName)
 end
 
@@ -530,6 +551,7 @@ function CTLDPlayerManager:onLand(event)
     -- the 1 s timer sees ground state and does not rebuild flight-only items (Pack Equipt).
     captured._isFlying = false
     ctld.scheduler.schedule(function()
+        if self._players[unitName] ~= captured then return end   -- left meanwhile: nothing to rebuild for it
         -- protectedCall: this timer callback has nothing above it to catch a raise.
         ctld.utils.protectedCall("CTLDPlayerManager:onLand menu refresh", function()
             -- Pass overrideInAir=false: S_EVENT_LAND fires before inAir() crosses its threshold;
@@ -611,6 +633,27 @@ function CTLDPlayerManager:getPlayer(unitName)
     return self._players[unitName]
 end
 
+--- The tracked players of a player's group, the player itself included, by unit name.
+function CTLDPlayerManager:_groupMembers(playerObj)
+    local members = { playerObj }
+    for unitName, p in pairs(self._players) do
+        if p.groupId == playerObj.groupId and unitName ~= playerObj.unitName then members[#members + 1] = p end
+    end
+    table.sort(members, function(a, b) return tostring(a.unitName) < tostring(b.unitName) end)
+    return members
+end
+
+--- The label of a player's CTLD menu. F10 menus belong to the group: with several aircraft in one, each gets its
+-- own "CTLD - <unit name>", so that a pilot's commands act on that pilot's aircraft.
+-- @param playerObj CTLDPlayer|nil
+function CTLDPlayerManager.menuRoot(playerObj)
+    local pm = CTLDPlayerManager._instance
+    if pm and playerObj and #pm:_groupMembers(playerObj) > 1 then
+        return ctld.tr("CTLD") .. " - " .. playerObj.unitName
+    end
+    return ctld.tr("CTLD")
+end
+
 --- Build (or rebuild) the full F10 CTLD menu for a player.
 -- The section builders' refreshes reach DCS through ctld.MenuManager, by difference.
 -- Sections are contributed by managers registered via registerMenuSection().
@@ -639,7 +682,16 @@ function CTLDPlayerManager:_buildMenuBody(playerObj)
     menu._lookup   = {}
     menu.nextItemId = 1
 
-    local root     = ctld.tr("CTLD")
+    for _, member in ipairs(self:_groupMembers(playerObj)) do
+        self:_buildPlayerMenu(member, menu)
+    end
+
+    menu:refresh()
+end
+
+--- One player's root and sections, inside the menu of the group.
+function CTLDPlayerManager:_buildPlayerMenu(playerObj, menu)
+    local root     = CTLDPlayerManager.menuRoot(playerObj)
     local gid      = playerObj.groupId
     local unitName = playerObj.unitName
 
@@ -745,8 +797,6 @@ function CTLDPlayerManager:_buildMenuBody(playerObj)
             end
         end
     end
-
-    menu:refresh()
 end
 
 --- Refresh the F10 menu for a single player unit.

@@ -88,14 +88,14 @@ see at a glance whether a JTAC is actively lasing or in standby.
 
 **Utility:** Make a JTAC lase the enemy you want, not the one its automatic rules pick.
 
-**How it works:** *Target Selection* lists one entry per enemy type the JTAC sees, with how many
-(`BMP-2 (2)`). Pick one: the JTAC drops its current target and lases the first unit of that type it
+**How it works:** *Target Selection* lists one entry per enemy type the JTAC sees (`BMP-2`), in the
+order the JTAC first saw them. Pick one: the JTAC drops its current target and lases the first unit of that type it
 sees. If that unit is out of sight, the JTAC works on its automatic choice and switches as soon as
 it sees the unit again. When the unit is destroyed, the JTAC goes back to automatic. The list is
-rebuilt each time the JTAC starts or loses a lase; *Refresh Target List* rebuilds it on demand.
+rebuilt each time the JTAC starts or loses a lase; *Refresh Target List* rebuilds it on demand, in your menu.
 
 **Activation:**
 
-- F10 → CTLD → JTAC → [group name] → Target Selection → [type (count)] — select that target.
+- F10 → CTLD → JTAC → [group name] → Target Selection → [type] — select that target.
 - F10 → CTLD → JTAC → [group name] → Target Selection → Reset TGT Selection — back to automatic.
 - F10 → CTLD → JTAC → [group name] → Target Selection → Refresh Target List — rebuild the list.

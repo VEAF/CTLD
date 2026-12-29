@@ -865,7 +865,7 @@ describe("CTLDJTACManager", function()
             return mgr:autoLase(NAME, 1688, false, "all", nil, { freq = "40.4", mod = "FM", name = NAME })
         end
 
-        it("the per-JTAC submenu offers the target selection: reset, refresh, and the visible types with their count", function()
+        it("the per-JTAC submenu offers the target selection: reset, refresh, and the visible types", function()
             registerShopDrone()
             targets = { tgt("SA-18 #1", "SA-18 Igla-S manpad", 3, 3000),
                         tgt("BMP-2 #1", "BMP-2", 4, 2000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
@@ -875,8 +875,8 @@ describe("CTLDJTACManager", function()
             assert.same({ ctld.tr("CTLD"), ctld.tr("JTAC"), NAME }, m.subs[#m.subs].path)
             assert.is_not_nil(m:cmd(ctld.tr("Reset TGT Selection")))
             assert.is_not_nil(m:cmd(ctld.tr("Refresh Target List")))
-            assert.is_not_nil(m:cmd("SA-18 Igla-S manpad (1)"))
-            assert.is_not_nil(m:cmd("BMP-2 (2)"))
+            assert.is_not_nil(m:cmd("SA-18 Igla-S manpad"))
+            assert.is_not_nil(m:cmd("BMP-2"))
         end)
 
         it("clicking a type selects the first visible unit of that type", function()
@@ -884,9 +884,30 @@ describe("CTLDJTACManager", function()
             targets = { tgt("BMP-2 #1", "BMP-2", 4, 2000), tgt("BMP-2 #2", "BMP-2", 4, 2500) }
             local m = recordingMenu()
             mgr:_buildJTACCommandsForGroup(NAME, mgr:getJTACByName(NAME), m, 5)
-            local c = m:cmd("BMP-2 (2)")
+            local c = m:cmd("BMP-2")
             c.fn(c.args)
             assert.equals("BMP-2 #1", mgr:getJTACByName(NAME).selectedTarget)
+        end)
+
+        -- #409: an F10 entry is keyed by its label and order (ADR 0027): neither follows the count or the distance.
+        it("keeps the labels and their order when distances and counts change", function()
+            registerShopDrone()
+            local j = mgr:getJTACByName(NAME)
+            local function labels()
+                local m = recordingMenu()
+                j._targetTypes = nil
+                mgr:_buildJTACCommandsForGroup(NAME, j, m, 5)
+                local out = {}
+                for _, c in ipairs(m.cmds) do
+                    if c.args.targetName then out[#out + 1] = c.name end
+                end
+                return out
+            end
+            targets = { tgt("SA-18 #1", "SA-18", 3, 3000), tgt("BMP-2 #1", "BMP-2", 4, 2000) }
+            local before = labels()
+            targets = { tgt("BMP-2 #1", "BMP-2", 4, 100), tgt("BMP-2 #2", "BMP-2", 4, 200),
+                        tgt("SA-18 #1", "SA-18", 3, 3000), tgt("T-72 #1", "T-72B", 2, 50) }
+            assert.same({ before[1], before[2], "T-72B" }, labels())
         end)
 
         it("the selected target is lased in preference to the automatic choice", function()
