@@ -270,7 +270,7 @@
   "web.field.name": "Display name",
   "web.field.side": "Coalition",
   "web.field.spawnAs": "Unpacks as",
-  "web.field.troopLimit": "Troop limit",
+  "web.field.troopLimit": "Group limit",
   "web.field.troopStock": "Troop stock",
   "web.field.troopTemplates": "Troop templates",
   "web.field.unit": "DCS unit type",

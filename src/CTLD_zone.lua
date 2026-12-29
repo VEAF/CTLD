@@ -98,6 +98,8 @@ function CTLDTroopZone:init(data)
     self.pickMaxStock     = data.pickMaxStock    -- nil | number  (0 = unlimited)
     self.pickCurrentStock = (data.pickMaxStock ~= nil and data.pickMaxStock ~= 0)
                             and data.pickMaxStock or 0
+    -- true: the stock counts groups (v1 pickup zones), false: it counts soldiers.
+    self.countsGroups     = data.countsGroups or false
     -- Optional DCS flag name: mirrors pickCurrentStock to a mission flag when set.
     -- Legacy troopZones auto-derive it as zoneName.."_count" (e.g. "pickzone1_count").
     self.stockFlagName    = data.stockFlagName or nil
@@ -223,6 +225,14 @@ function CTLDTroopZone:_syncStockFlag()
     if self.stockFlagName then
         trigger.action.setUserFlag(self.stockFlagName, self.pickCurrentStock)
     end
+end
+
+--- What a group of `soldiers` takes from, or gives back to, the pickup stock.
+-- @param soldiers number
+-- @return number
+function CTLDTroopZone:stockCost(soldiers)
+    if self.countsGroups then return 1 end
+    return soldiers
 end
 
 --- Consume n troops from pickup stock. Returns true on success.
@@ -1112,6 +1122,7 @@ function CTLDZoneManager:_loadLegacyZones()
                     center        = { x=trig.point.x, y=trig.point.y, z=trig.point.z },
                     radius        = trig.radius,
                     pickMaxStock  = stock,
+                    countsGroups  = true,
                     smoke         = smoke,
                     active        = active,
                     stockFlagName = zd[1] .. "_count",
@@ -1130,6 +1141,7 @@ function CTLDZoneManager:_loadLegacyZones()
                         radius        = _SHIP_ZONE_RADIUS,
                         linkedUnit    = ship,
                         pickMaxStock  = stock,
+                        countsGroups  = true,
                         smoke         = smoke,
                         active        = active,
                         stockFlagName = zd[1] .. "_count",

@@ -141,7 +141,7 @@ local myScene = {
         i18nKey        = "My FARP Crate",   -- display name (translation key)
         deployKey      = "Deploy My FARP",  -- menu label (translation key)
         cratesRequired = 1,
-        side           = nil,               -- nil = both coalitions
+        side           = nil,               -- nil = both coalitions; "blue" / "red" (or 2 / 1) for one side
     },
 
     steps = {

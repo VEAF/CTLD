@@ -13,6 +13,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - The main defence axis announced for an AA system differed from the pilot's compass (about 6° on the Caucasus), and
   an AI drop-off zone's `aaAxis` laid the site out with the same error.
 
+### Fixed - defects found by the code review, second batch
+
+- A pickup zone declared in the v1 `troopZones` list counted its limit in soldiers: it counts groups again, as in v1
+  (#426).
+- A disabled AA system still offered its repair crate and the crates of the elements that need none (#415).
+- A scene crate declared `side = "blue"` or `"red"` was offered to nobody (#414).
+- A target chosen in the menu took over another JTAC's claim, and releasing it let a third JTAC lase the same target
+  (#408).
+
 ## [2.4.0] — 2026-12-29
 
 ### Fixed - defects found by the code review (engine)

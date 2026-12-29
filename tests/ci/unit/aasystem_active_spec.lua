@@ -46,6 +46,33 @@ describe("inactive AA system templates (FEAT-AA-SYSTEM-TEMPLATES)", function()
         assert.is_true(offered(1004.31))
     end)
 
+    it("neither are its repair crate and the crates of elements that need none", function()
+        CTLDCrateManager.getInstance():_processSpawnableCrates()
+        assert.is_true(offered(1004.04))
+        assert.is_true(offered(1004.06))
+        setActive("HAWK AA System", false)
+        CTLDCrateManager.getInstance():_processSpawnableCrates()
+        assert.is_false(offered(1004.04))  -- PCP
+        assert.is_false(offered(1004.05))  -- CWAR
+        assert.is_false(offered(1004.06))  -- repair
+        assert.is_true(offered(1004.31))
+    end)
+
+    it("a unit type shared with an inactive template builds the active one", function()
+        local hawk
+        for _, t in ipairs(M.TEMPLATES) do
+            if t.name == "HAWK AA System" then hawk = t end
+        end
+        local copy = {}
+        for k, v in pairs(hawk) do copy[k] = v end
+        copy.name = "HAWK AA System (copy)"
+        M.TEMPLATES[#M.TEMPLATES + 1] = copy
+        hawk.active = false
+        local found = M.getInstance():getTemplateForUnit("Hawk pcp", nil, 1004.04)
+        M.TEMPLATES[#M.TEMPLATES] = nil
+        assert.equals("HAWK AA System (copy)", found.name)
+    end)
+
     it("a crate of an inactive template does not unpack and the pilot is told", function()
         setActive("KUB AA System", false)
         local said

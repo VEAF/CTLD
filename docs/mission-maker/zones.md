@@ -578,7 +578,7 @@ mm_facing:
   # Troop pickup zones — v1 called this pickupZones.
   # [ DCS zone name, smoke colour, limit, active, side ]
   #   smoke colour : none | green | red | white | orange | blue
-  #   limit        : -1 = unlimited, or any integer >= 1
+  #   limit        : number of groups that can be loaded, whatever their size (-1 = unlimited)
   #   active       : yes | no
   #   side         : 0 = both, 1 = RED, 2 = BLUE
   troopZones:

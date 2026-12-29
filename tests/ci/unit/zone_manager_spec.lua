@@ -301,6 +301,29 @@ describe("CTLDTroopZone", function()
     -- ── Stock management ──────────────────────────────────────
     describe("consumeStock / restoreStock", function()
 
+        it("a group costs its soldiers, or one in a zone that counts groups", function()
+            local data = { dcsName="z", zoneName="z", coalition=2, center=center, radius=300, pickMaxStock=2 }
+            assert.equals(10, CTLDTroopZone:new(data):stockCost(10))
+            data.countsGroups = true
+            assert.equals(1, CTLDTroopZone:new(data):stockCost(10))
+        end)
+
+        it("a zone of the v1 troopZones list counts groups", function()
+            local gs, getZone = ctld.gs, trigger.misc.getZone
+            ctld.gs = function(key)
+                if key == "troopZones" then return { { "pickzone1", "none", 2, "yes", 0 } } end
+                if key == "wpZones" or key == "logisticUnits" then return {} end
+                return gs(key)
+            end
+            trigger.misc.getZone = function() return { point = center, radius = 300 } end
+            local mgr = { _troopZones = {}, _logisticZones = {} }
+            setmetatable(mgr, { __index = CTLDZoneManager })
+            local ok, err = pcall(mgr._loadLegacyZones, mgr)
+            ctld.gs, trigger.misc.getZone = gs, getZone
+            assert.is_true(ok, tostring(err))
+            assert.is_true(mgr._troopZones.pickzone1.countsGroups)
+        end)
+
         it("limited zone starts at pickMaxStock", function()
             local z = CTLDTroopZone:new({
                 dcsName="TRZ_limited_B", zoneName="limited",

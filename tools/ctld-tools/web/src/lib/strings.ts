@@ -179,7 +179,7 @@ export const EN_STRINGS: Record<string, string> = {
   'web.field.mortar': 'Mortar crew',
   'web.field.name': 'Display name',
   'web.field.side': 'Coalition',
-  'web.field.troopLimit': 'Troop limit',
+  'web.field.troopLimit': 'Group limit',
   'web.field.unit': 'DCS unit type',
   'web.field.weight': 'Weight (kg)',
   'web.field.zoneName': 'DCS zone name',

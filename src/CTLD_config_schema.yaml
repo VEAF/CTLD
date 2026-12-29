@@ -1032,8 +1032,8 @@ tableFields:
       en: "Smoke colour at pickup: blue, red, green, orange, none"
       fr: "Couleur de smoke au pickup : blue, red, green, orange, none"
     troopLimit:
-      en: Max troops deployable from this zone (-1 = unlimited)
-      fr: Nombre max de troops déployables depuis cette zone (-1 = illimité)
+      en: Number of groups that can be loaded from this zone, whatever their size (-1 = unlimited)
+      fr: Nombre de groupes qu'on peut embarquer depuis cette zone, quelle que soit leur taille (-1 = illimité)
     canPickup:
       en: "Allow picking up troops from this zone: yes / no"
       fr: "Autorise le pickup de troops depuis cette zone : yes / no"
