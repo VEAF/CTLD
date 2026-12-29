@@ -122,7 +122,7 @@
   "web.aa.crates_per_set_of": "Crates per set of {name}",
   "web.aa.crates_per_set_tip": "Crates needed to make one of this element. 0: no crate, it appears with the site.",
   "web.aa.delete": "Delete {name}",
-  "web.aa.delete_confirm": "Delete the template {name} and its crates? Your library is not touched.",
+  "web.aa.delete_confirm": "Delete the template {name} and its crates? Your folder is not touched.",
   "web.aa.section": "Crate section",
   "web.aa.section_new": "New section…",
   "web.aa.section_name": "Section name",

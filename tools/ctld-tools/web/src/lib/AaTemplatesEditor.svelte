@@ -4,7 +4,7 @@
   // each unit with its traverse sector), the template and element settings on the right. Changes stay local until
   // "Apply" hands them to the configuration; "Discard changes" goes back to it.
   import { t } from './i18n.svelte'
-  import { getAaLibrary, saveAaLibrary, setAaLibraryDefault, setAaLibraryFolder, type AaLibrary, type AaRole } from './api'
+  import { getAaLibrary, saveAaLibrary, setAaFavouritesOnly, setAaLibraryDefault, setAaLibraryFolder, type AaLibrary, type AaRole } from './api'
   import { forMission, rows, type Row } from './aaList'
   import {
     centreDistance,
@@ -320,21 +320,13 @@
   const starred = (r: Row) =>
     r.group === 'mine' ? library?.templates[r.name]?.defaultSet === true : library?.shippedStars?.includes(r.name) === true
 
-  const FILTER = 'ctld-tools.aaFilter'
-  const stored = () => {
-    try {
-      return localStorage.getItem(FILTER)
-    } catch {
-      return null
-    }
-  }
-  let favouritesOnly = $state(stored() === 'favourites')
-  function filterBy(favourites: boolean) {
+  let favouritesOnly = $derived(library?.favouritesOnly === true)
+  async function filterBy(favourites: boolean) {
     favouritesOnly = favourites
     try {
-      localStorage.setItem(FILTER, favourites ? 'favourites' : 'all')
-    } catch {
-      // The choice then lasts for this opening only.
+      library = await setAaFavouritesOnly(favourites)
+    } catch (e) {
+      message = String(e)
     }
   }
   // An active template is always shown, and with no favourite at all so is everything.
@@ -358,9 +350,9 @@
     const there = work[r.name]
     try {
       if (!there) {
-        if (onadd) await added(await onadd({ [r.name]: forMission(source, {}) }))
+        if (onadd) await added(await onadd({ [r.name]: forMission(source) }))
         else {
-          work[r.name] = forMission(source, held)
+          work[r.name] = forMission(source)
           setActive(r.name, true)
         }
       } else {
@@ -368,7 +360,9 @@
         const lost = changed(r.name) || kept?.mark === 'mission_version' || kept?.mark === 'mission_only'
         // Redrawn as it was when the answer is no.
         if (lost && !confirm(t('web.aa.replace_confirm', { name: r.name }))) return (redraw += 1), undefined
-        const next = forMission(source, held)
+        if (applied[r.name] && handChanged(applied[r.name], r.name, held) && !confirm(t('web.aa.all_crates_confirm', { name: r.name })))
+          return (redraw += 1), undefined
+        const next = forMission(source)
         if (onapply) take(await onapply(r.name, next), r.name, next)
         else {
           applied[r.name] = next
@@ -380,6 +374,7 @@
       selEl = 0
       message = null
     } catch (e) {
+      redraw += 1
       message = String(e)
     }
   }

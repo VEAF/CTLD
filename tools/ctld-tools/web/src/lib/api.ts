@@ -189,7 +189,10 @@ export type AaLibrary = {
   folder: string
   templates: Record<string, { defaultSet: boolean; template: unknown }>
   shippedStars: string[]
+  favouritesOnly?: boolean
 }
+export const setAaFavouritesOnly = (favouritesOnly: boolean) =>
+  put('/api/aa-library/filter', { favouritesOnly }).then((r) => json<AaLibrary>(r))
 export const getAaLibrary = () => apiFetch('/api/aa-library').then((r) => json<AaLibrary>(r))
 export const setAaLibraryFolder = (path: string) => put('/api/aa-library/folder', { path }).then((r) => json<AaLibrary>(r))
 export const saveAaLibrary = (templates: Record<string, unknown>, overwrite: boolean) =>

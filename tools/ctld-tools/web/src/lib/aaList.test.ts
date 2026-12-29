@@ -40,9 +40,6 @@ test('a version that is neither mine nor CTLD\'s is marked, and mine stays liste
   ])
 })
 
-test('a crate weight that is another unit\'s is left out of a template entering the mission', () => {
-  const crates = { SAM: [{ weight: 1000.1, unit: 'Kub ln' }] }
-  expect(forMission(tpl('Hawk ln', { active: false }), crates)).toMatchObject({ active: true })
-  expect(forMission(tpl('Hawk ln'), crates).elements[0].crateWeight).toBeUndefined()
-  expect(forMission(tpl('Kub ln'), crates).elements[0].crateWeight).toBe(1000.1)
+test('a template entering the mission is ticked', () => {
+  expect(forMission(tpl('Hawk ln', { active: false }))).toMatchObject({ active: true })
 })

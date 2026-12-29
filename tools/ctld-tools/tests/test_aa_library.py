@@ -49,6 +49,45 @@ def test_saving_does_not_change_a_file_without_asking(tmp_path):
     assert entry["template"]["elements"][0]["unit"] == "Hawk sr" and entry["defaultSet"] is True
 
 
+def test_a_file_in_the_way_is_never_replaced_without_asking(tmp_path):
+    # Review: another name inside, unreadable YAML, or another case of letters all ended in a silent overwrite.
+    folder = tmp_path / "lib"
+    lib._write(folder, "Other", _tpl("Hawk ln", 1004.01), "2.9.0", False, folder / "trial.yaml")
+    (folder / "broken.yaml").write_text("{ not yaml", encoding="utf-8")
+    before = {f.name: f.read_bytes() for f in folder.glob("*.yaml")}
+    new = {"trial": _tpl("x", 1004.5), "broken": _tpl("y", 1004.6)}
+    assert lib.save(folder, new, DEFAULTS, "2.9.0", False) == ["broken", "trial"]
+    assert {f.name: f.read_bytes() for f in folder.glob("*.yaml")} == before
+
+
+def test_a_template_is_written_back_to_the_file_it_came_from(tmp_path):
+    folder = tmp_path / "lib"
+    lib._write(folder, "Mine", _tpl("Hawk ln", 1004.01), "2.9.0", False, folder / "old name.yaml")
+    lib.set_default(folder, "Mine", True)
+    assert lib.save(folder, {"Mine": _tpl("Hawk sr", 1004.01)}, DEFAULTS, "2.9.0", True) == []
+    assert [f.name for f in folder.glob("*.yaml")] == ["old name.yaml"]
+    assert lib.entries(folder)["Mine"]["defaultSet"] is True
+
+
+def test_a_crate_setting_the_file_does_not_have_is_saved(tmp_path):
+    folder = tmp_path / "lib"
+    lib.save(folder, {"Mine": _tpl("Hawk ln", 1004.01)}, DEFAULTS, "2.9.0", False)
+    more = {**_tpl("Hawk ln", 1004.01), "section": "SAM"}
+    assert lib.save(folder, {"Mine": more}, DEFAULTS, "2.9.0", False) == ["Mine"]
+    assert lib.save(folder, {"Mine": more}, DEFAULTS, "2.9.0", True) == []
+    assert lib.entries(folder)["Mine"]["template"]["section"] == "SAM"
+
+
+def test_an_element_does_not_take_another_units_crate():
+    cat = _cat()
+    lib.apply_template(cat, "HAWK AA System", _tpl("Hawk ln", 1004.01))
+    other = {c.get("weight") for c in _crates(cat) if c.get("unit") != "Hawk ln"} - {None}
+    foreign = sorted(other)[0]
+    lib.apply_template(cat, "HAWK AA System", _tpl("Some radar", foreign))
+    el = cat.get("aaSystemTemplates")["HAWK AA System"]["elements"][0]
+    assert el["crateWeight"] != foreign
+
+
 def test_the_tick_and_the_crate_weight_do_not_make_a_template_different():
     a = _tpl("Hawk ln", 1004.01)
     b = {**_tpl("Hawk ln", 1004.55), "active": False, "section": "SAM", "allCrates": True}

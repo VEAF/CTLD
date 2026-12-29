@@ -11,6 +11,7 @@ vi.mock('./api', () => ({
   saveAaLibrary: vi.fn(),
   setAaLibraryDefault: vi.fn(),
   setAaLibraryFolder: vi.fn(),
+  setAaFavouritesOnly: vi.fn(),
 }))
 
 const tpl = (unit: string): Template => ({
@@ -26,10 +27,10 @@ const library = (over: Partial<api.AaLibrary> = {}): api.AaLibrary => ({
 })
 
 beforeEach(() => {
-  localStorage.clear()
   vi.mocked(api.getAaLibrary).mockResolvedValue(library())
   vi.mocked(api.saveAaLibrary).mockResolvedValue({ ...library(), conflicts: [] })
   vi.mocked(api.setAaLibraryDefault).mockResolvedValue(library({ shippedStars: ['KUB'] }))
+  vi.mocked(api.setAaFavouritesOnly).mockResolvedValue(library({ shippedStars: ['KUB'], favouritesOnly: true }))
 })
 afterEach(() => {
   cleanup()
@@ -73,7 +74,7 @@ test('a star is recorded on click and the favourites filter keeps what is ticked
   expect(ctld().getByText('KUB')).toBeTruthy()
   expect(ctld().getByText('HAWK')).toBeTruthy()
   expect(mine().queryByText('HAWK')).toBeNull()
-  expect(localStorage.getItem('ctld-tools.aaFilter')).toBe('favourites')
+  expect(api.setAaFavouritesOnly).toHaveBeenCalledWith(true)
 })
 
 test('Save my templates writes what is mine and asks before changing a file', async () => {

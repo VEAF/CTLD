@@ -88,6 +88,10 @@ class LibraryFolderRequest(BaseModel):
     path: str
 
 
+class LibraryFilterRequest(BaseModel):
+    favouritesOnly: bool
+
+
 class LibrarySaveRequest(BaseModel):
     templates: dict[str, dict[str, Any]]
     overwrite: bool = False
@@ -767,6 +771,7 @@ def _library_state() -> dict[str, Any]:
             for n, e in aa_library.my_entries(lib, shipped).items()
         },
         "shippedStars": sorted(aa_library.shipped_stars(aa_library.settings_path(), lib, shipped)),
+        "favouritesOnly": aa_library.favourites_only(aa_library.settings_path()),
     }
 
 
@@ -786,6 +791,15 @@ def put_aa_library_folder(req: LibraryFolderRequest) -> dict[str, Any]:
     except OSError as exc:
         raise HTTPException(status_code=422, detail=f"cannot use this folder: {req.path} ({exc})") from exc
     aa_library.set_folder(aa_library.settings_path(), new)
+    return _library_state()
+
+
+@app.put("/api/aa-library/filter")
+def put_aa_library_filter(req: LibraryFilterRequest) -> dict[str, Any]:
+    from ctld_tools import aa_library
+
+    # Kept here: the app is served on a new port each run, so the browser would forget it.
+    aa_library.set_favourites_only(aa_library.settings_path(), req.favouritesOnly)
     return _library_state()
 
 

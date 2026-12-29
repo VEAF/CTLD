@@ -1,6 +1,6 @@
 // The one list of the AA template editor (FEAT-AA-TEMPLATE-LIST): my templates first, then CTLD's. The mission holds
 // one template per name; a row says whether it is the one the mission holds.
-import type { Element, Template } from './aaLayout'
+import type { Template } from './aaLayout'
 
 export type Group = 'mine' | 'ctld'
 export type Mark = '' | 'mission_only' | 'mission_version' | 'unused'
@@ -69,15 +69,7 @@ export function rows(mission: Templates, mine: Templates, ctld: Templates): Row[
   return [...out.filter((r) => r.group === 'mine'), ...out.filter((r) => r.group === 'ctld')]
 }
 
-/** A template ready to take a name in the mission: a crate weight that is another unit's there is left out. */
-export function forMission(source: Template, crates: Record<string, Loose[]>): Template {
-  const all = Object.values(crates).flat()
-  const t = copy(source)
-  t.active = true
-  t.elements = (t.elements ?? []).map((e: Element) => {
-    const crate = all.find((c) => c.weight === e.crateWeight)
-    if (crate?.unit && crate.unit !== e.unit) delete e.crateWeight
-    return e
-  })
-  return t
+/** A template ready to take a name in the mission: ticked. The server gives it crates of its own where needed. */
+export function forMission(source: Template): Template {
+  return { ...copy(source), active: true }
 }

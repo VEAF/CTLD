@@ -122,7 +122,7 @@
   "web.aa.crates_per_set_of": "Caisses par jeu de {name}",
   "web.aa.crates_per_set_tip": "Caisses nécessaires pour constituer cet élément. 0 : sans caisse, il apparaît avec le site.",
   "web.aa.delete": "Supprimer {name}",
-  "web.aa.delete_confirm": "Supprimer le modèle {name} et ses caisses ? Votre bibliothèque n'est pas touchée.",
+  "web.aa.delete_confirm": "Supprimer le modèle {name} et ses caisses ? Votre dossier n'est pas touché.",
   "web.aa.section": "Section des caisses",
   "web.aa.section_new": "Nouvelle section…",
   "web.aa.section_name": "Nom de la section",

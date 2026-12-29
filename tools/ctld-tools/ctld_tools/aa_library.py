@@ -68,6 +68,14 @@ def folder(settings: Path, default: Path) -> Path:
     return Path(chosen) if chosen else default
 
 
+def favourites_only(settings: Path) -> bool:
+    return _settings_data(settings).get("aaFavouritesOnly") is True
+
+
+def set_favourites_only(settings: Path, on: bool) -> None:
+    _save_settings(settings, {**_settings_data(settings), "aaFavouritesOnly": on})
+
+
 def set_folder(settings: Path, path: Path) -> None:
     _save_settings(settings, {**_settings_data(settings), "aaLibrary": str(path)})
 
@@ -79,11 +87,11 @@ def _file(lib: Path, name: str) -> Path:
     return lib / f"{name}.yaml"
 
 
-def _write(lib: Path, name: str, template: dict, version: str, default_set: bool) -> None:
+def _write(lib: Path, name: str, template: dict, version: str, default_set: bool, file: Path | None = None) -> None:
     body = {k: v for k, v in copy.deepcopy(template).items() if k not in _HEADER}
     doc = {"name": name, "formatVersion": version, "defaultSet": default_set, **body}
     lib.mkdir(parents=True, exist_ok=True)
-    with _file(lib, name).open("w", encoding="utf-8") as fh:
+    with (file or _file(lib, name)).open("w", encoding="utf-8") as fh:
         _yaml().dump(doc, fh)
 
 
@@ -102,6 +110,7 @@ def entries(lib: Path) -> dict[str, dict[str, Any]]:
             "template": {k: v for k, v in doc.items() if k not in _HEADER},
             "defaultSet": doc.get("defaultSet") is True,
             "formatVersion": doc.get("formatVersion"),
+            "file": f,
         }
     return out
 
@@ -110,7 +119,7 @@ def set_default(lib: Path, name: str, on: bool) -> None:
     entry = entries(lib).get(name)
     if entry is None:
         raise KeyError(name)
-    _write(lib, name, entry["template"], str(entry["formatVersion"] or ""), on)
+    _write(lib, name, entry["template"], str(entry["formatVersion"] or ""), on, entry["file"])
 
 
 # ── CTLD templates and mine ────────────────────────────────────────
@@ -177,21 +186,38 @@ def set_shipped_star(settings: Path, name: str, on: bool) -> None:
     _save_settings(settings, data)
 
 
+def _settings_missing(file: dict, template: dict) -> bool:
+    """Whether `template` carries a crate setting the file does not: `same` cannot tell whether it changed."""
+    pairs: list[tuple[dict, dict, tuple[str, ...]]] = [(file, template, ("section", "allCrates"))]
+    pairs += [
+        (a, b, ("cratesPerSet",))
+        for a, b in zip(file.get("elements") or [], template.get("elements") or [], strict=False)
+    ]
+    return any(k in new and k not in old for old, new, keys in pairs for k in keys)
+
+
 def save(lib: Path, templates: dict[str, dict], shipped: dict[str, dict], version: str, overwrite: bool) -> list[str]:
     """Write the mission maker's templates. Without `overwrite`, a file that would change stops the whole save:
     the names concerned are returned and nothing is written."""
     found = entries(lib)
     mine = {n: t for n, t in templates.items() if n not in shipped or not same(t, shipped[n])}
-    for name in mine:
-        _file(lib, name)
-    changed = sorted(n for n, t in mine.items() if n in found and not same(found[n]["template"], t))
-    if changed and not overwrite:
-        return changed
-    for name, tpl in mine.items():
-        if name in found and name not in changed:
+    writes: list[tuple[str, Path]] = []
+    conflicts = []
+    for name, tpl in sorted(mine.items()):
+        entry = found.get(name)
+        target = entry["file"] if entry else _file(lib, name)
+        if entry and same(entry["template"], tpl) and not _settings_missing(entry["template"], tpl):
             continue
-        body = {k: v for k, v in tpl.items() if k != "active"}
-        _write(lib, name, body, version, found.get(name, {}).get("defaultSet", False))
+        # A file that is there but is not read as this template (another name inside, unreadable, another case of
+        # letters) is in the way just the same.
+        if target.exists():
+            conflicts.append(name)
+        writes.append((name, target))
+    if conflicts and not overwrite:
+        return conflicts
+    for name, target in writes:
+        body = {k: v for k, v in mine[name].items() if k != "active"}
+        _write(lib, name, body, version, found.get(name, {}).get("defaultSet", False), target)
     return []
 
 
@@ -424,6 +450,18 @@ def delete_template(cat: Catalog, name: str) -> None:
     cat.set("spawnableCrates", crates)
 
 
+def _drop_foreign_weights(tpl: dict, before: dict, crates: dict) -> None:
+    """A template from a file or another mission may name a weight that is something else's crate here: leave it out,
+    so that the element gets its own. What the configuration's template already held stays."""
+    held = {(el.get("unit"), _weight(el.get("crateWeight"))) for el in before.get("elements") or []}
+    all_crates = [c for es in crates.values() for c in es]
+    for el in tpl.get("elements") or []:
+        w = _weight(el.get("crateWeight"))
+        there = [c for c in all_crates if w is not None and _weight(c.get("weight")) == w]
+        if there and (el.get("unit"), w) not in held and not any(c.get("unit") == el.get("unit") for c in there):
+            del el["crateWeight"]
+
+
 def apply_template(cat: Catalog, name: str, template: dict, shipped: Catalog | None = None) -> None:
     """Put `template` into the configuration under `name`, creating the crates its elements still lack.
 
@@ -437,6 +475,7 @@ def apply_template(cat: Catalog, name: str, template: dict, shipped: Catalog | N
     wanted_section, all_crates, counts = _settings(tpl)
     templates = _plain(cat.get("aaSystemTemplates") or {})
     crates = _plain(cat.get("spawnableCrates") or {})
+    _drop_foreign_weights(tpl, templates.get(name) or {}, crates)
 
     def weights_of(t: dict) -> set[float]:
         return {
