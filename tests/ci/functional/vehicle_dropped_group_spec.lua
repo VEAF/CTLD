@@ -221,4 +221,20 @@ describe("A whole vehicle unloaded from a transport acts on its own (issue #309)
         assert.equals(0, #scheduled)
     end)
 
+
+    -- #403: a vehicle an AI transport delivers from its stock has its own names and is a CTLD vehicle.
+    it("gives each vehicle delivered by an AI transport its own name, and registers it", function()
+        local dyn, unitGet = ctld.utils.dynAdd, Group.getByName
+        ctld.utils.dynAdd = function(_, data) return data end
+        Group.getByName = function() return nil end
+        local a = vs:spawnDeliveredVehicle("M 818", transport, { x = 1, y = 0, z = 2 })
+        local b = vs:spawnDeliveredVehicle("M 818", transport, { x = 9, y = 0, z = 2 })
+        ctld.utils.dynAdd, Group.getByName = dyn, unitGet
+        assert.are_not.equal(a, b)
+        local names = {}
+        for _, v in pairs(vs._vehicles) do names[v.spawnData.groupName] = v.state end
+        assert.equals(CTLDVehicle.STATE.WAITING, names[a])
+        assert.equals(CTLDVehicle.STATE.WAITING, names[b])
+    end)
+
 end)

@@ -13,6 +13,12 @@ ce dont vous avez besoin, le transportez, et le déposez là où il est requis. 
 sont contextuelles — elles apparaissent selon votre appareil, selon que vous êtes au sol ou en
 vol, et selon que vous vous trouvez ou non dans une zone pertinente.
 
+## Plusieurs appareils dans un groupe
+
+Les menus radio de DCS appartiennent au groupe. Avec les appareils de plusieurs pilotes dans un même groupe, chacun
+a son menu, **F10 → CTLD - [nom de l'unité]**, dont les commandes agissent sur cet appareil : utilisez le vôtre. Seul,
+le menu s'appelle **CTLD**.
+
 ## Opérations
 
 | Page | Ce que vous faites |

@@ -581,9 +581,9 @@ function CTLDCoreManager:onAILand(event)
                     -- Spawn in the rear sector at safe distance from the transport
                     -- so the helicopter can take off without hitting the vehicle.
                     local safePos = vs:computeSafeDropPos(u, true)
-                    vs:spawnVehicleAt({ vehicleType = vEntry.type,
-                                        country     = u:getCountry(),
-                                        coalitionId = coa }, safePos)
+                    local groupName = vs:spawnDeliveredVehicle(vEntry.type, u, safePos)
+                    -- It has been delivered: it acts on its own, like any dropped vehicle (ADR 0029).
+                    if groupName then tm:_orderDropped(groupName, safePos, coa, nil) end
                 end
             end
             ctld.utils.notifyCoalition(

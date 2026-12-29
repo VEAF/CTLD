@@ -896,7 +896,7 @@ end
 
 -- The cow refuels and rearms helicopters: an aeroplane gets no Fat Cow menu at all (FIX-FAT-COW-HELICOPTERS-ONLY).
 function CTLDFatCowManager:buildMenuSection(playerObj, menu)
-    local root, sub = ctld.tr("CTLD"), ctld.tr("Fat Cow")
+    local root, sub = CTLDPlayerManager.menuRoot(playerObj), ctld.tr("Fat Cow")
     local path = { root, sub }
     if playerObj.isTransport and self:isCowType(playerObj.typeName) then
         menu:addSubMenu({ root }, sub, { order = 50 })

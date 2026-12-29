@@ -14,6 +14,21 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   star. **Load my templates** and **Save my templates** replace the "My library" window. Your folder now holds your own
   templates only (#416).
 
+### Changed
+
+- The JTAC "Target Selection" entries show the enemy type alone, without the count, in the order the types were first
+  seen: an entry no longer changes under the pilot's click (#409).
+
+### Fixed - last defects found by the code review
+
+- Two pilots' aircraft in one group shared a CTLD menu, whose commands acted on the other aircraft: each now has its
+  own "CTLD - <unit name>" (#430).
+- A vehicle delivered by an AI transport carried its DCS type as unit name, could not be packed or loaded again, and
+  did not act on its own: it is now a CTLD vehicle like the others (#403).
+- The end of a march no longer loses the carried mortars when DCS refuses the rebuild: CTLD tries again (#406).
+- A JTAC lasing kept its laser spots on a unit the march had replaced: it now lases again from the new one (#407).
+- "Refresh Target List" rebuilds only the menu of the group that asked (#409).
+
 ### Fixed - small defects found by the code review
 
 - "Deploy the Fat Cow FARP" left in the hold, without a word, the crates DCS still held when at least one CTLD crate

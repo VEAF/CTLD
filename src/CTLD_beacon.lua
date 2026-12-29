@@ -830,7 +830,7 @@ end
 -- @param playerObj CTLDPlayer
 -- @param menu      ctld.Menu
 function CTLDBeaconManager:buildMenuSection(playerObj, menu)
-    local root      = ctld.tr("CTLD")
+    local root      = CTLDPlayerManager.menuRoot(playerObj)
     local beaconSub = ctld.tr("Radio Beacons")
     menu:addSubMenu({ root }, beaconSub, { order = 60 })
 

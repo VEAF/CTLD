@@ -929,8 +929,11 @@ function CTLDTroopManager:_startMarch(name, grp, destPt)
         local u = Unit.getByName(c.name)
         if u then u:destroy() end
     end
-    if count > 0 then self:_rebuildMarchGroup(name, march, false) end
-    ctld.utils.log("INFO", "march: '%s' sets off with %d carried and %d stand-in unit(s)", name, #carried, count)
+    if count > 0 and not self:_rebuildMarchGroup(name, march, false) then
+        ctld.utils.log("WARN", "march: '%s' could not take its stand-in unit(s): it will not follow its route", name)
+    else
+        ctld.utils.log("INFO", "march: '%s' sets off with %d carried and %d stand-in unit(s)", name, #carried, count)
+    end
     ctld.scheduler.schedule(function(gn, t) return CTLDTroopManager.getInstance():_watchMarch(gn, t) end,
         name, timer.getTime() + _MARCH_CHECK_S)
     return Group.getByName(name)
@@ -982,9 +985,18 @@ function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
             end
         end
     end
-    local ok, err = ctld.utils.spawnAs("GROUND", march.countryId, { name = name, task = "Ground Nothing", units = defs })
-    if not ok then
-        ctld.utils.log("WARN", "march: '%s' could not be recreated: %s", name, tostring(err))
+    -- The laser spots belong to the DCS objects about to be replaced: a JTAC lasing stops now and finds its unit
+    -- again, by name, at its next turn.
+    local jm = CTLDJTACManager.getInstance()
+    for _, e in ipairs(live) do
+        local jtac = jm:getJTACByName(e.name)
+        if jtac and jtac.currentTarget then jm:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.TARGET_LOST) end
+    end
+    -- addGroup refuses by raising or by returning nothing.
+    local ok, res = ctld.utils.spawnAs("GROUND", march.countryId, { name = name, task = "Ground Nothing", units = defs })
+    if not (ok and res) then
+        for _, e in ipairs(live) do self._marchIgnoreDeath[e.name] = nil end   -- nobody was replaced
+        ctld.utils.log("DEBUG", "march: '%s' not recreated: %s", name, tostring(res))
         return nil
     end
     return Group.getByName(name)
@@ -1015,7 +1027,14 @@ function CTLDTroopManager:_watchMarch(name, t)
     if not (arrived or stopped) then return t + _MARCH_CHECK_S end
 
     self._marches[name] = nil
-    self:_rebuildMarchGroup(name, march, true)
+    if not self:_rebuildMarchGroup(name, march, true) then
+        self._marches[name] = march                       -- what it carries is not lost: try again
+        if not march.warned then
+            march.warned = true
+            ctld.utils.log("WARN", "march: '%s' could not be rebuilt with its immobile units, trying again", name)
+        end
+        return t + _MARCH_CHECK_S
+    end
     ctld.utils.log("INFO", "march: '%s' %s, rebuilt with its immobile units", name, arrived and "arrived" or "stopped")
     return nil
 end
@@ -2458,7 +2477,7 @@ function CTLDTroopManager:buildMenuSection(playerObj, menu)
     local caps = (ctld.gs("capabilitiesByType") or {})[playerObj.typeName]
     if not (playerObj.isTransport and caps and caps.troopsEnabled) then return end
 
-    local root     = ctld.tr("CTLD")
+    local root     = CTLDPlayerManager.menuRoot(playerObj)
     local troopSub = ctld.tr("Troop Commands")
     -- Create the container node (idempotent). Content is populated by refreshMenuSection.
     menu:addSubMenu({ root }, troopSub, { order = 20 })
@@ -2481,7 +2500,7 @@ function CTLDTroopManager:refreshMenuSection(playerObj, overrideInAir)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root     = ctld.tr("CTLD")
+    local root     = CTLDPlayerManager.menuRoot(playerObj)
     local troopSub = ctld.tr("Troop Commands")
 
     -- Clear dynamic content; the "Troop Commands" submenu container is preserved.

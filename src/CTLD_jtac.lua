@@ -1692,7 +1692,7 @@ function CTLDJTACManager:refreshJtacEquipmentSection(playerObj)
     local menu = mm:getMenuByGroupId(playerObj.groupId)
     if not menu then return end
 
-    local root    = ctld.tr("CTLD")
+    local root    = CTLDPlayerManager.menuRoot(playerObj)
     local jtacSub = ctld.tr("JTAC")
     local reqSub  = ctld.tr("Request JTAC Equipment")
     menu:clearBranch({ root, jtacSub, reqSub })
@@ -1791,19 +1791,19 @@ end
 -- Called after toggleStandby / toggleSpotCorrections to update dynamic labels.
 -- @param jtacGroupName string
 -- @param refreshTargets boolean  look again at what the JTAC sees instead of using the list of the last few seconds
-function CTLDJTACManager:_rebuildJTACCommandBranch(jtacGroupName, refreshTargets)
+function CTLDJTACManager:_rebuildJTACCommandBranch(jtacGroupName, refreshTargets, onlyGroupId)
     local jtac = self.jtacs[jtacGroupName]
     if not jtac then return end
     if refreshTargets then jtac._targetTypes = nil end
     local mm      = ctld.MenuManager:getInstance()
-    local root    = ctld.tr("CTLD")
     local jtacSub = ctld.tr("JTAC")
     for _, playerObj in pairs(CTLDPlayerManager.getInstance()._players) do
-        if playerObj.coalition == jtac.coalitionId then
+        if playerObj.coalition == jtac.coalitionId and (not onlyGroupId or playerObj.groupId == onlyGroupId) then
+            local root = CTLDPlayerManager.menuRoot(playerObj)
             local menu = mm:getMenuByGroupId(playerObj.groupId)
             if menu then
                 menu:clearBranch({ root, jtacSub, jtacGroupName })
-                self:_buildJTACCommandsForGroup(jtacGroupName, jtac, menu, playerObj.groupId)
+                self:_buildJTACCommandsForGroup(jtacGroupName, jtac, menu, playerObj.groupId, root)
                 menu:refresh()
             end
         end
@@ -1816,8 +1816,8 @@ end
 -- @param jtac         CTLDJTAC
 -- @param menu         ctld.Menu
 -- @param playerGroupId number
-function CTLDJTACManager:_buildJTACCommandsForGroup(groupName, jtac, menu, playerGroupId)
-    local root    = ctld.tr("CTLD")
+function CTLDJTACManager:_buildJTACCommandsForGroup(groupName, jtac, menu, playerGroupId, root)
+    root = root or ctld.tr("CTLD")
     local jtacSub = ctld.tr("JTAC")
 
     if ctld.gs("JTAC_allowStandbyMode") then
@@ -1858,7 +1858,7 @@ function CTLDJTACManager:_buildJTACCommandsForGroup(groupName, jtac, menu, playe
             { groupName = groupName, groupId = playerGroupId })
     end
 
-    self:_buildTargetSelection(groupName, jtac, menu, playerGroupId)
+    self:_buildTargetSelection(groupName, jtac, menu, playerGroupId, root)
 end
 
 --- The 9-line sheet of a JTAC: shown to the requesting group only, read on the JTAC's radio (no coordinates).
@@ -1935,8 +1935,8 @@ end
 -- @param jtac          CTLDJTAC
 -- @param menu          ctld.Menu
 -- @param playerGroupId number
-function CTLDJTACManager:_buildTargetSelection(groupName, jtac, menu, playerGroupId)
-    local root    = ctld.tr("CTLD")
+function CTLDJTACManager:_buildTargetSelection(groupName, jtac, menu, playerGroupId, root)
+    root = root or ctld.tr("CTLD")
     local jtacSub = ctld.tr("JTAC")
     local selSub  = ctld.tr("Target Selection")
     local path    = { root, jtacSub, groupName, selSub }
@@ -1949,11 +1949,25 @@ function CTLDJTACManager:_buildTargetSelection(groupName, jtac, menu, playerGrou
         { groupName = groupName, groupId = playerGroupId })
     menu:addCommand(path, ctld.tr("Refresh Target List"),
         function(arg)
-            CTLDJTACManager.getInstance():_rebuildJTACCommandBranch(arg.groupName, true)
+            -- Only the menu of the pilots who asked.
+            CTLDJTACManager.getInstance():_rebuildJTACCommandBranch(arg.groupName, true, arg.groupId)
         end,
-        { groupName = groupName })
+        { groupName = groupName, groupId = playerGroupId })
+    -- The label and the order are stable (an entry is keyed by them, ADR 0027): the type alone, in the order the
+    -- types first appeared. The unit aimed at is read again at each refresh.
+    local rank = jtac._typeRank or { n = 0 }
+    jtac._typeRank = rank
+    local entries = {}
     for _, entry in ipairs(self:_listTargetTypes(jtac)) do
-        menu:addCommand(path, string.format("%s (%d)", entry.typeName, entry.count),
+        if not rank[entry.typeName] then
+            rank.n = rank.n + 1
+            rank[entry.typeName] = rank.n
+        end
+        entries[#entries + 1] = entry
+    end
+    table.sort(entries, function(x, y) return rank[x.typeName] < rank[y.typeName] end)
+    for _, entry in ipairs(entries) do
+        menu:addCommand(path, entry.typeName,
             function(arg)
                 CTLDJTACManager.getInstance():setSelectedTarget(arg.groupName, arg.targetName, arg.groupId)
             end,
@@ -1996,7 +2010,7 @@ end
 -- @param playerObj CTLDPlayer
 -- @param menu      ctld.Menu
 function CTLDJTACManager:buildMenuSection(playerObj, menu)
-    local root    = ctld.tr("CTLD")
+    local root    = CTLDPlayerManager.menuRoot(playerObj)
     local jtacSub = ctld.tr("JTAC")
     menu:addSubMenu({ root }, jtacSub, { order = 90 })
 
@@ -2032,7 +2046,7 @@ function CTLDJTACManager:buildMenuSection(playerObj, menu)
     for groupName, jtac in pairs(self.jtacs) do
         if jtac.coalitionId == playerObj.coalition and jtac.state ~= CTLDJTAC.STATE.DEAD then
             menu:addSubMenu({ root, jtacSub }, groupName)
-            self:_buildJTACCommandsForGroup(groupName, jtac, menu, playerObj.groupId)
+            self:_buildJTACCommandsForGroup(groupName, jtac, menu, playerObj.groupId, root)
         end
     end
 end

@@ -519,7 +519,7 @@ end
 -- @param playerObj CTLDPlayer
 -- @param menu      ctld.Menu
 function CTLDFOBManager:buildMenuSection(playerObj, menu)
-    local root   = ctld.tr("CTLD")
+    local root   = CTLDPlayerManager.menuRoot(playerObj)
     local fobSub = ctld.tr("FOBs List")
     menu:addSubMenu({ root }, fobSub, { order = 55 })
 
