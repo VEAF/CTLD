@@ -2835,7 +2835,7 @@ end
 -- @param searchDistance number|nil  enemy search distance (nil: maximumSearchDistance; 0 looks for none)
 -- @return boolean
 function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchDistance)
-    local coalitionId = (side == "red") and coalition.side.RED or coalition.side.BLUE
+    local coalitionId = ctld.utils.sideOf(side)
     local countryId   = ctld.utils.resolveCountryId(coalitionId)
     radius = math.max(0, radius or 0)
 

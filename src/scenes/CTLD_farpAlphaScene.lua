@@ -350,7 +350,7 @@ local farpAlphaScene = {
         {
             delayAfterPreviousStep = 0,
             func = function(ctx)
-                trigger.action.outText(
+                trigger.action.outTextForCoalition(ctx.scene._coalitionId,
                     ctld.tr("--- FARP Dynamic Deployment by %1 : Complete! ---", ctx.unit:getName()), 10)
                 return true
             end,

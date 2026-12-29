@@ -569,6 +569,38 @@ describe("CTLDJTACManager", function()
                 "[JTAC] lase: 'Reaper 1', code 1511 on 'BMP-2 #1' (BMP-2), range 5000 m, JTAC at 3000 m, spot created"))
         end)
 
+        -- VEAF/CTLD#461 and #462: the lased target is dropped once it is out of range or flying.
+        for case, change in pairs({
+            ["drove out of range"] = function(u) u.getPoint = function() return { x = 40000, y = 0, z = 0 } end end,
+            ["took off"]           = function(u) u.inAir = function() return true end end,
+        }) do
+            it("drops a lased target that " .. case, function()
+                stubDrone("Reaper 1")
+                local lased = target().dcsUnit
+                lased.isExist = function() return true end
+                lased.getLife = function() return 10 end
+                lased.getVelocity = function() return { x = 0, y = 0, z = 0 } end
+                local origGet, origLos, origIR = Unit.getByName, CTLDJTACDetector.checkLOS, Spot.createInfraRed
+                Unit.getByName = function(n) if n == "BMP-2 #1" then return lased end return origGet(n) end
+                CTLDJTACDetector.checkLOS = function() return true end
+                Spot.createLaser = function()
+                    return { destroy = function() end, setPoint = function() end, setCode = function() end }
+                end
+                Spot.createInfraRed = Spot.createLaser
+                mgr:autoLase("Reaper 1", 1511, false, "all", 0)
+                mgr:_autoLaseLoop("Reaper 1", 0)
+                local jtac = mgr:getJTACByName("Reaper 1")
+                assert.is_not_nil(jtac.currentTarget)
+
+                change(lased)
+                CTLDJTACDetector.findAllVisibleEnemies = function() return {} end
+                mgr:_autoLaseLoop("Reaper 1", 1)
+                Unit.getByName, CTLDJTACDetector.checkLOS, Spot.createInfraRed = origGet, origLos, origIR
+
+                assert.is_nil(jtac.currentTarget)
+            end)
+        end
+
         it("says so when DCS returns no laser spot", function()
             stubDrone("Reaper 1")
             Spot.createLaser = function() return nil end

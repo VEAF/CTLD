@@ -8,6 +8,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - messages, spawn side and JTAC targets
+
+- AA assembly failure messages showed "%2" and repeated the system name and the missing parts (#456).
+- Mine field and FARP deployment and clearing messages were shown to both sides (#463).
+- "No Radio Beacons" was shown to every player: it now goes to the group that asked, with the configured radius (#460).
+- A slingload lost by flying too fast left its weight on the helicopter (#455).
+- The script spawn functions given `coalition.side.RED` spawned for blue (#453).
+- A JTAC lased aircraft in flight (#461), and kept lasing a target that had left its range (#462).
+
 ### Changed
 
 - ctld-tools lists AA system templates in one place, yours first, then CTLD's, with a "Mission" tick and a favourite

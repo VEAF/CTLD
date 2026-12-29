@@ -637,7 +637,8 @@ function CTLDBeaconManager:removeClosestBeacon(transport, player)
     end
 
     if not closest then
-        trigger.action.outText(ctld.tr("No Radio Beacons within 500m."), 10)
+        trigger.action.outTextForGroup(ctld.utils.getGroupId(transport),
+            ctld.tr("No Radio Beacons within %1m.", maxDist), 10)
         return
     end
 
