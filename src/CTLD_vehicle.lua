@@ -343,8 +343,16 @@ function CTLDVehicleSpawner:spawnDeliveredVehicle(vehicleType, transport, positi
         units = { { type = vehicleType, name = name, x = position.x, y = position.z, heading = 0, skill = "Random",
                     playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() } },
     })
-    if not result then return nil end
+    -- dynAdd answers with its table even when addGroup refused: the group itself is the proof.
+    if not (result and Group.getByName(name)) then
+        ctld.utils.log("WARN", "delivered vehicle '%s' could not be spawned", name)
+        return nil
+    end
     self:registerJTACVehicle(name, vehicleType, transport, nil)   -- the registry of a spawned group, JTAC or not
+    EventDispatcher.getInstance():publish("OnGroundUnitSpawned", {
+        vehicleType = vehicleType, position = position, coalitionId = transport:getCoalition(),
+        timestamp = timer.getAbsTime(),
+    })
     self:_refreshNearbyPackPlayers(position)
     return name
 end
@@ -1845,5 +1853,7 @@ function CTLDVehicleSpawner:buildMenuSection(playerObj, menu)
             { unitName = playerObj.unitName, groupId = playerObj.groupId,
               coalition = playerObj.coalition })
         menu:setBranchEnabled({ root, vehSub, ctld.tr("Parachute Vehicle") }, false)
+        -- The menu may be rebuilt in flight (a pilot of the same group joining or leaving).
+        self:refreshParachuteVehicleSection(playerObj)
     end
 end

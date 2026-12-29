@@ -225,8 +225,9 @@ describe("A whole vehicle unloaded from a transport acts on its own (issue #309)
     -- #403: a vehicle an AI transport delivers from its stock has its own names and is a CTLD vehicle.
     it("gives each vehicle delivered by an AI transport its own name, and registers it", function()
         local dyn, unitGet = ctld.utils.dynAdd, Group.getByName
-        ctld.utils.dynAdd = function(_, data) return data end
-        Group.getByName = function() return nil end
+        local made = {}
+        ctld.utils.dynAdd = function(_, data) made[data.name] = true; return data end
+        Group.getByName = function(n) return made[n] and { getUnit = function() return nil end } or nil end
         local a = vs:spawnDeliveredVehicle("M 818", transport, { x = 1, y = 0, z = 2 })
         local b = vs:spawnDeliveredVehicle("M 818", transport, { x = 9, y = 0, z = 2 })
         ctld.utils.dynAdd, Group.getByName = dyn, unitGet
@@ -235,6 +236,17 @@ describe("A whole vehicle unloaded from a transport acts on its own (issue #309)
         for _, v in pairs(vs._vehicles) do names[v.spawnData.groupName] = v.state end
         assert.equals(CTLDVehicle.STATE.WAITING, names[a])
         assert.equals(CTLDVehicle.STATE.WAITING, names[b])
+    end)
+
+
+    it("registers nothing when DCS refuses the delivered vehicle", function()
+        local dyn, byName = ctld.utils.dynAdd, Group.getByName
+        ctld.utils.dynAdd = function(_, data) return data end      -- as dynAdd does after a refused addGroup
+        Group.getByName = function() return nil end
+        local name = vs:spawnDeliveredVehicle("M 818", transport, { x = 1, y = 0, z = 2 })
+        ctld.utils.dynAdd, Group.getByName = dyn, byName
+        assert.is_nil(name)
+        assert.is_nil(next(vs._vehicles))
     end)
 
 end)

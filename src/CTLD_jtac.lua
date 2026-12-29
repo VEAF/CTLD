@@ -52,6 +52,7 @@ CTLDJTAC.STOP_REASON = {
     DEAD          = "jtac_dead",
     CODE_CHANGED  = "code_changed",
     TARGET_SELECTION = "target_selection",
+    UNIT_REPLACED = "unit_replaced",   -- its DCS object is about to be recreated: no message to the players
 }
 
 -- Lock mode values (mirrors JTAC_lock config)

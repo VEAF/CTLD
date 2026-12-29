@@ -990,7 +990,7 @@ function CTLDTroopManager:_rebuildMarchGroup(name, march, final)
     local jm = CTLDJTACManager.getInstance()
     for _, e in ipairs(live) do
         local jtac = jm:getJTACByName(e.name)
-        if jtac and jtac.currentTarget then jm:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.TARGET_LOST) end
+        if jtac and jtac.currentTarget then jm:_stopLaseAndPublish(jtac, CTLDJTAC.STOP_REASON.UNIT_REPLACED) end
     end
     -- addGroup refuses by raising or by returning nothing.
     local ok, res = ctld.utils.spawnAs("GROUND", march.countryId, { name = name, task = "Ground Nothing", units = defs })

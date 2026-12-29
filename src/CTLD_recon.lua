@@ -1037,6 +1037,8 @@ end
 -- @param unitName  string  player/unit key
 -- @param playerUnit DCS Unit object
 function CTLDReconManager:_rebuildReconBranch(unitName, playerUnit)
+    -- A pilot who left has no menu; in a shared group, building one would give it a root again.
+    if not CTLDPlayerManager.getInstance():getPlayer(unitName) then return end
     local menu = ctld.MenuManager:getInstance():getMenuByUnitName(unitName)
     if not menu then return end
     local root     = CTLDPlayerManager.menuRoot(CTLDPlayerManager.getInstance():getPlayer(unitName))

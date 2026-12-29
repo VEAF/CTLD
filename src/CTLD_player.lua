@@ -539,6 +539,7 @@ function CTLDPlayerManager:onLand(event)
     -- the 1 s timer sees ground state and does not rebuild flight-only items (Pack Equipt).
     captured._isFlying = false
     ctld.scheduler.schedule(function()
+        if self._players[unitName] ~= captured then return end   -- left meanwhile: nothing to rebuild for it
         -- protectedCall: this timer callback has nothing above it to catch a raise.
         ctld.utils.protectedCall("CTLDPlayerManager:onLand menu refresh", function()
             -- Pass overrideInAir=false: S_EVENT_LAND fires before inAir() crosses its threshold;

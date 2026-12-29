@@ -51,4 +51,25 @@ describe("CTLD menu of a group with several aircraft", function()
         assert.is_nil(rootOf(b))
         assert.equals("Alpha", rootOf(ctld.tr("CTLD")).children[1].anyArgument.unit)
     end)
+
+    -- A menu rebuilt in flight must keep the flight-only entry of a loaded transport.
+    it("keeps Parachute Vehicle when the menu is built in flight", function()
+        local vs = CTLDVehicleSpawner.getInstance()
+        local asked
+        local refresh = vs.refreshParachuteVehicleSection
+        local gs = ctld.gs
+        ctld.gs = function(k)
+            if k == "capabilitiesByType" then return { ["C-130"] = { canParachuteDrop = true } } end
+            if k == "enableParachuteDrop" then return true end
+            return gs(k)
+        end
+        vs.refreshParachuteVehicleSection = function(_, p) asked = p.unitName end
+        local p = { unitName = "Herc", groupId = 7701, coalition = 2, typeName = "C-130", canCarryVehicles = true }
+        vs.refreshLoadSection, vs.refreshUnloadSection = function() end, function() end
+        vs:buildMenuSection(p, ctld.MenuManager:getInstance():createMenuForGroup(7701))
+        ctld.gs, vs.refreshParachuteVehicleSection = gs, refresh
+        CTLDVehicleSpawner._instance = nil
+        assert.equals("Herc", asked)
+    end)
+
 end)
