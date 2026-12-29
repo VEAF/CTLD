@@ -2098,7 +2098,9 @@ everything into your mission.</p>
 </ol>
 <p>The tool writes four things into the <code>.miz</code>: <code>CTLD.lua</code>, the two beacon sound files, your
 configuration, and the MISSION START triggers that load them in the right order. It reports what it
-wrote, and re-installing replaces rather than duplicates.</p>
+wrote, and re-installing replaces rather than duplicates. Before it rewrites an existing mission it
+copies it to <code>&lt;name&gt;.miz.bak</code>; each install replaces that copy, so it holds the mission as it was just
+before the last one.</p>
 <p>The <code>CTLD.lua</code> it writes is the one <strong>embedded in that exe</strong>, so you move to a newer CTLD by
 downloading the tool again once a release is published — see
 <a href="ctld-tools/#the-tool-carries-its-own-ctld">the tool carries its own CTLD</a>.</p>
