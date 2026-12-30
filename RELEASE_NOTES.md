@@ -13,7 +13,7 @@ Prefer doing it by hand? The files are attached to this release too — see the 
 
 ---
 
-**Reliability release: every reported issue fixed, v1 troop, vehicle and crate script functions work again.**
+**Reliability release: every reported issue fixed, v1 troop, vehicle and crate script functions work as in v1 again.**
 
 This is a release candidate: 2.4.0 remains the last stable version.
 
@@ -26,7 +26,8 @@ This is a release candidate: 2.4.0 remains the last stable version.
 - **A vehicle carried by DCS cargo is destroyed with its aircraft.**
 - **`nbLimitSpawnedTroops` now counts the troops aboard.**
 - **v1 script functions spawn the number or composition you ask for**, no longer the closest troop template.
-- **`ctld.loadTransport` and `ctld.preLoadTransport` load vehicles again.** `loadTransport` first takes back the troops and loadable vehicles standing nearby, Mission Editor vehicles included, and loads nothing in flight. `preLoadTransport` loads vehicles when its third argument is `false`, or its second argument is a list of vehicle types.
+- **`ctld.loadTransport` and `ctld.preLoadTransport` load vehicles again.** `loadTransport` first takes back the troops and loadable vehicles standing nearby, Mission Editor vehicles included, and loads nothing in flight. `preLoadTransport` loads vehicles when its third argument is `false`, or its second argument is a list of vehicle types; without a third argument it loads troops, where v1 loaded vehicles. In a pickup zone that counts groups, loading vehicles takes one from its stock, as troops do.
+- **`ctld.unloadTransport` and `ctld.unloadInProximityToEnemy` unload vehicles again**, so a script or trigger that calls them now empties the vehicles too. In a pickup zone, `unloadTransport` gives them back to the base.
 - **A flight that releases its AI Fat Cow gets no new one** until another flight has taken it over, or it is gone.
 
 ## Fixed in game
@@ -40,7 +41,7 @@ This is a release candidate: 2.4.0 remains the last stable version.
 - The JTAC "Target Selection" entries no longer change under your click: they show the enemy type, without a count.
 - `ctld.cratesInZone` counts cargo placed in the Mission Editor again; script spawn functions honour `coalition.side.RED`.
 - The AA defence axis matches the pilot's compass.
-- `ctld.loadTransport` accepts a list of vehicle types to load.
+- `ctld.loadTransport` and `ctld.unloadTransport` accept a list of vehicle types.
 - A v1 script calling `ctld.addCallback` no longer stops there: the log says that callbacks are not provided.
 
 ## Fixed in ctld-tools
