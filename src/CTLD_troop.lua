@@ -1662,8 +1662,8 @@ function CTLDTroopManager:onUnitDead(event)
 
     -- An infantry JTAC's death is told from the JTAC registry: DCS no longer lists a dead unit in its group, so the
     -- search below misses the soldier of a disembarked group.
-    local jm = CTLDJTACManager.getInstance()
-    local jtac = jm.jtacs[unitName]
+    local jm = CTLDJTACManager._instance   -- not created here: this handler hears every death of the mission
+    local jtac = jm and jm.jtacs[unitName]
     if jtac and jtac.unitName == unitName then
         jm:killJTAC(unitName)
         ctld.utils.log("INFO", "onUnitDead: JTAC unit '%s' killed", unitName)
