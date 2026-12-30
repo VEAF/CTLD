@@ -349,7 +349,9 @@ A vehicle is unloaded from a transport. Same fields as `OnVehicleLoaded`.
 
 For the vehicles of an abandoned aircraft, `method` is `"abandoned"` and `transportUnitObject` and `player` are absent.
 
-**Published by**: `CTLDVehicleSpawner:unloadVehicle()`
+A script unloading in a pickup zone gives the vehicle back to the base: `returnedToBase` is `true`, with no unit and no player.
+
+**Published by**: `CTLDVehicleSpawner:unloadVehicle()`, and `unloadForScript()` for a vehicle given back to the base
 
 #### `OnVehiclePacked`
 A vehicle is packed into crates. Published only once the crates exist and the vehicle is gone: a pack

@@ -1937,7 +1937,14 @@ function CTLDVehicleSpawner:unloadForScript(transport, wanted, zone, inAir)
     if #picked == 0 then return 0 end
 
     if zone then
-        for _, veh in ipairs(picked) do self:_returnToBase(veh, transport) end
+        local pObj = CTLDPlayerManager.getInstance()._players[tName]
+        for _, veh in ipairs(picked) do
+            self:_returnToBase(veh, transport)
+            if pObj then
+                trigger.action.outTextForGroup(pObj.groupId,
+                    ctld.tr("Vehicle returned to base: %1.", veh.vehicleType), 8)
+            end
+        end
         -- One stock for the whole load, as taken; a zone counting soldiers was not debited.
         if zone.countsGroups then zone:restoreStock(1) end
         self:_updateVehicleCargo(tName)
@@ -1945,8 +1952,11 @@ function CTLDVehicleSpawner:unloadForScript(transport, wanted, zone, inAir)
         ctld.utils.log("WARN", "script unloading: %s is in the air, vehicles stay aboard", tName)
         return 0
     else
+        -- An AI transport drops behind, out of its take-off path, as at a drop-off zone.
+        local player = transport:getPlayerName()
+        local rear   = not player or player == ""
         for i, veh in ipairs(picked) do
-            self:unloadVehicle(veh, transport, nil, "menu_ctld", false, (i - 1) * 10)
+            self:unloadVehicle(veh, transport, nil, "menu_ctld", rear, (i - 1) * 10)
         end
     end
     return #picked

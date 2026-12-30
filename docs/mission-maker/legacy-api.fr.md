@@ -30,7 +30,7 @@ dont un mission maker disposant d'un script v1 a besoin.
 | `ctld.spawnGroupAtPoint(groupSide, number, point, searchRadius)` | `CTLDTroopManager:spawnGroupAtPoint()` |
 | `ctld.preLoadTransport(unitName, number, troops)` | `CTLDTroopManager:preLoadTransport()` |
 | `ctld.loadTransport(unitName)` | `CTLDTroopManager:loadTransport()` |
-| `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
+| `ctld.unloadTransport(unitName, vehicleTypes)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
 Le nombre ou la composition donnés à `spawnGroupAtTrigger`, `spawnGroupAtPoint` et `preLoadTransport` sont ce que vous obtenez, comme en v1 : un nombre donne deux mitrailleurs, deux antichars, puis des fusiliers (réglages v1 par défaut, sans MANPADS). Un modèle de troupes de composition exactement identique prête ses réglages (`dropOrder`). `preLoadTransport(unitName, number, false)`, ou `preLoadTransport(unitName, { "Hummer" })`, met des véhicules à bord sans aucune zone, ajoutés à ceux déjà présents ; contrairement à la v1, omettre le troisième argument charge des troupes.

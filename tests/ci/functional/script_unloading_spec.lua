@@ -18,8 +18,8 @@ describe("script unloading of vehicles", function()
         spawner._updateVehicleCargo = function() end
         spawner.refreshVehicleMenuSectionsForUnit = function() end
         setDown = {}
-        spawner.unloadVehicle = function(self, veh, _, _, _, _, extra)
-            setDown[#setDown + 1] = { type = veh.vehicleType, extra = extra }
+        spawner.unloadVehicle = function(self, veh, _, _, _, rear, extra)
+            setDown[#setDown + 1] = { type = veh.vehicleType, extra = extra, rear = rear }
             veh:setState(CTLDVehicle.STATE.WAITING)
         end
         unit = { getName = function() return "big1" end, getTypeName = function() return "Big" end,
@@ -44,6 +44,31 @@ describe("script unloading of vehicles", function()
         assert.is_true(tm:unloadTransport("big1"))
         assert.same({}, aboard())
         assert.same({ 0, 10, 20 }, { setDown[1].extra, setDown[2].extra, setDown[3].extra })
+    end)
+
+    it("an AI transport sets them down behind, a player in front", function()
+        tm:unloadTransport("big1", { "A" })
+        assert.is_true(setDown[1].rear)
+        unit.getPlayerName = function() return "Joe" end
+        tm:unloadTransport("big1", { "B" })
+        assert.is_false(setDown[2].rear)
+    end)
+
+    it("delivers the vehicle an AI transport took from a zone's virtual stock", function()
+        local core = CTLDCoreManager.getInstance()
+        local orig, delivered = core._deliverAIVehicle, nil
+        core._deliverAIVehicle = function(self, _, name, entry) delivered = entry.type
+            self._aiTransportVehicle[name] = nil end
+        for _, v in ipairs(spawner:findLoadedVehicles(unit)) do v:setState("LOST") end
+        core._aiTransportVehicle.big1 = { type = "A" }
+        assert.is_false(tm:unloadTransport("big1", { "Z" }))
+        inAir = true
+        assert.is_false(tm:unloadTransport("big1"))
+        inAir = false
+        assert.is_true(tm:unloadTransport("big1"))
+        core._deliverAIVehicle = orig
+        assert.equals("A", delivered)
+        assert.is_nil(core._aiTransportVehicle.big1)
     end)
 
     it("with a list unloads one vehicle per item, ignoring what is not aboard", function()

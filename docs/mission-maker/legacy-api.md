@@ -27,7 +27,7 @@ in the developer docs — this page only covers what a mission maker with a v1 s
 | `ctld.spawnGroupAtPoint(groupSide, number, point, searchRadius)` | `CTLDTroopManager:spawnGroupAtPoint()` |
 | `ctld.preLoadTransport(unitName, number, troops)` | `CTLDTroopManager:preLoadTransport()` |
 | `ctld.loadTransport(unitName)` | `CTLDTroopManager:loadTransport()` |
-| `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
+| `ctld.unloadTransport(unitName, vehicleTypes)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
 The number or composition table given to `spawnGroupAtTrigger`, `spawnGroupAtPoint` and `preLoadTransport` is what you get, as in v1: a number is two machine gunners, two anti-tank, then riflemen (v1 default settings, no MANPADS). A troop template with exactly that composition lends its settings (`dropOrder`). `preLoadTransport(unitName, number, false)`, or `preLoadTransport(unitName, { "Hummer" })`, puts vehicles aboard without any zone, added to those already there; unlike v1, leaving the third argument out loads troops.

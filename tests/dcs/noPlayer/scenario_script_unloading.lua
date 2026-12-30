@@ -91,6 +91,24 @@ local ok, err = pcall(function()
     for _, v in pairs(vs._vehicles) do
         if v.spawner == heli and v.unit and v.unit:isExist() then v.unit:destroy() end
     end
+
+    pickup = nil
+    local core = CTLDCoreManager.getInstance()
+    core._aiTransportVehicle[NAME] = { type = "Hummer" }
+    ctld.unloadTransport(NAME)
+    local made
+    for _, v in pairs(vs._vehicles) do
+        if v.spawner == heli and v.unit and v.unit:isExist() and v.spawnData.groupName:find("_ai", 1, true) then
+            made = v
+        end
+    end
+    check("E", "a vehicle taken from an AI zone's stock is delivered",
+        core._aiTransportVehicle[NAME] == nil and made ~= nil)
+    if made then
+        local h, q, nose = heli:getPoint(), made.unit:getPoint(), heli:getPosition().x
+        check("F", "behind the aircraft", (q.x - h.x) * nose.x + (q.z - h.z) * nose.z < 0)
+        made.unit:destroy()
+    end
 end)
 if not ok then failures[#failures + 1] = "error: " .. tostring(err) end
 

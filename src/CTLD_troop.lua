@@ -3006,6 +3006,8 @@ function CTLDTroopManager:unloadTransport(unitName, vehicleTypes)
     local inAir    = self:_isInAir(unit)
     local vehicles = CTLDVehicleSpawner.getInstance():unloadForScript(unit, vehicleTypes,
         not inAir and pickupZone or nil, inAir)
+    vehicles = vehicles + CTLDCoreManager.getInstance():unloadAIStock(unit, vehicleTypes,
+        not inAir and pickupZone ~= nil, inAir)
     return troops == true or vehicles > 0
 end
 
@@ -3068,12 +3070,17 @@ function CTLDTroopManager:unloadInProximityToEnemy(unitName, distance)
     if player and player ~= "" then return false end  -- AI only
     local vs = CTLDVehicleSpawner.getInstance()
     local hasTroops = self:hasTroops(unitName)
-    if not hasTroops and #vs:findVirtualCarryVehicles(unit) == 0 then return false end
+    local core      = CTLDCoreManager.getInstance()
+    if not hasTroops and #vs:findVirtualCarryVehicles(unit) == 0 and not core._aiTransportVehicle[unitName] then
+        return false
+    end
     local enemy = CTLDJTACDetector.findNearestVisibleEnemy(unit, "all", distance)
     if not enemy then return false end
     -- As in v1: the troops; the vehicles only when no troops are aboard.
     if hasTroops then return self:disembarkAll(unit) end
-    return vs:unloadForScript(unit, nil, nil, self:_isInAir(unit)) > 0
+    local inAir = self:_isInAir(unit)
+    local down  = vs:unloadForScript(unit, nil, nil, inAir)
+    return down + core:unloadAIStock(unit, nil, false, inAir) > 0
 end
 
 --- Start a recurring watcher counting dropped groups in a zone, writing DCS flags.

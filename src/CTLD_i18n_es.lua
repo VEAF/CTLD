@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["es"] = {}
-ctld.i18n["es"].translation_version = "1.54"
+ctld.i18n["es"].translation_version = "1.55"
 
 --- groups names
 ctld.i18n["es"]["%1 has landed: assemble it from the Unpack menu."] = "%1 ha aterrizado: ensámblelo desde el menú Unpack."
@@ -827,3 +827,6 @@ ctld.i18n["es"]["TOTAL: %1 troops, %2 kg"] = "TOTAL: %1 soldados, %2 kg"
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
 ctld.i18n["es"]["The Fat Cow your flight released has not been taken over yet."] = "La Fat Cow que su patrulla liberó todavía no ha sido tomada."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["es"]["Vehicle returned to base: %1."] = "Vehículo devuelto a la base: %1."

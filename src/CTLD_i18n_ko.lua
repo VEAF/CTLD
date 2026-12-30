@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.54"
+ctld.i18n["ko"].translation_version = "1.55"
 
 --- groups names
 ctld.i18n["ko"]["%1 has landed: assemble it from the Unpack menu."] = "%1 착지 완료: Unpack 메뉴에서 조립하십시오."
@@ -711,3 +711,6 @@ ctld.i18n["ko"]["TOTAL: %1 troops, %2 kg"] = "합계: 병력 %1명, %2 kg"
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
 ctld.i18n["ko"]["The Fat Cow your flight released has not been taken over yet."] = "편대가 해제한 Fat Cow를 아직 아무도 인수하지 않았습니다."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["ko"]["Vehicle returned to base: %1."] = "차량을 기지로 반환했습니다: %1."
