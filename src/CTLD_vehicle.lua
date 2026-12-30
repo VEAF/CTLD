@@ -212,13 +212,13 @@ end
 -- @param transport  DCS Unit
 -- @param rearSector boolean  true = rear sector (behind transport, safe for AI takeoff)
 -- @return vec3
-local function _computeSpawnPosition(transport, rearSector)
+local function _computeSpawnPosition(transport, rearSector, extraDistance)
     local hdg    = ctld.utils.getHeadingInRadians("CTLDVehicleSpawner._computeSpawnPosition",
                        transport, true)
     -- Rear sector: 180° offset so vehicle appears behind the helicopter,
     -- clear of the takeoff path when the AI resumes its route.
     local baseHdg = rearSector and (hdg + math.pi) or hdg
-    local offset = _secureOffset(transport)
+    local offset = _secureOffset(transport) + (extraDistance or 0)
     local angle  = ctld.utils.RandomReal("CTLDVehicleSpawner._computeSpawnPosition",
                        baseHdg - math.pi / 4, baseHdg + math.pi / 4)
     local pos    = transport:getPoint()
@@ -685,7 +685,8 @@ end
 -- @param player     string|nil
 -- @param method     string      "menu_ctld" | "dcs_native" | "parachute"
 -- @param rearSector boolean|nil true = spawn behind transport (AI dropoff use case)
-function CTLDVehicleSpawner:unloadVehicle(vehicle, transport, player, method, rearSector)
+-- @param extraDistance number|nil  metres added to the drop distance, to space vehicles set down together
+function CTLDVehicleSpawner:unloadVehicle(vehicle, transport, player, method, rearSector, extraDistance)
     if vehicle:getState() ~= CTLDVehicle.STATE.LOADED then
         ctld.utils.log("WARNING", "CTLDVehicleSpawner:unloadVehicle — vehicle "
             .. vehicle.id .. " not in LOADED state")
@@ -693,7 +694,7 @@ function CTLDVehicleSpawner:unloadVehicle(vehicle, transport, player, method, re
     end
 
     local sd            = vehicle.spawnData
-    local spawnPos      = _computeSpawnPosition(transport, rearSector)
+    local spawnPos      = _computeSpawnPosition(transport, rearSector, extraDistance)
     local nativeCarried = vehicle.loadMethod == "dcs_native"
     local inFlight      = nativeCarried and method == "parachute"
     local unloadedUnit
@@ -1881,6 +1882,74 @@ function CTLDVehicleSpawner:loadForScript(transport, wanted, create, takeNearby)
         end
     end
     return loaded
+end
+
+--- A vehicle given back to the base it came from: it leaves the aircraft and no longer exists.
+function CTLDVehicleSpawner:_returnToBase(vehicle, transport)
+    local gname   = vehicle.spawnData and vehicle.spawnData.groupName
+    local jtacMgr = CTLDJTACManager.getInstance()
+    if gname and jtacMgr.jtacs and jtacMgr.jtacs[gname] then
+        if not _sharesRole(vehicle) then
+            jtacMgr:deregisterJTAC(gname)
+        elseif _groupStaysOnGround(vehicle) then
+            jtacMgr:resumeJTAC(gname)
+        end
+    end
+    self._vehicles[vehicle.id] = nil
+    EventDispatcher.getInstance():publish("OnVehicleUnloaded", {
+        vehicleId = vehicle.id, ctldVehicleObject = vehicle, vehicleType = vehicle.vehicleType,
+        transportUnitObject = transport, method = "menu_ctld", spawnMethod = "request_vehicle",
+        returnedToBase = true, position = transport:getPoint(), timestamp = timer.getAbsTime(),
+    })
+    ctld.utils.log("INFO", "CTLDVehicleSpawner: %s id=%s returned to base by %s", vehicle.vehicleType, vehicle.id,
+        transport:getName())
+end
+
+--- Script unloading of vehicles (ctld.unloadTransport). Vehicles carried by DCS cargo are left to DCS.
+-- @param transport  DCS Unit
+-- @param wanted     table|nil  DCS type names, one vehicle per item; nil: every vehicle aboard
+-- @param zone       CTLDTroopZone|nil  pickup zone the aircraft stands in: the vehicles go back to the base
+-- @param inAir      boolean  nothing is set down in flight
+-- @return number  vehicles unloaded
+function CTLDVehicleSpawner:unloadForScript(transport, wanted, zone, inAir)
+    local tName  = transport:getName()
+    local aboard = self:findVirtualCarryVehicles(transport)
+    table.sort(aboard, function(a, b) return a.id < b.id end)
+
+    local picked = aboard
+    if wanted then
+        picked = {}
+        local used = {}
+        for _, vehicleType in ipairs(wanted) do
+            local found = false
+            for i, veh in ipairs(aboard) do
+                if not used[i] and veh.vehicleType == vehicleType then
+                    used[i], found = true, true
+                    picked[#picked + 1] = veh
+                    break
+                end
+            end
+            if not found then
+                ctld.utils.log("INFO", "script unloading: no '%s' aboard %s", tostring(vehicleType), tName)
+            end
+        end
+    end
+    if #picked == 0 then return 0 end
+
+    if zone then
+        for _, veh in ipairs(picked) do self:_returnToBase(veh, transport) end
+        -- One stock for the whole load, as taken; a zone counting soldiers was not debited.
+        if zone.countsGroups then zone:restoreStock(1) end
+        self:_updateVehicleCargo(tName)
+    elseif inAir then
+        ctld.utils.log("WARN", "script unloading: %s is in the air, vehicles stay aboard", tName)
+        return 0
+    else
+        for i, veh in ipairs(picked) do
+            self:unloadVehicle(veh, transport, nil, "menu_ctld", false, (i - 1) * 10)
+        end
+    end
+    return #picked
 end
 
 --- Returns total weight of CTLD-loaded (menu_ctld) vehicles on a transport.

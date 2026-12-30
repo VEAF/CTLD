@@ -1,0 +1,77 @@
+---@diagnostic disable
+-- Script unloading (ctld.unloadTransport / unloadInProximityToEnemy) unloads vehicles again, as in v1.
+
+describe("script unloading of vehicles", function()
+    local origGs, origByName, origDetect, spawner, unit, tm, zm, origInZone, zone, inAir, setDown, restored
+
+    local function aboard()
+        local types = {}
+        for _, v in ipairs(spawner:findLoadedVehicles(unit)) do types[#types + 1] = v.vehicleType end
+        table.sort(types)
+        return types
+    end
+
+    before_each(function()
+        origByName = Unit.getByName
+        CTLDVehicleSpawner._instance, CTLDTroopManager._instance = nil, nil
+        spawner, tm = CTLDVehicleSpawner.getInstance(), CTLDTroopManager.getInstance()
+        spawner._updateVehicleCargo = function() end
+        spawner.refreshVehicleMenuSectionsForUnit = function() end
+        setDown = {}
+        spawner.unloadVehicle = function(self, veh, _, _, _, _, extra)
+            setDown[#setDown + 1] = { type = veh.vehicleType, extra = extra }
+            veh:setState(CTLDVehicle.STATE.WAITING)
+        end
+        unit = { getName = function() return "big1" end, getTypeName = function() return "Big" end,
+            isExist = function() return true end, getPlayerName = function() return nil end,
+            getCoalition = function() return 2 end, getCountry = function() return 2 end,
+            getPoint = function() return { x = 0, y = 0, z = 0 } end }
+        Unit.getByName = function() return unit end
+        inAir, restored, zone = false, 0, nil
+        tm._isInAir = function() return inAir end
+        zm = CTLDZoneManager.getInstance()
+        origInZone = zm.isUnitInZone
+        zm.isUnitInZone = function(_, _, kind) if kind == "pickup" then return zone end end
+        for _, t in ipairs({ "A", "B", "B" }) do spawner:_createAboard(unit, t) end
+    end)
+
+    after_each(function()
+        Unit.getByName, zm.isUnitInZone = origByName, origInZone
+        CTLDVehicleSpawner._instance, CTLDTroopManager._instance = nil, nil
+    end)
+
+    it("without a list sets every vehicle down, spaced out", function()
+        assert.is_true(tm:unloadTransport("big1"))
+        assert.same({}, aboard())
+        assert.same({ 0, 10, 20 }, { setDown[1].extra, setDown[2].extra, setDown[3].extra })
+    end)
+
+    it("with a list unloads one vehicle per item, ignoring what is not aboard", function()
+        assert.is_true(ctld.unloadTransport("big1", { "B", "Z" }) == nil)
+        assert.same({ "A", "B" }, aboard())
+    end)
+
+    it("in a pickup zone gives them back to the base and one stock to a zone counting groups", function()
+        zone = { countsGroups = true, restoreStock = function(_, n) restored = restored + n end }
+        assert.is_true(tm:unloadTransport("big1"))
+        assert.same({}, aboard())
+        assert.equals(0, #setDown)
+        assert.equals(1, restored)
+    end)
+
+    it("keeps them aboard in flight", function()
+        inAir = true
+        assert.is_false(tm:unloadTransport("big1"))
+        assert.equals(3, #aboard())
+    end)
+
+    it("unloadInProximityToEnemy sets the vehicles down once an enemy is seen", function()
+        origDetect = CTLDJTACDetector.findNearestVisibleEnemy
+        CTLDJTACDetector.findNearestVisibleEnemy = function() return nil end
+        assert.is_false(tm:unloadInProximityToEnemy("big1", 500))
+        CTLDJTACDetector.findNearestVisibleEnemy = function() return {} end
+        assert.is_true(tm:unloadInProximityToEnemy("big1", 500))
+        CTLDJTACDetector.findNearestVisibleEnemy = origDetect
+        assert.same({}, aboard())
+    end)
+end)

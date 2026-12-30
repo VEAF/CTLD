@@ -34,6 +34,8 @@ The number or composition table given to `spawnGroupAtTrigger`, `spawnGroupAtPoi
 
 `ctld.loadTransport(unitName, vehicleTypes)` loads troops (the first template enabled for the side), then vehicles. For each, what stands nearby is taken first, else it is created from the pickup zone the aircraft stands in. `vehicleTypes` is an optional list of DCS types; without it, any loadable vehicle standing nearby first, then the first types of the aircraft's list. Nearby vehicles are those the F10 load menu would offer, Mission Editor ones included. Only the types of `loadableVehiclesRED`/`BLUE`, within `maxWholeVehiclesOnboard`: what cannot be loaded is skipped and logged.
 
+`ctld.unloadTransport(unitName, vehicleTypes)` unloads the troops, then the vehicles: all of them, or one per type listed in `vehicleTypes`. In a pickup zone they go back to the base; elsewhere they are set down, vehicles only when the aircraft is on the ground. `ctld.unloadInProximityToEnemy` (AI only) unloads the troops, or the vehicles when no troops are aboard. Vehicles carried by DCS cargo are left to DCS.
+
 **Example — spawn troops from a `DO SCRIPT`:**
 
 ```lua

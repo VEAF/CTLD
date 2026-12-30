@@ -2979,24 +2979,34 @@ function CTLDTroopManager:preLoadTransport(unitName, number, troops)
     return true
 end
 
---- Unload the troops of a named transport, with the v1 rules (ctld.unloadTroops): standing in a pickup
--- zone they go back to its stock; anywhere else every group on board is deployed. An extraction zone takes
--- priority over a pickup zone, as for the "Disembark" menu entry.
--- @param unitName string  DCS unit name
--- @return boolean
-function CTLDTroopManager:unloadTransport(unitName)
+--- Unload a named transport from a script, with the v1 rules: troops, then vehicles. Standing in a pickup zone,
+-- what is unloaded goes back to the base; anywhere else it is set down (vehicles only on the ground). For troops an
+-- extraction zone takes priority over a pickup zone, as for the "Disembark" menu entry.
+-- @param unitName     string     DCS unit name
+-- @param vehicleTypes table|nil  vehicles to unload, one per item (nil: all of them). Troops are not filtered.
+-- @return boolean  true if anything was unloaded
+function CTLDTroopManager:unloadTransport(unitName, vehicleTypes)
     local unit = Unit.getByName(unitName)
     if not unit or not unit:isExist() then
         ctld.utils.log("WARN", "CTLDTroopManager:unloadTransport — unit not found: %s", tostring(unitName))
         return false
     end
-    if not self:hasTroops(unitName) then return false end
-    local zm = CTLDZoneManager.getInstance()
-    if not zm:isUnitInZone(unitName, "extract") then
-        local pickupZone = zm:isUnitInZone(unitName, "pickup")
-        if pickupZone then return self:returnToTroopZone(unit, pickupZone) end
+    local zm         = CTLDZoneManager.getInstance()
+    local pickupZone = zm:isUnitInZone(unitName, "pickup")
+
+    local troops = false
+    if self:hasTroops(unitName) then
+        if pickupZone and not zm:isUnitInZone(unitName, "extract") then
+            troops = self:returnToTroopZone(unit, pickupZone)
+        else
+            troops = self:disembarkAll(unit)
+        end
     end
-    return self:disembarkAll(unit)
+
+    local inAir    = self:_isInAir(unit)
+    local vehicles = CTLDVehicleSpawner.getInstance():unloadForScript(unit, vehicleTypes,
+        not inAir and pickupZone or nil, inAir)
+    return troops == true or vehicles > 0
 end
 
 --- Load a transport from a script, as v1 did: troops, then vehicles. For each, what stands nearby is taken first,
@@ -3046,7 +3056,7 @@ function CTLDTroopManager:loadTransport(unitName, vehicleTypes)
     return troops or vehicles > 0
 end
 
---- Unload troops from a named AI transport when an enemy is detected within distance.
+--- Unload a named AI transport (troops, else vehicles) when an enemy is detected within distance.
 -- No-op for player-controlled units. Requires CTLDJTACDetector (LOS check).
 -- @param unitName string  DCS unit name
 -- @param distance number  detection radius in metres
@@ -3056,10 +3066,14 @@ function CTLDTroopManager:unloadInProximityToEnemy(unitName, distance)
     if not unit or not unit:isExist() then return false end
     local player = unit:getPlayerName()
     if player and player ~= "" then return false end  -- AI only
-    if not self:hasTroops(unitName) then return false end
+    local vs = CTLDVehicleSpawner.getInstance()
+    local hasTroops = self:hasTroops(unitName)
+    if not hasTroops and #vs:findVirtualCarryVehicles(unit) == 0 then return false end
     local enemy = CTLDJTACDetector.findNearestVisibleEnemy(unit, "all", distance)
     if not enemy then return false end
-    return self:disembarkAll(unit)
+    -- As in v1: the troops; the vehicles only when no troops are aboard.
+    if hasTroops then return self:disembarkAll(unit) end
+    return vs:unloadForScript(unit, nil, nil, self:_isInAir(unit)) > 0
 end
 
 --- Start a recurring watcher counting dropped groups in a zone, writing DCS flags.
