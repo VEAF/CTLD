@@ -1671,8 +1671,13 @@ function CTLDTroopManager:onUnitDead(event)
     ctld.utils.log("INFO", "onUnitDead: '%s' removed from group (aliveUnits=%d, jtacUnits=%d)",
         unitName, grp:getAliveCount(), grp:getJtacCount())
     if wasJtac then
-        CTLDJTACManager.getInstance():deregisterJTAC(unitName)
-        ctld.utils.log("INFO", "onUnitDead: JTAC unit '%s' deregistered", unitName)
+        local jm = CTLDJTACManager.getInstance()
+        if jm.jtacs[unitName] then
+            jm:killJTAC(unitName)   -- announces the loss
+        else
+            jm:deregisterJTAC(unitName)
+        end
+        ctld.utils.log("INFO", "onUnitDead: JTAC unit '%s' removed", unitName)
     end
 
     -- Orphaned servant cleanup: deployed group, zero real troops left, servant(s) still standing.

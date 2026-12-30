@@ -1751,7 +1751,7 @@ function CTLDFatCowManager:reportFarpStatus(unitName)
     local me = t:getPoint()
     local best, bestD
     for _, cow in pairs(self._cows) do
-        local farp = cow.state == CTLDFatCow.STATE_DEPLOYED and cow.farpName and StaticObject.getByName(cow.farpName)
+        local farp = cow.coalitionId == t:getCoalition() and cow.state == CTLDFatCow.STATE_DEPLOYED and cow.farpName and StaticObject.getByName(cow.farpName)
         if farp and farp:isExist() then
             local d = ctld.utils.getDistance("CTLDFatCowManager", me, farp:getPoint())
             if d <= FARP_STATUS_RANGE_M and (not bestD or d < bestD) then best, bestD = cow, d end

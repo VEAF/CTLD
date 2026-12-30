@@ -508,6 +508,20 @@ function CTLDCoreManager:_initAITransports()
         #pilotNames)
 end
 
+--- Log a warning about an AI transport once, until it leaves the zone (the poller comes back every 2 s).
+function CTLDCoreManager:_warnOnce(unitName, key, ...)
+    self._aiWarned = self._aiWarned or {}
+    local seen = self._aiWarned[unitName] or {}
+    self._aiWarned[unitName] = seen
+    if seen[key] then return end
+    seen[key] = true
+    ctld.utils.log("WARN", ...)
+end
+
+function CTLDCoreManager:_forgetWarnings(unitName)
+    if self._aiWarned then self._aiWarned[unitName] = nil end
+end
+
 --- Periodic AI transport maintenance (every 2 s).
 -- Primary pickup/dropoff via S_EVENT_LAND; this loop is a safety fallback for units
 -- still on the ground after landing (handles cases where S_EVENT_LAND fires before
@@ -526,6 +540,8 @@ function CTLDCoreManager:_checkAIStatus()
         local u = Unit.getByName(unitName)
         if u and u:isExist() and not ctld.utils.inAir(u) then
             self:onAILand({ id = world.event.S_EVENT_LAND, initiator = u, _aiRetried = true })
+        else
+            self:_forgetWarnings(unitName)
         end
     end
 end
@@ -647,6 +663,7 @@ function CTLDCoreManager:onAILand(event)
 
     -- ---- Pickup zone (vehicle + troops, gated by aiCargoType) ----------
     local pickZone = zm:getAIPickupZoneAt(pt, coa)
+    if not pickZone then self:_forgetWarnings(unitName) end
     if not pickZone and not event._aiRetried then
         local selfRef = self
         ctld.scheduler.schedule(function()
@@ -690,7 +707,7 @@ function CTLDCoreManager:onAILand(event)
                         if not maxW or w <= maxW then compatible[#compatible + 1] = v end
                     end
                     if #loadables > 0 and #compatible == 0 then
-                        ctld.utils.log("WARN",
+                        self:_warnOnce(unitName, "weight",
                             "CTLDCoreManager:onAILand [%s] no physical vehicle within weight limit (%s kg), %d found",
                             unitName, tostring(maxW), #loadables)
                     end
@@ -730,7 +747,7 @@ function CTLDCoreManager:onAILand(event)
                     if nameSet[t.name] then filtered[#filtered + 1] = t end
                 end
                 if #filtered == 0 then
-                    ctld.utils.log("WARN",
+                    self:_warnOnce(unitName, "whitelist",
                         "CTLDCoreManager:onAILand [%s] troopTemplates whitelist matched no team — skipped",
                         unitName)
                 end
@@ -739,7 +756,7 @@ function CTLDCoreManager:onAILand(event)
             -- B: equitable draw among eligible templates by highest current stock
             local tmpl = pickZone:aiPickTroopTemplate(teams, typeName, unitName, tm)
             if not tmpl then
-                ctld.utils.log("WARN",
+                self:_warnOnce(unitName, "stock",
                     "CTLDCoreManager:onAILand [%s] troopStock exhausted or no eligible template",
                     unitName)
             else

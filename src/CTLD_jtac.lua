@@ -725,7 +725,7 @@ function CTLDJTACManager:moveJTAC(oldName, newName)
 end
 
 --- Resume auto-lase for a JTAC after vehicle unload.
--- Restores state to IDLE and restarts the _autoLaseLoop.
+-- Restores state to IDLE; the _autoLaseLoop, still running, takes over.
 -- @param groupName string
 function CTLDJTACManager:resumeJTAC(groupName)
     local jtac = self.jtacs[groupName]
@@ -733,7 +733,6 @@ function CTLDJTACManager:resumeJTAC(groupName)
     -- A group that kept working while one of its vehicles was carried has nothing to resume.
     if jtac.state ~= CTLDJTAC.STATE.IN_TRANSIT then return end
     jtac.state = CTLDJTAC.STATE.IDLE
-    self:startLase(groupName)
     ctld.utils.log("INFO", "CTLDJTACManager:resumeJTAC — '%s' resumed after unload", groupName)
 end
 
@@ -891,7 +890,7 @@ end
 -- Unlike spawnJTAC/startLase (which operate on single-unit DCS groups keyed by groupName),
 -- this function targets a specific DCS unit by unitName (part of a composite group).
 -- Registry key: unitName. Auto-lase loop uses Unit.getByName() instead of Group.getByName().
--- Death detection: handled by S_EVENT_DEAD → onUnitDead → deregisterJTAC (no killJTAC).
+-- Death detection: handled by S_EVENT_DEAD → CTLDTroopManager:onUnitDead → killJTAC.
 -- @param unitName  string   DCS unit name (JTAC-role infantry in a composite troop group)
 -- @param cfg       table    { laserCode, smokeEnabled, smokeColor, lockMode } (all optional)
 -- @return CTLDJTAC or nil
@@ -1065,7 +1064,7 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     if jtac.unitName then
         jtacUnit = Unit.getByName(jtac.unitName)
         if not jtacUnit or not jtacUnit:isExist() then
-            -- Unit dead — S_EVENT_DEAD → onUnitDead → deregisterJTAC already handles cleanup.
+            -- Unit dead — S_EVENT_DEAD → onUnitDead → killJTAC already handles cleanup.
             -- Just stop the loop; do NOT call killJTAC (would destroy the whole composite group).
             return nil
         end
@@ -1829,7 +1828,7 @@ end
 --- Build the "JTAC" F10 submenu for a player.
 --- Toggle standby mode for a JTAC.
 -- standbyMode=false → true : stop lasing (STANDBY_MODE reason), announce deactivated.
--- standbyMode=true  → false: resume lasing via startLase, announce activated.
+-- standbyMode=true  → false: the running loop resumes lasing, announce activated.
 -- Rebuilds the per-JTAC command branch for all coalition players.
 -- @param groupName string
 -- @param groupId   number  player group id for confirmation message
@@ -1840,8 +1839,7 @@ function CTLDJTACManager:toggleStandby(groupName, groupId)
         return
     end
     if jtac.standbyMode then
-        jtac.standbyMode = false
-        self:startLase(groupName)
+        jtac.standbyMode = false   -- its loop is running: it takes a target at its next turn
         trigger.action.outTextForGroup(groupId,
             ctld.tr("Lasing activated: %1", groupName), 8)
     else
