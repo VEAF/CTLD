@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - script unloading
+
+- `ctld.unloadTransport` and `ctld.unloadInProximityToEnemy` unload vehicles again, as in v1. `unloadTransport`
+  takes an optional list of the vehicle types to unload.
+
 ### Fixed - script loading
 
 - `ctld.loadTransport` loads vehicles again, and takes back the troops and vehicles standing nearby before creating

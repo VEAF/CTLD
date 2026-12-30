@@ -68,7 +68,7 @@ scripting des troops IA.*
 | `setTroopSkill` | `(skill) → boolean` | Change la compétence IA des groupes de troupes qui apparaissent après l'appel : `"Average"`, `"Good"`, `"High"`, `"Excellent"` ou `"Random"` (DCS tire un niveau pour chaque soldat). Les groupes déjà sur le terrain gardent la leur, y compris extraits puis redéposés. Retourne `true` (ligne de log INFO) ; une valeur inconnue retourne `false` avec une ligne WARN et ne change rien. Un seul niveau pour les deux coalitions ; vaut jusqu'au redémarrage de la mission, qui repart du réglage `troopSkill`. |
 | `preLoadTransport` | `(unitName, number, troops)` | Pré-remplit un transport sans zone : des troupes (`number` = nombre ou composition), ou des véhicules créés à bord si `troops` vaut `false` ou si `number` liste des types DCS. |
 | `loadTransport` | `(unitName, vehicleTypes)` | Charge un transport posé en troupes et véhicules : ce qui est à proximité d'abord, sinon depuis sa zone de ramassage. `vehicleTypes` (facultatif) : types DCS à charger. |
-| `unloadTransport` | `(unitName)` | Force le déchargement des troops d'un transport IA à sa position actuelle. |
+| `unloadTransport` | `(unitName, vehicleTypes)` | Décharge un transport : troupes, puis véhicules (tous, ou un par type cité). En zone de ramassage ils retournent à la base. |
 | `unloadInProximityToEnemy` | `(unitName, distance)` | Trigger continu : décharge automatiquement les troops IA si un ennemi se trouve à moins de `distance` mètres. |
 | `createLoadableGroup` | `(config)` | Ajoute un nouveau template de troops à l'exécution. `config` a les mêmes champs que les entrées de `loadableGroups`. Retourne le nom du template. |
 | `editLoadableGroup` | `(name, config)` | Remplace des champs d'un template existant (fusion). |
@@ -341,7 +341,7 @@ correspondant. Voir [Migration v1 → v2](migration-v1-v2.md) pour le guide comp
 | `ctld.spawnGroupAtPoint(side, n, pt, r)` | `CTLDTroopManager.getInstance():spawnGroupAtPoint(side, n, pt, r)` |
 | `ctld.preLoadTransport(unit, n, troops)` | `CTLDTroopManager.getInstance():preLoadTransport(unit, n, troops)` |
 | `ctld.loadTransport(unit, vehicleTypes)` | `CTLDTroopManager.getInstance():loadTransport(unit, vehicleTypes)` |
-| `ctld.unloadTransport(unit)` | `CTLDTroopManager.getInstance():unloadTransport(unit)` |
+| `ctld.unloadTransport(unit, vehicleTypes)` | `CTLDTroopManager.getInstance():unloadTransport(unit, vehicleTypes)` |
 | `ctld.unloadInProximityToEnemy(unit, dist)` | `CTLDTroopManager.getInstance():unloadInProximityToEnemy(unit, dist)` |
 | `ctld.activatePickupZone(zone)` | `CTLDZoneManager.getInstance():setTroopZoneActive(zone, true)` |
 | `ctld.deactivatePickupZone(zone)` | `CTLDZoneManager.getInstance():setTroopZoneActive(zone, false)` |

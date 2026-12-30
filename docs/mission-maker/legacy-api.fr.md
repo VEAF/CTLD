@@ -30,12 +30,14 @@ dont un mission maker disposant d'un script v1 a besoin.
 | `ctld.spawnGroupAtPoint(groupSide, number, point, searchRadius)` | `CTLDTroopManager:spawnGroupAtPoint()` |
 | `ctld.preLoadTransport(unitName, number, troops)` | `CTLDTroopManager:preLoadTransport()` |
 | `ctld.loadTransport(unitName)` | `CTLDTroopManager:loadTransport()` |
-| `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
+| `ctld.unloadTransport(unitName, vehicleTypes)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
 Le nombre ou la composition donnés à `spawnGroupAtTrigger`, `spawnGroupAtPoint` et `preLoadTransport` sont ce que vous obtenez, comme en v1 : un nombre donne deux mitrailleurs, deux antichars, puis des fusiliers (réglages v1 par défaut, sans MANPADS). Un modèle de troupes de composition exactement identique prête ses réglages (`dropOrder`). `preLoadTransport(unitName, number, false)`, ou `preLoadTransport(unitName, { "Hummer" })`, met des véhicules à bord sans aucune zone, ajoutés à ceux déjà présents ; contrairement à la v1, omettre le troisième argument charge des troupes.
 
 `ctld.loadTransport(unitName, vehicleTypes)` charge les troupes (le premier modèle activé pour le camp), puis les véhicules. Pour chacun, ce qui se trouve à proximité est pris d'abord, sinon il est créé depuis la zone de ramassage où se trouve l'appareil. `vehicleTypes` est une liste facultative de types DCS ; sans elle, d'abord tout véhicule chargeable à proximité, puis les premiers types de la liste de l'appareil. Les véhicules à proximité sont ceux que proposerait le menu F10 de chargement, y compris ceux de l'éditeur de mission. Seuls les types de `loadableVehiclesRED`/`BLUE`, dans la limite de `maxWholeVehiclesOnboard` : ce qui ne peut pas être chargé est écarté et journalisé.
+
+`ctld.unloadTransport(unitName, vehicleTypes)` débarque les troupes, puis les véhicules : tous, ou un par type cité dans `vehicleTypes`. En zone de ramassage ils retournent à la base ; ailleurs ils sont déposés, les véhicules seulement quand l'appareil est au sol. `ctld.unloadInProximityToEnemy` (IA seulement) débarque les troupes, ou les véhicules quand aucune troupe n'est à bord. Les véhicules portés par le cargo DCS sont laissés à DCS.
 
 **Exemple — spawn de troops depuis un `DO SCRIPT` :**
 

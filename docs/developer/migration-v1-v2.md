@@ -44,7 +44,7 @@ different order.
 | `ctld.spawnGroupAtPoint(side, number, point, searchRadius)` | `CTLDTroopManager.getInstance():spawnGroupAtPoint(side, number, point, radius, searchDistance)` |
 | `ctld.preLoadTransport(unitName, number, troops)` | `CTLDTroopManager.getInstance():preLoadTransport(unitName, number, troops)` |
 | `ctld.loadTransport(unitName, vehicleTypes)` | `CTLDTroopManager.getInstance():loadTransport(unitName, vehicleTypes)` |
-| `ctld.unloadTransport(unitName)` | `CTLDTroopManager.getInstance():unloadTransport(unitName)` |
+| `ctld.unloadTransport(unitName, vehicleTypes)` | `CTLDTroopManager.getInstance():unloadTransport(unitName, vehicleTypes)` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager.getInstance():unloadInProximityToEnemy(unitName, distance)` |
 
 In v1 the last argument of `ctld.spawnGroupAtTrigger` / `ctld.spawnGroupAtPoint` was the **enemy search
