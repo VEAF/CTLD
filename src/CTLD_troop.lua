@@ -2919,11 +2919,11 @@ function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchD
     return true
 end
 
---- Pre-load a named transport with troops, replacing any existing cargo.
--- Loads the number or composition asked for, as v1 did.
+--- Pre-load a named transport: troops (replacing those aboard) with the number or composition asked for, as v1 did,
+-- or vehicles, created aboard without any zone.
 -- @param unitName string         DCS unit name of the transport
--- @param number   number|table   troop count or composition
--- @param troops   boolean        legacy param (ignored — always loads infantry template)
+-- @param number   number|table   troop count or composition, or a list of DCS vehicle types
+-- @param troops   boolean        false: load vehicles (the aircraft's first types unless `number` lists them)
 -- @return boolean
 function CTLDTroopManager:preLoadTransport(unitName, number, troops)
     local unit = Unit.getByName(unitName)
@@ -2932,6 +2932,11 @@ function CTLDTroopManager:preLoadTransport(unitName, number, troops)
         return false
     end
     local coalitionId = unit:getCoalition()
+    local vehicleTypes = type(number) == "table" and type(number[1]) == "string" and number or nil
+    if vehicleTypes or troops == false then
+        local function always() return true end
+        return CTLDVehicleSpawner.getInstance():loadForScript(unit, vehicleTypes, always, false) > 0
+    end
     -- Without a number or a composition, v1 loaded the aircraft's troop limit.
     if type(number) ~= "number" and type(number) ~= "table" then number = self:_transportLimit(unit:getTypeName()) end
     local tmpl = self:_resolveTemplateForLegacy(coalitionId, number)
@@ -2994,28 +2999,51 @@ function CTLDTroopManager:unloadTransport(unitName)
     return self:disembarkAll(unit)
 end
 
---- Force-load troops into a named transport from the nearest active pickup zone.
--- Uses the first available template. No-op if no pickup zone found.
--- @param unitName string  DCS unit name
--- @return boolean
-function CTLDTroopManager:loadTransport(unitName)
+--- Load a transport from a script, as v1 did: troops, then vehicles. For each, what stands nearby is taken first,
+-- else it is created from the stock of the pickup zone the aircraft stands in.
+-- The troops are the first template enabled for the aircraft's side.
+-- @param unitName     string     DCS unit name
+-- @param vehicleTypes table|nil  DCS types to load (nil: the first types of the aircraft's list)
+-- @return boolean  true if anything was loaded
+function CTLDTroopManager:loadTransport(unitName, vehicleTypes)
     local unit = Unit.getByName(unitName)
     if not unit or not unit:isExist() then
         ctld.utils.log("WARN", "CTLDTroopManager:loadTransport — unit not found: %s", tostring(unitName))
         return false
     end
-    local zone = CTLDZoneManager.getInstance():getTroopZoneForUnit(unitName)
-    if not zone or not zone:hasPickup() then
-        ctld.utils.log("WARN", "CTLDTroopManager:loadTransport — no pickup zone for '%s'", unitName)
+    if self:_isInAir(unit) then
+        ctld.utils.log("WARN", "CTLDTroopManager:loadTransport — '%s' is in the air", unitName)
         return false
     end
     local side = unit:getCoalition()
-    for _, tmpl in ipairs(self._templates) do
-        if not tmpl.disabled and (tmpl.side == nil or tmpl.side == side) then
-            return self:embarkFromTroopZone(unit, zone, tmpl)
+    local zone = CTLDZoneManager.getInstance():getTroopZoneForUnit(unitName)
+    local pickup = zone and zone:hasPickup() and zone.active and (zone.coalition == 0 or zone.coalition == side)
+        and zone or nil
+
+    local troops = false
+    if self:_findNearestDropped(unit, side) then
+        troops = self:embarkFromField(unit) == true
+    elseif pickup then
+        for _, tmpl in ipairs(self._templates) do
+            if not tmpl.disabled and (tmpl.side == nil or tmpl.side == side) then
+                troops = self:embarkFromTroopZone(unit, pickup, tmpl)
+                break
+            end
         end
+    else
+        ctld.utils.log("WARN", "CTLDTroopManager:loadTransport — no troops nearby and no pickup zone for '%s'",
+            unitName)
     end
-    return false
+
+    -- One stock of a zone counting groups pays for the whole load of vehicles, as in v1; a zone counting soldiers
+    -- only has to have stock left.
+    local function fromZone()
+        if not pickup then return false end
+        if pickup.countsGroups then return pickup:consumeStock(1) end
+        return pickup.pickMaxStock == 0 or pickup.pickCurrentStock > 0
+    end
+    local vehicles = CTLDVehicleSpawner.getInstance():loadForScript(unit, vehicleTypes, fromZone, true)
+    return troops or vehicles > 0
 end
 
 --- Unload troops from a named AI transport when an enemy is detected within distance.

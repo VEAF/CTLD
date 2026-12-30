@@ -1784,6 +1784,105 @@ function CTLDVehicleSpawner:findVirtualCarryVehicles(transport)
     return result
 end
 
+--- A vehicle that appears aboard a transport without ever standing on the ground (script loading, as in v1).
+-- @param transport   DCS Unit
+-- @param vehicleType string  DCS type name
+function CTLDVehicleSpawner:_createAboard(transport, vehicleType)
+    self._vehicleCount = self._vehicleCount + 1
+    local id   = string.format("veh_%d", self._vehicleCount)
+    local name = string.format("CTLD_VEH_%s_%s", vehicleType, id):gsub("[%s/\\]", "_")
+    local vehicle = CTLDVehicle:new({
+        id          = id,
+        vehicleType = vehicleType,
+        spawner     = transport,
+        spawnData   = { groupName = name, unitName = name, vehicleType = vehicleType,
+                        countryId = transport:getCountry(), coalitionId = transport:getCoalition() },
+    })
+    vehicle.loadMethod        = "menu_ctld"
+    vehicle.loadTransportName = transport:getName()
+    vehicle.loadTransport     = transport
+    vehicle.loadTime          = timer.getTime()
+    vehicle:setState(CTLDVehicle.STATE.LOADED)
+    self._vehicles[id] = vehicle
+    self:_updateVehicleCargo(transport:getName())
+    EventDispatcher.getInstance():publish("OnVehicleLoaded", {
+        vehicleId = id, ctldVehicleObject = vehicle, vehicleType = vehicleType, transportUnitObject = transport,
+        method = "menu_ctld", spawnMethod = "request_vehicle", position = transport:getPoint(),
+        transportPosition = transport:getPoint(), timestamp = timer.getAbsTime(),
+    })
+    ctld.utils.log("INFO", "CTLDVehicleSpawner: %s id=%s created aboard %s", vehicleType, id, transport:getName())
+end
+
+--- Script loading of vehicles (ctld.loadTransport, ctld.preLoadTransport). Each wanted type must be one the aircraft
+-- carries, within its capacity; what cannot be loaded is logged and skipped, the rest is loaded.
+-- @param transport DCS Unit
+-- @param wanted    table|nil  DCS type names; nil: what stands nearby, then the first types of the aircraft's list,
+--   up to its capacity
+-- @param create    function|nil  asked once before the first creation: may a vehicle be created aboard?
+-- @param takeNearby boolean  take a matching vehicle standing nearby before creating one
+-- @return number  vehicles loaded
+function CTLDVehicleSpawner:loadForScript(transport, wanted, create, takeNearby)
+    local tName, tType, coa = transport:getName(), transport:getTypeName(), transport:getCoalition()
+    local caps = (ctld.gs("capabilitiesByType") or {})[tType]
+    if not (caps and caps.canTransportWholeVehicle) then
+        ctld.utils.log("INFO", "script loading: %s (%s) carries no vehicle", tName, tType)
+        return 0
+    end
+    local max = caps.maxWholeVehiclesOnboard or 1
+    local function nearby(vehicleType) -- loadable vehicles standing nearby, nearest first
+        local found, dist = {}, {}
+        for _, veh in ipairs(takeNearby and self:findLoadableVehicles(transport) or {}) do
+            if not vehicleType or veh.vehicleType == vehicleType then
+                found[#found + 1] = veh
+                dist[veh] = ctld.utils.getDistance("loadForScript", transport:getPoint(), veh.unit:getPoint())
+            end
+        end
+        table.sort(found, function(a, b) return dist[a] < dist[b] end)
+        return found
+    end
+
+    local taken = 0
+    if not wanted then
+        -- Without a list, what lies on the ground comes first, whatever its type, as in v1.
+        for _, veh in ipairs(nearby()) do
+            if #self:findLoadedVehicles(transport) >= max then break end
+            self:loadVehicle(veh, transport, nil, "menu_ctld")
+            taken = taken + 1
+        end
+        wanted = {}
+        local list = (coa == 1) and caps.loadableVehiclesRED or caps.loadableVehiclesBLUE
+        for i = 1, max - #self:findLoadedVehicles(transport) do wanted[#wanted + 1] = list and list[i] end
+        if #wanted == 0 and taken == 0 then
+            ctld.utils.log("INFO", "script loading: %s is full or has no loadable vehicle type", tName)
+        end
+    end
+
+    local loaded, allowed = taken, nil
+    for _, vehicleType in ipairs(wanted) do
+        if not self:_isTypeLoadable(vehicleType, tType, coa) then
+            ctld.utils.log("WARN", "script loading: %s cannot carry '%s'", tName, tostring(vehicleType))
+        elseif #self:findLoadedVehicles(transport) >= max then
+            ctld.utils.log("WARN", "script loading: %s is full (%d), '%s' left out", tName, max, vehicleType)
+        else
+            local nearest = nearby(vehicleType)[1]
+            if nearest then
+                self:loadVehicle(nearest, transport, nil, "menu_ctld")
+                loaded = loaded + 1
+            else
+                if allowed == nil then allowed = create ~= nil and create() == true end
+                if allowed then
+                    self:_createAboard(transport, vehicleType)
+                    loaded = loaded + 1
+                else
+                    ctld.utils.log("WARN", "script loading: no '%s' for %s, neither nearby nor from a pickup zone",
+                        vehicleType, tName)
+                end
+            end
+        end
+    end
+    return loaded
+end
+
 --- Returns total weight of CTLD-loaded (menu_ctld) vehicles on a transport.
 --- dcs_native vehicles are excluded: DCS manages their physical weight.
 --- @param transportUnitName string
