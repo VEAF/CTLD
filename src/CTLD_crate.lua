@@ -2341,9 +2341,6 @@ function CTLDCrateManager:getCrateDropPositions(transport, crates)
     return { positions = positions, clock = clock, distance = plan.distance + extra }
 end
 
---- Register a crate pre-placed by the mission maker (called from INIT-B).
--- @param obj  StaticObject  DCS cargo static (already filtered: isExist + Category==6 + Cargos==true)
--- @param desc table         result of obj:getDesc()
 --- True for a static of the mission file with "cargo" ticked (red and blue, as in v1).
 function CTLDCrateManager:_isMissionEditorCargo(name)
     if not self._editorCargo then
@@ -2366,6 +2363,9 @@ function CTLDCrateManager:_isMissionEditorCargo(name)
     return self._editorCargo[name] == true
 end
 
+--- Register a crate pre-placed by the mission maker (called from INIT-B).
+-- @param obj  StaticObject  DCS cargo static (already filtered: isExist + Category==6 + Cargos==true)
+-- @param desc table         result of obj:getDesc()
 function CTLDCrateManager:registerMMCrate(obj, desc)
     local crateName = obj:getName()
 

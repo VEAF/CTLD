@@ -5,7 +5,7 @@ describe("#454 mission cargo counted in a zone", function()
     local origZone, origStatic, origSchedule, origFlag, origMission, mgr, flag, cargo
 
     before_each(function()
-        _cmInstance = nil
+        CTLDCrateManager._instance = nil
         origZone, origStatic = trigger.misc.getZone, StaticObject.getByName
         origSchedule, origFlag = ctld.scheduler.schedule, trigger.action.setUserFlag
         ctld.scheduler.schedule = function() end
@@ -31,7 +31,7 @@ describe("#454 mission cargo counted in a zone", function()
         trigger.misc.getZone, StaticObject.getByName = origZone, origStatic
         ctld.scheduler.schedule, trigger.action.setUserFlag = origSchedule, origFlag
         env.mission = origMission
-        _cmInstance = nil
+        CTLDCrateManager._instance = nil
     end)
 
     it("counts it while it lies in the zone", function()
