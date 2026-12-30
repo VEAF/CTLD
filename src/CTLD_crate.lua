@@ -2344,6 +2344,28 @@ end
 --- Register a crate pre-placed by the mission maker (called from INIT-B).
 -- @param obj  StaticObject  DCS cargo static (already filtered: isExist + Category==6 + Cargos==true)
 -- @param desc table         result of obj:getDesc()
+--- True for a static of the mission file with "cargo" ticked (red and blue, as in v1).
+function CTLDCrateManager:_isMissionEditorCargo(name)
+    if not self._editorCargo then
+        self._editorCargo = {}
+        for side, coa in pairs(env.mission and env.mission.coalition or {}) do
+            if side == "red" or side == "blue" then
+                for _, country in pairs(coa.country or {}) do
+                    for _, group in pairs(country.static and country.static.group or {}) do
+                        for _, unit in pairs(group.units or {}) do
+                            if unit.canCargo == true then
+                                local unitName = env.getValueDictByKey and env.getValueDictByKey(unit.name) or unit.name
+                                self._editorCargo[unitName] = true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return self._editorCargo[name] == true
+end
+
 function CTLDCrateManager:registerMMCrate(obj, desc)
     local crateName = obj:getName()
 
@@ -2356,7 +2378,13 @@ function CTLDCrateManager:registerMMCrate(obj, desc)
     local descriptor = self:findDescriptorByTypeName(typeName)
 
     if descriptor == nil then
-        -- Not a CTLD crate (it cannot be loaded or unpacked), but ctld.cratesInZone counts it, as v1 did.
+        -- Not a CTLD crate (it cannot be loaded or unpacked), but ctld.cratesInZone counts it if the mission
+        -- maker ticked it as cargo, as v1 did. Scenery cargo (FARP decor, scripted statics) is not counted.
+        if not self:_isMissionEditorCargo(crateName) then
+            _log("INFO", "%s", "CTLDCrateManager:registerMMCrate - cargo '" .. crateName .. "' of type '"
+                .. tostring(typeName) .. "' ignored: not a cargo of the Mission Editor")
+            return
+        end
         self._missionCargo = self._missionCargo or {}
         self._missionCargo[crateName] = true
         _log("INFO", "%s", "CTLDCrateManager:registerMMCrate - cargo '" .. crateName .. "' of type '"

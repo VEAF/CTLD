@@ -2,7 +2,7 @@
 -- VEAF/CTLD#454: cargo placed in the Mission Editor is counted by ctld.cratesInZone, as in v1.
 
 describe("#454 mission cargo counted in a zone", function()
-    local origZone, origStatic, origSchedule, origFlag, mgr, flag, cargo
+    local origZone, origStatic, origSchedule, origFlag, origMission, mgr, flag, cargo
 
     before_each(function()
         _cmInstance = nil
@@ -17,6 +17,11 @@ describe("#454 mission cargo counted in a zone", function()
             return { isExist = function() return true end, getLife = function() return 1 end,
                 getPoint = function() return { x = cargo.x, y = 0, z = 0 } end }
         end
+        origMission = env.mission
+        env.mission = { coalition = { blue = { country = { { static = { group = {
+            { units = { { name = "cr-454", canCargo = true } } },
+            { units = { { name = "decor", canCargo = false } } },
+        } } } } } } }
         mgr = CTLDCrateManager.getInstance()
         mgr.crates = {}
         mgr:registerMMCrate({ getName = function() return "cr-454" end }, { typeName = "ammo_cargo" })
@@ -25,6 +30,7 @@ describe("#454 mission cargo counted in a zone", function()
     after_each(function()
         trigger.misc.getZone, StaticObject.getByName = origZone, origStatic
         ctld.scheduler.schedule, trigger.action.setUserFlag = origSchedule, origFlag
+        env.mission = origMission
         _cmInstance = nil
     end)
 
@@ -40,6 +46,13 @@ describe("#454 mission cargo counted in a zone", function()
         cargo = nil
         mgr:startCrateCountWatcher("z", 5)
         assert.equals(0, flag)
+    end)
+
+    it("ignores cargo the mission maker did not tick: FARP decor, scripted statics", function()
+        mgr._missionCargo = nil
+        mgr:registerMMCrate({ getName = function() return "decor" end }, { typeName = "ammo_cargo" })
+        mgr:registerMMCrate({ getName = function() return "ammo_box_cargo-1" end }, { typeName = "ammo_cargo" })
+        assert.is_nil(mgr._missionCargo)
     end)
 
     it("does not make a CTLD crate of it", function()

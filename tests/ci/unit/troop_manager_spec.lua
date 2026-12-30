@@ -770,6 +770,16 @@ describe("CTLDTroopManager _resolveTemplateForLegacy", function()
         table.remove(mgr._templates)
     end)
 
+    it("does not borrow a template of the other side, a disabled one or one with component types", function()
+        local n = #mgr._templates
+        for _, t in ipairs({ { name = "Red", inf = 3, mg = 1, side = 1 }, { name = "Off", inf = 3, mg = 1, disabled = true },
+            { name = "Typed", inf = 3, mg = 1, componentTypes = {} } }) do
+            table.insert(mgr._templates, t)
+        end
+        assert.equals("Script group 3 inf 1 mg", mgr:_resolveTemplateForLegacy(2, { inf = 3, mg = 1 }).name)
+        while #mgr._templates > n do table.remove(mgr._templates) end
+    end)
+
     it("no soldier asked for gives nil", function()
         assert.is_nil(mgr:_resolveTemplateForLegacy(2, 0))
         assert.is_nil(mgr:_resolveTemplateForLegacy(2, {}))

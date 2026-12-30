@@ -13,6 +13,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `ctld.spawnGroupAtTrigger`, `ctld.spawnGroupAtPoint` and `ctld.preLoadTransport` give the number or composition
   asked for, as in v1, instead of the closest troop template (#452).
 - `ctld.cratesInZone` counts the cargo placed in the Mission Editor again (#454).
+- `ctld.preLoadTransport` without a number loads the aircraft's troop limit, as in v1.
 
 ### Fixed - minor defects of the first code review (#464)
 

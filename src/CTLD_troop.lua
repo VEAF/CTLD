@@ -2932,6 +2932,8 @@ function CTLDTroopManager:preLoadTransport(unitName, number, troops)
         return false
     end
     local coalitionId = unit:getCoalition()
+    -- Without a number or a composition, v1 loaded the aircraft's troop limit.
+    if type(number) ~= "number" and type(number) ~= "table" then number = self:_transportLimit(unit:getTypeName()) end
     local tmpl = self:_resolveTemplateForLegacy(coalitionId, number)
     if not tmpl then
         ctld.utils.log("ERROR", "CTLDTroopManager:preLoadTransport — no template for '%s'", unitName)
