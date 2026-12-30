@@ -2463,8 +2463,8 @@ event.</em></p>
 </tr>
 <tr>
 <td><code>unloadTransport</code></td>
-<td><code>(unitName)</code></td>
-<td>Force-unload troops from an AI transport at its current position.</td>
+<td><code>(unitName, vehicleTypes)</code></td>
+<td>Unload a transport: troops, then vehicles (all, or one per listed type). In a pickup zone they go back to the base.</td>
 </tr>
 <tr>
 <td><code>unloadInProximityToEnemy</code></td>
@@ -3253,8 +3253,8 @@ to the corresponding v2 manager. See <a href="../migration-v1-v2/">Migration v1 
 <td><code>CTLDTroopManager.getInstance():loadTransport(unit, vehicleTypes)</code></td>
 </tr>
 <tr>
-<td><code>ctld.unloadTransport(unit)</code></td>
-<td><code>CTLDTroopManager.getInstance():unloadTransport(unit)</code></td>
+<td><code>ctld.unloadTransport(unit, vehicleTypes)</code></td>
+<td><code>CTLDTroopManager.getInstance():unloadTransport(unit, vehicleTypes)</code></td>
 </tr>
 <tr>
 <td><code>ctld.unloadInProximityToEnemy(unit, dist)</code></td>

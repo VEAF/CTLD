@@ -4474,7 +4474,8 @@ in the engine has published it since.</p>
 <h4 id="onvehicleunloaded"><code>OnVehicleUnloaded</code><a class="headerlink" href="#onvehicleunloaded" title="Permanent link">&para;</a></h4>
 <p>A vehicle is unloaded from a transport. Same fields as <code>OnVehicleLoaded</code>.</p>
 <p>For the vehicles of an abandoned aircraft, <code>method</code> is <code>"abandoned"</code> and <code>transportUnitObject</code> and <code>player</code> are absent.</p>
-<p><strong>Published by</strong>: <code>CTLDVehicleSpawner:unloadVehicle()</code></p>
+<p>A script unloading in a pickup zone gives the vehicle back to the base: <code>returnedToBase</code> is <code>true</code>, with no unit and no player.</p>
+<p><strong>Published by</strong>: <code>CTLDVehicleSpawner:unloadVehicle()</code>, and <code>unloadForScript()</code> for a vehicle given back to the base</p>
 <h4 id="onvehiclepacked"><code>OnVehiclePacked</code><a class="headerlink" href="#onvehiclepacked" title="Permanent link">&para;</a></h4>
 <p>A vehicle is packed into crates. Published only once the crates exist and the vehicle is gone: a pack
 DCS refused publishes nothing (ADR 0028).</p>

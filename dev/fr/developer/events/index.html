@@ -4477,7 +4477,8 @@ qui s'y abonne sache que son handler ne se déclenchera pas ; rien dans le moteu
 <h4 id="onvehicleunloaded"><code>OnVehicleUnloaded</code><a class="headerlink" href="#onvehicleunloaded" title="Permanent link">&para;</a></h4>
 <p>Un véhicule est déchargé d'un transport. Mêmes champs que <code>OnVehicleLoaded</code>.</p>
 <p>Pour les véhicules d'un appareil abandonné, <code>method</code> vaut <code>"abandoned"</code> et <code>transportUnitObject</code> comme <code>player</code> sont absents.</p>
-<p><strong>Published by</strong> : <code>CTLDVehicleSpawner:unloadVehicle()</code></p>
+<p>Un déchargement par script en zone de ramassage rend le véhicule à la base : <code>returnedToBase</code> vaut <code>true</code>, sans unité ni joueur.</p>
+<p><strong>Published by</strong> : <code>CTLDVehicleSpawner:unloadVehicle()</code>, et <code>unloadForScript()</code> pour un véhicule rendu à la base</p>
 <h4 id="onvehiclepacked"><code>OnVehiclePacked</code><a class="headerlink" href="#onvehiclepacked" title="Permanent link">&para;</a></h4>
 <p>Un véhicule est packed en crates.</p>
 <table>

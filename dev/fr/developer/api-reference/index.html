@@ -2464,8 +2464,8 @@ scripting des troops IA.</em></p>
 </tr>
 <tr>
 <td><code>unloadTransport</code></td>
-<td><code>(unitName)</code></td>
-<td>Force le déchargement des troops d'un transport IA à sa position actuelle.</td>
+<td><code>(unitName, vehicleTypes)</code></td>
+<td>Décharge un transport : troupes, puis véhicules (tous, ou un par type cité). En zone de ramassage ils retournent à la base.</td>
 </tr>
 <tr>
 <td><code>unloadInProximityToEnemy</code></td>
@@ -3256,8 +3256,8 @@ correspondant. Voir <a href="../migration-v1-v2/">Migration v1 → v2</a> pour l
 <td><code>CTLDTroopManager.getInstance():loadTransport(unit, vehicleTypes)</code></td>
 </tr>
 <tr>
-<td><code>ctld.unloadTransport(unit)</code></td>
-<td><code>CTLDTroopManager.getInstance():unloadTransport(unit)</code></td>
+<td><code>ctld.unloadTransport(unit, vehicleTypes)</code></td>
+<td><code>CTLDTroopManager.getInstance():unloadTransport(unit, vehicleTypes)</code></td>
 </tr>
 <tr>
 <td><code>ctld.unloadInProximityToEnemy(unit, dist)</code></td>

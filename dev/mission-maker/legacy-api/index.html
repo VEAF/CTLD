@@ -2200,7 +2200,7 @@ function-by-function migration path.</p>
 <td><code>CTLDTroopManager:loadTransport()</code></td>
 </tr>
 <tr>
-<td><code>ctld.unloadTransport(unitName)</code></td>
+<td><code>ctld.unloadTransport(unitName, vehicleTypes)</code></td>
 <td><code>CTLDTroopManager:unloadTransport()</code></td>
 </tr>
 <tr>
@@ -2211,6 +2211,7 @@ function-by-function migration path.</p>
 </table>
 <p>The number or composition table given to <code>spawnGroupAtTrigger</code>, <code>spawnGroupAtPoint</code> and <code>preLoadTransport</code> is what you get, as in v1: a number is two machine gunners, two anti-tank, then riflemen (v1 default settings, no MANPADS). A troop template with exactly that composition lends its settings (<code>dropOrder</code>). <code>preLoadTransport(unitName, number, false)</code>, or <code>preLoadTransport(unitName, { "Hummer" })</code>, puts vehicles aboard without any zone, added to those already there; unlike v1, leaving the third argument out loads troops.</p>
 <p><code>ctld.loadTransport(unitName, vehicleTypes)</code> loads troops (the first template enabled for the side), then vehicles. For each, what stands nearby is taken first, else it is created from the pickup zone the aircraft stands in. <code>vehicleTypes</code> is an optional list of DCS types; without it, any loadable vehicle standing nearby first, then the first types of the aircraft's list. Nearby vehicles are those the F10 load menu would offer, Mission Editor ones included. Only the types of <code>loadableVehiclesRED</code>/<code>BLUE</code>, within <code>maxWholeVehiclesOnboard</code>: what cannot be loaded is skipped and logged.</p>
+<p><code>ctld.unloadTransport(unitName, vehicleTypes)</code> unloads the troops, then the vehicles: all of them, or one per type listed in <code>vehicleTypes</code>. In a pickup zone they go back to the base; elsewhere they are set down, vehicles only when the aircraft is on the ground. <code>ctld.unloadInProximityToEnemy</code> (AI only) unloads the troops, or the vehicles when no troops are aboard. Vehicles carried by DCS cargo are left to DCS.</p>
 <p><strong>Example — spawn troops from a <code>DO SCRIPT</code>:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="nv">ctld</span><span class="p">.</span><span class="nf">spawnGroupAtTrigger</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="s2">"LZ_NORTH"</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span>
 </code></pre></div>
