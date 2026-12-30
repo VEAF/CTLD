@@ -1208,11 +1208,13 @@ function CTLDTroopManager:disembark(unit)
     -- TRZ objective check: if zone has objectiveFlag, count troops silently (no DCS group spawn)
     local exzZone = CTLDZoneManager.getInstance():isUnitInZone(unitName, "extract")
     if exzZone then
-        local current = trigger.misc.getUserFlag(exzZone.objectiveFlag) or 0
-        trigger.action.setUserFlag(exzZone.objectiveFlag, current + group.unitTotal)
+        if exzZone.objectiveFlag then
+            local current = trigger.misc.getUserFlag(exzZone.objectiveFlag) or 0
+            trigger.action.setUserFlag(exzZone.objectiveFlag, current + group.unitTotal)
+        end
         group:deploy(nil)
-        ctld.utils.log("INFO", "deploy: %d troops sent to objective TRZ '%s' (flag %s = %d)",
-            group.unitTotal, exzZone.zoneName, exzZone.objectiveFlag, current + group.unitTotal)
+        ctld.utils.log("INFO", "deploy: %d troops sent to objective TRZ '%s' (flag %s)",
+            group.unitTotal, exzZone.zoneName, tostring(exzZone.objectiveFlag))
     else
         -- Place group center at (safeR + spreadR) from the aircraft in a random direction.
         -- This guarantees the closest unit in the circle stays at least safeR (≥10m)
@@ -1769,8 +1771,10 @@ function CTLDTroopManager:_abandonGroup(unitName, group)
     if ctld.carrier.keeps(snap) then
         local zone = snap.extractZone
         if zone then
-            local current = trigger.misc.getUserFlag(zone.objectiveFlag) or 0
-            trigger.action.setUserFlag(zone.objectiveFlag, current + group.unitTotal)
+            if zone.objectiveFlag then
+                local current = trigger.misc.getUserFlag(zone.objectiveFlag) or 0
+                trigger.action.setUserFlag(zone.objectiveFlag, current + group.unitTotal)
+            end
             group:deploy(nil)
             kept = true
         else

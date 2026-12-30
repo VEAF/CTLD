@@ -65,6 +65,44 @@ describe("#464 troops", function()
         assert.equals("ok", loaded)
     end)
 
+    it("disembarks into an extract zone that has no flag", function()
+        local u = unit("me")
+        u.getPoint = function() return { x = 0, y = 0, z = 0 } end
+        u.getVelocity = function() return { x = 0, y = 0, z = 0 } end
+        u.getPosition = function() return { p = { x = 0, y = 0, z = 0 }, x = { x = 1, y = 0, z = 0 } } end
+        CTLDZoneManager.getInstance().isUnitInZone = function() return { zoneName = "EXZ_a_nil_0" } end
+        local written = false
+        local origFlag = trigger.action.setUserFlag
+        trigger.action.setUserFlag = function() written = true end
+        local deployed = false
+        tm._inTransit["me"] = { { coalitionId = coalition.side.BLUE, unitTotal = 4, templateName = "t",
+            weight = 0, deploy = function() deployed = true end } }
+        local ok, err = pcall(tm.disembark, tm, u)
+        trigger.action.setUserFlag = origFlag
+        assert.is_true(ok, tostring(err))
+        assert.is_true(deployed)
+        assert.is_false(written)
+    end)
+
+    it("drops the retry of a JTAC stopped before its activation", function()
+        CTLDJTACManager._instance = nil
+        local jm = CTLDJTACManager.getInstance()
+        local spawned, retry = false, nil
+        jm.spawnJTAC = function() spawned = true end
+        local active = false
+        Group.getByName = function()
+            return { getUnits = function() return { { isActive = function() return active end } } end }
+        end
+        local orig = ctld.scheduler.schedule
+        ctld.scheduler.schedule = function(fn) retry = fn end
+        jm:autoLase("late", 1688)
+        jm:stopAutoLase("late")
+        active = true
+        retry()
+        ctld.scheduler.schedule = orig
+        assert.is_false(spawned)
+    end)
+
     it("retries autoLase for a group not yet activated", function()
         CTLDJTACManager._instance = nil
         local jm = CTLDJTACManager.getInstance()

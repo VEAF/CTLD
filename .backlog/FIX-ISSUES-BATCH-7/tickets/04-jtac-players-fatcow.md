@@ -1,7 +1,7 @@
 # 04 - JTAC, players, Fat Cow
 
-Status: in progress
+Status: done
 
 The items of the "JTAC, players, Fat Cow" section of issue #464.
 
-Open: the limit on released AI Fat Cows, the issue offers two rules.
+Released AI Fat Cows: no new cow for a flight while the one it released exists and was not taken over (no new setting).

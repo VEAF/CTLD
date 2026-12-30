@@ -412,7 +412,7 @@ end
 
 --- Spawn a JTAC unit from a crate descriptor (Request JTAC Equipment menu action).
 -- Handles both ground vehicles (spawnAs=nil/"GROUND") and drones (spawnAs="AIRPLANE").
--- Consumes one JTAC quota slot before spawning (definitive, non-refillable — legacy behaviour).
+-- Consumes one JTAC quota slot before spawning (definitive — legacy behaviour); given back if nothing is created.
 -- @param desc         table             crate descriptor with isJTAC=true
 -- @param spawner      DCS Unit          requesting transport
 -- @param logisticZone CTLDLogisticZone
@@ -431,12 +431,19 @@ function CTLDVehicleSpawner:spawnJTACFromDescriptor(desc, spawner, logisticZone)
     local spawnAs = desc.spawnAs or "GROUND"
     if spawnAs ~= "GROUND" and spawnAs ~= "STATIC" then
         -- Air JTAC (drone): delegate to deployAirJTAC with transport position
-        CTLDJTACManager.getInstance():deployAirJTAC(spawner, spawner:getPoint(), desc, spawner:getCountry())
+        local jm = CTLDJTACManager.getInstance()
+        if not jm:deployAirJTAC(spawner, spawner:getPoint(), desc, spawner:getCountry()) then
+            jm:_releaseJTACSlot(coa)
+            return nil
+        end
         return true
     else
         -- Ground JTAC vehicle: spawn then register + start lasing
         local vehicle = self:spawnVehicleForTransport(desc.unit, spawner, logisticZone)
-        if not vehicle then return nil end
+        if not vehicle then
+            CTLDJTACManager.getInstance():_releaseJTACSlot(coa)
+            return nil
+        end
         CTLDJTACManager.getInstance():startLase(vehicle.spawnData.groupName)
         return vehicle
     end

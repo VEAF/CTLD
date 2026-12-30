@@ -850,8 +850,14 @@ function CTLDJTACManager:autoLase(groupName, laserCode, smoke, lock, colour, rad
     local group = Group.getByName(groupName)
     local first = group and group:getUnits()[1]
     if first and first.isActive and not first:isActive() then
+        self._waiting = self._waiting or {}
+        local token = {}
+        self._waiting[groupName] = token   -- stopAutoLase drops it
         ctld.scheduler.schedule(function()
-            CTLDJTACManager.getInstance():autoLase(groupName, laserCode, smoke, lock, colour, radio)
+            local jm = CTLDJTACManager.getInstance()
+            if jm._waiting and jm._waiting[groupName] == token then
+                jm:autoLase(groupName, laserCode, smoke, lock, colour, radio)
+            end
         end, nil, timer.getTime() + CTLDJTACManager._INACTIVE_RETRY)
         return nil
     end
@@ -977,6 +983,10 @@ end
 -- cleaned the JTAC up). A following autoLase under the same name registers it afresh (#333).
 -- @param groupName string
 function CTLDJTACManager:stopAutoLase(groupName)
+    if self._waiting and self._waiting[groupName] then
+        self._waiting[groupName] = nil   -- not yet activated: the retry is cancelled
+        if not self.jtacs[groupName] then return end
+    end
     if not self.jtacs[groupName] then
         ctld.utils.log("WARN", "CTLDJTACManager:stopAutoLase — JTAC not found: %s", tostring(groupName))
         return

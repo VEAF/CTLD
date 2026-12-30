@@ -9,7 +9,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["fr"] = {}
-ctld.i18n["fr"].translation_version = "1.53"
+ctld.i18n["fr"].translation_version = "1.54"
 
 --- groups names
 ctld.i18n["fr"]["%1 has landed: assemble it from the Unpack menu."] = "%1 est au sol : assemblez-le depuis le menu Unpack."
@@ -850,3 +850,6 @@ ctld.i18n["fr"]["No crates within %1m."] = "Aucune caisse dans un rayon de %1 m.
 ctld.i18n["fr"]["No free radio frequency for a new beacon."] = "Aucune fréquence radio libre pour une nouvelle balise."
 ctld.i18n["fr"]["orbiting"] = "en orbite"
 ctld.i18n["fr"]["TOTAL: %1 troops, %2 kg"] = "TOTAL : %1 soldats, %2 kg"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["fr"]["The Fat Cow your flight released has not been taken over yet."] = "La Fat Cow que votre patrouille a libérée n'a pas encore été reprise."

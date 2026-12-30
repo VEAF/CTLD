@@ -22,7 +22,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   flag; recon layer labels follow below the minimum altitude; a beacon frequency in use is never given again; a
   failed beacon leaves no group behind.
 - **JTAC, players**: standby off no longer warns; the death of an infantry JTAC is announced; an AI transport
-  logs each warning once per stay; the Fat Cow FARP status ignores the other side.
+  logs each warning once per stay; the Fat Cow FARP status ignores the other side; a flight that released its
+  Fat Cow gets no new one until another flight has taken it over, or it is gone.
 - **Texts**: smoke, disembark, troop list and JTAC status messages are translated; French and Spanish wording.
 
 ### Fixed - FOB construction and pickup zone stock

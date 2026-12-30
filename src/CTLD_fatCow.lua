@@ -1463,6 +1463,14 @@ function CTLDFatCowManager:requestAICow(unitName, loadoutIndex)
         return
     end
     if not loadoutStock(loadoutIndex) then return end
+    -- One released cow at a time: release then request again would have no limit (#464).
+    for _, other in pairs(self._cows) do
+        if other.ai and other.ai.releasedBy == flight then
+            trigger.action.outTextForGroup(gid,
+                ctld.tr("The Fat Cow your flight released has not been taken over yet."), 10)
+            return
+        end
+    end
     local p = t:getPoint()
     local zone, distance = self:nearestHomeZone(p, t:getCoalition())
     if not zone then
@@ -1532,6 +1540,7 @@ function CTLDFatCowManager:freeAICow(unitName)
     self:_logOrder(cow, "Release", unitName)
     self._aiByFlight[cow.ai.flightGroup] = nil
     cow.ai.released = true
+    cow.ai.releasedBy = cow.ai.flightGroup   -- kept until a flight takes it over, or it is gone
     if ctld.utils.inAir(u) and cow.ai.phase ~= CTLDFatCowManager.PHASE_LANDING then self:_orbit(cow, u:getPoint()) end
     trigger.action.outTextForGroup(gid, ctld.tr("Fat Cow released: it stays where it is, for another flight to take over."), 10)
     self:_announceOrphan(cow, true)
@@ -1643,6 +1652,7 @@ function CTLDFatCowManager:takeOverAICow(unitName, cowUnitName)
     self:_logOrder(cow, "Take over", unitName)
     cow.ai.flightGroup = flight
     cow.ai.released    = nil
+    cow.ai.releasedBy  = nil
     self._aiByFlight = self._aiByFlight or {}
     self._aiByFlight[flight] = cow
     self:_readyToMove(cow)
