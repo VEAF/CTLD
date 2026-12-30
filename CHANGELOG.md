@@ -31,7 +31,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Fixed - minor defects of the first code review (#464)
 
 - **Troops**: `nbLimitSpawnedTroops` counts the troops aboard too; custom groups keep `civ` and declared roles;
-  `ctld.loadTransport` takes the first template enabled for the side (it loads no vehicle, unlike v1); `autoLase`
+  `ctld.loadTransport` takes the first template enabled for the side; `autoLase`
   waits for a late-activated group.
 - **Crates, vehicles, scenes**: crate messages give the configured radius; the first smoke auto-resume toggle no
   longer turns it on; scene crates stay when the scene cannot start; *Parachute Crates* leaves the slung crate;
@@ -83,8 +83,6 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - ctld-tools lists AA system templates in one place, yours first, then CTLD's, with a "Mission" tick and a favourite
   star. **Load my templates** and **Save my templates** replace the "My library" window. Your folder now holds your own
   templates only (#416).
-
-### Changed
 
 - The JTAC "Target Selection" entries show the enemy type alone, without the count, in the order the types were first
   seen: an entry no longer changes under the pilot's click (#409).

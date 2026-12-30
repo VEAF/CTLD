@@ -26,7 +26,7 @@ in the developer docs — this page only covers what a mission maker with a v1 s
 | `ctld.spawnGroupAtTrigger(groupSide, number, triggerName, searchRadius)` | `CTLDTroopManager:spawnGroupAtTrigger()` |
 | `ctld.spawnGroupAtPoint(groupSide, number, point, searchRadius)` | `CTLDTroopManager:spawnGroupAtPoint()` |
 | `ctld.preLoadTransport(unitName, number, troops)` | `CTLDTroopManager:preLoadTransport()` |
-| `ctld.loadTransport(unitName)` | `CTLDTroopManager:loadTransport()` |
+| `ctld.loadTransport(unitName, vehicleTypes)` | `CTLDTroopManager:loadTransport()` |
 | `ctld.unloadTransport(unitName, vehicleTypes)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
