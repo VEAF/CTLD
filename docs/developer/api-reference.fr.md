@@ -66,8 +66,8 @@ scripting des troops IA.*
 | `spawnGroupAtTrigger` | `(side, number, triggerName, radius)` | Fait spawn un groupe d'infanterie extractible dans une zone de trigger. `side` : `"blue"` / `"red"` ou `coalition.side.BLUE` / `RED` (de même pour les autres fonctions de spawn). Retourne le nom du groupe. |
 | `spawnGroupAtPoint` | `(side, number, point, radius)` | Fait spawn un groupe extractible à un point DCS arbitraire `{x,y,z}`. |
 | `setTroopSkill` | `(skill) → boolean` | Change la compétence IA des groupes de troupes qui apparaissent après l'appel : `"Average"`, `"Good"`, `"High"`, `"Excellent"` ou `"Random"` (DCS tire un niveau pour chaque soldat). Les groupes déjà sur le terrain gardent la leur, y compris extraits puis redéposés. Retourne `true` (ligne de log INFO) ; une valeur inconnue retourne `false` avec une ligne WARN et ne change rien. Un seul niveau pour les deux coalitions ; vaut jusqu'au redémarrage de la mission, qui repart du réglage `troopSkill`. |
-| `preLoadTransport` | `(unitName, number, troops)` | Pré-remplit un transport IA avec des troops (à appeler avant le début de la mission ou à l'exécution). `troops` (optionnel) : liste de templates explicite ; à omettre pour choisir depuis la pickup zone la plus proche. |
-| `loadTransport` | `(unitName)` | Force le chargement de troops sur un transport IA depuis sa pickup zone la plus proche. |
+| `preLoadTransport` | `(unitName, number, troops)` | Pré-remplit un transport sans zone : des troupes (`number` = nombre ou composition), ou des véhicules créés à bord si `troops` vaut `false` ou si `number` liste des types DCS. |
+| `loadTransport` | `(unitName, vehicleTypes)` | Charge un transport posé en troupes et véhicules : ce qui est à proximité d'abord, sinon depuis sa zone de ramassage. `vehicleTypes` (facultatif) : types DCS à charger. |
 | `unloadTransport` | `(unitName)` | Force le déchargement des troops d'un transport IA à sa position actuelle. |
 | `unloadInProximityToEnemy` | `(unitName, distance)` | Trigger continu : décharge automatiquement les troops IA si un ennemi se trouve à moins de `distance` mètres. |
 | `createLoadableGroup` | `(config)` | Ajoute un nouveau template de troops à l'exécution. `config` a les mêmes champs que les entrées de `loadableGroups`. Retourne le nom du template. |
@@ -340,7 +340,7 @@ correspondant. Voir [Migration v1 → v2](migration-v1-v2.md) pour le guide comp
 | `ctld.spawnGroupAtTrigger(side, n, zone, r)` | `CTLDTroopManager.getInstance():spawnGroupAtTrigger(side, n, zone, r)` |
 | `ctld.spawnGroupAtPoint(side, n, pt, r)` | `CTLDTroopManager.getInstance():spawnGroupAtPoint(side, n, pt, r)` |
 | `ctld.preLoadTransport(unit, n, troops)` | `CTLDTroopManager.getInstance():preLoadTransport(unit, n, troops)` |
-| `ctld.loadTransport(unit)` | `CTLDTroopManager.getInstance():loadTransport(unit)` |
+| `ctld.loadTransport(unit, vehicleTypes)` | `CTLDTroopManager.getInstance():loadTransport(unit, vehicleTypes)` |
 | `ctld.unloadTransport(unit)` | `CTLDTroopManager.getInstance():unloadTransport(unit)` |
 | `ctld.unloadInProximityToEnemy(unit, dist)` | `CTLDTroopManager.getInstance():unloadInProximityToEnemy(unit, dist)` |
 | `ctld.activatePickupZone(zone)` | `CTLDZoneManager.getInstance():setTroopZoneActive(zone, true)` |

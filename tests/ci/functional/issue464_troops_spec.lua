@@ -55,9 +55,12 @@ describe("#464 troops", function()
         tm._templates = { { name = "off", disabled = true }, { name = "red", side = coalition.side.RED },
             { name = "ok" } }
         local zm = CTLDZoneManager.getInstance()
-        Unit.getByName = function() return unit("me") end
+        local u = unit("me")
+        u.getPoint = function() return { x = 0, y = 0, z = 0 } end
+        Unit.getByName = function() return u end
+        tm._isInAir = function() return false end
         zm.getTroopZoneForUnit = function()
-            return { hasPickup = function() return true end }
+            return { active = true, coalition = 0, hasPickup = function() return true end }
         end
         local loaded
         tm.embarkFromTroopZone = function(_, _, _, tmpl) loaded = tmpl.name; return true end

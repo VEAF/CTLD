@@ -10,8 +10,8 @@ scripts keep working under v2. CTLD ships thin compatibility wrappers that repro
   existing calls behave as they did in v1.
 - **Every call logs a deprecation warning** to `ctld.log` (and DCS.log). The wrappers are
   supported in v2 but will be **removed in v3** — plan to migrate before then.
-- **`ctld.addCallback` is *not* wrapped.** v1 callbacks have no drop-in replacement; use the
-  v2 event system instead (see [Callbacks](#callbacks) below).
+- **`ctld.addCallback` is *not* wrapped.** v1 callbacks have no drop-in replacement: calling it only writes a warning
+  to the log. Use the v2 event system instead (see [Callbacks](#callbacks) below).
 
 For new missions, prefer the v2 managers directly. The full mapping and migration steps live
 in the developer docs — this page only covers what a mission maker with a v1 script needs.
@@ -30,9 +30,9 @@ in the developer docs — this page only covers what a mission maker with a v1 s
 | `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
-The number or composition table given to `spawnGroupAtTrigger`, `spawnGroupAtPoint` and `preLoadTransport` is what you get, as in v1: a number is two machine gunners, two anti-tank, then riflemen (v1 default settings, no MANPADS). A troop template with exactly that composition lends its settings (`dropOrder`). `preLoadTransport` loads troops only: its third argument does not load vehicles.
+The number or composition table given to `spawnGroupAtTrigger`, `spawnGroupAtPoint` and `preLoadTransport` is what you get, as in v1: a number is two machine gunners, two anti-tank, then riflemen (v1 default settings, no MANPADS). A troop template with exactly that composition lends its settings (`dropOrder`). `preLoadTransport(unitName, number, false)`, or `preLoadTransport(unitName, { "Hummer" })`, puts vehicles aboard without any zone, added to those already there; unlike v1, leaving the third argument out loads troops.
 
-`ctld.loadTransport` loads the first troop template enabled for the aircraft's side. Unlike v1 it loads no vehicle: use the F10 menu for that.
+`ctld.loadTransport(unitName, vehicleTypes)` loads troops (the first template enabled for the side), then vehicles. For each, what stands nearby is taken first, else it is created from the pickup zone the aircraft stands in. `vehicleTypes` is an optional list of DCS types; without it, any loadable vehicle standing nearby first, then the first types of the aircraft's list. Nearby vehicles are those the F10 load menu would offer, Mission Editor ones included. Only the types of `loadableVehiclesRED`/`BLUE`, within `maxWholeVehiclesOnboard`: what cannot be loaded is skipped and logged.
 
 **Example — spawn troops from a `DO SCRIPT`:**
 
@@ -107,7 +107,7 @@ ctld.JTACAutoLaseStop("ENEMY_ARMOUR_1")
 ## Callbacks
 
 In v1, external scripts registered a callback with `ctld.addCallback(fn)` to react to CTLD
-events. **This function is not provided in v2** — there is no compatibility wrapper. Subscribe
+events. **This function is not provided in v2**: calling it registers nothing and writes a warning to the log, so the script goes on. Subscribe
 to the v2 event dispatcher instead:
 
 ```lua
