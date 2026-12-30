@@ -2455,12 +2455,12 @@ scripting des troops IA.</em></p>
 <tr>
 <td><code>preLoadTransport</code></td>
 <td><code>(unitName, number, troops)</code></td>
-<td>Pré-remplit un transport IA avec des troops (à appeler avant le début de la mission ou à l'exécution). <code>troops</code> (optionnel) : liste de templates explicite ; à omettre pour choisir depuis la pickup zone la plus proche.</td>
+<td>Pré-remplit un transport sans zone : des troupes (<code>number</code> = nombre ou composition), ou des véhicules créés à bord si <code>troops</code> vaut <code>false</code> ou si <code>number</code> liste des types DCS.</td>
 </tr>
 <tr>
 <td><code>loadTransport</code></td>
-<td><code>(unitName)</code></td>
-<td>Force le chargement de troops sur un transport IA depuis sa pickup zone la plus proche.</td>
+<td><code>(unitName, vehicleTypes)</code></td>
+<td>Charge un transport posé en troupes et véhicules : ce qui est à proximité d'abord, sinon depuis sa zone de ramassage. <code>vehicleTypes</code> (facultatif) : types DCS à charger.</td>
 </tr>
 <tr>
 <td><code>unloadTransport</code></td>
@@ -3252,8 +3252,8 @@ correspondant. Voir <a href="../migration-v1-v2/">Migration v1 → v2</a> pour l
 <td><code>CTLDTroopManager.getInstance():preLoadTransport(unit, n, troops)</code></td>
 </tr>
 <tr>
-<td><code>ctld.loadTransport(unit)</code></td>
-<td><code>CTLDTroopManager.getInstance():loadTransport(unit)</code></td>
+<td><code>ctld.loadTransport(unit, vehicleTypes)</code></td>
+<td><code>CTLDTroopManager.getInstance():loadTransport(unit, vehicleTypes)</code></td>
 </tr>
 <tr>
 <td><code>ctld.unloadTransport(unit)</code></td>
