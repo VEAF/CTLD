@@ -1816,7 +1816,8 @@ end
 --- Script loading of vehicles (ctld.loadTransport, ctld.preLoadTransport). Each wanted type must be one the aircraft
 -- carries, within its capacity; what cannot be loaded is logged and skipped, the rest is loaded.
 -- @param transport DCS Unit
--- @param wanted    table|nil  DCS type names; nil: the first types of the aircraft's list, up to its capacity
+-- @param wanted    table|nil  DCS type names; nil: what stands nearby, then the first types of the aircraft's list,
+--   up to its capacity
 -- @param create    function|nil  asked once before the first creation: may a vehicle be created aboard?
 -- @param takeNearby boolean  take a matching vehicle standing nearby before creating one
 -- @return number  vehicles loaded
@@ -1824,30 +1825,46 @@ function CTLDVehicleSpawner:loadForScript(transport, wanted, create, takeNearby)
     local tName, tType, coa = transport:getName(), transport:getTypeName(), transport:getCoalition()
     local caps = (ctld.gs("capabilitiesByType") or {})[tType]
     if not (caps and caps.canTransportWholeVehicle) then
-        if wanted then ctld.utils.log("WARN", "script loading: %s (%s) carries no vehicle", tName, tType) end
+        ctld.utils.log("INFO", "script loading: %s (%s) carries no vehicle", tName, tType)
         return 0
     end
     local max = caps.maxWholeVehiclesOnboard or 1
+    local function nearby(vehicleType) -- loadable vehicles standing nearby, nearest first
+        local found, dist = {}, {}
+        for _, veh in ipairs(takeNearby and self:findLoadableVehicles(transport) or {}) do
+            if not vehicleType or veh.vehicleType == vehicleType then
+                found[#found + 1] = veh
+                dist[veh] = ctld.utils.getDistance("loadForScript", transport:getPoint(), veh.unit:getPoint())
+            end
+        end
+        table.sort(found, function(a, b) return dist[a] < dist[b] end)
+        return found
+    end
+
+    local taken = 0
     if not wanted then
+        -- Without a list, what lies on the ground comes first, whatever its type, as in v1.
+        for _, veh in ipairs(nearby()) do
+            if #self:findLoadedVehicles(transport) >= max then break end
+            self:loadVehicle(veh, transport, nil, "menu_ctld")
+            taken = taken + 1
+        end
         wanted = {}
         local list = (coa == 1) and caps.loadableVehiclesRED or caps.loadableVehiclesBLUE
         for i = 1, max - #self:findLoadedVehicles(transport) do wanted[#wanted + 1] = list and list[i] end
+        if #wanted == 0 and taken == 0 then
+            ctld.utils.log("INFO", "script loading: %s is full or has no loadable vehicle type", tName)
+        end
     end
 
-    local loaded, allowed = 0, nil
+    local loaded, allowed = taken, nil
     for _, vehicleType in ipairs(wanted) do
         if not self:_isTypeLoadable(vehicleType, tType, coa) then
             ctld.utils.log("WARN", "script loading: %s cannot carry '%s'", tName, tostring(vehicleType))
         elseif #self:findLoadedVehicles(transport) >= max then
             ctld.utils.log("WARN", "script loading: %s is full (%d), '%s' left out", tName, max, vehicleType)
         else
-            local nearest, best = nil, math.huge
-            for _, veh in ipairs(takeNearby and self:findLoadableVehicles(transport) or {}) do
-                if veh.vehicleType == vehicleType then
-                    local d = ctld.utils.getDistance("loadForScript", transport:getPoint(), veh.unit:getPoint())
-                    if d < best then nearest, best = veh, d end
-                end
-            end
+            local nearest = nearby(vehicleType)[1]
             if nearest then
                 self:loadVehicle(nearest, transport, nil, "menu_ctld")
                 loaded = loaded + 1

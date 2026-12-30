@@ -2,7 +2,7 @@
 -- @tier: auto
 -- =============================================================================
 -- tests/dcs/noPlayer/scenario_script_loading.lua
--- CTLD — ctld.loadTransport / preLoadTransport put vehicles aboard again and take back what stands nearby first,
+-- CTLD — script loading (ctld.loadTransport) puts vehicles aboard again and take back what stands nearby first,
 --   as in v1. A spawned CH-47 stands for the transport, far from every player. About 5 seconds.
 --
 -- Return contract: "[SCN-SCRIPTLOAD] STARTED" then "[SCN-SCRIPTLOAD] PASS <p>/<t>" | "... FAIL <f>/<t>: <reasons>"

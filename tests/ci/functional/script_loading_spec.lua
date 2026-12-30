@@ -43,6 +43,77 @@ describe("script loading of vehicles", function()
         assert.same({ "A", "B" }, aboard())
     end)
 
+    it("without a list takes what stands nearby first, whatever its type, then creates the rest", function()
+        local point = { getPoint = function() return { x = 5, y = 0, z = 0 } end }
+        nearby = { { vehicleType = "C", unit = point } }
+        spawner.loadVehicle = function(self, veh)
+            nearby = {}
+            self:_createAboard(unit, veh.vehicleType)
+        end
+        assert.equals(2, spawner:loadForScript(unit, nil, yes, true))
+        assert.same({ "A", "C" }, aboard())
+    end)
+
+    describe("loadTransport and the pickup zone", function()
+        local tm, origByName, origZone, zm, zone, consumed, inAir
+
+        before_each(function()
+            origByName = Unit.getByName
+            unit.isExist = function() return true end
+            Unit.getByName = function() return unit end
+            CTLDTroopManager._instance = nil
+            tm = CTLDTroopManager.getInstance()
+            tm._templates = {}
+            inAir, consumed = false, 0
+            tm._isInAir = function() return inAir end
+            tm._findNearestDropped = function() return nil end
+            zm = CTLDZoneManager.getInstance()
+            origZone = zm.getTroopZoneForUnit
+            zone = { active = true, coalition = 0, countsGroups = true, pickMaxStock = 5, pickCurrentStock = 5,
+                hasPickup = function() return true end,
+                consumeStock = function(_, n) consumed = consumed + n return true end }
+            zm.getTroopZoneForUnit = function() return zone end
+        end)
+
+        after_each(function()
+            Unit.getByName, zm.getTroopZoneForUnit = origByName, origZone
+            CTLDTroopManager._instance = nil
+        end)
+
+        it("pays one stock of a zone counting groups for the whole load", function()
+            assert.is_true(tm:loadTransport("big1"))
+            assert.same({ "A", "B" }, aboard())
+            assert.equals(1, consumed)
+        end)
+
+        it("only asks a zone counting soldiers to have stock left", function()
+            zone.countsGroups, zone.pickCurrentStock = false, 0
+            assert.is_false(tm:loadTransport("big1"))
+            zone.pickCurrentStock = 1
+            assert.is_true(tm:loadTransport("big1"))
+            assert.equals(0, consumed)
+        end)
+
+        it("creates nothing from an enemy or inactive zone, nor in flight", function()
+            zone.coalition = 1
+            assert.is_false(tm:loadTransport("big1"))
+            zone.coalition, zone.active = 0, false
+            assert.is_false(tm:loadTransport("big1"))
+            zone.active, inAir = true, true
+            assert.is_false(tm:loadTransport("big1"))
+            assert.same({}, aboard())
+        end)
+    end)
+
+    it("ctld.loadTransport passes the vehicle types on", function()
+        local tm = CTLDTroopManager.getInstance()
+        local orig, got = tm.loadTransport, nil
+        tm.loadTransport = function(_, _, types) got = types end
+        ctld.loadTransport("big1", { "A" })
+        tm.loadTransport = orig
+        assert.same({ "A" }, got)
+    end)
+
     it("skips a type the aircraft does not carry and what exceeds its capacity", function()
         assert.equals(2, spawner:loadForScript(unit, { "Z", "C", "C", "A" }, yes, true))
         assert.same({ "C", "C" }, aboard())
