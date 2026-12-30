@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - `ctld.loadTransport` loads vehicles again, and takes back the troops and vehicles standing nearby before creating
   any from a pickup zone, as in v1. It takes an optional list of vehicle types, and loads nothing in flight.
-- `ctld.preLoadTransport` loads vehicles again (third argument `false`, or a list of vehicle types).
+- `ctld.preLoadTransport` loads vehicles again (third argument `false`, or a list of vehicle types as second argument).
 - A v1 script calling `ctld.addCallback` no longer stops on an error: a warning says that callbacks are not provided
   and to use the events instead.
 
