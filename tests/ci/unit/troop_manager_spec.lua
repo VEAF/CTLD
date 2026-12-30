@@ -740,56 +740,39 @@ describe("CTLDTroopManager _resolveTemplateForLegacy", function()
         -- _templates[2]: "JTAC Group" total=5
     end)
 
-    -- ── U-081 ─────────────────────────────────────────────────
-    it("integer exact match 10 → Standard Group", function()
-        local t = mgr:_resolveTemplateForLegacy(2, 10)
-        assert.is_not_nil(t)
-        assert.equals("Standard Group", t.name)
+    -- v1 ctld.generateTroopTypes, default settings (#452).
+    local function roles(t)
+        return { t.mg or 0, t.at or 0, t.aa or 0, t.inf or 0, t.jtac or 0, t.total }
+    end
+
+    it("a number gives exactly that many: two MG, two AT, then riflemen, no MANPADS", function()
+        assert.same({ 2, 2, 0, 0, 0, 4 }, roles(mgr:_resolveTemplateForLegacy(2, 4)))
+        assert.same({ 2, 2, 0, 3, 0, 7 }, roles(mgr:_resolveTemplateForLegacy(1, 7)))
+        assert.same({ 1, 0, 0, 0, 0, 1 }, roles(mgr:_resolveTemplateForLegacy(2, 1)))
     end)
 
-    it("integer closest match 6 → JTAC Group (delta=1 vs delta=4)", function()
-        local t = mgr:_resolveTemplateForLegacy(2, 6)
-        assert.is_not_nil(t)
-        assert.equals("JTAC Group", t.name)
+    it("a composition table gives exactly its roles", function()
+        local t = mgr:_resolveTemplateForLegacy(2, { jtac = 1, inf = 3 })
+        assert.same({ 0, 0, 0, 3, 1, 4 }, roles(t))
+        assert.is_true(t.hasJtac)
     end)
 
-    it("integer 9 → Standard Group (delta=1)", function()
-        local t = mgr:_resolveTemplateForLegacy(1, 9)
-        assert.is_not_nil(t)
-        assert.equals("Standard Group", t.name)
+    it("adds nothing to the templates the menu lists", function()
+        local n = #mgr._templates
+        mgr:_resolveTemplateForLegacy(2, 6)
+        assert.equals(n, #mgr._templates)
     end)
 
-    it("integer 0 → JTAC Group (total=5 closer to 0 than 10)", function()
-        local t = mgr:_resolveTemplateForLegacy(2, 0)
-        assert.is_not_nil(t)
-        assert.equals("JTAC Group", t.name)
+    it("uses a template of exactly that composition, with its settings", function()
+        local own = { name = "Mine", inf = 3, mg = 1, dropOrder = "enemyOnly" }
+        table.insert(mgr._templates, own)
+        assert.equals(own, mgr:_resolveTemplateForLegacy(2, { inf = 3, mg = 1 }))
+        table.remove(mgr._templates)
     end)
 
-    it("composition table sum=10 → Standard Group", function()
-        local t = mgr:_resolveTemplateForLegacy(2, { inf=6, mg=2, at=2 })
-        assert.is_not_nil(t)
-        assert.equals("Standard Group", t.name)
-    end)
-
-    it("composition table sum=4 → JTAC Group (delta=1)", function()
-        local t = mgr:_resolveTemplateForLegacy(1, { inf=4 })
-        assert.is_not_nil(t)
-        assert.equals("JTAC Group", t.name)
-    end)
-
-    it("disabled template is skipped", function()
-        mgr._templates[1].disabled = true
-        local t = mgr:_resolveTemplateForLegacy(2, 10)
-        mgr._templates[1].disabled = false   -- restore
-        assert.equals("JTAC Group", t.name)
-    end)
-
-    it("empty templates list returns nil", function()
-        local orig = mgr._templates
-        mgr._templates = {}
-        local t = mgr:_resolveTemplateForLegacy(2, 5)
-        mgr._templates = orig
-        assert.is_nil(t)
+    it("no soldier asked for gives nil", function()
+        assert.is_nil(mgr:_resolveTemplateForLegacy(2, 0))
+        assert.is_nil(mgr:_resolveTemplateForLegacy(2, {}))
     end)
 
 end)

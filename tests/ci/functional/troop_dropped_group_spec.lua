@@ -409,7 +409,7 @@ describe("A dropped group acts on its own (issue #309)", function()
             it("for a group spawned by a script from its template", function()
                 tm._templates = { makeTemplate({ dropOrder = "zoneOnly", side = coalition.side.BLUE }) }
                 enemies = { enemyGroup(1500, 2000) }
-                assert.is_true(tm:spawnGroupAtPoint("blue", 4, { x = 1000, y = 5, z = 2000 }, 0))
+                assert.is_true(tm:spawnGroupAtPoint("blue", { inf = 3, mg = 1 }, { x = 1000, y = 5, z = 2000 }, 0))
                 for _, s in ipairs(scheduled) do s.fn(s.arg) end
                 assert.equals(1, #orders)
                 assert.equals(7000, destination(orders[1]).x)

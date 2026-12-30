@@ -30,6 +30,8 @@ in the developer docs — this page only covers what a mission maker with a v1 s
 | `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
+The number or composition table given to `spawnGroupAtTrigger`, `spawnGroupAtPoint` and `preLoadTransport` is what you get, as in v1: a number is two machine gunners, two anti-tank, then riflemen (v1 default settings, no MANPADS). A troop template with exactly that composition lends its settings (`dropOrder`). `preLoadTransport` loads troops only: its third argument does not load vehicles.
+
 `ctld.loadTransport` loads the first troop template enabled for the aircraft's side. Unlike v1 it loads no vehicle: use the F10 menu for that.
 
 **Example — spawn troops from a `DO SCRIPT`:**

@@ -33,6 +33,8 @@ dont un mission maker disposant d'un script v1 a besoin.
 | `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
+Le nombre ou la composition donnés à `spawnGroupAtTrigger`, `spawnGroupAtPoint` et `preLoadTransport` sont ce que vous obtenez, comme en v1 : un nombre donne deux mitrailleurs, deux antichars, puis des fusiliers (réglages v1 par défaut, sans MANPADS). Un modèle de troupes de composition exactement identique prête ses réglages (`dropOrder`). `preLoadTransport` n'embarque que des troupes : son troisième argument ne charge pas de véhicules.
+
 `ctld.loadTransport` embarque le premier groupe de troupes activé pour le camp de l'appareil. Contrairement à la v1, il n'embarque aucun véhicule : passer par le menu F10 pour cela.
 
 **Exemple — spawn de troops depuis un `DO SCRIPT` :**

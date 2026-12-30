@@ -2356,8 +2356,11 @@ function CTLDCrateManager:registerMMCrate(obj, desc)
     local descriptor = self:findDescriptorByTypeName(typeName)
 
     if descriptor == nil then
-        _log("WARNING", "%s", "CTLDCrateManager:registerMMCrate - unknown cargo type '"
-            .. tostring(typeName) .. "' (" .. crateName .. ") — skipped")
+        -- Not a CTLD crate (it cannot be loaded or unpacked), but ctld.cratesInZone counts it, as v1 did.
+        self._missionCargo = self._missionCargo or {}
+        self._missionCargo[crateName] = true
+        _log("INFO", "%s", "CTLDCrateManager:registerMMCrate - cargo '" .. crateName .. "' of type '"
+            .. tostring(typeName) .. "' is no CTLD crate: counted in zones only")
         return
     end
 
@@ -3825,6 +3828,14 @@ function CTLDCrateManager:startCrateCountWatcher(zoneName, flagNumber)
                 if ctld.utils.getDistance("crateWatcher", crate.position, center) <= radius then
                     count = count + 1
                 end
+            end
+        end
+        -- Mission cargo that is no CTLD crate: counted while it exists, is whole and lies in the zone.
+        for name in pairs(self_ref._missionCargo or {}) do
+            local obj = StaticObject.getByName(name)
+            if obj and obj:isExist() and obj:getLife() > 0 and not ctld.utils.inAir(obj)
+                and ctld.utils.getDistance("crateWatcher", obj:getPoint(), center) <= radius then
+                count = count + 1
             end
         end
         trigger.action.setUserFlag(flagNumber, count)

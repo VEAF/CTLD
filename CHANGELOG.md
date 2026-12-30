@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - v1 script functions
+
+- `ctld.spawnGroupAtTrigger`, `ctld.spawnGroupAtPoint` and `ctld.preLoadTransport` give the number or composition
+  asked for, as in v1, instead of the closest troop template (#452).
+- `ctld.cratesInZone` counts the cargo placed in the Mission Editor again (#454).
+
 ### Fixed - minor defects of the first code review (#464)
 
 - **Troops**: `nbLimitSpawnedTroops` counts the troops aboard too; custom groups keep `civ` and declared roles;
