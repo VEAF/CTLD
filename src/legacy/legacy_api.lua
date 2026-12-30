@@ -12,7 +12,7 @@
 -- NOTE: ctld.spawnCrateAtZone / ctld.spawnCrateAtPoint delegate
 -- to CTLDCrateManager:spawnCrate() (implemented, uses ctld.utils.dynAddStatic).
 --
--- NOTE: ctld.addCallback() is not wrapped — use
+-- NOTE: ctld.addCallback() only says in the log that v1 callbacks are gone — use
 -- EventDispatcher:subscribe(eventName, handler) instead.
 -- See documentation/migration-v2.md for the full migration guide.
 --
@@ -46,6 +46,13 @@ function ctld.spawnGroupAtPoint(groupSide, number, point, searchRadius)
         searchRadius and math.max(0, searchRadius) or nil)
 end
 
+--- v1 callbacks are not provided: the call is accepted so the calling script goes on, and the log says why the
+--- function given is never called.
+function ctld.addCallback(_callback)
+    ctld.logWarning("ctld.addCallback is not provided by CTLD 2: your callback will never be called. Subscribe to "
+        .. "the events with EventDispatcher:subscribe(eventName, handler) instead.")
+end
+
 --- @deprecated Use CTLDTroopManager:preLoadTransport()
 function ctld.preLoadTransport(unitName, number, troops)
     ctld.logWarning("DEPRECATED: ctld.preLoadTransport — use CTLDTroopManager:preLoadTransport()")
@@ -59,9 +66,9 @@ function ctld.unloadTransport(unitName)
 end
 
 --- @deprecated Use CTLDTroopManager:loadTransport()
-function ctld.loadTransport(unitName)
+function ctld.loadTransport(unitName, vehicleTypes)
     ctld.logWarning("DEPRECATED: ctld.loadTransport — use CTLDTroopManager:loadTransport()")
-    CTLDTroopManager.getInstance():loadTransport(unitName)
+    CTLDTroopManager.getInstance():loadTransport(unitName, vehicleTypes)
 end
 
 --- @deprecated Use CTLDTroopManager:unloadInProximityToEnemy()

@@ -12,8 +12,8 @@ v2 correspondant.
 - **Chaque appel journalise un avertissement de dépréciation** dans `ctld.log` (et DCS.log).
   Les wrappers sont pris en charge en v2 mais seront **supprimés en v3** — prévoyez de migrer
   avant.
-- **`ctld.addCallback` n'est *pas* wrappé.** Les callbacks v1 n'ont pas de remplacement direct ;
-  utilisez plutôt le système d'événements v2 (voir [Callbacks](#callbacks) ci-dessous).
+- **`ctld.addCallback` n'est *pas* wrappé.** Les callbacks v1 n'ont pas de remplacement direct : l'appeler écrit
+  seulement un avertissement dans le journal. Utilisez plutôt le système d'événements v2 (voir [Callbacks](#callbacks) ci-dessous).
 
 Pour les nouvelles missions, préférez directement les managers v2. Le mapping complet et les
 étapes de migration se trouvent dans la documentation développeur — cette page ne couvre que ce
@@ -33,9 +33,9 @@ dont un mission maker disposant d'un script v1 a besoin.
 | `ctld.unloadTransport(unitName)` | `CTLDTroopManager:unloadTransport()` |
 | `ctld.unloadInProximityToEnemy(unitName, distance)` | `CTLDTroopManager:unloadInProximityToEnemy()` |
 
-Le nombre ou la composition donnés à `spawnGroupAtTrigger`, `spawnGroupAtPoint` et `preLoadTransport` sont ce que vous obtenez, comme en v1 : un nombre donne deux mitrailleurs, deux antichars, puis des fusiliers (réglages v1 par défaut, sans MANPADS). Un modèle de troupes de composition exactement identique prête ses réglages (`dropOrder`). `preLoadTransport` n'embarque que des troupes : son troisième argument ne charge pas de véhicules.
+Le nombre ou la composition donnés à `spawnGroupAtTrigger`, `spawnGroupAtPoint` et `preLoadTransport` sont ce que vous obtenez, comme en v1 : un nombre donne deux mitrailleurs, deux antichars, puis des fusiliers (réglages v1 par défaut, sans MANPADS). Un modèle de troupes de composition exactement identique prête ses réglages (`dropOrder`). `preLoadTransport(unitName, number, false)`, ou `preLoadTransport(unitName, { "Hummer" })`, met des véhicules à bord sans aucune zone.
 
-`ctld.loadTransport` embarque le premier groupe de troupes activé pour le camp de l'appareil. Contrairement à la v1, il n'embarque aucun véhicule : passer par le menu F10 pour cela.
+`ctld.loadTransport(unitName, vehicleTypes)` charge les troupes (le premier modèle activé pour le camp), puis les véhicules. Pour chacun, ce qui se trouve à proximité est pris d'abord, sinon il est créé depuis la zone de ramassage où se trouve l'appareil. `vehicleTypes` est une liste facultative de types DCS ; sans elle, les premiers types de la liste de l'appareil. Seuls les types de `loadableVehiclesRED`/`BLUE`, dans la limite de `maxWholeVehiclesOnboard` : ce qui ne peut pas être chargé est écarté et journalisé.
 
 **Exemple — spawn de troops depuis un `DO SCRIPT` :**
 
@@ -111,8 +111,8 @@ ctld.JTACAutoLaseStop("ENEMY_ARMOUR_1")
 ## Callbacks
 
 En v1, les scripts externes enregistraient un callback avec `ctld.addCallback(fn)` pour réagir
-aux événements CTLD. **Cette fonction n'est pas fournie en v2** — il n'existe aucun wrapper de
-compatibilité. Abonnez-vous plutôt au dispatcher d'événements v2 :
+aux événements CTLD. **Cette fonction n'est pas fournie en v2** : l'appeler n'enregistre rien et écrit un avertissement dans le
+journal, et le script continue. Abonnez-vous plutôt au dispatcher d'événements v2 :
 
 ```lua
 EventDispatcher.getInstance():subscribe("OnCrateSpawned", function(event)
