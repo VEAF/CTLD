@@ -2808,29 +2808,50 @@ end
 -- Legacy-compatible public API (called by compat/legacy_api.lua)
 -- ============================================================
 
---- Resolve a count or composition table to the closest available template.
--- integer → template whose total is nearest; table {inf,mg,...} → sum totals then match.
--- @param coalitionId number  (unused — templates are coalition-agnostic)
--- @param number      number|table
--- @return table|nil  template
+--- The troops a v1 script asked for, as a template (#452).
+-- A table is the composition as it stands; a number is shared out as v1's ctld.generateTroopTypes did with its
+-- default settings: two machine gunners, two anti-tank, then riflemen (no MANPADS). A template of the side with
+-- exactly that composition is used, with its drop order; else one is registered for spawning only: it is not in
+-- `self._templates`, so it never shows in a menu.
+-- @param coalitionId  number
+-- @param number       number|table  troop count or composition
+-- @return table|nil  nil when no soldier is asked for
 function CTLDTroopManager:_resolveTemplateForLegacy(coalitionId, number)
-    if #self._templates == 0 then return nil end
+    local roles = {}
     if type(number) == "table" then
-        local total = 0
         for _, role in ipairs(CTLDTroopManager._ROLE_ORDER) do
-            total = total + (number[role] or 0)
+            local n = math.floor(tonumber(number[role]) or 0)
+            if n > 0 then roles[role] = n end
         end
-        number = total
+    else
+        local n = math.floor(tonumber(number) or 1)
+        local mg = math.min(math.max(n, 0), 2)
+        local at = math.min(math.max(n - 2, 0), 2)
+        if mg > 0 then roles.mg = mg end
+        if at > 0 then roles.at = at end
+        if n - mg - at > 0 then roles.inf = n - mg - at end
     end
-    local n = tonumber(number) or 1
-    local best, bestDelta = nil, math.huge
-    for _, tmpl in ipairs(self._templates) do
-        if not tmpl.disabled then
-            local delta = math.abs((tmpl.total or 0) - n)
-            if delta < bestDelta then bestDelta = delta; best = tmpl end
+
+    local parts = {}
+    for _, role in ipairs(CTLDTroopManager._ROLE_ORDER) do
+        if roles[role] then parts[#parts + 1] = roles[role] .. " " .. role end
+    end
+    if #parts == 0 then return nil end
+
+    for _, known in ipairs(self._templates) do
+        if not known.disabled and (known.side == nil or known.side == coalitionId) and not known.componentTypes then
+            local same = true
+            for _, role in ipairs(CTLDTroopManager._ROLE_ORDER) do
+                if (known[role] or 0) ~= (roles[role] or 0) then same = false break end
+            end
+            if same then return known end
         end
     end
-    return best
+
+    local tmpl = { name = "Script group " .. table.concat(parts, " ") }
+    for role, n in pairs(roles) do tmpl[role] = n end
+    self:_registerOneTemplate(tmpl)
+    return tmpl
 end
 
 --- Spawn a deployable troop group at a DCS trigger zone (MM DO SCRIPT).
@@ -2899,7 +2920,7 @@ function CTLDTroopManager:spawnGroupAtPoint(side, number, point, radius, searchD
 end
 
 --- Pre-load a named transport with troops, replacing any existing cargo.
--- Uses the template closest to number for the transport's coalition.
+-- Loads the number or composition asked for, as v1 did.
 -- @param unitName string         DCS unit name of the transport
 -- @param number   number|table   troop count or composition
 -- @param troops   boolean        legacy param (ignored — always loads infantry template)
@@ -2911,6 +2932,8 @@ function CTLDTroopManager:preLoadTransport(unitName, number, troops)
         return false
     end
     local coalitionId = unit:getCoalition()
+    -- Without a number or a composition, v1 loaded the aircraft's troop limit.
+    if type(number) ~= "number" and type(number) ~= "table" then number = self:_transportLimit(unit:getTypeName()) end
     local tmpl = self:_resolveTemplateForLegacy(coalitionId, number)
     if not tmpl then
         ctld.utils.log("ERROR", "CTLDTroopManager:preLoadTransport — no template for '%s'", unitName)
