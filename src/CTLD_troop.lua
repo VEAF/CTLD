@@ -1660,6 +1660,15 @@ function CTLDTroopManager:onUnitDead(event)
         end
     end
 
+    -- An infantry JTAC's death is told from the JTAC registry: DCS no longer lists a dead unit in its group, so the
+    -- search below misses the soldier of a disembarked group.
+    local jm = CTLDJTACManager.getInstance()
+    local jtac = jm.jtacs[unitName]
+    if jtac and jtac.unitName == unitName then
+        jm:killJTAC(unitName)
+        ctld.utils.log("INFO", "onUnitDead: JTAC unit '%s' killed", unitName)
+    end
+
     local grp = self:_findGroupByAliveUnit(unitName)
     if not grp then
         ctld.utils.log("DEBUG", "onUnitDead: no group found for unit '%s' — skipping", unitName)
@@ -1671,13 +1680,8 @@ function CTLDTroopManager:onUnitDead(event)
     ctld.utils.log("INFO", "onUnitDead: '%s' removed from group (aliveUnits=%d, jtacUnits=%d)",
         unitName, grp:getAliveCount(), grp:getJtacCount())
     if wasJtac then
-        local jm = CTLDJTACManager.getInstance()
-        if jm.jtacs[unitName] then
-            jm:killJTAC(unitName)   -- announces the loss
-        else
-            jm:deregisterJTAC(unitName)
-        end
-        ctld.utils.log("INFO", "onUnitDead: JTAC unit '%s' removed", unitName)
+        CTLDJTACManager.getInstance():deregisterJTAC(unitName)
+        ctld.utils.log("INFO", "onUnitDead: JTAC unit '%s' deregistered", unitName)
     end
 
     -- Orphaned servant cleanup: deployed group, zero real troops left, servant(s) still standing.

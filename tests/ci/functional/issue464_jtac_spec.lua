@@ -25,19 +25,13 @@ describe("#464 JTAC and AI transports", function()
         assert.is_false(started)
     end)
 
-    it("announces the death of an infantry JTAC", function()
+    it("announces the death of an infantry JTAC whose group DCS no longer lists", function()
         CTLDTroopManager._instance = nil
         local tm = CTLDTroopManager.getInstance()
         local jm = CTLDJTACManager.getInstance()
         local killed
         jm.killJTAC = function(_, name) killed = name end
-        jm.jtacs["JTAC_x"] = {}
-        tm._findGroupOfUnit = tm._findGroupOfUnit
-        local group = { _jtacUnits = { JTAC_x = true }, _removeDeadUnit = function() end,
-            getAliveCount = function() return 1 end, getJtacCount = function() return 0 end }
-        tm._droppedTemplates = {}
-        tm._inTransit = { heli = { group } }
-        group._aliveUnits = { JTAC_x = true }
+        jm.jtacs["JTAC_x"] = { unitName = "JTAC_x" }
         tm:onUnitDead({ initiator = { getName = function() return "JTAC_x" end } })
         CTLDTroopManager._instance = nil
         assert.equals("JTAC_x", killed)
