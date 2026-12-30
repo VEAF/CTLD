@@ -11,8 +11,8 @@ the troops standing nearby.
 
 - `loadTransport(unitName, vehicleTypes)`: troops, then vehicles. For each, what stands nearby first, else creation
   in a pickup zone with stock. Aircraft on the ground.
-- `vehicleTypes` is an optional list of DCS types; without it, the first types of the aircraft's list, up to its
-  capacity.
+- `vehicleTypes` is an optional list of DCS types; without it, any loadable vehicle standing nearby (those the F10
+  menu offers) first, then the first types of the aircraft's list, up to its capacity.
 - Only types of `loadableVehiclesRED/BLUE`, within `maxWholeVehiclesOnboard`, vehicles aboard included. What cannot
   be loaded is skipped and logged, the rest is loaded.
 - `preLoadTransport(unitName, list)` or `(unitName, number, false)`: vehicles created aboard, no zone, same checks.

@@ -32,7 +32,7 @@ in the developer docs — this page only covers what a mission maker with a v1 s
 
 The number or composition table given to `spawnGroupAtTrigger`, `spawnGroupAtPoint` and `preLoadTransport` is what you get, as in v1: a number is two machine gunners, two anti-tank, then riflemen (v1 default settings, no MANPADS). A troop template with exactly that composition lends its settings (`dropOrder`). `preLoadTransport(unitName, number, false)`, or `preLoadTransport(unitName, { "Hummer" })`, puts vehicles aboard without any zone, added to those already there; unlike v1, leaving the third argument out loads troops.
 
-`ctld.loadTransport(unitName, vehicleTypes)` loads troops (the first template enabled for the side), then vehicles. For each, what stands nearby is taken first, else it is created from the pickup zone the aircraft stands in. `vehicleTypes` is an optional list of DCS types; without it, the first types of the aircraft's list. Only the types of `loadableVehiclesRED`/`BLUE`, within `maxWholeVehiclesOnboard`: what cannot be loaded is skipped and logged.
+`ctld.loadTransport(unitName, vehicleTypes)` loads troops (the first template enabled for the side), then vehicles. For each, what stands nearby is taken first, else it is created from the pickup zone the aircraft stands in. `vehicleTypes` is an optional list of DCS types; without it, any loadable vehicle standing nearby first, then the first types of the aircraft's list. Nearby vehicles are those the F10 load menu would offer, Mission Editor ones included. Only the types of `loadableVehiclesRED`/`BLUE`, within `maxWholeVehiclesOnboard`: what cannot be loaded is skipped and logged.
 
 **Example — spawn troops from a `DO SCRIPT`:**
 
