@@ -344,7 +344,7 @@ function CTLDVehicleSpawner:spawnDeliveredVehicle(vehicleType, transport, positi
         units = { { type = vehicleType, name = name, x = position.x, y = position.z, heading = 0, skill = "Random",
                     playerCanDrive = ctld.utils.spawnedUnitsPlayerCanDrive() } },
     })
-    -- dynAdd answers with its table even when addGroup refused: the group itself is the proof.
+    -- addGroup can also refuse without raising: the group itself is the proof.
     local group = result and Group.getByName(name)
     if not group then
         ctld.utils.log("WARN", "AI delivery: DCS refused to create vehicle type '%s'", vehicleType)
@@ -412,7 +412,7 @@ end
 
 --- Spawn a JTAC unit from a crate descriptor (Request JTAC Equipment menu action).
 -- Handles both ground vehicles (spawnAs=nil/"GROUND") and drones (spawnAs="AIRPLANE").
--- Consumes one JTAC quota slot before spawning (definitive, non-refillable — legacy behaviour).
+-- Consumes one JTAC quota slot before spawning (definitive — legacy behaviour); given back if nothing is created.
 -- @param desc         table             crate descriptor with isJTAC=true
 -- @param spawner      DCS Unit          requesting transport
 -- @param logisticZone CTLDLogisticZone
@@ -431,12 +431,19 @@ function CTLDVehicleSpawner:spawnJTACFromDescriptor(desc, spawner, logisticZone)
     local spawnAs = desc.spawnAs or "GROUND"
     if spawnAs ~= "GROUND" and spawnAs ~= "STATIC" then
         -- Air JTAC (drone): delegate to deployAirJTAC with transport position
-        CTLDJTACManager.getInstance():deployAirJTAC(spawner, spawner:getPoint(), desc, spawner:getCountry())
+        local jm = CTLDJTACManager.getInstance()
+        if not jm:deployAirJTAC(spawner, spawner:getPoint(), desc, spawner:getCountry()) then
+            jm:_releaseJTACSlot(coa)
+            return nil
+        end
         return true
     else
         -- Ground JTAC vehicle: spawn then register + start lasing
         local vehicle = self:spawnVehicleForTransport(desc.unit, spawner, logisticZone)
-        if not vehicle then return nil end
+        if not vehicle then
+            CTLDJTACManager.getInstance():_releaseJTACSlot(coa)
+            return nil
+        end
         CTLDJTACManager.getInstance():startLase(vehicle.spawnData.groupName)
         return vehicle
     end
@@ -1215,7 +1222,10 @@ function CTLDVehicleSpawner:onDead(event)
         local vehicle = self._vehicles[vehicleId]
         if not vehicle then return end
 
-        local pos      = vehicle.unit and vehicle.unit:getPoint() or { x = 0, y = 0, z = 0 }
+        -- A dead unit may refuse to answer for its position.
+        local read, pos = pcall(function() return vehicle.unit:getPoint() end)
+        if not (read and pos) then read, pos = pcall(function() return event.initiator:getPoint() end) end
+        if not (read and pos) then pos = { x = 0, y = 0, z = 0 } end
         local spawnedAt = vehicle.spawnTime or 0
 
         -- A vehicle destroyed while falling is lost like any vehicle: its (suspended) JTAC goes too.

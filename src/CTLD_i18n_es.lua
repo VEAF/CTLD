@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["es"] = {}
-ctld.i18n["es"].translation_version = "1.52"
+ctld.i18n["es"].translation_version = "1.54"
 
 --- groups names
 ctld.i18n["es"]["%1 has landed: assemble it from the Unpack menu."] = "%1 ha aterrizado: ensámblelo desde el menú Unpack."
@@ -53,7 +53,7 @@ ctld.i18n["es"]["You must be on the ground to deploy a FOB."] = "Debes estar en 
 ctld.i18n["es"]["FOB needs %1 crate(s) within %2 m - only %3 found."] = "El FOB necesita %1 caja(s) en %2 m - solo se encontraron %3."
 ctld.i18n["es"]["You can't deploy a FOB inside a logistic zone. Move out of it, at least %1 m away."] = "No puedes desplegar un FOB dentro de una zona logística. Sal de ella y aléjate al menos %1 m."
 ctld.i18n["es"]["FOB deployment blocked: move at least %1 m away from any logistic zone or FOB under construction."] = "Despliegue de FOB bloqueado: aléjate al menos %1 m de cualquier zona logística o FOB en construcción."
-ctld.i18n["es"]["%1 started building a FOB (%2 crate(s)). Construction in progress."] = "%1 comenzo a construir un FOB (%2 caja(s)). Construccion en curso."
+ctld.i18n["es"]["%1 started building a FOB (%2 crate(s)). Construction in progress."] = "%1 comenzó a construir un FOB (%2 caja(s)). Construcción en curso."
 -- FOB established...: declared in CTLD_fobScene.lua.
 ctld.i18n["es"]["MQ-9 Repear - JTAC"] = "JTAC MQ-9 Repear"
 ctld.i18n["es"]["RQ-1A Predator - JTAC"] = "JTAC RQ-1A Predator"
@@ -268,10 +268,10 @@ ctld.i18n["es"]["Recon layer '%1': %2"] = "Capa de reconocimiento '%1': %2"
 --- Load Crate submenu
 ctld.i18n["es"]["Load Crate"] = "Cargar caja"
 ctld.i18n["es"]["Land to load crates"] = "Aterriza para cargar una caja"
-ctld.i18n["es"]["No crates within 50m"] = "No hay cajas en 50 m"
+-- STALE: ctld.i18n["es"]["No crates within 50m"] = "No hay cajas en 50 m"
 ctld.i18n["es"]["You must land before you can load a crate!"] = "¡Debes aterrizar antes de poder cargar una caja!"
 ctld.i18n["es"]["Maximum number of crates are on board!"] = "¡Capacidad de cajas al límite! (%1/%2)"
-ctld.i18n["es"]["No crates within 50m to load!"] = "¡No hay cajas para cargar en un radio de 50 m!"
+-- STALE: ctld.i18n["es"]["No crates within 50m to load!"] = "¡No hay cajas para cargar en un radio de 50 m!"
 ctld.i18n["es"]["Loaded %1 crate!"] = "¡Caja %1 cargada!"
 
 --- Drop Crate(s)
@@ -314,8 +314,8 @@ ctld.i18n["es"]["Cannot load more vehicles (%1/%2)."] = "No se pueden cargar má
 
 --- List Nearby Crates
 ctld.i18n["es"]["List Nearby Crates"] = "Enumerar cajas cercanas"
-ctld.i18n["es"]["No crates within 300m."] = "No hay cajas en un radio de 300m."
-ctld.i18n["es"]["Crates within 300m:"] = "Cajas en un radio de 300m:"
+-- STALE: ctld.i18n["es"]["No crates within 300m."] = "No hay cajas en un radio de 300m."
+-- STALE: ctld.i18n["es"]["Crates within 300m:"] = "Cajas en un radio de 300m:"
 ctld.i18n["es"]["  %1: %2/%3 — READY"] = "  %1: %2/%3 — LISTA"
 ctld.i18n["es"]["  %1: %2/%3 — incomplete"] = "  %1: %2/%3 — incompleta"
 
@@ -417,7 +417,7 @@ ctld.i18n["es"]["[CTLD] Config errors detected — search CTLD_STARTUP_REPORT in
 ctld.i18n["es"]["--- Countryside FARP Deployment by %1 : Complete! ---"] = "--- Despliegue de FARP rural por %1 : ¡Completado! ---"
 ctld.i18n["es"]["--- FARP Dynamic Deployment by %1 : Complete! ---"] = "--- Despliegue dinámico de FARP por %1 : ¡Completado! ---"
 ctld.i18n["es"]["--- mineField Deployed by %1 ---"] = "--- Campo minado desplegado por %1 ---"
-ctld.i18n["es"]["%1 [%2] %3."] = "%1 [%2] %3."
+-- STALE: ctld.i18n["es"]["%1 [%2] %3."] = "%1 [%2] %3."
 ctld.i18n["es"]["%1 crate dropped below you."] = "La caja %1 ha caído debajo de ti."
 ctld.i18n["es"]["%1 crate safely released."] = "La caja %1 se ha soltado de forma segura."
 ctld.i18n["es"]["%1 packed into %2 crate(s)."] = "%1 empaquetado en %2 caja(s)."
@@ -805,3 +805,25 @@ ctld.i18n["es"]["unknown system"] = "sistema desconocido"
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
 ctld.i18n["es"]["FOB construction started."] = "Construcción del FOB iniciada."
 ctld.i18n["es"]["FOB established - logistics hub now active."] = "FOB establecido - centro logístico activo."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["es"]["%1 [%2] → %3 (code %4)%5"] = "%1 [%2] → %3 (código %4)%5"
+ctld.i18n["es"]["%1 dropped blue smoke."] = "%1 lanzó humo azul."
+ctld.i18n["es"]["%1 dropped green smoke."] = "%1 lanzó humo verde."
+ctld.i18n["es"]["%1 dropped orange smoke."] = "%1 lanzó humo naranja."
+ctld.i18n["es"]["%1 dropped red smoke."] = "%1 lanzó humo rojo."
+ctld.i18n["es"]["[%1] %2 — %3 troops, %4 kg"] = "[%1] %2 — %3 soldados, %4 kg"
+ctld.i18n["es"]["Crates within %1m:"] = "Cajas en un radio de %1 m:"
+ctld.i18n["es"]["dropped [%1] %2."] = "[%1] desembarcó %2."
+ctld.i18n["es"]["fast-roped [%1] %2."] = "[%1] bajó por cuerda %2."
+ctld.i18n["es"]["idle"] = "en espera"
+ctld.i18n["es"]["in transit"] = "en tránsito"
+ctld.i18n["es"]["No crates within %1m"] = "No hay cajas a menos de %1 m"
+ctld.i18n["es"]["No crates within %1m to load!"] = "¡No hay cajas a menos de %1 m para cargar!"
+ctld.i18n["es"]["No crates within %1m."] = "No hay cajas en un radio de %1 m."
+ctld.i18n["es"]["No free radio frequency for a new beacon."] = "No queda ninguna frecuencia libre para una nueva baliza."
+ctld.i18n["es"]["orbiting"] = "en órbita"
+ctld.i18n["es"]["TOTAL: %1 troops, %2 kg"] = "TOTAL: %1 soldados, %2 kg"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["es"]["The Fat Cow your flight released has not been taken over yet."] = "La Fat Cow que su patrulla liberó todavía no ha sido tomada."

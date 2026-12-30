@@ -501,6 +501,21 @@ end
 -- Creates and registers a custom loadable group template.
 -- @param config table  { name, composition={inf,mg,at,aa,mortar,jtac}, side }
 -- @return boolean, string|nil
+--- The soldiers of a composition: the standard roles and those `componentTypes` declares.
+-- @return table role -> count, number total
+function CTLDTroopManager:_rolesOfComposition(composition, componentTypes)
+    local roles, total = {}, 0
+    local function take(role)
+        if not roles[role] then
+            roles[role] = composition[role] or 0
+            total = total + roles[role]
+        end
+    end
+    for _, role in ipairs(CTLDTroopManager._ROLE_ORDER) do take(role) end
+    for role in pairs(componentTypes or {}) do take(role) end
+    return roles, total
+end
+
 function CTLDTroopManager:createLoadableGroup(config)
     if type(config) ~= "table" then
         return false, "config must be a table"
@@ -512,15 +527,7 @@ function CTLDTroopManager:createLoadableGroup(config)
         return false, "composition is required"
     end
 
-    local comp = config.composition
-    local inf    = comp.inf    or 0
-    local mg     = comp.mg     or 0
-    local at     = comp.at     or 0
-    local aa     = comp.aa     or 0
-    local mortar = comp.mortar or 0
-    local jtac   = comp.jtac   or 0
-    local total  = inf + mg + at + aa + mortar + jtac
-
+    local roles, total = self:_rolesOfComposition(config.composition, config.componentTypes)
     if total == 0 then
         return false, "composition must have at least 1 soldier"
     end
@@ -532,12 +539,13 @@ function CTLDTroopManager:createLoadableGroup(config)
 
     local tmpl = {
         name     = config.name,
-        inf      = inf,  mg = mg,  at = at,  aa = aa,  mortar = mortar,  jtac = jtac,
+        componentTypes = config.componentTypes,
         side     = config.side,
         custom   = true,
         dropOrder = config.dropOrder,   -- FEAT-TROOP-DROP-ORDER
         disabled = false,
     }
+    for role, n in pairs(roles) do tmpl[role] = n end
     table.insert(self._templates, tmpl)
     self:_registerOneTemplate(tmpl)
 
@@ -579,18 +587,15 @@ function CTLDTroopManager:editLoadableGroup(name, config)
     end
 
     if type(config.composition) == "table" then
-        local comp = config.composition
-        local inf    = comp.inf    or 0
-        local mg     = comp.mg     or 0
-        local at     = comp.at     or 0
-        local aa     = comp.aa     or 0
-        local mortar = comp.mortar or 0
-        local jtac   = comp.jtac   or 0
-        if inf + mg + at + aa + mortar + jtac == 0 then
+        local types = config.componentTypes or tmpl.componentTypes
+        local roles, total = self:_rolesOfComposition(config.composition, types)
+        if total == 0 then
             return false, "composition must have at least 1 soldier"
         end
-        tmpl.inf = inf; tmpl.mg = mg; tmpl.at = at
-        tmpl.aa  = aa;  tmpl.mortar = mortar; tmpl.jtac = jtac
+        for _, role in ipairs(CTLDTroopManager._ROLE_ORDER) do tmpl[role] = nil end
+        for role in pairs(tmpl.componentTypes or {}) do tmpl[role] = nil end
+        for role, n in pairs(roles) do tmpl[role] = n end
+        tmpl.componentTypes = types
     end
 
     if config.side ~= nil then
@@ -1096,7 +1101,7 @@ function CTLDTroopManager:embarkFromTroopZone(unit, zone, template)
     -- Global infantry limit check per coalition
     local limits = ctld.gs("nbLimitSpawnedTroops") or { 0, 0 }
     if limits[1] ~= 0 or limits[2] ~= 0 then
-        local inGame = self:_countDroppedTroops(coalition)
+        local inGame = self:_countDroppedTroops(coalition) + self:_countTroopsAboard(coalition)
         if inGame + template.total > (limits[coalition] or 0) then
             trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
                 ctld.tr("Infantry coalition limit reached, cannot load more troops."), 10)
@@ -1203,11 +1208,13 @@ function CTLDTroopManager:disembark(unit)
     -- TRZ objective check: if zone has objectiveFlag, count troops silently (no DCS group spawn)
     local exzZone = CTLDZoneManager.getInstance():isUnitInZone(unitName, "extract")
     if exzZone then
-        local current = trigger.misc.getUserFlag(exzZone.objectiveFlag) or 0
-        trigger.action.setUserFlag(exzZone.objectiveFlag, current + group.unitTotal)
+        if exzZone.objectiveFlag then
+            local current = trigger.misc.getUserFlag(exzZone.objectiveFlag) or 0
+            trigger.action.setUserFlag(exzZone.objectiveFlag, current + group.unitTotal)
+        end
         group:deploy(nil)
-        ctld.utils.log("INFO", "deploy: %d troops sent to objective TRZ '%s' (flag %s = %d)",
-            group.unitTotal, exzZone.zoneName, exzZone.objectiveFlag, current + group.unitTotal)
+        ctld.utils.log("INFO", "deploy: %d troops sent to objective TRZ '%s' (flag %s)",
+            group.unitTotal, exzZone.zoneName, tostring(exzZone.objectiveFlag))
     else
         -- Place group center at (safeR + spreadR) from the aircraft in a random direction.
         -- This guarantees the closest unit in the circle stays at least safeR (≥10m)
@@ -1243,10 +1250,10 @@ function CTLDTroopManager:disembark(unit)
     })
 
     -- Confirm message
-    local method = byRope and "fast-roped" or "dropped"
-    local dest   = exzZone and ctld.tr("into %1", exzZone.zoneName) or ctld.tr("into combat")
-    trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
-        ctld.tr("%1 [%2] %3.", method, group.templateName, dest), 10)
+    local dest = exzZone and ctld.tr("into %1", exzZone.zoneName) or ctld.tr("into combat")
+    local told = byRope and ctld.tr("fast-roped [%1] %2.", group.templateName, dest)
+                         or ctld.tr("dropped [%1] %2.", group.templateName, dest)
+    trigger.action.outTextForGroup(ctld.utils.getGroupId(unit), told, 10)
 
     return true
 end
@@ -1655,6 +1662,15 @@ function CTLDTroopManager:onUnitDead(event)
         end
     end
 
+    -- An infantry JTAC's death is told from the JTAC registry: DCS no longer lists a dead unit in its group, so the
+    -- search below misses the soldier of a disembarked group.
+    local jm = CTLDJTACManager._instance   -- not created here: this handler hears every death of the mission
+    local jtac = jm and jm.jtacs[unitName]
+    if jtac and jtac.unitName == unitName then
+        jm:killJTAC(unitName)
+        ctld.utils.log("INFO", "onUnitDead: JTAC unit '%s' killed", unitName)
+    end
+
     local grp = self:_findGroupByAliveUnit(unitName)
     if not grp then
         ctld.utils.log("DEBUG", "onUnitDead: no group found for unit '%s' — skipping", unitName)
@@ -1755,8 +1771,10 @@ function CTLDTroopManager:_abandonGroup(unitName, group)
     if ctld.carrier.keeps(snap) then
         local zone = snap.extractZone
         if zone then
-            local current = trigger.misc.getUserFlag(zone.objectiveFlag) or 0
-            trigger.action.setUserFlag(zone.objectiveFlag, current + group.unitTotal)
+            if zone.objectiveFlag then
+                local current = trigger.misc.getUserFlag(zone.objectiveFlag) or 0
+                trigger.action.setUserFlag(zone.objectiveFlag, current + group.unitTotal)
+            end
             group:deploy(nil)
             kept = true
         else
@@ -1859,6 +1877,16 @@ function CTLDTroopManager:_safeToFastRope(unit)
 end
 
 -- Returns total alive unit count for all dropped groups of given coalition.
+function CTLDTroopManager:_countTroopsAboard(coalition)
+    local count = 0
+    for _, list in pairs(self._inTransit) do
+        for _, group in ipairs(list) do
+            if group.coalitionId == coalition then count = count + (group.unitTotal or 0) end
+        end
+    end
+    return count
+end
+
 function CTLDTroopManager:_countDroppedTroops(coalition)
     local count = 0
     for _, name in ipairs(self._droppedGroups[coalition]) do
@@ -2067,12 +2095,12 @@ function CTLDTroopManager:_menuCheckCargo(unit)
             local totalT   = 0
             local totalW   = 0
             for i, grp in ipairs(list) do
-                table.insert(lines, string.format("[%d] %s — %d troops, %d kg",
+                table.insert(lines, ctld.tr("[%1] %2 — %3 troops, %4 kg",
                     i, grp.templateName, grp.unitTotal, math.floor(grp.weight)))
                 totalT = totalT + grp.unitTotal
                 totalW = totalW + grp.weight
             end
-            table.insert(lines, string.format("TOTAL: %d troops, %d kg", totalT, math.floor(totalW)))
+            table.insert(lines, ctld.tr("TOTAL: %1 troops, %2 kg", totalT, math.floor(totalW)))
             msg = table.concat(lines, "\n")
         end
     else
@@ -2958,9 +2986,13 @@ function CTLDTroopManager:loadTransport(unitName)
         ctld.utils.log("WARN", "CTLDTroopManager:loadTransport — no pickup zone for '%s'", unitName)
         return false
     end
-    local tmpl = self._templates[1]
-    if not tmpl then return false end
-    return self:embarkFromTroopZone(unit, zone, tmpl)
+    local side = unit:getCoalition()
+    for _, tmpl in ipairs(self._templates) do
+        if not tmpl.disabled and (tmpl.side == nil or tmpl.side == side) then
+            return self:embarkFromTroopZone(unit, zone, tmpl)
+        end
+    end
+    return false
 end
 
 --- Unload troops from a named AI transport when an enemy is detected within distance.

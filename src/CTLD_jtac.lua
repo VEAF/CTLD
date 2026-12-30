@@ -725,7 +725,7 @@ function CTLDJTACManager:moveJTAC(oldName, newName)
 end
 
 --- Resume auto-lase for a JTAC after vehicle unload.
--- Restores state to IDLE and restarts the _autoLaseLoop.
+-- Restores state to IDLE; the _autoLaseLoop, still running, takes over.
 -- @param groupName string
 function CTLDJTACManager:resumeJTAC(groupName)
     local jtac = self.jtacs[groupName]
@@ -733,7 +733,6 @@ function CTLDJTACManager:resumeJTAC(groupName)
     -- A group that kept working while one of its vehicles was carried has nothing to resume.
     if jtac.state ~= CTLDJTAC.STATE.IN_TRANSIT then return end
     jtac.state = CTLDJTAC.STATE.IDLE
-    self:startLase(groupName)
     ctld.utils.log("INFO", "CTLDJTACManager:resumeJTAC — '%s' resumed after unload", groupName)
 end
 
@@ -847,6 +846,22 @@ function CTLDJTACManager:autoLase(groupName, laserCode, smoke, lock, colour, rad
         ctld.utils.log("WARN", "CTLDJTACManager:autoLase — JTAC already active: %s", groupName)
         return self.jtacs[groupName]
     end
+    -- A late-activated group is retried until it is active, as in v1.
+    local group = Group.getByName(groupName)
+    local first = group and group:getUnits()[1]
+    if first and first.isActive and not first:isActive() then
+        self._waiting = self._waiting or {}
+        local token = {}
+        self._waiting[groupName] = token   -- stopAutoLase drops it
+        ctld.scheduler.schedule(function()
+            local jm = CTLDJTACManager.getInstance()
+            if jm._waiting and jm._waiting[groupName] == token then
+                jm:autoLase(groupName, laserCode, smoke, lock, colour, radio)
+            end
+        end, nil, timer.getTime() + CTLDJTACManager._INACTIVE_RETRY)
+        return nil
+    end
+
     local cfg = {
         laserCode    = laserCode and tonumber(laserCode) or nil,
         smokeEnabled = smoke == true,
@@ -856,6 +871,8 @@ function CTLDJTACManager:autoLase(groupName, laserCode, smoke, lock, colour, rad
     }
     return self:spawnJTAC(groupName, cfg, nil)
 end
+
+CTLDJTACManager._INACTIVE_RETRY = 30   -- seconds
 
 --- Activate auto-lase with a 1-second delay (legacy ctld.JTACStart behaviour).
 -- @param groupName  string
@@ -879,7 +896,7 @@ end
 -- Unlike spawnJTAC/startLase (which operate on single-unit DCS groups keyed by groupName),
 -- this function targets a specific DCS unit by unitName (part of a composite group).
 -- Registry key: unitName. Auto-lase loop uses Unit.getByName() instead of Group.getByName().
--- Death detection: handled by S_EVENT_DEAD → onUnitDead → deregisterJTAC (no killJTAC).
+-- Death detection: handled by S_EVENT_DEAD → CTLDTroopManager:onUnitDead → killJTAC.
 -- @param unitName  string   DCS unit name (JTAC-role infantry in a composite troop group)
 -- @param cfg       table    { laserCode, smokeEnabled, smokeColor, lockMode } (all optional)
 -- @return CTLDJTAC or nil
@@ -966,6 +983,10 @@ end
 -- cleaned the JTAC up). A following autoLase under the same name registers it afresh (#333).
 -- @param groupName string
 function CTLDJTACManager:stopAutoLase(groupName)
+    if self._waiting and self._waiting[groupName] then
+        self._waiting[groupName] = nil   -- not yet activated: the retry is cancelled
+        if not self.jtacs[groupName] then return end
+    end
     if not self.jtacs[groupName] then
         ctld.utils.log("WARN", "CTLDJTACManager:stopAutoLase — JTAC not found: %s", tostring(groupName))
         return
@@ -1053,7 +1074,7 @@ function CTLDJTACManager:_autoLaseLoop(groupName, t)
     if jtac.unitName then
         jtacUnit = Unit.getByName(jtac.unitName)
         if not jtacUnit or not jtacUnit:isExist() then
-            -- Unit dead — S_EVENT_DEAD → onUnitDead → deregisterJTAC already handles cleanup.
+            -- Unit dead — S_EVENT_DEAD → onUnitDead → killJTAC already handles cleanup.
             -- Just stop the loop; do NOT call killJTAC (would destroy the whole composite group).
             return nil
         end
@@ -1607,6 +1628,11 @@ function CTLDJTACManager:_consumeJTACSlot(coalitionId)
     return true
 end
 
+--- Give back a slot taken for a spawn DCS refused.
+function CTLDJTACManager:_releaseJTACSlot(coalitionId)
+    self._jtacSlotsUsed[coalitionId] = math.max((self._jtacSlotsUsed[coalitionId] or 0) - 1, 0)
+end
+
 --- Fill the laser pool with the codes of [jtacLaserCodeMin, jtacLaserCodeMax] a DCS laser accepts.
 -- Called at init and cleanup.
 -- A code with a 0 or a 9 is left out: the digits after the first run 1-8 (legacy ctld.generateLaserCode,
@@ -1812,7 +1838,7 @@ end
 --- Build the "JTAC" F10 submenu for a player.
 --- Toggle standby mode for a JTAC.
 -- standbyMode=false → true : stop lasing (STANDBY_MODE reason), announce deactivated.
--- standbyMode=true  → false: resume lasing via startLase, announce activated.
+-- standbyMode=true  → false: the running loop resumes lasing, announce activated.
 -- Rebuilds the per-JTAC command branch for all coalition players.
 -- @param groupName string
 -- @param groupId   number  player group id for confirmation message
@@ -1823,8 +1849,7 @@ function CTLDJTACManager:toggleStandby(groupName, groupId)
         return
     end
     if jtac.standbyMode then
-        jtac.standbyMode = false
-        self:startLase(groupName)
+        jtac.standbyMode = false   -- its loop is running: it takes a target at its next turn
         trigger.action.outTextForGroup(groupId,
             ctld.tr("Lasing activated: %1", groupName), 8)
     else
@@ -2096,13 +2121,17 @@ function CTLDJTACManager:buildMenuSection(playerObj, menu)
         function(arg)
             local mgr   = CTLDJTACManager.getInstance()
             local lines = {}
+            local states = {
+                idle = ctld.tr("idle"), lasing = ctld.tr("lasing"),
+                orbiting = ctld.tr("orbiting"), in_transit = ctld.tr("in transit"),
+            }
             for gname, j in pairs(mgr.jtacs) do
                 if j.coalitionId == arg.coalition and j.state ~= CTLDJTAC.STATE.DEAD then
                     local target = j.currentTarget and j.currentTarget.unitName or ctld.tr("no target")
                     local radio = j.radio and j.radio.freq
                         and string.format(" %s %s", j.radio.freq, string.upper(j.radio.mod or "FM")) or ""
-                    table.insert(lines, string.format("%s [%s] → %s (code %s)%s",
-                        gname, tostring(j.state), target, tostring(j.laserCode or "?"), radio))
+                    table.insert(lines, ctld.tr("%1 [%2] → %3 (code %4)%5",
+                        gname, states[j.state] or tostring(j.state), target, tostring(j.laserCode or "?"), radio))
                 end
             end
             local msg = #lines > 0 and table.concat(lines, "\n") or ctld.tr("No active JTACs.")

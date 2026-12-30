@@ -10,7 +10,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["ko"] = {}
-ctld.i18n["ko"].translation_version = "1.52"
+ctld.i18n["ko"].translation_version = "1.54"
 
 --- groups names
 ctld.i18n["ko"]["%1 has landed: assemble it from the Unpack menu."] = "%1 착지 완료: Unpack 메뉴에서 조립하십시오."
@@ -154,10 +154,10 @@ ctld.i18n["ko"]["→ Next Page"] = "→ 다음 페이지"
 --- Load Crate submenu
 ctld.i18n["ko"]["Load Crate"] = "화물 적재"
 ctld.i18n["ko"]["Land to load crates"] = "착륙 후 화물 적재 가능"
-ctld.i18n["ko"]["No crates within 50m"] = "50m 내 화물 없음"
+-- STALE: ctld.i18n["ko"]["No crates within 50m"] = "50m 내 화물 없음"
 ctld.i18n["ko"]["You must land before you can load a crate!"] = "화물을 싣기 전에 먼저 착륙해야 합니다!"
 ctld.i18n["ko"]["Maximum number of crates are on board!"] = "화물 적재 한도 초과! (%1/%2)"
-ctld.i18n["ko"]["No crates within 50m to load!"] = "50m 내에 실을 화물이 없습니다!"
+-- STALE: ctld.i18n["ko"]["No crates within 50m to load!"] = "50m 내에 실을 화물이 없습니다!"
 ctld.i18n["ko"]["Loaded %1 crate!"] = "%1 화물 적재 완료!"
 
 --- Drop Crate(s)
@@ -196,8 +196,8 @@ ctld.i18n["ko"]["Cannot load more vehicles (%1/%2)."] = "차량을 더 이상 �
 
 --- List Nearby Crates
 ctld.i18n["ko"]["List Nearby Crates"] = "근처 화물 목록"
-ctld.i18n["ko"]["No crates within 300m."] = "300m 이내에 화물 없음."
-ctld.i18n["ko"]["Crates within 300m:"] = "300m 이내 화물:"
+-- STALE: ctld.i18n["ko"]["No crates within 300m."] = "300m 이내에 화물 없음."
+-- STALE: ctld.i18n["ko"]["Crates within 300m:"] = "300m 이내 화물:"
 ctld.i18n["ko"]["  %1: %2/%3 — READY"] = "  %1: %2/%3 — 준비됨"
 ctld.i18n["ko"]["  %1: %2/%3 — incomplete"] = "  %1: %2/%3 — 불완전"
 
@@ -297,7 +297,7 @@ ctld.i18n["ko"]["[CTLD] Config errors detected — search CTLD_STARTUP_REPORT in
 ctld.i18n["ko"]["--- Countryside FARP Deployment by %1 : Complete! ---"] = "--- %1의 야외 FARP 배치 : 완료! ---"
 ctld.i18n["ko"]["--- FARP Dynamic Deployment by %1 : Complete! ---"] = "--- %1의 동적 FARP 배치 : 완료! ---"
 ctld.i18n["ko"]["--- mineField Deployed by %1 ---"] = "--- %1이(가) 배치한 지뢰밭 ---"
-ctld.i18n["ko"]["%1 [%2] %3."] = "%1 [%2] %3."
+-- STALE: ctld.i18n["ko"]["%1 [%2] %3."] = "%1 [%2] %3."
 ctld.i18n["ko"]["%1 crate dropped below you."] = "%1 화물이 당신 아래로 투하되었습니다."
 ctld.i18n["ko"]["%1 crate safely released."] = "%1 화물이 안전하게 분리되었습니다."
 ctld.i18n["ko"]["%1 packed into %2 crate(s)."] = "%1이(가) %2개의 화물로 포장되었습니다."
@@ -689,3 +689,25 @@ ctld.i18n["ko"]["unknown system"] = "알 수 없는 시스템"
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
 ctld.i18n["ko"]["FOB construction started."] = "FOB 건설이 시작되었습니다."
 ctld.i18n["ko"]["FOB established - logistics hub now active."] = "FOB가 설립되었습니다 - 군수 거점 활성화됨."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["ko"]["%1 [%2] → %3 (code %4)%5"] = "%1 [%2] → %3 (코드 %4)%5"
+ctld.i18n["ko"]["%1 dropped blue smoke."] = "%1 파란색 연막 투하."
+ctld.i18n["ko"]["%1 dropped green smoke."] = "%1 녹색 연막 투하."
+ctld.i18n["ko"]["%1 dropped orange smoke."] = "%1 주황색 연막 투하."
+ctld.i18n["ko"]["%1 dropped red smoke."] = "%1 빨간색 연막 투하."
+ctld.i18n["ko"]["[%1] %2 — %3 troops, %4 kg"] = "[%1] %2 — 병력 %3명, %4 kg"
+ctld.i18n["ko"]["Crates within %1m:"] = "%1m 이내 상자:"
+ctld.i18n["ko"]["dropped [%1] %2."] = "[%1] %2 하차."
+ctld.i18n["ko"]["fast-roped [%1] %2."] = "[%1] %2 패스트로프 강하."
+ctld.i18n["ko"]["idle"] = "대기"
+ctld.i18n["ko"]["in transit"] = "수송 중"
+ctld.i18n["ko"]["No crates within %1m"] = "%1m 이내에 상자 없음"
+ctld.i18n["ko"]["No crates within %1m to load!"] = "%1m 이내에 실을 상자가 없습니다!"
+ctld.i18n["ko"]["No crates within %1m."] = "%1m 이내에 상자가 없습니다."
+ctld.i18n["ko"]["No free radio frequency for a new beacon."] = "새 비컨에 사용할 빈 주파수가 없습니다."
+ctld.i18n["ko"]["orbiting"] = "선회 중"
+ctld.i18n["ko"]["TOTAL: %1 troops, %2 kg"] = "합계: 병력 %1명, %2 kg"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["ko"]["The Fat Cow your flight released has not been taken over yet."] = "편대가 해제한 Fat Cow를 아직 아무도 인수하지 않았습니다."

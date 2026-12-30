@@ -818,11 +818,8 @@ function CTLDReconManager:toggleLayer(player, playerUnit, layerId)
         ctld.tr("Recon layer '%1': %2", ctld.tr(layer.name), state), 10)
 
     -- Immediate re-scan if scan is active (applies new layer state).
-    -- scan() handles its own menu rebuild so we skip the extra call below.
-    local didScan = false
     if self._activeScans[player] then
         self:scan(playerUnit, player)
-        didScan = true
     end
 
     EventDispatcher.getInstance():publish("OnReconLayerToggled", {
@@ -834,10 +831,8 @@ function CTLDReconManager:toggleLayer(player, playerUnit, layerId)
         timestamp = timer.getAbsTime(),
     })
 
-    -- Only rebuild menu if scan() didn't already do it.
-    if not didScan then
-        self:_rebuildReconBranch(player, playerUnit)
-    end
+    -- Rebuilt here even after a scan: a scan refused (too low) leaves the labels behind.
+    self:_rebuildReconBranch(player, playerUnit)
 end
 
 -- ============================================================

@@ -70,7 +70,7 @@ La cow fait ensuite ce que votre patrouille lui dit, et rien d'elle-même :
 | **Reste ici en orbite** | replie sa FARP si besoin et tourne au-dessus de votre position |
 | **Rejoins-nous** | replie sa FARP si besoin et suit votre patrouille |
 | **Rentre à la base** | replie sa FARP et rentre à la base, où elle disparaît |
-| **Libérer la Fat Cow** | quitte votre patrouille et reste où elle est, pour qu'une autre patrouille la reprenne : au sol sa FARP reste ouverte, en vol elle tourne sur place |
+| **Libérer la Fat Cow** | quitte votre patrouille et reste où elle est, pour qu'une autre patrouille la reprenne : au sol sa FARP reste ouverte, en vol elle tourne sur place ; tant qu'aucune patrouille (la vôtre comprise) ne l'a reprise, vous n'en obtenez pas d'autre |
 
 Vous pouvez donc redécoller pour vous déplacer en stationnaire jusqu'à sa FARP, ou vous repositionner, sans que la cow parte.
 

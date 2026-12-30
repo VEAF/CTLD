@@ -1670,7 +1670,11 @@ function ctld.utils.dynAdd(caller, ng)
     end
 
     ctld.utils.log("TRACE", "ctld.utils.dynAdd newGroup=%s", tostring(newGroup.name))
-    ctld.utils.spawnAs(newCat, country.id[newCountry], newGroup)
+    local ok, err = ctld.utils.spawnAs(newCat, country.id[newCountry], newGroup)
+    if not ok then
+        ctld.utils.log("WARNING", "ctld.utils.dynAdd: DCS refused group '%s': %s", tostring(newGroup.name), tostring(err))
+        return false, err
+    end
 
     return newGroup
 end

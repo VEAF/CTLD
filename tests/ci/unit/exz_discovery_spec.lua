@@ -128,7 +128,8 @@ describe("CTLDZoneManager._discoverEXZ", function()
         local zm = CTLDZoneManager.getInstance()
         local zone = zm._troopZones["EXZ_lz1_nil_nil"]
         assert.is_not_nil(zone)
-        assert.equals("nil", zone.objectiveFlag) -- tostring(nil), same as the scripted API
+        assert.is_nil(zone.objectiveFlag) -- no flag is written
+        assert.is_true(zone:hasExtract())
         assert.equals(-1, zone.smoke)
     end)
 

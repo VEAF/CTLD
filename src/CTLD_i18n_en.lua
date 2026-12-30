@@ -15,7 +15,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["en"] = {}
-ctld.i18n["en"].translation_version = "1.52"
+ctld.i18n["en"].translation_version = "1.54"
 
 --- groups names
 ctld.i18n["en"]["%1 has landed: assemble it from the Unpack menu."] = "%1 has landed: assemble it from the Unpack menu."
@@ -272,10 +272,10 @@ ctld.i18n["en"]["Recon layer '%1': %2"] = "Recon layer '%1': %2"
 --- Load Crate submenu
 ctld.i18n["en"]["Load Crate"] = "Load Crate"
 ctld.i18n["en"]["Land to load crates"] = "Land to load crates"
-ctld.i18n["en"]["No crates within 50m"] = "No crates within 50m"
+-- STALE: ctld.i18n["en"]["No crates within 50m"] = "No crates within 50m"
 ctld.i18n["en"]["You must land before you can load a crate!"] = "You must land before you can load a crate!"
 ctld.i18n["en"]["Maximum number of crates are on board!"] = "Crate capacity full! (%1/%2)"
-ctld.i18n["en"]["No crates within 50m to load!"] = "No crates within 50m to load!"
+-- STALE: ctld.i18n["en"]["No crates within 50m to load!"] = "No crates within 50m to load!"
 ctld.i18n["en"]["Loaded %1 crate!"] = "Loaded %1 crate!"
 
 --- Drop Crate(s)
@@ -318,8 +318,8 @@ ctld.i18n["en"]["Cannot load more vehicles (%1/%2)."] = "Cannot load more vehicl
 
 --- List Nearby Crates
 ctld.i18n["en"]["List Nearby Crates"] = "List Nearby Crates"
-ctld.i18n["en"]["No crates within 300m."] = "No crates within 300m."
-ctld.i18n["en"]["Crates within 300m:"] = "Crates within 300m:"
+-- STALE: ctld.i18n["en"]["No crates within 300m."] = "No crates within 300m."
+-- STALE: ctld.i18n["en"]["Crates within 300m:"] = "Crates within 300m:"
 ctld.i18n["en"]["  %1: %2/%3 — READY"] = "  %1: %2/%3 — READY"
 ctld.i18n["en"]["  %1: %2/%3 — incomplete"] = "  %1: %2/%3 — incomplete"
 
@@ -421,7 +421,7 @@ ctld.i18n["en"]["[CTLD] Config errors detected — search CTLD_STARTUP_REPORT in
 ctld.i18n["en"]["--- Countryside FARP Deployment by %1 : Complete! ---"] = "--- Countryside FARP Deployment by %1 : Complete! ---"
 ctld.i18n["en"]["--- FARP Dynamic Deployment by %1 : Complete! ---"] = "--- FARP Dynamic Deployment by %1 : Complete! ---"
 ctld.i18n["en"]["--- mineField Deployed by %1 ---"] = "--- mineField Deployed by %1 ---"
-ctld.i18n["en"]["%1 [%2] %3."] = "%1 [%2] %3."
+-- STALE: ctld.i18n["en"]["%1 [%2] %3."] = "%1 [%2] %3."
 ctld.i18n["en"]["%1 crate dropped below you."] = "%1 crate dropped below you."
 ctld.i18n["en"]["%1 crate safely released."] = "%1 crate safely released."
 ctld.i18n["en"]["%1 packed into %2 crate(s)."] = "%1 packed into %2 crate(s)."
@@ -798,3 +798,25 @@ ctld.i18n["en"]["unknown system"] = "unknown system"
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
 ctld.i18n["en"]["FOB construction started."] = "FOB construction started."
 ctld.i18n["en"]["FOB established - logistics hub now active."] = "FOB established - logistics hub now active."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["en"]["%1 [%2] → %3 (code %4)%5"] = "%1 [%2] → %3 (code %4)%5"
+ctld.i18n["en"]["%1 dropped blue smoke."] = "%1 dropped blue smoke."
+ctld.i18n["en"]["%1 dropped green smoke."] = "%1 dropped green smoke."
+ctld.i18n["en"]["%1 dropped orange smoke."] = "%1 dropped orange smoke."
+ctld.i18n["en"]["%1 dropped red smoke."] = "%1 dropped red smoke."
+ctld.i18n["en"]["[%1] %2 — %3 troops, %4 kg"] = "[%1] %2 — %3 troops, %4 kg"
+ctld.i18n["en"]["Crates within %1m:"] = "Crates within %1m:"
+ctld.i18n["en"]["dropped [%1] %2."] = "dropped [%1] %2."
+ctld.i18n["en"]["fast-roped [%1] %2."] = "fast-roped [%1] %2."
+ctld.i18n["en"]["idle"] = "idle"
+ctld.i18n["en"]["in transit"] = "in transit"
+ctld.i18n["en"]["No crates within %1m"] = "No crates within %1m"
+ctld.i18n["en"]["No crates within %1m to load!"] = "No crates within %1m to load!"
+ctld.i18n["en"]["No crates within %1m."] = "No crates within %1m."
+ctld.i18n["en"]["No free radio frequency for a new beacon."] = "No free radio frequency for a new beacon."
+ctld.i18n["en"]["orbiting"] = "orbiting"
+ctld.i18n["en"]["TOTAL: %1 troops, %2 kg"] = "TOTAL: %1 troops, %2 kg"
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["en"]["The Fat Cow your flight released has not been taken over yet."] = "The Fat Cow your flight released has not been taken over yet."

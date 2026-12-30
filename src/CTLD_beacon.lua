@@ -201,15 +201,12 @@ function CTLDBeaconManager:_buildFreqPools()
     end
 end
 
---- Draw one frequency from a pool, recycling used if < 3 free.
+--- Draw one free frequency. A frequency in use comes back only when its beacon is removed.
 -- @param free  table (pool of free freqs)
 -- @param used  table (pool of used freqs)
--- @return number frequency (Hz)
+-- @return number|nil frequency (Hz), nil when none is free
 function CTLDBeaconManager:_pickFreq(free, used)
-    if #free <= 3 then
-        for _, f in ipairs(used) do free[#free + 1] = f end
-        for k in pairs(used) do used[k] = nil end
-    end
+    if #free == 0 then return nil end
     return self:_takeFreq(free, used, math.random(#free))
 end
 
@@ -224,6 +221,8 @@ function CTLDBeaconManager:_takeFreq(free, used, index)
     used[#used + 1] = freq
     return freq
 end
+
+CTLDBeaconManager._NO_FREQUENCY = "no free frequency"
 
 -- The three bands a beacon transmits on, as a caller names them in `opts.frequencies`.
 --
@@ -480,6 +479,11 @@ function CTLDBeaconManager:createAtPoint(point, coalitionId, countryId, opts)
     end
 
     local freqs = self:_assignFrequencies(granted)
+    if not (freqs.vhf and freqs.uhf and freqs.fm) then
+        self:_freeFrequencies(freqs)
+        ctld.utils.log("WARN", "CTLDBeaconManager:createAtPoint — no free frequency")
+        return nil, CTLDBeaconManager._NO_FREQUENCY
+    end
 
     self._beaconCount = self._beaconCount + 1
     local displayName = opts.name or ("Beacon #" .. self._beaconCount)
@@ -496,6 +500,7 @@ function CTLDBeaconManager:createAtPoint(point, coalitionId, countryId, opts)
         -- retrying the same request must not be told its own frequency is already in use.
         -- `freqs` carries exactly the `vhf` / `uhf` / `fm` fields `_freeFrequencies` reads.
         self:_freeFrequencies(freqs)
+        for _, group in pairs({ vhfGroup, uhfGroup, fmGroup }) do group:destroy() end
         return nil, "beacon spawn failed"
     end
 
@@ -575,8 +580,13 @@ function CTLDBeaconManager:dropBeacon(transport, player, isFOB, overridePosition
         end
     end
 
-    local beacon = self:createAtPoint(point, coalitionId, countryId, { isFOB = isFOB or false })
-    if not beacon then return nil end
+    local beacon, refusal = self:createAtPoint(point, coalitionId, countryId, { isFOB = isFOB or false })
+    if not beacon then
+        if refusal == CTLDBeaconManager._NO_FREQUENCY then
+            trigger.action.outTextForCoalition(coalitionId, ctld.tr("No free radio frequency for a new beacon."), 10)
+        end
+        return nil
+    end
 
     -- Notify coalition
     trigger.action.outTextForCoalition(coalitionId,

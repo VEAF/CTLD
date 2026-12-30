@@ -106,6 +106,7 @@ function CTLDTroopZone:init(data)
 
     -- Extract objective (nil = this zone has no extract function)
     self.objectiveFlag    = data.objectiveFlag   -- nil | string
+    self.isExtract        = data.isExtract       -- an extract zone may have no flag
     self.objectiveTarget  = data.objectiveTarget -- nil | number
 
     -- WPZ: troops deployed inside march to zone center
@@ -161,7 +162,7 @@ end
 
 --- True if this zone acts as an extract / objective zone.
 function CTLDTroopZone:hasExtract()
-    return self.objectiveFlag ~= nil
+    return self.isExtract == true or self.objectiveFlag ~= nil
 end
 
 --- True if this zone redirects deployed troops toward its center (WPZ).
@@ -846,6 +847,16 @@ function CTLDZoneManager:onBirth(event)
 
     _registerTRZDynamicObject(self, obj:getName(), "S_EVENT_BIRTH")
 
+    -- logisticUnitTypes / troopZoneShipTypes: spawned and late-activated objects too.
+    if obj.getTypeName then
+        local logistic = _typeNameSet(ctld.gs("logisticUnitTypes"))
+        local added = logistic and self:_registerLogisticUnit(obj, logistic)
+        if added then self:_publishLogisticZoneUpdated({ added }, {}) end
+        local ships = obj.getGroup and _typeNameSet(ctld.gs("troopZoneShipTypes"))
+        local ship = ships and self:_registerTroopShip(obj, ships)
+        if ship then self:_publishTroopZoneUpdated({ ship }, {}) end
+    end
+
     local group = obj.getGroup and obj:getGroup()
     if group and group:getUnit(1) == obj then
         _registerTRZDynamicObject(self, group:getName(), "S_EVENT_BIRTH")
@@ -899,6 +910,44 @@ function CTLDZoneManager:_discoverLGZ()
     end
 end
 
+--- Make a logistic point of `obj` when its type is one of `wanted` and its name is free.
+-- @return table|nil  { name, coalition } of the zone added
+function CTLDZoneManager:_registerLogisticUnit(obj, wanted)
+    if not wanted[obj:getTypeName()] then return nil end
+    local name = obj:getName()
+    if self._logisticZones[name] then return nil end
+    local coal = obj:getCoalition()
+    self._logisticZones[name] = CTLDLogisticZone:new({
+        name       = name,
+        coalition  = coal,
+        center     = obj:getPoint(),
+        radius     = ctld.gs("maximumDistanceLogistic"),
+        linkedUnit = obj,
+        active     = true,
+    })
+    ctld.utils.log("INFO", "CTLDZoneManager: logistic unit '%s' (type '%s')", name, obj:getTypeName())
+    return { name = name, coalition = coal }
+end
+
+--- Make a troop pickup zone of `unit` when its type is one of `wanted` and its name is free.
+-- @return table|nil  { name, coalition } of the zone added
+function CTLDZoneManager:_registerTroopShip(unit, wanted)
+    if not wanted[unit:getTypeName()] then return nil end
+    local name = unit:getName()
+    if self._troopZones[name] then return nil end
+    self._troopZones[name] = CTLDTroopZone:new({
+        dcsName       = name, zoneName = name,
+        coalition     = unit:getCoalition(),
+        center        = unit:getPoint(),
+        radius        = _SHIP_ZONE_RADIUS,
+        linkedUnit    = unit,
+        pickMaxStock  = 0,          -- 0 = unlimited
+        active        = true,
+    })
+    ctld.utils.log("INFO", "CTLDZoneManager: troop pickup ship '%s' (type '%s')", name, unit:getTypeName())
+    return { name = name, coalition = unit:getCoalition() }
+end
+
 --- Register every mission unit and static whose DCS type is listed in `logisticUnitTypes`.
 -- A catalogue of types, not a manifest: a listed type absent from the mission is normal and
 -- silent, unlike `logisticUnits`, which WARNs on a name it cannot resolve. Zones are anchored
@@ -909,25 +958,10 @@ function CTLDZoneManager:_discoverLogisticUnitTypes()
     local wanted = _typeNameSet(ctld.gs("logisticUnitTypes"))
     if not wanted then return end
 
-    local radius = ctld.gs("maximumDistanceLogistic")
-    local added  = {}
-
+    local added = {}
     local function register(obj)
-        if not wanted[obj:getTypeName()] then return end
-        local name = obj:getName()
-        if self._logisticZones[name] then return end
-        local coal = obj:getCoalition()
-        self._logisticZones[name] = CTLDLogisticZone:new({
-            name       = name,
-            coalition  = coal,
-            center     = obj:getPoint(),
-            radius     = radius,
-            linkedUnit = obj,
-            active     = true,
-        })
-        added[#added + 1] = { name = name, coalition = coal }
-        ctld.utils.log("INFO", "CTLDZoneManager: logistic unit '%s' (type '%s')",
-            name, obj:getTypeName())
+        local zone = self:_registerLogisticUnit(obj, wanted)
+        if zone then added[#added + 1] = zone end
     end
 
     _forEachMissionUnit(register)
@@ -951,18 +985,7 @@ function CTLDZoneManager:_discoverTroopZoneShipTypes()
 
     local count = 0
     _forEachMissionUnit(function(unit)
-        if not wanted[unit:getTypeName()] then return end
-        local name = unit:getName()
-        if self._troopZones[name] then return end
-        self._troopZones[name] = CTLDTroopZone:new({
-            dcsName       = name, zoneName = name,
-            coalition     = unit:getCoalition(),
-            center        = unit:getPoint(),
-            radius        = _SHIP_ZONE_RADIUS,
-            linkedUnit    = unit,
-            pickMaxStock  = 0,          -- 0 = unlimited
-            active        = true,
-        })
+        if not self:_registerTroopShip(unit, wanted) then return end
         count = count + 1
         ctld.utils.log("INFO", "CTLDZoneManager: troop pickup ship '%s' (type '%s')",
             name, unit:getTypeName())
@@ -1571,7 +1594,15 @@ end
 function CTLDZoneManager:getTroopZoneForUnit(unitName)
     local unit = Unit.getByName(unitName)
     if not unit or not unit:isExist() then return nil end
-    return self:getTroopZoneAtPoint(unit:getPoint(), unit:getCoalition())
+    local point, side = unit:getPoint(), unit:getCoalition()
+    -- A pickup zone wins over any other zone at the same point.
+    for _, zone in pairs(self._troopZones) do
+        if zone.active and zone:isAlive() and not zone.isAIPickup and zone:hasPickup()
+        and (side == 0 or zone.coalition == 0 or zone.coalition == side) and zone:isInZone(point) then
+            return zone
+        end
+    end
+    return self:getTroopZoneAtPoint(point, side)
 end
 
 --- Return the active WPZ zone containing point for the given coalition, or nil.
@@ -1802,7 +1833,8 @@ function CTLDZoneManager:createExtractZone(zoneName, flagNumber, smoke)
         coalition     = 0,
         center        = pt,
         radius        = trig.radius,
-        objectiveFlag = tostring(flagNumber),
+        objectiveFlag = flagNumber ~= nil and tostring(flagNumber) or nil,
+        isExtract     = true,
         smoke         = smokeColor,
         active        = true,
     })
