@@ -9,7 +9,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["fr"] = {}
-ctld.i18n["fr"].translation_version = "1.52"
+ctld.i18n["fr"].translation_version = "1.53"
 
 --- groups names
 ctld.i18n["fr"]["%1 has landed: assemble it from the Unpack menu."] = "%1 est au sol : assemblez-le depuis le menu Unpack."
@@ -48,7 +48,7 @@ ctld.i18n["fr"]["KAMAZ Ammo Truck"] = "KAMAZ Camion de munitions"
 -- STALE: ctld.i18n["fr"]["KAMAZ Ammo Truck - All crates"] = "KAMAZ Camion de munitions - Toutes les caisses"
 ctld.i18n["fr"]["EWR Radar"] = "Radar de détection TEL"
 -- FOB Crate, FARP Alpha Crate, Countryside FARP Crate: declared in their respective scene files.
-ctld.i18n["fr"]["You must be on the ground to deploy a FOB."] = "Vous devez etre au sol pour deployer un FOB."
+ctld.i18n["fr"]["You must be on the ground to deploy a FOB."] = "Vous devez être au sol pour déployer un FOB."
 ctld.i18n["fr"]["FOB needs %1 crate(s) within %2 m - only %3 found."] = "FOB : %1 caisse(s) requise(s) dans %2 m - seulement %3 trouvee(s)."
 ctld.i18n["fr"]["You can't deploy a FOB inside a logistic zone. Move out of it, at least %1 m away."] = "Impossible de déployer un FOB dans une zone logistique. Sortez-en et éloignez-vous d'au moins %1 m."
 ctld.i18n["fr"]["FOB deployment blocked: move at least %1 m away from any logistic zone or FOB under construction."] = "Déploiement du FOB bloqué : éloignez-vous d'au moins %1 m de toute zone logistique et de tout FOB en construction."
@@ -268,10 +268,10 @@ ctld.i18n["fr"]["Recon layer '%1': %2"] = "Couche reco '%1' : %2"
 --- Load Crate submenu
 ctld.i18n["fr"]["Load Crate"] = "Charger caisse"
 ctld.i18n["fr"]["Land to load crates"] = "Atterrissez pour charger une caisse"
-ctld.i18n["fr"]["No crates within 50m"] = "Aucune caisse dans 50 m"
+-- STALE: ctld.i18n["fr"]["No crates within 50m"] = "Aucune caisse dans 50 m"
 ctld.i18n["fr"]["You must land before you can load a crate!"] = "Vous devez atterrir avant de pouvoir charger une caisse !"
 ctld.i18n["fr"]["Maximum number of crates are on board!"] = "Capacité caisse atteinte ! (%1/%2)"
-ctld.i18n["fr"]["No crates within 50m to load!"] = "Aucune caisse à moins de 50 m pour charger !"
+-- STALE: ctld.i18n["fr"]["No crates within 50m to load!"] = "Aucune caisse à moins de 50 m pour charger !"
 ctld.i18n["fr"]["Loaded %1 crate!"] = "Caisse %1 chargée !"
 
 --- Drop Crate(s)
@@ -314,8 +314,8 @@ ctld.i18n["fr"]["Cannot load more vehicles (%1/%2)."] = "Impossible de charger d
 
 --- List Nearby Crates
 ctld.i18n["fr"]["List Nearby Crates"] = "Liste caisses proches"
-ctld.i18n["fr"]["No crates within 300m."] = "Aucune caisse dans un rayon de 300m."
-ctld.i18n["fr"]["Crates within 300m:"] = "Caisses dans un rayon de 300m :"
+-- STALE: ctld.i18n["fr"]["No crates within 300m."] = "Aucune caisse dans un rayon de 300m."
+-- STALE: ctld.i18n["fr"]["Crates within 300m:"] = "Caisses dans un rayon de 300m :"
 ctld.i18n["fr"]["  %1: %2/%3 — READY"] = "  %1 : %2/%3 — PRÊT"
 ctld.i18n["fr"]["  %1: %2/%3 — incomplete"] = "  %1 : %2/%3 — incomplet"
 
@@ -417,10 +417,10 @@ ctld.i18n["fr"]["[CTLD] Config errors detected — search CTLD_STARTUP_REPORT in
 ctld.i18n["fr"]["--- Countryside FARP Deployment by %1 : Complete! ---"] = "--- Déploiement FARP Campagne par %1 : Terminé ! ---"
 ctld.i18n["fr"]["--- FARP Dynamic Deployment by %1 : Complete! ---"]     = "--- Déploiement FARP Dynamique par %1 : Terminé ! ---"
 ctld.i18n["fr"]["--- mineField Deployed by %1 ---"]                      = "--- Champ de mines déployé par %1 ---"
-ctld.i18n["fr"]["%1 [%2] %3."]                                           = "%1 [%2] %3."
+-- STALE: ctld.i18n["fr"]["%1 [%2] %3."]                                           = "%1 [%2] %3."
 ctld.i18n["fr"]["%1 crate dropped below you."]                           = "Caisse %1 larguée sous vous."
 ctld.i18n["fr"]["%1 crate safely released."]                             = "Caisse %1 relâchée en sécurité."
-ctld.i18n["fr"]["%1 packed into %2 crate(s)."]                           = "%1 embarqué(e) dans %2 caisse(s)."
+ctld.i18n["fr"]["%1 packed into %2 crate(s)."]                           = "%1 mis en caisses : %2 caisse(s)."
 ctld.i18n["fr"]["[activate]"]                                            = "[activer]"
 ctld.i18n["fr"]["[deactivate]"]                                          = "[désactiver]"
 ctld.i18n["fr"]["Cargo: [%1] — %2 troops, %3 kg"]                       = "Cargaison : [%1] — %2 soldats, %3 kg"
@@ -569,7 +569,7 @@ ctld.i18n["fr"]["KUB Launcher"] = "KUB - Lanceur"
 ctld.i18n["fr"]["KUB Radar"] = "KUB - Radar"
 ctld.i18n["fr"]["KUB Repair"] = "KUB - Réparation"
 ctld.i18n["fr"]["Load "] = "Charger "
-ctld.i18n["fr"]["Load / Extract Vehicles"] = "Chargt / Déchargt Vehicules"
+ctld.i18n["fr"]["Load / Extract Vehicles"] = "Charger / décharger véhicules"
 ctld.i18n["fr"]["Missing %1\n"] = "%1 manquant\n"
 ctld.i18n["fr"]["NASAMS - All crates"] = "NASAMS - Toutes les caisses"
 ctld.i18n["fr"]["NASAMS Command Post"] = "NASAMS - Poste de commandement"
@@ -831,3 +831,22 @@ ctld.i18n["fr"]["unknown system"] = "système inconnu"
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
 ctld.i18n["fr"]["FOB construction started."] = "Construction du FOB démarrée."
 ctld.i18n["fr"]["FOB established - logistics hub now active."] = "FOB établi — hub logistique opérationnel."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["fr"]["%1 [%2] → %3 (code %4)%5"] = "%1 [%2] → %3 (code %4)%5"
+ctld.i18n["fr"]["%1 dropped blue smoke."] = "%1 a largué un fumigène bleu."
+ctld.i18n["fr"]["%1 dropped green smoke."] = "%1 a largué un fumigène vert."
+ctld.i18n["fr"]["%1 dropped orange smoke."] = "%1 a largué un fumigène orange."
+ctld.i18n["fr"]["%1 dropped red smoke."] = "%1 a largué un fumigène rouge."
+ctld.i18n["fr"]["[%1] %2 — %3 troops, %4 kg"] = "[%1] %2 — %3 soldats, %4 kg"
+ctld.i18n["fr"]["Crates within %1m:"] = "Caisses dans un rayon de %1 m :"
+ctld.i18n["fr"]["dropped [%1] %2."] = "[%1] débarqué %2."
+ctld.i18n["fr"]["fast-roped [%1] %2."] = "[%1] descendu à la corde %2."
+ctld.i18n["fr"]["idle"] = "en attente"
+ctld.i18n["fr"]["in transit"] = "en transport"
+ctld.i18n["fr"]["No crates within %1m"] = "Aucune caisse à moins de %1 m"
+ctld.i18n["fr"]["No crates within %1m to load!"] = "Aucune caisse à moins de %1 m pour charger !"
+ctld.i18n["fr"]["No crates within %1m."] = "Aucune caisse dans un rayon de %1 m."
+ctld.i18n["fr"]["No free radio frequency for a new beacon."] = "Aucune fréquence radio libre pour une nouvelle balise."
+ctld.i18n["fr"]["orbiting"] = "en orbite"
+ctld.i18n["fr"]["TOTAL: %1 troops, %2 kg"] = "TOTAL : %1 soldats, %2 kg"

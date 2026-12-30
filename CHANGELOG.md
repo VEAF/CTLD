@@ -8,6 +8,23 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed - minor defects of the first code review (#464)
+
+- **Troops**: `nbLimitSpawnedTroops` counts the troops aboard too; custom groups keep `civ` and declared roles;
+  `ctld.loadTransport` takes the first template enabled for the side (it loads no vehicle, unlike v1); `autoLase`
+  waits for a late-activated group.
+- **Crates, vehicles, scenes**: crate messages give the configured radius; the first smoke auto-resume toggle no
+  longer turns it on; scene crates stay when the scene cannot start; *Parachute Crates* leaves the slung crate;
+  a spawn DCS refuses is reported as such and takes no JTAC slot; a second Countryside FARP keeps the first one's
+  flags; the *Mine Field* menu only shows for a transport with a field in range.
+- **Zones, recon, beacons**: a waypoint zone no longer hides a pickup zone; `logisticUnitTypes` and
+  `troopZoneShipTypes` also apply to objects appearing during the mission; an `EXZ_` zone with flag `nil` writes no
+  flag; recon layer labels follow below the minimum altitude; a beacon frequency in use is never given again; a
+  failed beacon leaves no group behind.
+- **JTAC, players**: standby off no longer warns; the death of an infantry JTAC is announced; an AI transport
+  logs each warning once per stay; the Fat Cow FARP status ignores the other side.
+- **Texts**: smoke, disembark, troop list and JTAC status messages are translated; French and Spanish wording.
+
 ### Fixed - FOB construction and pickup zone stock
 
 - A second FOB could be built next to one still under construction: the minimum distance now counts it (#449).

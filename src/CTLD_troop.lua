@@ -1248,10 +1248,10 @@ function CTLDTroopManager:disembark(unit)
     })
 
     -- Confirm message
-    local method = byRope and "fast-roped" or "dropped"
-    local dest   = exzZone and ctld.tr("into %1", exzZone.zoneName) or ctld.tr("into combat")
-    trigger.action.outTextForGroup(ctld.utils.getGroupId(unit),
-        ctld.tr("%1 [%2] %3.", method, group.templateName, dest), 10)
+    local dest = exzZone and ctld.tr("into %1", exzZone.zoneName) or ctld.tr("into combat")
+    local told = byRope and ctld.tr("fast-roped [%1] %2.", group.templateName, dest)
+                         or ctld.tr("dropped [%1] %2.", group.templateName, dest)
+    trigger.action.outTextForGroup(ctld.utils.getGroupId(unit), told, 10)
 
     return true
 end
@@ -2087,12 +2087,12 @@ function CTLDTroopManager:_menuCheckCargo(unit)
             local totalT   = 0
             local totalW   = 0
             for i, grp in ipairs(list) do
-                table.insert(lines, string.format("[%d] %s — %d troops, %d kg",
+                table.insert(lines, ctld.tr("[%1] %2 — %3 troops, %4 kg",
                     i, grp.templateName, grp.unitTotal, math.floor(grp.weight)))
                 totalT = totalT + grp.unitTotal
                 totalW = totalW + grp.weight
             end
-            table.insert(lines, string.format("TOTAL: %d troops, %d kg", totalT, math.floor(totalW)))
+            table.insert(lines, ctld.tr("TOTAL: %1 troops, %2 kg", totalT, math.floor(totalW)))
             msg = table.concat(lines, "\n")
         end
     else

@@ -15,6 +15,7 @@ authored **per lot, when the lot is started** (not in batch).
 | Lot | Status | Description | Branch |
 |-----|--------|-------------|--------|
 | [`FIX-FOB-AND-ZONES`](FIX-FOB-AND-ZONES/PRD.md) | merged (PR #467) | FOB construction and pickup zone stock (#449, #450, #451, #458, #459) | `fix/FIX-FOB-AND-ZONES` |
+| [`FIX-ISSUES-BATCH-7`](FIX-ISSUES-BATCH-7/PRD.md) | pending merge | Minor defects of the first code review (#464) |
 | [`FIX-VEHICLE-GROUP-457`](FIX-VEHICLE-GROUP-457/PRD.md) | merged (PR #466) | A vehicle taken from a group removed the others (#457) | `fix/FIX-VEHICLE-GROUP-457` |
 | [`FIX-ISSUES-BATCH-6`](FIX-ISSUES-BATCH-6/PRD.md) | merged (PR #465) | Messages, spawn side and JTAC targets (#453, #455, #456, #460, #461, #462, #463) | `fix/FIX-ISSUES-BATCH-6` |
 | [`FIX-ISSUES-BATCH-5`](FIX-ISSUES-BATCH-5/PRD.md) | merged (PR #448) | Last defects found by the code review (#403, #406, #407, #409, #430) | `fix/FIX-ISSUES-BATCH-5` |

@@ -2111,13 +2111,17 @@ function CTLDJTACManager:buildMenuSection(playerObj, menu)
         function(arg)
             local mgr   = CTLDJTACManager.getInstance()
             local lines = {}
+            local states = {
+                idle = ctld.tr("idle"), lasing = ctld.tr("lasing"),
+                orbiting = ctld.tr("orbiting"), in_transit = ctld.tr("in transit"),
+            }
             for gname, j in pairs(mgr.jtacs) do
                 if j.coalitionId == arg.coalition and j.state ~= CTLDJTAC.STATE.DEAD then
                     local target = j.currentTarget and j.currentTarget.unitName or ctld.tr("no target")
                     local radio = j.radio and j.radio.freq
                         and string.format(" %s %s", j.radio.freq, string.upper(j.radio.mod or "FM")) or ""
-                    table.insert(lines, string.format("%s [%s] → %s (code %s)%s",
-                        gname, tostring(j.state), target, tostring(j.laserCode or "?"), radio))
+                    table.insert(lines, ctld.tr("%1 [%2] → %3 (code %4)%5",
+                        gname, states[j.state] or tostring(j.state), target, tostring(j.laserCode or "?"), radio))
                 end
             end
             local msg = #lines > 0 and table.concat(lines, "\n") or ctld.tr("No active JTACs.")

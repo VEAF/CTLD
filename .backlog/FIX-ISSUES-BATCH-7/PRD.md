@@ -1,6 +1,6 @@
 # FIX-ISSUES-BATCH-7 - Minor defects of the first full code review (#464)
 
-Status: in progress
+Status: implemented
 
 ## Problem
 

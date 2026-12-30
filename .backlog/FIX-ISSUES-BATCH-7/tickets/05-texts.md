@@ -1,5 +1,5 @@
 # 05 - Texts
 
-Status: in progress
+Status: done
 
 The items of the "Texts" section of issue #464.

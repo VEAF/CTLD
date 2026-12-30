@@ -3694,8 +3694,13 @@ function CTLDCrateManager:buildSmokeSection(playerObj, menu)
         local pt  = unit:getPoint()
         local pos = { x = pt.x, y = land.getHeight({ x = pt.x, y = pt.z }), z = pt.z }
         trigger.action.smoke(pos, arg.color)
-        trigger.action.outTextForCoalition(unit:getCoalition(),
-            arg.unitName .. " dropped " .. arg.colorName .. " smoke.", 10)
+        local announce = {
+            RED    = ctld.tr("%1 dropped red smoke.", arg.unitName),
+            BLUE   = ctld.tr("%1 dropped blue smoke.", arg.unitName),
+            ORANGE = ctld.tr("%1 dropped orange smoke.", arg.unitName),
+            GREEN  = ctld.tr("%1 dropped green smoke.", arg.unitName),
+        }
+        trigger.action.outTextForCoalition(unit:getCoalition(), announce[arg.colorName], 10)
         ctld.utils.log("INFO", "CTLDCrateManager:dropSmoke — %s %s", arg.unitName, arg.colorName)
         -- Feature H: always track the smoke so auto-resume can fire it
         -- even if the player activates the toggle after the drop.
