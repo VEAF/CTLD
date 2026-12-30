@@ -352,7 +352,9 @@ Un véhicule est déchargé d'un transport. Mêmes champs que `OnVehicleLoaded`.
 
 Pour les véhicules d'un appareil abandonné, `method` vaut `"abandoned"` et `transportUnitObject` comme `player` sont absents.
 
-**Published by** : `CTLDVehicleSpawner:unloadVehicle()`
+Un déchargement par script en zone de ramassage rend le véhicule à la base : `returnedToBase` vaut `true`, sans unité ni joueur.
+
+**Published by** : `CTLDVehicleSpawner:unloadVehicle()`, et `unloadForScript()` pour un véhicule rendu à la base
 
 #### `OnVehiclePacked`
 Un véhicule est packed en crates.

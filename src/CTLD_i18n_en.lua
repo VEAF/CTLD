@@ -15,7 +15,7 @@ if not ctld then ctld = {} end
 if not ctld.i18n then ctld.i18n = {} end
 
 ctld.i18n["en"] = {}
-ctld.i18n["en"].translation_version = "1.54"
+ctld.i18n["en"].translation_version = "1.55"
 
 --- groups names
 ctld.i18n["en"]["%1 has landed: assemble it from the Unpack menu."] = "%1 has landed: assemble it from the Unpack menu."
@@ -820,3 +820,6 @@ ctld.i18n["en"]["TOTAL: %1 troops, %2 kg"] = "TOTAL: %1 troops, %2 kg"
 
 --- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
 ctld.i18n["en"]["The Fat Cow your flight released has not been taken over yet."] = "The Fat Cow your flight released has not been taken over yet."
+
+--- Keys added by generate_i18n_dicts.ps1 on 2026-12-30
+ctld.i18n["en"]["Vehicle returned to base: %1."] = "Vehicle returned to base: %1."

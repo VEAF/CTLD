@@ -60,9 +60,9 @@ function ctld.preLoadTransport(unitName, number, troops)
 end
 
 --- @deprecated Use CTLDTroopManager:unloadTransport()
-function ctld.unloadTransport(unitName)
+function ctld.unloadTransport(unitName, vehicleTypes)
     ctld.logWarning("DEPRECATED: ctld.unloadTransport — use CTLDTroopManager:unloadTransport()")
-    CTLDTroopManager.getInstance():unloadTransport(unitName)
+    CTLDTroopManager.getInstance():unloadTransport(unitName, vehicleTypes)
 end
 
 --- @deprecated Use CTLDTroopManager:loadTransport()

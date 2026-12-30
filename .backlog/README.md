@@ -18,6 +18,7 @@ authored **per lot, when the lot is started** (not in batch).
 | [`FIX-ISSUES-BATCH-7`](FIX-ISSUES-BATCH-7/PRD.md) | merged (PR #468) | Minor defects of the first code review (#464) |
 | [`FIX-V1-SCRIPT-PARITY`](FIX-V1-SCRIPT-PARITY/PRD.md) | merged (PR #469) | Two v1 script behaviours lost (#452, #454) |
 | [`FIX-V1-LOADTRANSPORT`](FIX-V1-LOADTRANSPORT/PRD.md) | merged (PR #470) | Script loading gives vehicles again, picks up what lies nearby |
+| [`FIX-V1-UNLOADTRANSPORT`](FIX-V1-UNLOADTRANSPORT/PRD.md) | merged (PR #471) | Script unloading of vehicles |
 | [`FIX-VEHICLE-GROUP-457`](FIX-VEHICLE-GROUP-457/PRD.md) | merged (PR #466) | A vehicle taken from a group removed the others (#457) | `fix/FIX-VEHICLE-GROUP-457` |
 | [`FIX-ISSUES-BATCH-6`](FIX-ISSUES-BATCH-6/PRD.md) | merged (PR #465) | Messages, spawn side and JTAC targets (#453, #455, #456, #460, #461, #462, #463) | `fix/FIX-ISSUES-BATCH-6` |
 | [`FIX-ISSUES-BATCH-5`](FIX-ISSUES-BATCH-5/PRD.md) | merged (PR #448) | Last defects found by the code review (#403, #406, #407, #409, #430) | `fix/FIX-ISSUES-BATCH-5` |
