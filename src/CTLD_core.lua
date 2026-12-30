@@ -596,12 +596,14 @@ end
 
 --- Script unloading of the vehicle an AI transport holds from virtual stock (ctld.unloadTransport).
 -- In a pickup zone it goes back to the stock; elsewhere it is delivered, on the ground only.
+-- ctld.unloadInProximityToEnemy delivers wherever it is, as v1 set its vehicles down.
 -- @param u            Unit
 -- @param wanted       table|nil  vehicle types to unload (nil: whatever is aboard)
 -- @param inPickupZone boolean    the transport stands in a troop pickup zone
 -- @param inAir        boolean
+-- @param deliverOnly  boolean|nil  never give it back to the stock
 -- @return number  1 if the vehicle left the aircraft, else 0
-function CTLDCoreManager:unloadAIStock(u, wanted, inPickupZone, inAir)
+function CTLDCoreManager:unloadAIStock(u, wanted, inPickupZone, inAir, deliverOnly)
     local unitName = u:getName()
     local vEntry   = self._aiTransportVehicle[unitName]
     if not vEntry then return 0 end
@@ -615,7 +617,7 @@ function CTLDCoreManager:unloadAIStock(u, wanted, inPickupZone, inAir)
         return 0
     end
     local zm, pt, coa = CTLDZoneManager.getInstance(), u:getPoint(), u:getCoalition()
-    local pickZone    = zm:getAIPickupZoneAt(pt, coa)
+    local pickZone    = not deliverOnly and zm:getAIPickupZoneAt(pt, coa) or nil
     if pickZone or inPickupZone then
         if pickZone then pickZone:aiRestoreVehicleStock(vEntry.type) end
         self._aiTransportVehicle[unitName] = nil

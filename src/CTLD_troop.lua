@@ -3080,7 +3080,7 @@ function CTLDTroopManager:unloadInProximityToEnemy(unitName, distance)
     if hasTroops then return self:disembarkAll(unit) end
     local inAir = self:_isInAir(unit)
     local down  = vs:unloadForScript(unit, nil, nil, inAir)
-    return down + core:unloadAIStock(unit, nil, false, inAir) > 0
+    return down + core:unloadAIStock(unit, nil, false, inAir, true) > 0
 end
 
 --- Start a recurring watcher counting dropped groups in a zone, writing DCS flags.

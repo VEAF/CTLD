@@ -71,6 +71,26 @@ describe("script unloading of vehicles", function()
         assert.is_nil(core._aiTransportVehicle.big1)
     end)
 
+    it("gives the stock vehicle back in an AI pickup zone, but not when an enemy is in sight", function()
+        local core = CTLDCoreManager.getInstance()
+        local origDeliver, origZoneAt = core._deliverAIVehicle, zm.getAIPickupZoneAt
+        origDetect = CTLDJTACDetector.findNearestVisibleEnemy
+        local delivered, back = 0, 0
+        core._deliverAIVehicle = function(self, _, name) delivered = delivered + 1
+            self._aiTransportVehicle[name] = nil end
+        zm.getAIPickupZoneAt = function() return { aiRestoreVehicleStock = function() back = back + 1 end } end
+        CTLDJTACDetector.findNearestVisibleEnemy = function() return {} end
+        for _, v in ipairs(spawner:findLoadedVehicles(unit)) do v:setState("LOST") end
+        core._aiTransportVehicle.big1 = { type = "A" }
+        assert.is_true(tm:unloadTransport("big1"))
+        assert.same({ 0, 1 }, { delivered, back })
+        core._aiTransportVehicle.big1 = { type = "A" }
+        assert.is_true(tm:unloadInProximityToEnemy("big1", 500))
+        assert.same({ 1, 1 }, { delivered, back })
+        core._deliverAIVehicle, zm.getAIPickupZoneAt = origDeliver, origZoneAt
+        CTLDJTACDetector.findNearestVisibleEnemy = origDetect
+    end)
+
     it("with a list unloads one vehicle per item, ignoring what is not aboard", function()
         assert.is_true(ctld.unloadTransport("big1", { "B", "Z" }) == nil)
         assert.same({ "A", "B" }, aboard())
